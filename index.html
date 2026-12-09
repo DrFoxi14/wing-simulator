@@ -112,6 +112,25 @@
   #stripCard{order:2}
   #surfaceCard{order:3}
   #fxCard{order:4}
+  #dcaCard{order:5}
+  .tapbtn{padding:2px 9px;font-size:11px;border-radius:6px;background:var(--panel);color:var(--ink);border:1px solid var(--line);cursor:pointer;font-weight:700}
+  .tapbtn.pre{background:var(--blu);color:#08131f;border-color:var(--blu)}
+  .fxslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .fxslot{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut);line-height:1.45}
+  .fxslot b{color:var(--ink);font-size:13px}
+  .fxslot .st{display:inline-block;font-size:10px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px}
+  .fxslot .st.live{background:var(--grn);color:#08130c}
+  .fxslot .st.soon,.fxslot .st.gol{background:var(--panel);color:var(--mut);border:1px solid var(--line)}
+  .fxslot button{margin-top:6px}
+  .dcastrip{flex:0 0 110px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 6px 8px;text-align:center}
+  .dcastrip .sw{height:6px;border-radius:3px;margin-bottom:6px}
+  .dcastrip .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dcastrip .id{font-size:11px;color:var(--mut)}
+  .dcastrip .cnt{font-size:11px;color:var(--mut)}
+  .dcastrip input[type=range]{writing-mode:vertical-lr;direction:rtl;width:20px;height:150px;accent-color:var(--acc2);margin:6px 0}
+  .dcastrip .db{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+  .dcastrip .mute{display:block;width:100%;margin-top:6px;background:var(--panel);color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:4px 0;font-size:11px;font-weight:700;cursor:pointer}
+  .dcastrip .mute.on{background:var(--acc);color:#fff;border-color:var(--acc)}
   .fxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
   .mrow{display:flex;gap:6px;justify-content:center;align-items:stretch;margin:6px 0}
   .mbar{width:5px;background:#0a0d11;border-radius:3px;position:relative;overflow:hidden}
@@ -171,6 +190,7 @@
       <button data-nav="home">HOME</button>
       <button data-nav="mixview" class="on">MIXVIEW</button>
       <button data-nav="effects">EFFECTS</button>
+      <button data-nav="dca">DCA</button>
       <button data-nav="meters">METERS</button>
       <button data-nav="routing">ROUTING</button>
       <button data-nav="setup">SETUP</button>
@@ -233,7 +253,7 @@
   </div>
 
   <div class="card" id="fxCard">
-    <h2>Effects — FX1 V-REV &amp; FX5 ST-DL</h2>
+    <h2>Effects — rack complet (16 sloturi)</h2>
     <div class="fxgrid">
       <div class="dpanel"><h3>FX1 · V-REV (reverb)</h3>
         <div class="row2"><span>Stare</span><b id="revState">pornit</b></div>
@@ -256,6 +276,25 @@
         <p class="note">Trimiterile sunt pe canal, în panoul MAIN (Send delay).</p>
       </div>
     </div>
+    <h3 style="margin:14px 0 8px;font-size:11px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase">Toate sloturile din scenă</h3>
+    <div class="fxslots" id="fxSlots"></div>
+    <p class="note" style="margin-top:10px">Doar FX1 (reverb) și FX5 (delay) au
+    controale aici, ca send-uri. Modelele C5-CMB, EXCITER, SUB și Tape se pot
+    pune ca <b>insert</b> pe canalul selectat — butonul de sub slot. Restul
+    sloturilor sunt goale în scenă sau țin de MAIN/busuri, nu de canal.</p>
+  </div>
+
+  <div class="card" id="dcaCard">
+    <h2>DCA — grupuri de canale</h2>
+    <div class="surface" id="dcaBank"></div>
+    <p class="note">Un DCA nu are sunet al lui: faderul lui înmulțește
+    faderele canalelor din grup. DCA la −inf = tăcere pentru tot grupul.
+    Atribuirea canalului se face în panoul MAIN al canalului. Grupurile și
+    membrii inițiali sunt din scena Multumirii (DCA1 COR, DCA2 Amvon, DCA3
+    Mics LEFT, DCA4 MIC WRLS, DCA5 MICS RIGHT, DCA6 GTRS, DCA8 BAND, DCA9
+    ORCHESTRA). Faderele DCA pornesc la 0 dB: în scenă DCA1 și DCA5 sunt pe
+    mute, iar DCA9 e la −42 dB — dacă le aplicam cum sunt salvate, mixul
+    pornea mut.</p>
   </div>
 
   <div class="card" id="stripCard">
@@ -284,10 +323,22 @@
       <div class="dpanel"><h3>Main</h3>
         <div class="ctl"><label><span>Pan</span><b id="panVal">—</b></label>
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
-        <div class="ctl"><label><span>Send reverb</span><b id="revSendVal">0</b></label>
+        <div class="ctl"><label><span>Send reverb</span><span><b id="revSendVal">0</b> <button id="revTapBtn" class="tapbtn">POST</button></span></label>
           <input type="range" id="revSendRange" min="0" max="100" step="1" value="0"></div>
-        <div class="ctl"><label><span>Send delay</span><b id="dlySendVal">0</b></label>
+        <div class="ctl"><label><span>Send delay</span><span><b id="dlySendVal">0</b> <button id="dlyTapBtn" class="tapbtn">POST</button></span></label>
           <input type="range" id="dlySendRange" min="0" max="100" step="1" value="0"></div>
+        <div class="ctl"><label><span>DCA</span></label>
+          <select id="dcaSel" style="width:100%">
+            <option value="">— fără DCA</option>
+            <option value="DCA1">DCA1 · COR</option>
+            <option value="DCA2">DCA2 · Amvon</option>
+            <option value="DCA3">DCA3 · Mics LEFT</option>
+            <option value="DCA4">DCA4 · MIC WRLS</option>
+            <option value="DCA5">DCA5 · MICS RIGHT</option>
+            <option value="DCA6">DCA6 · GTRS</option>
+            <option value="DCA8">DCA8 · BAND</option>
+            <option value="DCA9">DCA9 · ORCHESTRA</option>
+          </select></div>
         <div class="row2"><span>Solo bus</span><b id="mainSoloState">—</b></div>
         <button id="mainSolo">SOLO</button>
         <button id="mainMute">MUTE</button>
@@ -322,6 +373,23 @@
         <input type="range" id="faderRange" min="-60" max="10" step="0.1" value="-2.4">
         <b id="faderVal">—</b>
       </div>
+    </div>
+    <div style="margin-top:16px">
+      <h2 style="margin:0 0 4px">Insert</h2>
+      <div class="row" style="margin-bottom:8px">
+        <select id="insSel">
+          <option value="off">Oprit</option>
+          <option value="cmb">C5-CMB (multiband)</option>
+          <option value="exciter">EXCITER</option>
+          <option value="sub">SUB (sub-synth)</option>
+          <option value="tape">Tape (*MASTER*)</option>
+          <option value="delay">ST-DL (delay)</option>
+          <option value="reverb">V-REV (reverb)</option>
+        </select>
+        <span class="note">Insertul e după dinamică, înainte de fader — ca pe WING.</span>
+      </div>
+      <div id="insBox"></div>
+      <p class="note" id="insNote"></p>
     </div>
     <h2 style="margin-top:16px">Ce ai acum pe canal</h2>
     <div id="stripSummary"></div>
@@ -456,6 +524,79 @@ let fx = null; // {rev, revIn, revRet, revOn, dly, dlyIn, dlyFb, dlyRet, dlyOn}
 let workStrips = {}; // id -> copia de lucru a strip-ului (cu preset + editari)
 function workFor(c){ return workStrips[c.id] || c; }
 
+/* ---------- DCA-uri (grupurile reale din scena Multumirii) --------------- */
+/* In scena, DCA1 si DCA5 sunt pe mute, iar DCA9 e la -42.3 dB. Faderele DCA
+   pornesc totusi la 0 dB (unity): daca le aplicam cum sunt salvate, mixul
+   pornea mut. Membrii initiali sunt cei din scena. */
+const DCA_DEFS = [
+  {id:"DCA1", name:"COR", members:["CH1","CH2","CH3","CH4","CH5","CH6","CH7"]},
+  {id:"DCA2", name:"Amvon", members:["CH11","CH12"]},
+  {id:"DCA3", name:"Mics LEFT", members:["CH8","CH14","CH15","CH16","CH17"]},
+  {id:"DCA4", name:"MIC WRLS", members:["CH18","CH19","CH20","CH21","CH34","CH35"]},
+  {id:"DCA5", name:"MICS RIGHT", members:["CH22","CH36"]},
+  {id:"DCA6", name:"GTRS", members:["CH25","CH27"]},
+  {id:"DCA8", name:"BAND", members:["CH25","CH27","CH28","CH29","CH30","CH31"]},
+  {id:"DCA9", name:"ORCHESTRA", members:["CH13","CH23","CH24","CH37","CH38","CH39"]}
+];
+let dcas = DCA_DEFS.map(d=>({id:d.id, name:d.name, members:d.members.slice(), gain_db:0, muted:false}));
+function dcaOf(w){ return (w && w.dca) ? dcas.find(d=>d.id===w.dca) : null; }
+function defaultDcaFor(id){
+  const d = DCA_DEFS.find(x=>x.members.includes(id));
+  return d ? d.id : null;
+}
+function initDcaAssignments(){
+  for (const c of strips){ if (c.dca === undefined) c.dca = defaultDcaFor(c.id); }
+}
+function dcaMembers(d){ return strips.filter(c=>workFor(c).dca===d.id); }
+
+/* ---------- inserturi (modele din rack-ul FX al scenei) ------------------ */
+const INSERT_MODELS = {off:"Oprit", cmb:"C5-CMB (multiband)", exciter:"EXCITER",
+  sub:"SUB (sub-synth)", tape:"Tape (*MASTER*)", delay:"ST-DL (delay)", reverb:"V-REV (reverb)"};
+const INSERT_NOTES = {
+  off:"Niciun insert. Semnalul merge direct din dinamică în fader.",
+  cmb:"C5-CMB din rack (FX9/10/13/14): compresor pe 3 benzi (jos <250 Hz, medii, sus >2.5 kHz). Ține fiecare bandă sub control separat.",
+  exciter:"EXCITER din rack (FX15): înaltele trec printr-o saturație ușoară și se amestecă peste semnalul uscat. Dă aer și prezență.",
+  sub:"SUB din rack (FX12): joasele (<120 Hz) trec printr-o saturație moale și se amestecă sub semnal. Îngroașă basul — nu e un adevărat generator de octavă, ci o aproximare.",
+  tape:"Tape din *MASTER* (FX4): saturație moale pe tot semnalul, ca banda. Drive mai mult = mai cald și mai comprimat.",
+  delay:"ST-DL din rack (FX5), dar ca insert: ecoul e în serie pe canal, nu pe send. Mix = cât ecou auzi, timp = distanța dintre repetiții.",
+  reverb:"V-REV din rack (FX1), dar ca insert: reverb în serie pe canal. Mix = cât reverb auzi peste semnalul uscat."
+};
+let insModel = "off", insParams = {};
+function chainInsertModel(c){ const w = workFor(c); return w.insertModel || "off"; }
+function defaultInsertParams(model){
+  if (model==="cmb") return {thr:-20, mix:100};
+  if (model==="exciter") return {mix:30};
+  if (model==="sub") return {mix:45};
+  if (model==="tape") return {amount:30};
+  if (model==="delay") return {mix:40, time:375};
+  if (model==="reverb") return {mix:30};
+  return {};
+}
+function chainInsertParams(c){
+  const w = workFor(c);
+  return w.insertParams || defaultInsertParams(chainInsertModel(c));
+}
+
+/* ---------- rack FX complet (toate cele 16 sloturi din scena) ------------ */
+const FX_SLOTS = [
+  {id:"FX1", model:"V-REV", state:"live", note:"reverb — controalele sunt sus."},
+  {id:"FX2", model:"—", state:"gol", note:"gol în scenă."},
+  {id:"FX3", model:"—", state:"gol", note:"gol în scenă."},
+  {id:"FX4", model:"*MASTER*", state:"ins", ins:"tape", note:"tape + EQ + limiter pe MAIN. Tape-ul se pune ca insert pe canal."},
+  {id:"FX5", model:"ST-DL", state:"live", note:"delay — controalele sunt sus."},
+  {id:"FX6", model:"—", state:"gol", note:"gol în scenă."},
+  {id:"FX7", model:"—", state:"gol", note:"gol în scenă."},
+  {id:"FX8", model:"RACKAMP", state:"soon", note:"amplificator de chitară. În curând."},
+  {id:"FX9", model:"C5-CMB", state:"ins", ins:"cmb", note:"multiband — pune-l ca insert pe canalul selectat."},
+  {id:"FX10", model:"C5-CMB", state:"ins", ins:"cmb", note:"multiband — pune-l ca insert pe canalul selectat."},
+  {id:"FX11", model:"SPKMAN", state:"soon", note:"crossover pe MAIN3 SUB (HPF 20 Hz / LPF 94 Hz). Nu e insert de canal."},
+  {id:"FX12", model:"SUB", state:"ins", ins:"sub", note:"sub-synth — pune-l ca insert pe canalul selectat."},
+  {id:"FX13", model:"C5-CMB", state:"ins", ins:"cmb", note:"multiband — pune-l ca insert pe canalul selectat."},
+  {id:"FX14", model:"C5-CMB", state:"ins", ins:"cmb", note:"multiband — pune-l ca insert pe canalul selectat."},
+  {id:"FX15", model:"EXCITER", state:"ins", ins:"exciter", note:"exciter — pune-l ca insert pe canalul selectat."},
+  {id:"FX16", model:"GEQ", state:"soon", note:"EQ grafic pe MAIN1 (−15 dB sub 100 Hz). Nu e insert de canal."}
+];
+
 const $ = (id)=>document.getElementById(id);
 const fmtHz = (f)=> f>=1000 ? (f/1000).toFixed(2).replace(/0$/,"")+" kHz" : Math.round(f)+" Hz";
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -495,6 +636,10 @@ function loadChannel(id){
   dynModel = cur.dynModel || ((preset==="bypass") ? "off" : modelFromDynamics(cur.dynamics));
   dynParams = cur.dynParams || defaultDynParams(dynModel, cur);
   cur.dynModel = dynModel; cur.dynParams = dynParams;
+  insModel = cur.insertModel || "off";
+  insParams = cur.insertParams || defaultInsertParams(insModel);
+  cur.insertModel = insModel; cur.insertParams = insParams;
+  if (cur.dca === undefined){ cur.dca = defaultDcaFor(cur.id); setChField(cur, "dca", cur.dca); }
   $("stripTitle").textContent = cur.id + " " + (cur.name||"");
   $("chColor").style.background = CH_COLOR(cur.name);
   $("chSub").textContent = "scena " + sceneName + " · preset " + preset;
@@ -506,12 +651,17 @@ function loadChannel(id){
   $("chTakeName").textContent = cur.fileBuf ? (cur.takeName || "WAV") : ("demo · " + takeKindFor(cur));
   $("revSendRange").value = cur.sendRev ?? 0;
   $("dlySendRange").value = cur.sendDly ?? 0;
+  $("revTapBtn").textContent = cur.sendRevTap || "POST";
+  $("revTapBtn").classList.toggle("pre", (cur.sendRevTap||"POST")==="PRE");
+  $("dlyTapBtn").textContent = cur.sendDlyTap || "POST";
+  $("dlyTapBtn").classList.toggle("pre", (cur.sendDlyTap||"POST")==="PRE");
+  $("dcaSel").value = cur.dca || "";
   updateSurfaceSel(); syncMuteSoloUI();
   $("chSel").value = cur.id;
   $("lcRange").value = cur.low_cut_hz ?? 20;
   $("faderRange").value = (cur.fader_db==="-inf") ? -60 : (cur.fader_db ?? 0);
   $("panRange").value = cur.pan ?? 0;
-  buildEqUI(); buildDynUI(); updateLabels(); updateSummary(); drawEqGraph();
+  buildEqUI(); buildDynUI(); buildInsertUI(); updateLabels(); updateSummary(); drawEqGraph();
   if (nodes) applyChannel(cur);
 }
 function updateLabels(){
@@ -531,8 +681,10 @@ function updateSummary(){
       L.push("EQ "+fmtHz(b.freq_hz)+" "+(b.gain_db>=0?"+":"")+b.gain_db.toFixed(1)+" dB Q "+b.q+(b.type==="SHV"?" (shelf)":""));
   } else L.push("EQ: plat");
   L.push("dinamică: " + (dynModel==="off" ? "oprită" : dynModel.toUpperCase()+" "+JSON.stringify(dynParams)));
+  L.push("insert: " + (insModel==="off" ? "oprit" : INSERT_MODELS[insModel]+" "+JSON.stringify(insParams)));
   L.push("fader "+$("faderRange").value+" dB · pan "+$("panRange").value);
-  L.push("send reverb "+(cur.sendRev??0)+" · send delay "+(cur.sendDly??0));
+  L.push("send reverb "+(cur.sendRev??0)+" ("+(cur.sendRevTap||"POST")+") · send delay "+(cur.sendDly??0)+" ("+(cur.sendDlyTap||"POST")+")");
+  L.push("DCA: " + (cur.dca ? (cur.dca+" "+((dcas.find(d=>d.id===cur.dca)||{}).name||"")) : "—"));
   L.push("take: " + (cur.fileBuf ? (cur.takeName||"WAV") : ("demo · "+takeKindFor(cur))));
   $("stripSummary").textContent = L.join("\n");
 }
@@ -698,6 +850,70 @@ function updateSurfaceSel(){
     m.classList.toggle("sel", !!(cur && m.dataset.id === cur.id)));
 }
 
+/* ---------- DCA: banca de grupuri ---------------------------------------- */
+function buildDcaBank(){
+  const box = $("dcaBank"); if (!box) return; box.innerHTML = "";
+  for (const d of dcas){
+    const el = document.createElement("div");
+    el.className = "dcastrip"; el.dataset.id = d.id;
+    const n = dcaMembers(d).length;
+    el.innerHTML = '<div class="sw" style="background:#f5b83d"></div>'
+      + '<div class="id">'+d.id+'</div>'
+      + '<div class="nm">'+d.name+'</div>'
+      + '<div class="cnt">'+n+' canal'+(n===1?'':'e')+'</div>';
+    const inp = document.createElement("input");
+    inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = d.gain_db;
+    inp.addEventListener("input", ()=>{
+      d.gain_db = +inp.value;
+      el.querySelector(".db").textContent = (+inp.value <= -60) ? "−inf" : (+inp.value).toFixed(1) + " dB";
+      applyAllChannels();
+    });
+    el.appendChild(inp);
+    const db = document.createElement("div"); db.className = "db";
+    db.textContent = (d.gain_db <= -60) ? "−inf" : d.gain_db.toFixed(1) + " dB";
+    el.appendChild(db);
+    const mu = document.createElement("button");
+    mu.className = "mute" + (d.muted ? " on" : ""); mu.textContent = "MUTE";
+    mu.addEventListener("click", ()=>{
+      d.muted = !d.muted; mu.classList.toggle("on", d.muted); applyAllChannels();
+    });
+    el.appendChild(mu);
+    box.appendChild(el);
+  }
+}
+
+/* ---------- FX: rack complet --------------------------------------------- */
+function buildFxSlots(){
+  const box = $("fxSlots"); if (!box) return; box.innerHTML = "";
+  for (const s of FX_SLOTS){
+    const el = document.createElement("div");
+    el.className = "fxslot";
+    const badge = s.state === "live" ? '<span class="st live">merge</span>'
+      : s.state === "ins" ? '<span class="st live">insert</span>'
+      : s.state === "gol" ? '<span class="st gol">gol</span>'
+      : '<span class="st soon">în curând</span>';
+    el.innerHTML = "<b>"+s.id+" · "+s.model+"</b>"+badge+"<br>"+s.note;
+    if (s.state === "ins"){
+      const b = document.createElement("button");
+      b.textContent = "Pune ca insert";
+      b.addEventListener("click", ()=>{
+        if (!cur) return;
+        insModel = s.ins;
+        insParams = defaultInsertParams(insModel);
+        cur.insertModel = insModel; cur.insertParams = insParams;
+        setChField(cur, "insertModel", insModel);
+        setChField(cur, "insertParams", insParams);
+        buildInsertUI(); updateSummary();
+        if (actx && chRun[cur.id]) buildChannelChain(cur);
+        $("stripCard").scrollIntoView({behavior:"smooth"});
+        $("status").textContent = s.id+" "+s.model+" pus ca insert pe "+cur.id+" "+(cur.name||"")+".";
+      });
+      el.appendChild(b);
+    }
+    box.appendChild(el);
+  }
+}
+
 /* ---------- UI: EQ ---------- */
 function sliderRow(label, min, max, step, val, oninput){
   const d = document.createElement("div"); d.className = "ctl";
@@ -762,6 +978,41 @@ function pushDynParams(){
   const run = chRun[cur.id];
   if (run && run.chain && run.chain.dyn)
     run.chain.dyn.port.postMessage({mode:dynModel, params:dynParams});
+}
+
+/* ---------- UI: insert ---------- */
+const INSERT_FIELDS = {
+  cmb:[["thr","Prag",-40,0,0.5," dB"],["mix","Mix",0,100,1,"%"]],
+  exciter:[["mix","Mix",0,100,1,"%"]],
+  sub:[["mix","Mix",0,100,1,"%"]],
+  tape:[["amount","Drive",0,100,1,""]],
+  delay:[["mix","Mix",0,100,1,"%"],["time","Timp",100,800,25," ms"]],
+  reverb:[["mix","Mix",0,100,1,"%"]]
+};
+function buildInsertUI(){
+  $("insSel").value = insModel;
+  const box = $("insBox"); box.innerHTML = "";
+  $("insNote").textContent = INSERT_NOTES[insModel] || "";
+  if (insModel === "off") return;
+  for (const [key, label, min, max, step, unit] of INSERT_FIELDS[insModel]){
+    const row = document.createElement("div"); row.className = "ctl";
+    row.innerHTML = "<label><span>"+label+"</span><b></b></label>";
+    const inp = document.createElement("input");
+    inp.type="range"; inp.min=min; inp.max=max; inp.step=step; inp.value=insParams[key];
+    const b = row.querySelector("b");
+    const show = ()=>{ b.textContent = (+inp.value).toFixed(step<1?2:0) + unit; };
+    inp.addEventListener("input", ()=>{ show(); insParams[key]=+inp.value;
+      updateSummary(); pushInsertParams(); });
+    show(); row.appendChild(inp); box.appendChild(row);
+  }
+}
+function pushInsertParams(){
+  if (!cur) return;
+  cur.insertParams = insParams;
+  setChField(cur, "insertParams", insParams);
+  const run = chRun[cur.id];
+  if (run && run.chain && run.chain.ins && run.chain.ins.update)
+    run.chain.ins.update(insParams);
 }
 
 /* ---------- audio: mixer intreg ---------- */
@@ -911,14 +1162,112 @@ function chainDynParams(c){
   const w = workFor(c);
   return w.dynParams || defaultDynParams(chainDynModel(c), w);
 }
+function shaperCurve(kind, amount){
+  const n = 1024, curve = new Float32Array(n);
+  if (kind === "tape"){
+    const k = 1 + (amount||30)/20; // drive 1..6
+    for (let i=0;i<n;i++){ const x = i/(n-1)*2-1; curve[i] = Math.tanh(k*x)/Math.tanh(k); }
+  } else { // exciter: saturatie pe inalte
+    const k = 1 + (amount||30)/15;
+    for (let i=0;i<n;i++){ const x = i/(n-1)*2-1; curve[i] = Math.tanh(k*x); }
+  }
+  return curve;
+}
+function buildInsert(model, params){
+  const input = actx.createGain();
+  const output = actx.createGain();
+  const nodes = [input, output];
+  const wet = actx.createGain(), dry = actx.createGain();
+  const mix = (params.mix ?? 100)/100;
+  wet.gain.value = mix; dry.gain.value = 1-mix;
+  input.connect(dry); dry.connect(output);
+  nodes.push(wet, dry);
+  let apply = null;
+  if (model === "cmb"){
+    const xLow = actx.createBiquadFilter(); xLow.type="lowpass"; xLow.frequency.value=250;
+    const xMidHp = actx.createBiquadFilter(); xMidHp.type="highpass"; xMidHp.frequency.value=250;
+    const xMidLp = actx.createBiquadFilter(); xMidLp.type="lowpass"; xMidLp.frequency.value=2500;
+    const xHigh = actx.createBiquadFilter(); xHigh.type="highpass"; xHigh.frequency.value=2500;
+    const comps = [0,1,2].map(()=>{
+      const c = actx.createDynamicsCompressor();
+      c.threshold.value = params.thr ?? -20; c.ratio.value = 2.5;
+      c.attack.value = 0.005; c.release.value = 0.25; c.knee.value = 6;
+      return c;
+    });
+    const sum = actx.createGain();
+    input.connect(xLow); xLow.connect(comps[0]); comps[0].connect(sum);
+    input.connect(xMidHp); xMidHp.connect(xMidLp); xMidLp.connect(comps[1]); comps[1].connect(sum);
+    input.connect(xHigh); xHigh.connect(comps[2]); comps[2].connect(sum);
+    sum.connect(wet); wet.connect(output);
+    nodes.push(xLow, xMidHp, xMidLp, xHigh, comps[0], comps[1], comps[2], sum);
+    apply = (p)=>{
+      const t = actx.currentTime;
+      comps.forEach(c=>c.threshold.setTargetAtTime(p.thr ?? -20, t, 0.02));
+      wet.gain.setTargetAtTime((p.mix ?? 100)/100, t, 0.02);
+      dry.gain.setTargetAtTime(1-(p.mix ?? 100)/100, t, 0.02);
+    };
+  } else if (model === "exciter"){
+    const hp = actx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=3000;
+    const sh = actx.createWaveShaper(); sh.curve = shaperCurve("exciter", params.mix);
+    const g = actx.createGain(); g.gain.value = 0.5;
+    input.connect(hp); hp.connect(sh); sh.connect(g); g.connect(wet); wet.connect(output);
+    nodes.push(hp, sh, g);
+    apply = (p)=>{
+      const t = actx.currentTime;
+      wet.gain.setTargetAtTime((p.mix ?? 30)/100, t, 0.02);
+      dry.gain.setTargetAtTime(1-(p.mix ?? 30)/100, t, 0.02);
+      sh.curve = shaperCurve("exciter", p.mix);
+    };
+  } else if (model === "sub"){
+    const lp1 = actx.createBiquadFilter(); lp1.type="lowpass"; lp1.frequency.value=120;
+    const sh = actx.createWaveShaper(); sh.curve = shaperCurve("tape", 50);
+    const lp2 = actx.createBiquadFilter(); lp2.type="lowpass"; lp2.frequency.value=120;
+    const g = actx.createGain(); g.gain.value = 1.2;
+    input.connect(lp1); lp1.connect(sh); sh.connect(lp2); lp2.connect(g); g.connect(wet); wet.connect(output);
+    nodes.push(lp1, sh, lp2, g);
+    apply = (p)=>{
+      const t = actx.currentTime;
+      wet.gain.setTargetAtTime((p.mix ?? 45)/100, t, 0.02);
+      dry.gain.setTargetAtTime(1-(p.mix ?? 45)/100, t, 0.02);
+    };
+  } else if (model === "tape"){
+    const sh = actx.createWaveShaper(); sh.curve = shaperCurve("tape", params.amount ?? 30);
+    input.connect(sh); sh.connect(wet); wet.connect(output);
+    nodes.push(sh);
+    apply = (p)=>{
+      sh.curve = shaperCurve("tape", p.amount ?? 30);
+      wet.gain.setTargetAtTime(1, actx.currentTime, 0.02);
+      dry.gain.setTargetAtTime(0, actx.currentTime, 0.02);
+    };
+  } else if (model === "delay"){
+    const dl = actx.createDelay(1.5); dl.delayTime.value = (params.time ?? 375)/1000;
+    const fb = actx.createGain(); fb.gain.value = 0.35;
+    input.connect(dl); dl.connect(fb); fb.connect(dl);
+    dl.connect(wet); wet.connect(output);
+    nodes.push(dl, fb);
+    apply = (p)=>{
+      const t = actx.currentTime;
+      wet.gain.setTargetAtTime((p.mix ?? 40)/100, t, 0.02);
+      dry.gain.setTargetAtTime(1-(p.mix ?? 40)/100, t, 0.02);
+      dl.delayTime.setTargetAtTime((p.time ?? 375)/1000, t, 0.02);
+    };
+  } else if (model === "reverb"){
+    const cv = actx.createConvolver(); cv.buffer = fx ? fx.rev.buffer : makeImpulse(2.5);
+    input.connect(cv); cv.connect(wet); wet.connect(output);
+    nodes.push(cv);
+    apply = (p)=>{
+      const t = actx.currentTime;
+      wet.gain.setTargetAtTime((p.mix ?? 30)/100, t, 0.02);
+      dry.gain.setTargetAtTime(1-(p.mix ?? 30)/100, t, 0.02);
+    };
+  }
+  return {in:input, out:output, nodes, update:apply};
+}
 function buildChannelChain(c){
   const w = workFor(c);
   const run = chRun[c.id] || (chRun[c.id] = {});
-  if (run.chain){
-    const old = run.chain;
-    [old.hp, old.dryIn, old.fader, old.sendRev, old.sendDly, old.an]
-      .concat(old.eq).concat(old.dyn ? [old.dyn] : [])
-      .forEach(n=>{ if (n) { try{ n.disconnect(); }catch(e){} } });
+  if (run.chain && run.chain.all){
+    run.chain.all.forEach(n=>{ if (n) { try{ n.disconnect(); }catch(e){} } });
     if (run.src){ try{ run.src.disconnect(); }catch(e){} }
   }
   const hp = actx.createBiquadFilter(); hp.type = "highpass";
@@ -945,20 +1294,38 @@ function buildChannelChain(c){
     };
     prev.connect(dyn); prev = dyn;
   }
+  // insert: dupa dinamica, inainte de fader
+  let ins = null;
+  const insModel = chainInsertModel(c);
+  if (insModel !== "off"){
+    ins = buildInsert(insModel, chainInsertParams(c));
+    prev.connect(ins.in); prev = ins.out;
+  }
   const fader = actx.createGain();
   const panner = actx.createStereoPanner();
   const wetIn = actx.createGain(); wetIn.gain.value = bypassed ? 0 : 1;
   const dryIn = actx.createGain(); dryIn.gain.value = bypassed ? 1 : 0;
-  const sendRev = actx.createGain(); sendRev.gain.value = 0;
-  const sendDly = actx.createGain(); sendDly.gain.value = 0;
+  // senduri: PRE (dupa dinamica+insert, inainte de fader) si POST (dupa fader)
+  const sendRevPre = actx.createGain(); sendRevPre.gain.value = 0;
+  const sendRevPost = actx.createGain(); sendRevPost.gain.value = 0;
+  const sendDlyPre = actx.createGain(); sendDlyPre.gain.value = 0;
+  const sendDlyPost = actx.createGain(); sendDlyPost.gain.value = 0;
   const an = actx.createAnalyser(); an.fftSize = 1024;
   wetIn.connect(hp);
   dryIn.connect(fader);
-  prev.connect(fader); fader.connect(panner); panner.connect(nodes.mixBus);
-  fader.connect(sendRev); sendRev.connect(fx.revIn);
-  fader.connect(sendDly); sendDly.connect(fx.dlyIn);
+  prev.connect(fader);
+  prev.connect(sendRevPre); sendRevPre.connect(fx.revIn);
+  prev.connect(sendDlyPre); sendDlyPre.connect(fx.dlyIn);
+  fader.connect(panner); panner.connect(nodes.mixBus);
+  fader.connect(sendRevPost); sendRevPost.connect(fx.revIn);
+  fader.connect(sendDlyPost); sendDlyPost.connect(fx.dlyIn);
   fader.connect(an);
-  run.chain = {hp, eq:eqNodes, dyn, fader, panner, wetIn, dryIn, sendRev, sendDly, an};
+  const all = [hp, ...eqNodes, fader, panner, wetIn, dryIn,
+    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an];
+  if (dyn) all.push(dyn);
+  if (ins) all.push(...ins.nodes);
+  run.chain = {hp, eq:eqNodes, dyn, ins, fader, panner, wetIn, dryIn,
+    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an, all};
   if (run.src){ run.src.connect(wetIn); run.src.connect(dryIn); }
   applyChannel(c);
 }
@@ -974,14 +1341,23 @@ function applyChannel(c){
   const f = (w.fader_db === "-inf") ? -60 : (w.fader_db ?? 0);
   const anySolo = strips.some(x=>workFor(x).solo);
   const audible = !w.muted && (!anySolo || w.solo);
-  s.fader.gain.setTargetAtTime(audible ? (f <= -60 ? 0 : Math.pow(10, f/20)) : 0, t, 0.02);
+  const chGain = audible ? (f <= -60 ? 0 : Math.pow(10, f/20)) : 0;
+  const dca = dcaOf(w);
+  const dcaGain = (!dca || dca.muted || dca.gain_db <= -60) ? 0 : Math.pow(10, dca.gain_db/20);
+  s.fader.gain.setTargetAtTime(chGain * dcaGain, t, 0.02);
   s.panner.pan.setTargetAtTime((w.pan ?? 0)/100, t, 0.02);
   s.wetIn.gain.setTargetAtTime(bypassed ? 0 : 1, t, 0.02);
   s.dryIn.gain.setTargetAtTime(bypassed ? 1 : 0, t, 0.02);
-  s.sendRev.gain.setTargetAtTime(((w.sendRev ?? 0)/100) * (fx.revOn ? 1 : 0), t, 0.02);
-  s.sendDly.gain.setTargetAtTime(((w.sendDly ?? 0)/100) * (fx.dlyOn ? 1 : 0), t, 0.02);
+  const revAmt = ((w.sendRev ?? 0)/100) * (fx.revOn ? 1 : 0);
+  const dlyAmt = ((w.sendDly ?? 0)/100) * (fx.dlyOn ? 1 : 0);
+  s.sendRevPre.gain.setTargetAtTime((w.sendRevTap||"POST")==="PRE" ? revAmt : 0, t, 0.02);
+  s.sendRevPost.gain.setTargetAtTime((w.sendRevTap||"POST")==="POST" ? revAmt : 0, t, 0.02);
+  s.sendDlyPre.gain.setTargetAtTime((w.sendDlyTap||"POST")==="PRE" ? dlyAmt : 0, t, 0.02);
+  s.sendDlyPost.gain.setTargetAtTime((w.sendDlyTap||"POST")==="POST" ? dlyAmt : 0, t, 0.02);
   if (s.dyn) s.dyn.port.postMessage({mode:chainDynModel(c), params:chainDynParams(c)});
+  if (s.ins && s.ins.update) s.ins.update(chainInsertParams(c));
 }
+
 function applyAllChannels(){ for (const c of strips) applyChannel(c); }
 function applyFx(){
   if (!actx || !fx) return;
@@ -1160,14 +1536,16 @@ $("snapFile").addEventListener("change", async (e)=>{
     if (!parsed.length) throw new Error("n-am găsit canale în fișier");
     stopMix(); chRun = {}; workStrips = {};
     strips = parsed; sceneName = f.name.replace(/\.snap$/i,"");
-    buildChannelSelect(); buildSurface(); loadChannel("CH1");
+    initDcaAssignments();
+    buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel("CH1");
     $("status").textContent = "scena " + sceneName + ": " + parsed.length + " canale.";
   }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; }
 });
 $("snapReset").addEventListener("click", ()=>{
   stopMix(); chRun = {}; workStrips = {};
   strips = BUILTIN_STRIPS; sceneName = "Multumirii";
-  buildChannelSelect(); buildSurface(); loadChannel("CH1");
+  initDcaAssignments();
+  buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel("CH1");
   $("status").textContent = "înapoi la scena Multumirii.";
 });
 $("dynSel").addEventListener("change", ()=>{
@@ -1176,6 +1554,31 @@ $("dynSel").addEventListener("change", ()=>{
   cur.dynModel = dynModel; cur.dynParams = dynParams;
   buildDynUI(); updateSummary(); pushDynParams();
   if (actx && chRun[cur.id]) buildChannelChain(cur);
+});
+$("insSel").addEventListener("change", ()=>{
+  insModel = $("insSel").value;
+  insParams = defaultInsertParams(insModel);
+  cur.insertModel = insModel; cur.insertParams = insParams;
+  setChField(cur, "insertModel", insModel);
+  setChField(cur, "insertParams", insParams);
+  buildInsertUI(); updateSummary();
+  if (actx && chRun[cur.id]) buildChannelChain(cur);
+});
+function toggleTap(which){
+  if (!cur) return;
+  const key = which === "rev" ? "sendRevTap" : "sendDlyTap";
+  const btn = $(which === "rev" ? "revTapBtn" : "dlyTapBtn");
+  const v = (cur[key] || "POST") === "POST" ? "PRE" : "POST";
+  setChField(cur, key, v);
+  btn.textContent = v;
+  btn.classList.toggle("pre", v === "PRE");
+  updateSummary(); applyChannel(cur);
+}
+$("revTapBtn").addEventListener("click", ()=>toggleTap("rev"));
+$("dlyTapBtn").addEventListener("click", ()=>toggleTap("dly"));
+$("dcaSel").addEventListener("change", ()=>{
+  setChField(cur, "dca", $("dcaSel").value || null);
+  updateSummary(); applyChannel(cur); buildDcaBank();
 });
 $("lcRange").addEventListener("input", ()=>{
   setChField(cur, "low_cut_hz", +$("lcRange").value);
@@ -1248,10 +1651,14 @@ $("mainSolo").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); 
 $("loadBtn").addEventListener("click", ()=>{ $("snapFile").click(); });
 $("saveBtn").addEventListener("click", ()=>{
   const data = {scene: sceneName, preset,
+    dcas: dcas.map(d=>({id:d.id, name:d.name, gain_db:d.gain_db, muted:d.muted,
+      members: dcaMembers(d).map(c=>c.id)})),
     strips: strips.map(c=>{ const w = workFor(c);
       return {id:c.id, name:c.name, fader_db:w.fader_db, pan:w.pan,
         low_cut_hz:w.low_cut_hz, eq:w.eq, dynamics:w.dynamics,
         muted:!!w.muted, solo:!!w.solo, sendRev:w.sendRev??0, sendDly:w.sendDly??0,
+        sendRevTap:w.sendRevTap||"POST", sendDlyTap:w.sendDlyTap||"POST",
+        dca:w.dca||null, insertModel:w.insertModel||"off", insertParams:w.insertParams||{},
         take: w.fileBuf ? (w.takeName||"WAV") : ("demo · "+takeKindFor(w))}; })};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
   const a = document.createElement("a");
@@ -1263,8 +1670,9 @@ document.querySelectorAll(".leftnav [data-nav]").forEach(b=>{
   b.addEventListener("click", ()=>{
     if (b.dataset.nav === "mixview") return;
     if (b.dataset.nav === "effects"){ $("fxCard").scrollIntoView({behavior:"smooth"}); return; }
+    if (b.dataset.nav === "dca"){ $("dcaCard").scrollIntoView({behavior:"smooth"}); return; }
     if (b.dataset.nav === "meters"){ $("transportCard").scrollIntoView({behavior:"smooth"}); return; }
-    $("status").textContent = b.textContent + " nu e încă în simulator — v2 e MIXVIEW + EFFECTS + canalul selectat.";
+    $("status").textContent = b.textContent + " nu e încă în simulator — v3 e MIXVIEW + EFFECTS + DCA + canalul selectat.";
   });
 });
 document.querySelectorAll(".leftnav [data-bank]").forEach(b=>{
@@ -1310,8 +1718,11 @@ $("dlyFbRange").addEventListener("input", ()=>{
   $("dlyFbVal").textContent = $("dlyFbRange").value + "%";
   applyFx();
 });
+initDcaAssignments();
 buildChannelSelect();
 buildSurface();
+buildDcaBank();
+buildFxSlots();
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>

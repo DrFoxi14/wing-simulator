@@ -6,12 +6,36 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
-## Ce face (v2 — mixerul întreg, cu sunet)
+## Ce face (v3 — inserturi, tap PRE/POST, DCA-uri, rack FX complet)
 
-- **Mixer întreg, nu un canal**: toate cele 18 canale cântă deodată, fiecare
-  cu strip-ul lui (low-cut, EQ, dinamică, fader, pan, mute/solo), sumate pe
-  MAIN. Asta îi lipsește la WING-Edit: acolo e doar vizual, aici trece
-  sunet prin fiecare canal.
+- **Insert pe canal**: după dinamică, înainte de fader — ca pe WING.
+  Modele din rack-ul scenei: C5-CMB (multiband: 3 benzi cu crossover la
+  250 Hz / 2.5 kHz, compresor pe fiecare bandă), EXCITER (înalte saturate,
+  amestecate peste semnal), SUB (joase saturate, amestecate sub semnal),
+  Tape (saturație moale ca *MASTER*, cu drive), ST-DL (delay în serie) și
+  V-REV (reverb în serie). Fiecare cu 1–2 parametri live. Insertul e un nod
+  real în lanțul canalului, nu doar UI.
+- **Tap PRE/POST pe senduri**: lângă fiecare send (reverb, delay) e un
+  buton PRE/POST. PRE ia semnalul după dinamică+insert, înainte de fader
+  (faderul nu mai mișcă sendul); POST ia după fader (faderul mișcă sendul).
+  Ca pe WING, sendurile POST țin cont și de DCA, cele PRE nu.
+- **DCA-uri**: 8 grupuri reale din scenă — DCA1 COR, DCA2 Amvon, DCA3 Mics
+  LEFT, DCA4 MIC WRLS, DCA5 MICS RIGHT, DCA6 GTRS, DCA8 BAND, DCA9
+  ORCHESTRA — fiecare cu fader vertical + MUTE + numărul de canale.
+  Faderul DCA înmulțește faderele canalelor din grup; DCA la −inf = tăcere
+  pentru tot grupul. Atribuirea canalului se face din panoul MAIN.
+  Faderele DCA pornesc la 0 dB (unity): în scenă DCA1 și DCA5 sunt pe mute,
+  iar DCA9 e la −42 dB — dacă le aplicam cum sunt salvate, mixul pornea mut.
+- **Rack FX complet**: toate cele 16 sloturi din scenă, cu numele reale —
+  FX1 V-REV și FX5 ST-DL cu controale care chiar lucrează (send-uri),
+  FX9/10/13/14 C5-CMB, FX12 SUB, FX15 EXCITER și FX4 *MASTER* (Tape) se pot
+  pune ca insert pe canalul selectat cu un buton; FX2/3/6/7 sunt goale în
+  scenă; FX8 RACKAMP, FX11 SPKMAN și FX16 GEQ sunt marcate cinstit
+  „în curând" (țin de MAIN/busuri, nu de canal).
+- **Mixer întreg, nu un canal** (v2): toate cele 18 canale cântă deodată,
+  fiecare cu strip-ul lui (low-cut, EQ, dinamică, insert, fader, pan,
+  mute/solo), sumate pe MAIN. Asta îi lipsește la WING-Edit: acolo e doar
+  vizual, aici trece sunet prin fiecare canal.
 - **Sunet pe fiecare instrument**: fiecare canal are take-ul lui demo —
   cor (voce), vioară (cu vibrato), pian, tobe (kick + snare), bass, chitare,
   Rode (ambianță). Sau îi pui WAV-ul lui, din panoul INPUT sau din
@@ -20,14 +44,14 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   și FX5 ST-DL (delay cu timp și feedback, return), cu send pe fiecare
   canal, în panoul MAIN.
 - **Ca WING-Edit**: bara de sus cu logo WING + canalul selectat, LOAD/SAVE,
-  nav stânga (MIXVIEW + EFFECTS + bănci de canale CH 1–16 / 17–32 / 33–40 /
-  1–40), panou MONITOR / LR în dreapta (DIM, MUTE, MONO chiar lucrează pe
-  ieșire), meter pe fiecare canal în bancă.
+  nav stânga (MIXVIEW + EFFECTS + DCA + bănci de canale CH 1–16 / 17–32 /
+  33–40 / 1–40), panou MONITOR / LR în dreapta (DIM, MUTE, MONO chiar
+  lucrează pe ieșire), meter pe fiecare canal în bancă.
 - **Strip real din scenă**: INPUT (sursă, gain, 48V din scenă), FILTER
-  (LO CUT), MAIN (pan, SOLO / MUTE, send reverb/delay), grafic EQ cu curba
-  reală a strip-ului, benzi EQ, fader vertical — pentru 18 canale din scena
-  Multumirii (Cor 1–7, Amvon, Vioara, Mic 1, Rode 1–2, chitare, Bass, Pian,
-  Tobe).
+  (LO CUT), MAIN (pan, SOLO / MUTE, send reverb/delay cu PRE/POST, DCA),
+  grafic EQ cu curba reală a strip-ului, benzi EQ, fader vertical — pentru
+  18 canale din scena Multumirii (Cor 1–7, Amvon, Vioara, Mic 1, Rode 1–2,
+  chitare, Bass, Pian, Tobe).
 - **Dinamică**: Gate, LA-2A, COMP standard WING, 1176 (FET) — cu slideri
   live pentru fiecare parametru (prag, range/ratio, attack, release, peak).
 - **Preseturi**: Actual (cum e în scenă), Rețeta (rețeta cinematică:
@@ -51,6 +75,13 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   comportamentale din `wing_lab.py` (gate expander, LA soft-knee cu release
   dependent de program, FET hard-knee rapid). Aproximează comportamentul
   (attack/release, knee, gain reduction) — **nu sunt DSP-ul exact Behringer**.
+- Modelele de insert sunt tot aproximări comportamentale: C5-CMB folosește
+  3 compresoare native (crossover 250 Hz / 2.5 kHz), EXCITER/SUB/Tape
+  folosesc WaveShaper (saturație), delay-ul și reverb-ul insert folosesc
+  DelayNode / ConvolverNode cu impuls sintetizat. SUB-ul nu e un adevărat
+  generator de octavă — e joasa saturată, amestecată sub semnal.
+- DCA-urile și membrii lor inițiali sunt cei reali din scenă; faderele DCA
+  pornesc la 0 dB (vezi mai sus de ce, nu la valorile salvate în scenă).
 
 ## Fișiere
 
@@ -59,8 +90,11 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 
 ## Ce NU face (încă)
 
-- Nu e mixerul întreg: un singur canal odată, fără FX (reverb/delay),
-  fără busuri/mainuri, fără simulare de scenă/feedback (aia vine în v2,
-  după prima înregistrare reală).
+- Fără busuri (M1–M8), matrice (MX1–MX8) și mainuri cu EQ/dinamică
+  (MAIN1 GEQ, FX16, FX11 SPKMAN pe SUB) — vin într-o versiune viitoare.
+- În modul A/B bypass, sendul PRE tace (calea procesată e oprită), în timp
+  ce POST merge mai departe cu semnalul uscat — comportament coerent cu
+  tap-ul, nu un bug.
+- Fără simulare de scenă/feedback (unde stau oamenii față de monitoare).
 - Nu încărca niciodată o scenă netestată la biserică și nu schimba scena
   bună în timpul slujbei.
