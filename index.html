@@ -46,7 +46,7 @@
   .bar i{display:block;height:100%;width:0%;background:var(--grn);transition:width .06s linear}
   .bar.out i{background:var(--blu)}
   .bar.gr i{background:var(--acc2)}
-  .strip{display:grid;grid-template-columns:220px minmax(280px,1fr) 250px 64px;gap:14px}
+  .strip{display:grid;grid-template-columns:minmax(280px,1fr) 250px 64px;gap:14px}
   .chhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
   .chhead .sw{width:10px;align-self:stretch;border-radius:6px;background:var(--acc)}
   .chhead .nm{font-size:22px;font-weight:800;letter-spacing:-.01em}
@@ -76,22 +76,107 @@
   .foot{font-size:12px;color:var(--mut);line-height:1.6;margin-top:18px}
   .foot a{color:var(--blu)}
   .warn{color:var(--acc2)}
+  .surface{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;
+    scrollbar-width:thin}
+  .ministrip{flex:0 0 76px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:8px 6px 10px;text-align:center;cursor:pointer}
+  .ministrip.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  .ministrip .sw{height:6px;border-radius:3px;margin-bottom:6px}
+  .ministrip .nm{font-size:12px;font-weight:700;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .ministrip .id{font-size:11px;color:var(--mut)}
+  .ministrip input[type=range]{writing-mode:vertical-lr;direction:rtl;
+    width:20px;height:110px;accent-color:var(--acc);margin:6px 0}
+  .ministrip .db{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+  .topbar{display:flex;align-items:center;gap:12px;background:#10141a;
+    border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+  .topbar .logo{color:var(--acc2);font-weight:900;font-size:22px;letter-spacing:.04em}
+  .topbar .chbadge{background:#2f6fd0;color:#fff;border-radius:8px;
+    padding:6px 12px;font-weight:800;font-size:15px}
+  .topbar .sp{flex:1}
+  .topbar .tag{font-size:12px;color:var(--mut)}
+  .layout{display:grid;grid-template-columns:148px minmax(0,1fr) 148px;gap:12px;align-items:start}
+  .leftnav{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    padding:10px 8px;position:sticky;top:12px}
+  .leftnav button{display:block;width:100%;text-align:left;background:none;
+    color:var(--mut);border:0;border-radius:10px;padding:8px 10px;
+    font-size:13px;font-weight:700;cursor:pointer}
+  .leftnav button:hover{background:var(--panel2);color:var(--ink)}
+  .leftnav button.on{background:var(--acc2);color:#14100a}
+  .leftnav .sec{font-size:11px;letter-spacing:.1em;color:var(--mut);
+    padding:10px 10px 4px}
+  .center{min-width:0;display:flex;flex-direction:column}
+  .center .card{margin-top:0;margin-bottom:14px}
+  #transportCard{order:1}
+  #stripCard{order:2}
+  #surfaceCard{order:3}
+  .rightpanel{background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--r);padding:12px;position:sticky;top:12px}
+  .rightpanel h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--mut);margin:0 0 10px}
+  .rightpanel .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .rightpanel button{background:var(--panel2);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:8px 4px;
+    font-size:12px;font-weight:700;cursor:pointer}
+  .rightpanel button.on{background:var(--acc2);color:#14100a;border-color:var(--acc2)}
+  .rightpanel button.warn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .ministrip{flex-basis:92px;padding:10px 6px 8px}
+  .ministrip input[type=range]{height:150px}
+  .ministrip .solo,.ministrip .mute{display:block;width:100%;margin-top:6px;
+    background:var(--panel);color:var(--mut);border:1px solid var(--line);
+    border-radius:6px;padding:4px 0;font-size:11px;font-weight:700;cursor:pointer}
+  .ministrip .solo.on{background:var(--acc2);color:#14100a;border-color:var(--acc2)}
+  .ministrip .mute.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .detailgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:10px;margin-bottom:14px}
+  .dpanel{background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px}
+  .dpanel h3{font-size:11px;letter-spacing:.1em;color:var(--mut);margin:0 0 8px;
+    text-transform:uppercase}
+  .dpanel .row2{display:flex;justify-content:space-between;font-size:13px;
+    color:var(--mut);padding:2px 0}
+  .dpanel .row2 b{color:var(--ink)}
+  .dpanel button{background:var(--panel);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .dpanel button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .leftnav,.rightpanel{position:static}
+    .leftnav{display:flex;flex-wrap:wrap;gap:4px}
+    .leftnav button{width:auto}
+    .leftnav .sec{width:100%}
+  }
   @media (max-width:560px){h1{font-size:23px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Wing <b>Simulator</b></h1>
-  <p class="sub">Un Behringer WING virtual, în browser. Încarci scena ta
-  (.snap) sau folosești scena Multumirii, alegi un canal, tragi de butoane
-  și auzi pe loc ce face fiecare — inclusiv ce se întâmplă dacă faci greșit.</p>
-  <div>
-    <span class="pill">canal real din scenă: <b>EQ + low-cut + fader + pan</b></span>
-    <span class="pill">dinamică: <b>Gate · LA-2A · COMP · 1176</b></span>
-    <span class="pill">modele comportamentale, <b>nu DSP-ul exact</b> al mixerului</span>
+  <div class="topbar">
+    <span class="logo">WING</span>
+    <span class="chbadge" id="topChBadge">CH1 · Cor</span>
+    <span class="tag">WING-Edit · simulator</span>
+    <span class="sp"></span>
+    <button id="loadBtn" class="ghost">LOAD</button>
+    <button id="saveBtn" class="ghost">SAVE</button>
   </div>
-
-  <div class="card">
+  <div class="layout">
+    <nav class="leftnav">
+      <button data-nav="home">HOME</button>
+      <button data-nav="mixview" class="on">MIXVIEW</button>
+      <button data-nav="effects">EFFECTS</button>
+      <button data-nav="meters">METERS</button>
+      <button data-nav="routing">ROUTING</button>
+      <button data-nav="setup">SETUP</button>
+      <button data-nav="monitor">MONITOR</button>
+      <button data-nav="library">LIBRARY</button>
+      <div class="sec">CANALE</div>
+      <button data-bank="1-16" class="on">CH 1–16</button>
+      <button data-bank="17-32">CH 17–32</button>
+      <button data-bank="33-40">CH 33–40</button>
+      <button data-bank="all">CH 1–40</button>
+    </nav>
+    <div class="center">
+  <div class="card" id="transportCard">
     <h2>Scenă &amp; sunet</h2>
     <div class="row">
       <label style="color:var(--mut);font-size:13px">Canal</label>
@@ -133,22 +218,46 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="surfaceCard">
+    <h2>Suprafața mixerului — toate canalele, unul lângă altul</h2>
+    <div class="surface" id="surface"></div>
+    <p class="note">Atingi un canal ca să-l deschizi jos, în strip. Faderul mic
+    mișcă direct faderul canalului. Ca pe WING: toate faderele unul lângă altul.</p>
+  </div>
+
+  <div class="card" id="stripCard">
     <div class="chhead"><span class="sw" id="chColor"></span>
       <div><div class="nm" id="stripTitle">CH1 Cor</div>
-      <div class="sb" id="chSub"></div></div></div>
-    <div class="strip">
-      <div>
-        <div class="ctl"><label><span>Low-cut</span><b id="lcVal">—</b></label>
+      <div class="sb" id="chSub"></div></div>
+      <span style="flex:1"></span>
+      <button id="resetStrip" class="ghost">Resetează strip-ul</button></div>
+    <div class="detailgrid">
+      <div class="dpanel"><h3>Input</h3>
+        <div class="row2"><span>Sursă</span><b id="inSrc">—</b></div>
+        <div class="row2"><span>Gain</span><b id="inGain">—</b></div>
+        <div class="row2"><span>48V</span><b id="inPhantom">—</b></div>
+        <div class="row2"><span>Mod</span><b id="inMode">—</b></div>
+        <button id="inMute" style="margin-top:6px">MUTE</button>
+      </div>
+      <div class="dpanel"><h3>Filter</h3>
+        <div class="ctl"><label><span>LO CUT</span><b id="lcVal">—</b></label>
           <input type="range" id="lcRange" min="20" max="500" step="1" value="120"></div>
+        <div class="row2"><span>HI CUT</span><b>oprit</b></div>
+        <div class="row2"><span>TILT EQ</span><b>oprit</b></div>
+      </div>
+      <div class="dpanel"><h3>Main</h3>
         <div class="ctl"><label><span>Pan</span><b id="panVal">—</b></label>
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
-        <button id="resetStrip" class="ghost" style="margin-top:6px">Resetează strip-ul</button>
-        <p class="note" style="margin-top:12px">EQ-ul și low-cut-ul sunt din
-        scenă. Frecvența și Q-ul benzilor sunt fixe în v1; tragi doar de gain.
-        Preset <b>Rețeta</b> aplică rețeta cinematică (low-cut 120 Hz pe cor,
-        tăietura cea mai adâncă înjumătățită, vioara scoasă din EQ).</p>
+        <div class="row2"><span>Solo bus</span><b id="mainSoloState">—</b></div>
+        <button id="mainSolo">SOLO</button>
+        <button id="mainMute">MUTE</button>
       </div>
+    </div>
+    <p class="note">EQ-ul și low-cut-ul sunt din scenă. Frecvența și Q-ul
+    benzilor sunt fixe în v1; tragi doar de gain. Preset <b>Rețeta</b> aplică
+    rețeta cinematică (low-cut 120 Hz pe cor, tăietura cea mai adâncă
+    înjumătățită, vioara scoasă din EQ).</p>
+    <div class="strip">
       <div>
         <h2 style="margin:0 0 4px">EQ</h2>
         <canvas id="eqGraph"></canvas>
@@ -177,6 +286,20 @@
     <h2 style="margin-top:16px">Ce ai acum pe canal</h2>
     <div id="stripSummary"></div>
   </div>
+    </div>
+    <aside class="rightpanel">
+      <h2>Monitor / LR</h2>
+      <div class="grid2">
+        <button id="monDim">DIM</button>
+        <button id="monMute" class="warn">MUTE</button>
+        <button id="monMono">MONO</button>
+        <button id="monPhones" class="on">PHONES</button>
+      </div>
+      <p class="note" style="margin-top:12px">DIM −12 dB, MUTE și MONO
+      chiar lucrează pe ieșire. PHONES e doar indicator în v1.3.
+      Trimiteile pe busuri (M1–M8, MX1–MX8) vin în v2, cu mixerul întreg.</p>
+    </aside>
+  </div>
 
   <p class="foot">Cum e făcut (reverse engineering, pe bune): benzile EQ, gamele
   de frecvență/gain/Q și parametrii de dinamică sunt din
@@ -195,7 +318,7 @@
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
-const BUILTIN_STRIPS = [{"id": "CH1", "name": "Cor", "fader_db": -2.4, "pan": -14, "low_cut_hz": 188.81, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 262.89, "q": 1.96}, {"band": "band2", "gain_db": -10.3, "freq_hz": 660.36, "q": 3.42}, {"band": "band3", "gain_db": -11.6, "freq_hz": 1957.29, "q": 3.19}, {"band": "band4", "gain_db": -11.4, "freq_hz": 5476.84, "q": 1.93}, {"band": "high", "gain_db": -7.1, "freq_hz": 10541.56, "q": 7.71, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}}, {"id": "CH2", "name": "Cor", "fader_db": 1.1, "pan": 22, "low_cut_hz": 197.14, "eq": [{"band": "band1", "gain_db": -13.3, "freq_hz": 294.97, "q": 1.96}, {"band": "band2", "gain_db": -10.1, "freq_hz": 694.47, "q": 2.33}, {"band": "band3", "gain_db": -9.4, "freq_hz": 1588.66, "q": 2.63}, {"band": "band4", "gain_db": -12.4, "freq_hz": 3713.47, "q": 3.99}, {"band": "high", "gain_db": -9.8, "freq_hz": 7571.03, "q": 3.13, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}}, {"id": "CH3", "name": "Cor", "fader_db": -2.3, "pan": -17, "low_cut_hz": 187.46, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 262.89, "q": 1.96}, {"band": "band2", "gain_db": -10.3, "freq_hz": 660.36, "q": 3.42}, {"band": "band3", "gain_db": -11.6, "freq_hz": 1957.29, "q": 3.19}, {"band": "band4", "gain_db": -11.4, "freq_hz": 5476.84, "q": 1.93}, {"band": "high", "gain_db": -7.1, "freq_hz": 10541.56, "q": 7.71, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}}, {"id": "CH4", "name": "Cor", "fader_db": -2.6, "pan": 19, "low_cut_hz": 183.46, "eq": [{"band": "low", "gain_db": -6.1, "freq_hz": 234.3, "q": 6.71, "type": "PEQ"}, {"band": "band1", "gain_db": -11.7, "freq_hz": 335.76, "q": 2.21}, {"band": "band2", "gain_db": -9.8, "freq_hz": 605.73, "q": 2.14}, {"band": "band3", "gain_db": -9.8, "freq_hz": 1821.4, "q": 2.07}, {"band": "band4", "gain_db": -11.8, "freq_hz": 5476.84, "q": 2.73}, {"band": "high", "gain_db": -7.6, "freq_hz": 10541.56, "q": 9.66, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -29.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}}, {"id": "CH5", "name": "Cor", "fader_db": 1.5, "pan": -16, "low_cut_hz": 195.73, "eq": [{"band": "low", "gain_db": -8.6, "freq_hz": 239.42, "q": 2.33, "type": "PEQ"}, {"band": "band1", "gain_db": -11, "freq_hz": 488.12, "q": 2.1}, {"band": "band2", "gain_db": -9.6, "freq_hz": 1132.8, "q": 2.5}, {"band": "band3", "gain_db": -11.7, "freq_hz": 2866.03, "q": 2.5}, {"band": "band4", "gain_db": -9.1, "freq_hz": 6145.11, "q": 2.68}, {"band": "high", "gain_db": -8.2, "freq_hz": 10617.69, "q": 10, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}}, {"id": "CH6", "name": "Cor", "fader_db": -0.58, "pan": null, "low_cut_hz": 192.93, "eq": [{"band": "low", "gain_db": -14.1, "freq_hz": 222.79, "q": 2.41, "type": "PEQ"}, {"band": "band1", "gain_db": -10.4, "freq_hz": 524.54, "q": 2.63}, {"band": "band2", "gain_db": -9.2, "freq_hz": 932.78, "q": 3.13}, {"band": "band3", "gain_db": -10.9, "freq_hz": 1795.37, "q": 2.59}, {"band": "band4", "gain_db": -10.7, "freq_hz": 5207.81, "q": 2.25}, {"band": "high", "gain_db": -6.5, "freq_hz": 12173.21, "q": 1.51, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}}, {"id": "CH7", "name": "Cor", "fader_db": 2.1, "pan": 19, "low_cut_hz": 197.14, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 276.47, "q": 1.89}, {"band": "band2", "gain_db": -10.1, "freq_hz": 669.93, "q": 2.33}, {"band": "band3", "gain_db": -7.2, "freq_hz": 1327.1, "q": 2.77}, {"band": "low", "gain_db": -7, "freq_hz": 2446.41, "q": 4.35, "type": "PEQ"}, {"band": "band4", "gain_db": -13.1, "freq_hz": 5437.57, "q": 2.68}, {"band": "high", "gain_db": -7.1, "freq_hz": 10617.69, "q": 2.73, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -30, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}}, {"id": "CH11", "name": "Amvon", "fader_db": -2.7, "pan": null, "low_cut_hz": 155.47, "eq": [{"band": "low", "gain_db": -10, "freq_hz": 198.57, "q": 2.59, "type": "PEQ"}, {"band": "band1", "gain_db": -8.8, "freq_hz": 399.05, "q": 2.59}, {"band": "band2", "gain_db": -7.9, "freq_hz": 893.37, "q": 2.41}, {"band": "band3", "gain_db": -8.8, "freq_hz": 1670.72, "q": 1.74}, {"band": "band4", "gain_db": -8.7, "freq_hz": 4350.41, "q": 1.86}, {"band": "high", "gain_db": -8.9, "freq_hz": 10694.37, "q": 2.25, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 51, "peak": 70, "mode": "COMP"}}, {"id": "CH12", "name": "Amvon", "fader_db": -0.1, "pan": null, "low_cut_hz": 130.81, "eq": [{"band": "band1", "gain_db": -9.4, "freq_hz": 175.7, "q": 3.3}, {"band": "band2", "gain_db": -6.1, "freq_hz": 524.54, "q": 1.57}, {"band": "band3", "gain_db": -3.7, "freq_hz": 1395.66, "q": 2.07}, {"band": "band4", "gain_db": -3.9, "freq_hz": 3608.11, "q": 1.09}, {"band": "high", "gain_db": -3, "freq_hz": 13658.56, "q": 2.5, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 61, "mode": "COMP"}}, {"id": "CH13", "name": "Vioara", "fader_db": -2.98, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 66, "mode": "COMP"}}, {"id": "CH14", "name": "Mic 1", "fader_db": -0.15, "pan": null, "low_cut_hz": 138.57, "eq": [{"band": "low", "gain_db": -12, "freq_hz": 191.55, "q": 2.68, "type": "PEQ"}, {"band": "band1", "gain_db": -9.4, "freq_hz": 410.7, "q": 1.89}, {"band": "band2", "gain_db": -7.1, "freq_hz": 906.32, "q": 2.5}, {"band": "band3", "gain_db": -7.8, "freq_hz": 2481.88, "q": 1.54}, {"band": "band4", "gain_db": -2.1, "freq_hz": 5801.36, "q": 2.82}, {"band": "high", "gain_db": -1.1, "freq_hz": 10242.48, "q": 3.72, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 51, "peak": 64, "mode": "COMP"}}, {"id": "CH23", "name": "Rode 1", "fader_db": -2.17, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 70, "mode": "COMP"}}, {"id": "CH24", "name": "Rode 2", "fader_db": -2.95, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 55, "mode": "COMP"}}, {"id": "CH25", "name": "El Gtr 1", "fader_db": -4.73, "pan": null, "low_cut_hz": null, "eq": null, "dynamics": null}, {"id": "CH27", "name": "Ac Gtr", "fader_db": 0.55, "pan": -14, "low_cut_hz": 103.16, "eq": [{"band": "band3", "gain_db": -6.1, "freq_hz": 184.78, "q": 2.1}, {"band": "band1", "gain_db": -5.5, "freq_hz": 513.34, "q": 1.86}, {"band": "band2", "gain_db": -5.3, "freq_hz": 1124.68, "q": 3.99}, {"band": "band4", "gain_db": 2.9, "freq_hz": 4811.49, "q": 1}], "dynamics": {"model": "B560", "gain": 1, "thr": -7, "ratio": 3, "easy": true}}, {"id": "CH28", "name": "Bass", "fader_db": "-inf", "pan": null, "low_cut_hz": 30.14, "eq": [{"band": "band3", "gain_db": 4, "freq_hz": 37.4, "q": 3.19}, {"band": "band1", "gain_db": -5.8, "freq_hz": 59.71, "q": 4.67}, {"band": "band2", "gain_db": -3, "freq_hz": 102.42, "q": 6.83}], "dynamics": {"model": "LA", "ingain": 58, "peak": 57, "mode": "COMP"}}, {"id": "CH29", "name": "Pian", "fader_db": -1.74, "pan": -10, "low_cut_hz": 105.42, "eq": [{"band": "low", "gain_db": -6.5, "freq_hz": 138.57, "q": 4.75, "type": "PEQ"}, {"band": "band1", "gain_db": -6.5, "freq_hz": 294.97, "q": 1.96}, {"band": "band2", "gain_db": -6.3, "freq_hz": 725.11, "q": 2.68}, {"band": "band3", "gain_db": -4.3, "freq_hz": 1436.42, "q": 1.89}], "dynamics": {"model": "RED3", "thr": -12, "ratio": 3, "att": 19.99, "rel": 398.82, "auto": false}}, {"id": "CH30", "name": "Tobe", "fader_db": -6.03, "pan": 15, "low_cut_hz": null, "eq": [{"band": "band1", "gain_db": 3.1, "freq_hz": 36.6, "q": 5.74}, {"band": "band2", "gain_db": -5.6, "freq_hz": 76.26, "q": 4.83}, {"band": "low", "gain_db": -0.4, "freq_hz": 97.39, "q": 1, "type": "SHV"}, {"band": "band3", "gain_db": 3.7, "freq_hz": 234.3, "q": 4.28}, {"band": "band4", "gain_db": 2.1, "freq_hz": 2845.48, "q": 1}], "dynamics": {"model": "76LA", "in": -32.5, "out": -21, "att": 2.4, "rel": 7, "ratio": "4"}}];
+const BUILTIN_STRIPS = [{"id": "CH1", "name": "Cor", "fader_db": -2.4, "pan": -14, "low_cut_hz": 188.81, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 262.89, "q": 1.96}, {"band": "band2", "gain_db": -10.3, "freq_hz": 660.36, "q": 3.42}, {"band": "band3", "gain_db": -11.6, "freq_hz": 1957.29, "q": 3.19}, {"band": "band4", "gain_db": -11.4, "freq_hz": 5476.84, "q": 1.93}, {"band": "high", "gain_db": -7.1, "freq_hz": 10541.56, "q": 7.71, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A1", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH2", "name": "Cor", "fader_db": 1.1, "pan": 22, "low_cut_hz": 197.14, "eq": [{"band": "band1", "gain_db": -13.3, "freq_hz": 294.97, "q": 1.96}, {"band": "band2", "gain_db": -10.1, "freq_hz": 694.47, "q": 2.33}, {"band": "band3", "gain_db": -9.4, "freq_hz": 1588.66, "q": 2.63}, {"band": "band4", "gain_db": -12.4, "freq_hz": 3713.47, "q": 3.99}, {"band": "high", "gain_db": -9.8, "freq_hz": 7571.03, "q": 3.13, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A2", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH3", "name": "Cor", "fader_db": -2.3, "pan": -17, "low_cut_hz": 187.46, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 262.89, "q": 1.96}, {"band": "band2", "gain_db": -10.3, "freq_hz": 660.36, "q": 3.42}, {"band": "band3", "gain_db": -11.6, "freq_hz": 1957.29, "q": 3.19}, {"band": "band4", "gain_db": -11.4, "freq_hz": 5476.84, "q": 1.93}, {"band": "high", "gain_db": -7.1, "freq_hz": 10541.56, "q": 7.71, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A3", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH4", "name": "Cor", "fader_db": -2.6, "pan": 19, "low_cut_hz": 183.46, "eq": [{"band": "low", "gain_db": -6.1, "freq_hz": 234.3, "q": 6.71, "type": "PEQ"}, {"band": "band1", "gain_db": -11.7, "freq_hz": 335.76, "q": 2.21}, {"band": "band2", "gain_db": -9.8, "freq_hz": 605.73, "q": 2.14}, {"band": "band3", "gain_db": -9.8, "freq_hz": 1821.4, "q": 2.07}, {"band": "band4", "gain_db": -11.8, "freq_hz": 5476.84, "q": 2.73}, {"band": "high", "gain_db": -7.6, "freq_hz": 10541.56, "q": 9.66, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -29.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A4", "input_gain_db": 27.5, "phantom_48v": true, "input_mode": "M"}, {"id": "CH5", "name": "Cor", "fader_db": 1.5, "pan": -16, "low_cut_hz": 195.73, "eq": [{"band": "low", "gain_db": -8.6, "freq_hz": 239.42, "q": 2.33, "type": "PEQ"}, {"band": "band1", "gain_db": -11, "freq_hz": 488.12, "q": 2.1}, {"band": "band2", "gain_db": -9.6, "freq_hz": 1132.8, "q": 2.5}, {"band": "band3", "gain_db": -11.7, "freq_hz": 2866.03, "q": 2.5}, {"band": "band4", "gain_db": -9.1, "freq_hz": 6145.11, "q": 2.68}, {"band": "high", "gain_db": -8.2, "freq_hz": 10617.69, "q": 10, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A5", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH6", "name": "Cor", "fader_db": -0.58, "pan": null, "low_cut_hz": 192.93, "eq": [{"band": "low", "gain_db": -14.1, "freq_hz": 222.79, "q": 2.41, "type": "PEQ"}, {"band": "band1", "gain_db": -10.4, "freq_hz": 524.54, "q": 2.63}, {"band": "band2", "gain_db": -9.2, "freq_hz": 932.78, "q": 3.13}, {"band": "band3", "gain_db": -10.9, "freq_hz": 1795.37, "q": 2.59}, {"band": "band4", "gain_db": -10.7, "freq_hz": 5207.81, "q": 2.25}, {"band": "high", "gain_db": -6.5, "freq_hz": 12173.21, "q": 1.51, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A6", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH7", "name": "Cor", "fader_db": 2.1, "pan": 19, "low_cut_hz": 197.14, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 276.47, "q": 1.89}, {"band": "band2", "gain_db": -10.1, "freq_hz": 669.93, "q": 2.33}, {"band": "band3", "gain_db": -7.2, "freq_hz": 1327.1, "q": 2.77}, {"band": "low", "gain_db": -7, "freq_hz": 2446.41, "q": 4.35, "type": "PEQ"}, {"band": "band4", "gain_db": -13.1, "freq_hz": 5437.57, "q": 2.68}, {"band": "high", "gain_db": -7.1, "freq_hz": 10617.69, "q": 2.73, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -30, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A7", "input_gain_db": 27.5, "phantom_48v": true, "input_mode": "M"}, {"id": "CH11", "name": "Amvon", "fader_db": -2.7, "pan": null, "low_cut_hz": 155.47, "eq": [{"band": "low", "gain_db": -10, "freq_hz": 198.57, "q": 2.59, "type": "PEQ"}, {"band": "band1", "gain_db": -8.8, "freq_hz": 399.05, "q": 2.59}, {"band": "band2", "gain_db": -7.9, "freq_hz": 893.37, "q": 2.41}, {"band": "band3", "gain_db": -8.8, "freq_hz": 1670.72, "q": 1.74}, {"band": "band4", "gain_db": -8.7, "freq_hz": 4350.41, "q": 1.86}, {"band": "high", "gain_db": -8.9, "freq_hz": 10694.37, "q": 2.25, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 51, "peak": 70, "mode": "COMP"}, "source": "A11", "input_gain_db": 27.5, "phantom_48v": true, "input_mode": "M"}, {"id": "CH12", "name": "Amvon", "fader_db": -0.1, "pan": null, "low_cut_hz": 130.81, "eq": [{"band": "band1", "gain_db": -9.4, "freq_hz": 175.7, "q": 3.3}, {"band": "band2", "gain_db": -6.1, "freq_hz": 524.54, "q": 1.57}, {"band": "band3", "gain_db": -3.7, "freq_hz": 1395.66, "q": 2.07}, {"band": "band4", "gain_db": -3.9, "freq_hz": 3608.11, "q": 1.09}, {"band": "high", "gain_db": -3, "freq_hz": 13658.56, "q": 2.5, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 61, "mode": "COMP"}, "source": "A12", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH13", "name": "Vioara", "fader_db": -2.98, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 66, "mode": "COMP"}, "source": "A15", "input_gain_db": 25, "phantom_48v": true, "input_mode": "M"}, {"id": "CH14", "name": "Mic 1", "fader_db": -0.15, "pan": null, "low_cut_hz": 138.57, "eq": [{"band": "low", "gain_db": -12, "freq_hz": 191.55, "q": 2.68, "type": "PEQ"}, {"band": "band1", "gain_db": -9.4, "freq_hz": 410.7, "q": 1.89}, {"band": "band2", "gain_db": -7.1, "freq_hz": 906.32, "q": 2.5}, {"band": "band3", "gain_db": -7.8, "freq_hz": 2481.88, "q": 1.54}, {"band": "band4", "gain_db": -2.1, "freq_hz": 5801.36, "q": 2.82}, {"band": "high", "gain_db": -1.1, "freq_hz": 10242.48, "q": 3.72, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 51, "peak": 64, "mode": "COMP"}, "source": "A16", "input_gain_db": 25, "phantom_48v": true, "input_mode": "M"}, {"id": "CH23", "name": "Rode 1", "fader_db": -2.17, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 70, "mode": "COMP"}, "source": "A25", "input_gain_db": 27.5, "phantom_48v": true, "input_mode": "M"}, {"id": "CH24", "name": "Rode 2", "fader_db": -2.95, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 55, "mode": "COMP"}, "source": "A26", "input_gain_db": 20, "phantom_48v": true, "input_mode": "M"}, {"id": "CH25", "name": "El Gtr 1", "fader_db": -4.73, "pan": null, "low_cut_hz": null, "eq": null, "dynamics": null, "source": "B1", "input_gain_db": 20, "phantom_48v": null, "input_mode": "ST"}, {"id": "CH27", "name": "Ac Gtr", "fader_db": 0.55, "pan": -14, "low_cut_hz": 103.16, "eq": [{"band": "band3", "gain_db": -6.1, "freq_hz": 184.78, "q": 2.1}, {"band": "band1", "gain_db": -5.5, "freq_hz": 513.34, "q": 1.86}, {"band": "band2", "gain_db": -5.3, "freq_hz": 1124.68, "q": 3.99}, {"band": "band4", "gain_db": 2.9, "freq_hz": 4811.49, "q": 1}], "dynamics": {"model": "B560", "gain": 1, "thr": -7, "ratio": 3, "easy": true}, "source": "B5", "input_gain_db": 25, "phantom_48v": null, "input_mode": "M"}, {"id": "CH28", "name": "Bass", "fader_db": "-inf", "pan": null, "low_cut_hz": 30.14, "eq": [{"band": "band3", "gain_db": 4, "freq_hz": 37.4, "q": 3.19}, {"band": "band1", "gain_db": -5.8, "freq_hz": 59.71, "q": 4.67}, {"band": "band2", "gain_db": -3, "freq_hz": 102.42, "q": 6.83}], "dynamics": {"model": "LA", "ingain": 58, "peak": 57, "mode": "COMP"}, "source": "B6", "input_gain_db": 2.5, "phantom_48v": null, "input_mode": "M"}, {"id": "CH29", "name": "Pian", "fader_db": -1.74, "pan": -10, "low_cut_hz": 105.42, "eq": [{"band": "low", "gain_db": -6.5, "freq_hz": 138.57, "q": 4.75, "type": "PEQ"}, {"band": "band1", "gain_db": -6.5, "freq_hz": 294.97, "q": 1.96}, {"band": "band2", "gain_db": -6.3, "freq_hz": 725.11, "q": 2.68}, {"band": "band3", "gain_db": -4.3, "freq_hz": 1436.42, "q": 1.89}], "dynamics": {"model": "RED3", "thr": -12, "ratio": 3, "att": 19.99, "rel": 398.82, "auto": false}, "source": "B7", "input_gain_db": 30, "phantom_48v": null, "input_mode": "ST"}, {"id": "CH30", "name": "Tobe", "fader_db": -6.03, "pan": 15, "low_cut_hz": null, "eq": [{"band": "band1", "gain_db": 3.1, "freq_hz": 36.6, "q": 5.74}, {"band": "band2", "gain_db": -5.6, "freq_hz": 76.26, "q": 4.83}, {"band": "low", "gain_db": -0.4, "freq_hz": 97.39, "q": 1, "type": "SHV"}, {"band": "band3", "gain_db": 3.7, "freq_hz": 234.3, "q": 4.28}, {"band": "band4", "gain_db": 2.1, "freq_hz": 2845.48, "q": 1}], "dynamics": {"model": "76LA", "in": -32.5, "out": -21, "att": 2.4, "rel": 7, "ratio": "4"}, "source": "B9", "input_gain_db": 15, "phantom_48v": null, "input_mode": "ST"}];
 
 /* ---------- citire .snap compacta (aceeasi structura ca snap_reader.py) --- */
 function parseSnap(text){
@@ -235,9 +358,14 @@ function parseSnap(text){
     let dynamics = null;
     if (dyn.on && dyn.mdl && dyn.mdl !== "NONE")
       dynamics = {model:dyn.mdl, thr:dyn.thr, ratio:dyn.ratio, att:dyn.att, rel:dyn.rel, peak:dyn.peak, ingain:dyn.ingain};
+    const conn = (c.in && c.in.conn) || {};
+    const ioe = (conn.grp && inGroups[conn.grp]) ? inGroups[conn.grp][String(conn.in)] : null;
     out.push({id:"CH"+n, name:chName(n, ""), fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
       eq:bands, dynamics:dynamics,
+      source: conn.grp ? (conn.grp + conn.in) : null,
+      input_gain_db: ioe ? ioe.g : null, phantom_48v: ioe ? !!ioe.vph : null,
+      input_mode: ioe ? ioe.mode : null,
       gate:(gate.on||gate.mdl==="GATE") ? {thr:gate.thr, range:gate.range, att:gate.att, hld:gate.hld, rel:gate.rel, ratio:gate.ratio} : null});
   }
   return out;
@@ -276,6 +404,8 @@ async function loadWorklet(ctx){
 /* ================= aplicatia ================= */
 let strips = BUILTIN_STRIPS, sceneName = "Multumirii";
 let cur = null, preset = "reteta", dynModel = "off", dynParams = {};
+let bank = "1-16";
+let monState = {dim:false, mute:false, mono:false, phones:true};
 let actx = null, nodes = null, srcNode = null;
 let srcBuffer = null, srcKind = "demo", srcFileName = "";
 let playing = false, bypassed = false;
@@ -322,6 +452,12 @@ function loadChannel(id){
   $("stripTitle").textContent = cur.id + " " + (cur.name||"");
   $("chColor").style.background = CH_COLOR(cur.name);
   $("chSub").textContent = "scena " + sceneName + " · preset " + preset;
+  $("topChBadge").textContent = cur.id + " · " + (cur.name || "");
+  $("inSrc").textContent = cur.source || "—";
+  $("inGain").textContent = (cur.input_gain_db == null) ? "—" : ("+" + cur.input_gain_db + " dB");
+  $("inPhantom").textContent = cur.phantom_48v ? "ON" : "off";
+  $("inMode").textContent = cur.input_mode || "—";
+  updateSurfaceSel(); syncMuteSoloUI();
   $("chSel").value = cur.id;
   $("lcRange").value = cur.low_cut_hz ?? 20;
   $("faderRange").value = (cur.fader_db==="-inf") ? -60 : (cur.fader_db ?? 0);
@@ -417,6 +553,87 @@ const CH_COLOR = (name)=>{
 };
 window.addEventListener("resize", drawEqGraph);
 
+/* ---------- mute / solo (pe canal, ca pe WING) --------------------------- */
+function syncMuteSoloUI(){
+  if (!cur) return;
+  $("inMute").classList.toggle("on", !!cur.muted);
+  $("mainMute").classList.toggle("on", !!cur.muted);
+  $("mainSolo").classList.toggle("on", !!cur.solo);
+  $("mainSoloState").textContent = cur.solo ? "SOLO" : (cur.muted ? "mut" : "normal");
+  document.querySelectorAll(".ministrip").forEach(m=>{
+    const c = strips.find(x=>x.id===m.dataset.id); if (!c) return;
+    const so = m.querySelector(".solo"), mu = m.querySelector(".mute");
+    if (so) so.classList.toggle("on", !!c.solo);
+    if (mu) mu.classList.toggle("on", !!c.muted);
+  });
+}
+function setMute(ch, v){
+  ch.muted = v;
+  if (cur && cur.id === ch.id) cur.muted = v;
+  syncMuteSoloUI();
+  if (nodes) applyStripToGraph();
+}
+function setSolo(ch, v){
+  ch.solo = v;
+  if (cur && cur.id === ch.id) cur.solo = v;
+  syncMuteSoloUI();
+  if (nodes) applyStripToGraph();
+}
+
+/* ---------- suprafata mixerului: toate canalele unul langa altul -------- */
+function inBank(c){
+  const n = parseInt((c.id || "").replace("CH",""), 10);
+  if (bank === "1-16") return n >= 1 && n <= 16;
+  if (bank === "17-32") return n >= 17 && n <= 32;
+  if (bank === "33-40") return n >= 33 && n <= 40;
+  return true;
+}
+function buildSurface(){
+  const s = $("surface"); s.innerHTML = "";
+  const list = strips.filter(inBank);
+  if (!list.length){
+    s.innerHTML = '<p class="note">Niciun canal în banca asta în scena '
+      + sceneName + '.</p>';
+    return;
+  }
+  for (const c of list){
+    const d = document.createElement("div");
+    d.className = "ministrip"; d.dataset.id = c.id;
+    const f = (c.fader_db === "-inf") ? -60 : (c.fader_db ?? 0);
+    d.innerHTML = '<div class="sw" style="background:' + CH_COLOR(c.name) + '"></div>'
+      + '<div class="id">' + c.id + '</div>'
+      + '<div class="nm">' + (c.name || "") + '</div>';
+    const inp = document.createElement("input");
+    inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = f;
+    inp.addEventListener("input", ()=>{
+      c.fader_db = (+inp.value <= -60) ? "-inf" : +inp.value;
+      d.querySelector(".db").textContent = (+inp.value <= -60) ? "−inf" : (+inp.value).toFixed(1) + " dB";
+      if (cur && cur.id === c.id){
+        $("faderRange").value = inp.value;
+        updateLabels(); updateSummary();
+        if (nodes) applyStripToGraph();
+      }
+    });
+    d.appendChild(inp);
+    const db = document.createElement("div"); db.className = "db";
+    db.textContent = (f <= -60) ? "−inf" : f.toFixed(1) + " dB";
+    d.appendChild(db);
+    const so = document.createElement("button"); so.className = "solo"; so.textContent = "SOLO";
+    so.addEventListener("click", (e)=>{ e.stopPropagation(); setSolo(c, !c.solo); });
+    d.appendChild(so);
+    const mu = document.createElement("button"); mu.className = "mute"; mu.textContent = "MUTE";
+    mu.addEventListener("click", (e)=>{ e.stopPropagation(); setMute(c, !c.muted); });
+    d.appendChild(mu);
+    d.addEventListener("click", ()=>{ loadChannel(c.id); });
+    s.appendChild(d);
+  }
+  updateSurfaceSel(); syncMuteSoloUI();
+}
+function updateSurfaceSel(){
+  document.querySelectorAll(".ministrip").forEach(m=>
+    m.classList.toggle("sel", !!(cur && m.dataset.id === cur.id)));
+}
+
 /* ---------- UI: EQ ---------- */
 function sliderRow(label, min, max, step, val, oninput){
   const d = document.createElement("div"); d.className = "ctl";
@@ -483,15 +700,18 @@ async function ensureAudio(){
   actx = new (window.AudioContext || window.webkitAudioContext)();
   await loadWorklet(actx);
   const master = actx.createGain();
+  const monitor = actx.createGain();
   const anIn = actx.createAnalyser(); anIn.fftSize = 2048;
   const anOut = actx.createAnalyser(); anOut.fftSize = 2048;
   const dry = actx.createGain(); dry.gain.value = 0;
   const mediaDest = actx.createMediaStreamDestination();
-  master.connect(actx.destination);
+  master.connect(monitor); monitor.connect(actx.destination);
   master.connect(anOut); master.connect(mediaDest);
-  nodes = {master, anIn, anOut, dry, mediaDest, inSplit:actx.createGain()};
+  nodes = {master, monitor, anIn, anOut, dry, mediaDest, inSplit:actx.createGain()};
+  window.__wingNodes = nodes; window.__wingCtx = actx;
   nodes.inSplit.connect(anIn); nodes.inSplit.connect(dry); dry.connect(master);
   buildStripChain();
+  applyMonitor();
 }
 function buildStripChain(){
   if (!actx || !nodes) return;
@@ -529,7 +749,9 @@ function applyStripToGraph(){
     if (s.eq[i]){ s.eq[i].gain.setTargetAtTime(b.gain_db, t, 0.02); }
   });
   const f = +$("faderRange").value;
-  s.fader.gain.setTargetAtTime(f <= -60 ? 0 : Math.pow(10, f/20), t, 0.02);
+  const anySolo = strips.some(c=>c.solo);
+  const audible = !cur.muted && (!anySolo || cur.solo);
+  s.fader.gain.setTargetAtTime(audible ? (f <= -60 ? 0 : Math.pow(10, f/20)) : 0, t, 0.02);
   s.panner.pan.setTargetAtTime((+$("panRange").value)/100, t, 0.02);
   s.wet.gain.setTargetAtTime(bypassed ? 0 : 1, t, 0.02);
   nodes.dry.gain.setTargetAtTime(bypassed ? 1 : 0, t, 0.02);
@@ -673,13 +895,13 @@ $("snapFile").addEventListener("change", async (e)=>{
     const parsed = parseSnap(await f.text());
     if (!parsed.length) throw new Error("n-am găsit canale în fișier");
     strips = parsed; sceneName = f.name.replace(/\.snap$/i,"");
-    buildChannelSelect(); loadChannel("CH1");
+    buildChannelSelect(); buildSurface(); loadChannel("CH1");
     $("status").textContent = "scena " + sceneName + ": " + parsed.length + " canale.";
   }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; }
 });
 $("snapReset").addEventListener("click", ()=>{
   strips = BUILTIN_STRIPS; sceneName = "Multumirii";
-  buildChannelSelect(); loadChannel("CH1");
+  buildChannelSelect(); buildSurface(); loadChannel("CH1");
   $("status").textContent = "înapoi la scena Multumirii.";
 });
 $("dynSel").addEventListener("change", ()=>{
@@ -704,7 +926,66 @@ function buildChannelSelect(){
     sel.appendChild(o);
   }
 }
+
+/* ---------- monitor (DIM / MUTE / MONO / PHONES) -------------------------- */
+function applyMonitor(){
+  if (!nodes || !nodes.monitor || !actx) return;
+  const m = nodes.monitor, t = actx.currentTime;
+  m.gain.setTargetAtTime(monState.mute ? 0 : (monState.dim ? 0.25 : 1), t, 0.02);
+  m.channelCountMode = monState.mono ? "explicit" : "max";
+  m.channelCount = monState.mono ? 1 : 2;
+}
+$("monDim").addEventListener("click", ()=>{
+  monState.dim = !monState.dim;
+  $("monDim").classList.toggle("on", monState.dim);
+  applyMonitor();
+});
+$("monMute").addEventListener("click", ()=>{
+  monState.mute = !monState.mute;
+  $("monMute").classList.toggle("on", monState.mute);
+  applyMonitor();
+});
+$("monMono").addEventListener("click", ()=>{
+  monState.mono = !monState.mono;
+  $("monMono").classList.toggle("on", monState.mono);
+  applyMonitor();
+});
+$("monPhones").addEventListener("click", ()=>{
+  monState.phones = !monState.phones;
+  $("monPhones").classList.toggle("on", monState.phones);
+  $("status").textContent = monState.phones ? "ieșire pe căști." : "ieșire pe boxe (în browser e aceeași ieșire).";
+});
+$("inMute").addEventListener("click", ()=>{ if (cur) setMute(cur, !cur.muted); });
+$("mainMute").addEventListener("click", ()=>{ if (cur) setMute(cur, !cur.muted); });
+$("mainSolo").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); });
+
+/* ---------- LOAD / SAVE / nav / banci ------------------------------------- */
+$("loadBtn").addEventListener("click", ()=>{ $("snapFile").click(); });
+$("saveBtn").addEventListener("click", ()=>{
+  const data = {scene: sceneName, preset,
+    strips: strips.map(c=>({id:c.id, name:c.name, fader_db:c.fader_db, pan:c.pan,
+      low_cut_hz:c.low_cut_hz, eq:c.eq, dynamics:c.dynamics, muted:!!c.muted, solo:!!c.solo}))};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "wing-simulator-scena.json"; a.click();
+  $("status").textContent = "salvat wing-simulator-scena.json — setările tale din simulator (nu e .snap).";
+});
+document.querySelectorAll(".leftnav [data-nav]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    if (b.dataset.nav === "mixview") return;
+    $("status").textContent = b.textContent + " nu e încă în simulator — v1.3 e MIXVIEW + canalul selectat.";
+  });
+});
+document.querySelectorAll(".leftnav [data-bank]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    bank = b.dataset.bank;
+    document.querySelectorAll(".leftnav [data-bank]").forEach(x=>x.classList.toggle("on", x===b));
+    buildSurface();
+  });
+});
 buildChannelSelect();
+buildSurface();
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
