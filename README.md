@@ -6,6 +6,32 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.6 — MARKERII WING-LIVE)
+
+- Când alegi folderul sesiunii de pe card, simulatorul citește și
+  **SE_LOG.BIN**-ul ei: numele sesiunii, data și markerii.
+  - Markerii sunt cei puși la repetiție cu butonul MARKER de pe consolă,
+    până la 100.
+  - Apar ca liniuțe galbene pe bara de timp și în **CARDS → MARKERI**
+    (M1 00:12, M2 03:40…). Un clic pe un marker sare acolo.
+- În transport:
+  - **◂M / M▸** sar la markerul de dinainte sau următor (dublu ◂M în timp ce
+    cântă trece la cel dinainte);
+  - **+M** pune un marker al tău, albastru, ținut minte în browser pentru
+    sesiunea aceea. Clic dreapta pe el îl șterge.
+- Formatul (2 KB, little-endian) e cel documentat de Patrick-Gilles Maillot
+  pentru X-LIVE:
+  - offset 0: id-ul sesiunii (data);
+  - 20: numărul de markeri;
+  - 1052: markerii, în probe;
+  - 1552: numele.
+
+  Un SE_LOG.BIN stricat sau cu alt format e ignorat.
+
+- Nu e testat încă pe un card WING-LIVE real. Dacă markerii ies greșit,
+  trimite SE_LOG.BIN-ul ca să ajustez citirea.
+- Scena demo (fără .snap) arată și ea numele cu LINK („Cor 1”, „Daiana”).
+
 ## Ce face (v7.5 — LINK: numele și culoarea de la sursă, ca pe WING)
 
 - Canalele cu **LINK** (`clink` în scenă) arată numele și culoarea **sursei**
