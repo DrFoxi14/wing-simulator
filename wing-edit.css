@@ -732,3 +732,23 @@
 /* MUTE dat de un DCA / MUTE GROUP: butonul clipeste rosu */
 @keyframes gmuteBlink{50%{background:#5a0f11}}
 button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b;color:#ff6b6e}
+/* MONITOR: PHONES / SPEAKERS + nivel; SETUP -> MONITOR / SOLO */
+.monlvl{margin:6px 0 4px}
+.monlvl label{display:flex;justify-content:space-between;font-size:10px;color:#aaa;letter-spacing:.08em}
+.monlvl input{width:100%}
+.monsetup{display:grid;grid-template-columns:minmax(200px,1fr) minmax(260px,1.4fr) minmax(260px,1.4fr);gap:14px}
+.moncol{background:#121212;border:1px solid #2a2a2a;border-radius:3px;padding:10px}
+.moncol h3{margin:0 0 8px;font:800 11px var(--wfont);letter-spacing:.12em;color:#f5c400}
+.moncol .msel{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0;font-size:10px;color:#aaa;letter-spacing:.06em}
+.moncol .msel select{background:#1b1b1b;color:#eee;border:1px solid #333;padding:3px 4px;max-width:62%}
+.moncol .ctl{margin:3px 0}
+.moncol .ctl label{display:flex;justify-content:space-between;font-size:10px;color:#9a9a9a}
+.moncol .ctl input{width:100%}
+.mchk{padding:4px 10px;margin:4px 4px 4px 0;background:#1b1b1b;border:1px solid #3a3a3a;color:#bbb;font:700 10px var(--wfont);letter-spacing:.08em}
+.mchk.on{background:#f5c400;border-color:#f5c400;color:#000}
+.monrow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.monrow b{font:800 10px var(--wfont);color:#ddd;letter-spacing:.1em}
+.moneq{display:flex;flex-direction:column;gap:2px}
+.moneqb{display:grid;grid-template-columns:22px 1fr 1fr 1fr;gap:6px;align-items:end}
+.moneqb i{font-style:normal;font:700 10px var(--wfont);color:#888;padding-bottom:6px}
+@media (max-width:1100px){.monsetup{grid-template-columns:1fr}}

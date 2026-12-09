@@ -2106,3 +2106,24 @@ class WingAmix extends AWP_BASE {
   }
 }
 REGISTER("wing-amix", WingAmix);
+
+/* wing-lim: limiterul monitorului (cfg/mon/n/lim): pe varf, atac instant,
+   release 80 ms, prag in dB (0 = 0 dBFS). */
+class WingLim extends AWP_BASE {
+  constructor(){
+    super(); this.c = 1; this.g = 1; this.rel = Math.exp(-1 / (sampleRate * 0.08));
+    this.port.onmessage = (e)=>{ const d = e.data || {}; if (d.lim != null) this.c = Math.pow(10, Math.min(0, +d.lim || 0) / 20); };
+  }
+  process(inputs, outputs){
+    const inp = inputs[0], out = outputs[0]; if (!out || !out.length) return true;
+    if (!inp || !inp.length){ for (const y of out) y.fill(0); return true; }
+    const L = inp[0], R = inp[1] || inp[0], n = out[0].length;
+    for (let k = 0; k < n; k++){
+      const pk = Math.max(Math.abs(L[k]), Math.abs(R[k])), want = pk > this.c ? this.c / pk : 1;
+      this.g = want < this.g ? want : want + (this.g - want) * this.rel;
+      out[0][k] = L[k] * this.g; if (out[1]) out[1][k] = R[k] * this.g;
+    }
+    return true;
+  }
+}
+REGISTER("wing-lim", WingLim);

@@ -746,6 +746,7 @@
   · codul simulatorului e în repo-ul
   <a href="https://github.com/DrFoxi14/wing-simulator">DrFoxi14/wing-simulator</a>.</p>
       </div>
+      <div class="card moncard" id="monCard"><h2>Monitor / Solo</h2><div id="monSetup" class="monsetup"></div></div>
     </section>
   </main>
 
@@ -755,16 +756,20 @@
       <button id="monDim">DIM</button>
       <button id="monMute" class="warn">MUTE</button>
       <button id="monMono">MONO</button>
+      <button id="monFlip">FLIP</button>
       <button id="monPhones" class="on">PHONES</button>
+      <button id="monSpk">SPEAKERS</button>
     </div>
+    <div class="ctl monlvl"><label><span id="monLvlName">PHONES</span><b id="monLvlTxt">0.0 dB</b></label>
+      <input type="range" id="monLvl" min="-60" max="10" step="0.5" value="0"></div>
     <div class="monmeter"><div class="mbar"><div class="mfill" id="monFillL"></div></div>
       <div class="mbar"><div class="mfill" id="monFillR"></div></div></div>
     <div class="solostate" id="soloState">SOLO —</div>
     <button id="clrSolo" class="clrsolo">CLR SOLO</button>
     <div class="mgrps"><h4>MUTE GROUPS</h4><div id="mgrpBox" class="mgrpbox"></div>
       <label class="dcamg" title="cfg/dcamgrp: mute-ul unui DCA taie canalele lui"><input type="checkbox" id="dcaMgrp" checked> DCA MUTE GROUPS</label></div>
-    <p class="note">DIM −12 dB, MUTE și MONO lucrează pe ce auzi. SOLO schimbă doar
-    monitorul (ca pe WING), nu și mixurile.</p>
+    <p class="note">PHONES / SPEAKERS alege ce monitor auzi (SETUP → MONITOR: sursă,
+    EQ, delay, limiter, DIM). SOLO schimbă doar monitorul (ca pe WING), nu și mixurile — afară de SIP.</p>
   </aside>
 
   <footer class="wbank">
@@ -1098,7 +1103,8 @@ function parseRoutes(ae){
   const s = (ae.cfg && ae.cfg.solo) || {};
   return {bus:sec("bus", "BUS", 16), mtx:sec("mtx", "MTX", 8), main:sec("main", "MAIN", 4),
     fx:parseFx(ae),
-    solo:{chtap:s.chtap || "PFL", bustap:s.bustap || "AFL", mtxtap:s.mtxtap || "PFL", maintap:s.maintap || "PFL"},
+    solo:{chtap:s.chtap || "PFL", bustap:s.bustap || "AFL", mtxtap:s.mtxtap || "PFL", maintap:s.maintap || "PFL",
+      mode:s.mode || "LIVE", mon:s.mon || "PH", mute:!!s.mute},
     amix:{x:!ae.cfg || !ae.cfg.amix || ae.cfg.amix.x !== false, y:!ae.cfg || !ae.cfg.amix || ae.cfg.amix.y !== false}};
 }
 /* @parse-routes-end */
@@ -1204,7 +1210,32 @@ let TAKES = {}; // id -> {fileBuf, takeName, demoBuf}
 function takeOf(c){ return TAKES[c.id] || (TAKES[c.id] = {}); }
 let cur = null, preset = "reteta";
 let layers = defaultLayers(), layerSel = 0, sceneLayers = defaultLayers();
-let monState = {dim:false, mute:false, mono:false, phones:true};
+let monState = {dim:false, mute:false, mono:false, flip:false, phones:true};
+/* MONITOR 1 (PHONES) si 2 (SPEAKERS), ca pe WING (cfg/mon): sursa (MAIN / MTX /
+   BUS / AUX) cu SOURCE LEVEL, solo-ul (PFL cu PFL DIM, AFL) cu SOLO MIX (cat din
+   sursa se aude peste solo), apoi INV -> EQ (LS + 6 PEQ + HS) -> MONO / FLIP /
+   WIDTH -> PAN -> LIMITER -> DELAY (metri) -> DIM / LEVEL. Browserul are o
+   singura iesire: PHONES / SPEAKERS alege ce monitor auzi. */
+const MON_EQ_DEF = {on:false, lsg:0, lsf:60.14, hsg:0, hsf:11999.27};
+[[1, 129.88], [2, 299.25], [3, 699.49], [4, 1499.79], [5, 2992.47], [6, 6013.88]].forEach(([b, f])=>{ MON_EQ_DEF[b + "g"] = 0; MON_EQ_DEF[b + "f"] = f; MON_EQ_DEF[b + "q"] = 2; });
+const MON_DEF = {lvl:0, inv:false, pan:0, wid:100, eq:MON_EQ_DEF, lim:0, dly:{on:false, m:0.1}, dim:20, pfldim:0, eqbdtrim:0, srclvl:0, srcmix:-144, src:"MAIN.1"};
+function parseMonCfg(ae){
+  const src = (ae && ae.cfg && ae.cfg.mon) || {}, out = {};
+  for (const k of ["1", "2"]){
+    const m = JSON.parse(JSON.stringify(MON_DEF)), sk = src[k] || {};
+    for (const key of Object.keys(MON_DEF)) if (sk[key] != null){
+      if (typeof MON_DEF[key] === "object"){ for (const [a, v] of Object.entries(sk[key])) if (a in m[key]) m[key][a] = v; }
+      else m[key] = sk[key];
+    }
+    m.lvlScene = +m.lvl;
+    if (!(+m.lvl > -60)) m.lvl = 0; // butonul PHONES / SPEAKERS de pe consola (de obicei jos): in browser pornesti de la 0 dB
+    out[k] = m;
+  }
+  return out;
+}
+const MON_BUILTIN = {cfg:{mon:{"1":{lvl:-144, dly:{on:true, m:8}}, "2":{lvl:-144, pfldim:12}}}}; // ca in scenele Tabor
+let monCfg = parseMonCfg(MON_BUILTIN);
+const dbG = (v)=> (v == null || +v <= -144) ? 0 : Math.pow(10, +v / 20);
 let actx = null, nodes = null;
 let playing = false, bypassed = false;
 let mediaRec = null, recChunks = [], recUrl = null;
@@ -1334,7 +1365,7 @@ const BUILTIN_ROUTES = {bus:BUS_DEFS, mtx:MTX_DEFS, main:MAIN_DEFS, sends:CH_SEN
 /* de unde se ia semnalul de SOLO (cfg.solo din scena): PFL = inainte de
    fader, AFL = dupa fader. In Multumirii: canale PFL, busuri AFL, matrice si
    mainuri PFL. */
-let SOLO_CFG = {chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL"};
+let SOLO_CFG = {chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false};
 let amixCfg = {x:true, y:true}; // cfg/amix: grupurile AUTOMIX X / Y pornite
 function loadRoutes(R){
   BUS_DEFS = R.bus; MTX_DEFS = R.mtx; MAIN_DEFS = R.main;
@@ -1801,6 +1832,7 @@ function setMute(ch, v){
 }
 function setSolo(ch, v){
   if (isRoute(ch)) return setRouteSolo(ch.kind, ch, v);
+  if (v && SOLO_CFG.mode === "STUDIO"){ soloExclusive(ch.id); syncRouteUI(); }
   setChField(ch, "solo", v);
   if (cur && cur.id === ch.id) cur.solo = v;
   syncMuteSoloUI();
@@ -2163,6 +2195,7 @@ function setRouteMute(kind, r, v){
   if (cur === r){ syncMuteSoloUI(); updateSummary(); }
 }
 function setRouteSolo(kind, r, v){
+  if (v && SOLO_CFG.mode === "STUDIO") soloExclusive(r.id);
   r.solo = v; syncRouteUI(); applyRoutingAll(); updateSoloState();
   if (cur === r){ syncMuteSoloUI(); updateSummary(); }
 }
@@ -2870,6 +2903,12 @@ function outListenSide(src){
   const key = p.grp + Math.ceil(p.n / 2), n = routeNode(kind, key);
   return n ? {n, ch:(p.n % 2) ? 0 : 1, key} : null;
 }
+function stopOutListenQuiet(){
+  if (!outListen) return;
+  try{ outListen.from.disconnect(outListen.all[0]); }catch(_){}
+  outListen.all.forEach(n=>{ try{ n.disconnect(); }catch(_){} });
+  outListen = null;
+}
 function stopOutListen(){
   if (!outListen) return;
   try{ outListen.from.disconnect(outListen.all[0]); }catch(_){}
@@ -2878,6 +2917,7 @@ function stopOutListen(){
 }
 function startOutListen(g, i){
   stopOutListen(); if (!actx || !nodes) return false;
+  if (SOLO_CFG.mode === "STUDIO"){ soloExclusive("__listen"); syncMuteSoloUI(); syncRouteUI(); applyRoutingAll(); }
   const get = (gg, ii)=> ((ioState.out || {})[gg] || {})[ii] || "OFF";
   const a = outListenSide(get(g, i)); if (!a) return false;
   const b = outListenSide(get(g, i + 1)), pair = !!(b && b.key === a.key && a.ch === 0 && b.ch === 1);
@@ -2888,11 +2928,23 @@ function startOutListen(g, i){
   outListen = {g, i, pair, from:a.n.out, all:[sp, mg, gl]};
   applySoloRouting(); updateSoloState(); return true;
 }
+/* SOLO activ in monitor: SIP tine solo-ul canalelor in mix (nu in monitor) */
+function soloActive(){ return (anyChSolo() && SOLO_CFG.mode !== "SIP") || anyRouteSolo() || !!outListen; }
+function monGetsSolo(k){ const d = SOLO_CFG.mon || "PH"; return d === "PH+SPK" || (d === "PH" ? +k === 1 : +k === 2); }
+const sipMuted = (w)=> SOLO_CFG.mode === "SIP" && !!w && !w.solo && anyChSolo();
+/* STUDIO: un singur SOLO odata — noul solo le stinge pe celelalte */
+function soloExclusive(keep){
+  for (const c of strips) if (c.id !== keep && (workFor(c).solo || c.solo)){ setChField(c, "solo", false); if (cur && cur.id === c.id) cur.solo = false; }
+  for (const r of [...busState, ...mtxState, ...mainState]) if (r.id !== keep) r.solo = false;
+  if (keep !== "__listen") stopOutListenQuiet();
+}
 function applySoloRouting(){
   if (!actx || !nodes) return;
-  const t = actx.currentTime, any = anyChSolo() || anyRouteSolo() || !!outListen;
+  const t = actx.currentTime, any = soloActive();
   nodes.masterToMon.gain.setTargetAtTime(any ? 0 : 1, t, 0.02);
   nodes.soloBus.gain.setTargetAtTime(any ? 1 : 0, t, 0.02);
+  if (nodes.pflBus) nodes.pflBus.gain.setTargetAtTime(any ? 1 : 0, t, 0.02);
+  applyMonitor();
 }
 function refreshRouteNodes(){ // dupa o scena noua: EQ si delay noi pe aceleasi noduri
   if (!actx || !nodes) return;
@@ -2924,14 +2976,17 @@ async function ensureAudio(){
   const master = actx.createGain();
   const monitor = actx.createGain();
   const masterToMon = actx.createGain(); // master -> monitor, inchis cand e solo pe ruta
-  const soloBus = actx.createGain(); soloBus.gain.value = 0; // solo bus/matrice/main
+  const soloBus = actx.createGain(); soloBus.gain.value = 0; // solo AFL (canale, busuri, matrice, mainuri, LISTEN)
+  const pflBus = actx.createGain(); pflBus.gain.value = 0;   // solo PFL (cu PFL DIM pe fiecare monitor)
   const anIn = actx.createAnalyser(); anIn.fftSize = 2048;
   const anOut = actx.createAnalyser(); anOut.fftSize = 2048;
   const mediaDest = actx.createMediaStreamDestination();
   mixBus.connect(anIn);
-  master.connect(masterToMon); masterToMon.connect(monitor);
-  soloBus.connect(monitor);
+  // masterToMon ramane ca stare (1 = monitorul aude sursa, 0 = e SOLO); sursa reala o ia fiecare monitor
+  const monIdle = actx.createGain(); monIdle.gain.value = 0;
+  master.connect(masterToMon); masterToMon.connect(monIdle); monIdle.connect(monitor);
   monitor.connect(actx.destination);
+  const monNodes = {"1":mkMonChain(soloBus, pflBus, monitor), "2":mkMonChain(soloBus, pflBus, monitor)};
   master.connect(anOut); master.connect(mediaDest);
   // rack-ul FX: 16 noduri wing-fx stereo; un slot se aude doar unde e pus ca insert
   for (let k = 1; k <= 16; k++) fxNodes[k] = mkFxNode(k);
@@ -2974,7 +3029,7 @@ async function ensureAudio(){
     const wd = mkWidth(); // WIDTH (pe un bus mono L = R, deci nu schimba nimic)
     fader.connect(wd.in); wd.out.connect(pan); pan.connect(dl);
     dl.connect(out); fader.connect(an);
-    soloPre.connect(soloBus); out.connect(soloPost); soloPost.connect(soloBus);
+    soloPre.connect(pflBus); out.connect(soloPost); soloPost.connect(soloBus);
     return {sum, inG, eqNodes:[eq], dynNodes:[dyn], glue:[], eqAn, procOut, insPre, insPost,
       insIn:insPost.inN, insOut:insPost.outN, fader, wd, pan, dl, out, soloPre, soloPost, an, nch};
   }
@@ -2994,7 +3049,7 @@ async function ensureAudio(){
   for (const d of MTX_DEFS) mtxNodes[d.id] = buildRouteStrip(d, "mtx");
   for (const d of MAIN_DEFS){ const n = buildRouteStrip(d, "main"); mtxSends(n); mainNodes[d.id] = n; }
   mainNodes.MAIN1.out.connect(master); // MAIN1 -> iesire (GEQ-ul e acum insertul POST al lui MAIN1, ca in scena)
-  nodes = {mixBus, master, monitor, masterToMon, soloBus, anIn, anOut, mediaDest,
+  nodes = {mixBus, master, monitor, masterToMon, soloBus, pflBus, mon:monNodes, anIn, anOut, mediaDest,
     busNodes, mtxNodes, mainNodes, fx:fxNodes};
   window.__wingNodes = nodes; window.__wingCtx = actx; window.__wingCh = chRun;
   window.__wingFx = {rack:fxRack, nodes:fxNodes, meters:fxMeters};
@@ -3205,7 +3260,7 @@ function buildChannelChain(c){
   wetIn.connect(flt);
   prev.connect(pre); dryIn.connect(pre);
   pre.connect(muteG); muteG.connect(fader);
-  pre.connect(soloPfl); soloPfl.connect(nodes.soloBus);
+  pre.connect(soloPfl); soloPfl.connect(nodes.pflBus || nodes.soloBus);
   panner.connect(soloAfl); soloAfl.connect(nodes.soloBus);
   /* WIDTH pe canalele stereo (0-150 %): M / S, inainte de pan */
   let wd = null;
@@ -3329,7 +3384,7 @@ function applyChannel(c){
   const s = run.chain, t = actx.currentTime;
   const f = (w.fader_db === "-inf") ? -60 : (w.fader_db ?? 0);
   const dl = dcasOf(w);
-  const muted = !!w.muted || dcaMutedOf(dl) || mgMutedOf(w); // mute pe DCA / MUTE GROUP = mute pe canalele lui
+  const muted = !!w.muted || dcaMutedOf(dl) || mgMutedOf(w) || sipMuted(w); // mute pe DCA / MUTE GROUP / SIP
   const chGain = f <= -60 ? 0 : Math.pow(10, f/20);
   const dcaGain = dcaGainOf(dl);
   s.muteG.gain.setTargetAtTime(muted ? 0 : 1, t, 0.02);
@@ -3338,8 +3393,9 @@ function applyChannel(c){
   if (s.tw) setWidth(s.tw, (((w.wing && w.wing.tapwid) ?? 100)) / 100, t);
   s.fader.gain.setTargetAtTime(chGain * dcaGain, t, 0.02);
   const soloTap = soloTapOf("ch");
-  s.soloPfl.gain.setTargetAtTime((w.solo && soloTap === "PFL") ? 1 : 0, t, 0.02);
-  s.soloAfl.gain.setTargetAtTime((w.solo && soloTap === "AFL") ? 1 : 0, t, 0.02);
+  const sip = SOLO_CFG.mode === "SIP"; // SIP: solo-ul canalului se aude in mix, nu pe busul de solo
+  s.soloPfl.gain.setTargetAtTime((w.solo && !sip && soloTap === "PFL") ? 1 : 0, t, 0.02);
+  s.soloAfl.gain.setTargetAtTime((w.solo && !sip && soloTap === "AFL") ? 1 : 0, t, 0.02);
   s.panner.pan.setTargetAtTime((w.pan ?? 0)/100, t, 0.02);
   s.wetIn.gain.setTargetAtTime(bypassed ? 0 : 1, t, 0.02);
   s.dryIn.gain.setTargetAtTime(bypassed ? 1 : 0, t, 0.02);
@@ -3378,6 +3434,27 @@ function mkWidth(){
   g.ll.connect(mg, 0, 0); g.lr.connect(mg, 0, 0); g.rl.connect(mg, 0, 1); g.rr.connect(mg, 0, 1);
   g.lr.gain.value = 0; g.rl.gain.value = 0;
   return {in:inN, out:mg, g, all:[inN, sp, mg, g.ll, g.lr, g.rl, g.rr]};
+}
+/* lantul unui monitor (cfg/mon/n) */
+function mkMonChain(afl, pfl, dest){
+  const st = (n)=>{ n.channelCount = 2; n.channelCountMode = "explicit"; return n; };
+  const src = st(actx.createGain()), srcG = actx.createGain(), aflG = actx.createGain(), pflG = actx.createGain(), sum = st(actx.createGain());
+  aflG.gain.value = 0; pflG.gain.value = 0;
+  src.connect(srcG); srcG.connect(sum); afl.connect(aflG); aflG.connect(sum); pfl.connect(pflG); pflG.connect(sum);
+  const inv = st(actx.createGain()); sum.connect(inv);
+  const eq = ["lowshelf", "peaking", "peaking", "peaking", "peaking", "peaking", "peaking", "highshelf"].map(t=>{ const b = actx.createBiquadFilter(); b.type = t; b.gain.value = 0; return b; });
+  let last = inv; for (const b of eq){ last.connect(b); last = b; }
+  const mx = mkWidth(); last.connect(mx.in);
+  const pan = actx.createStereoPanner(); mx.out.connect(pan);
+  const lim = new AudioWorkletNode(actx, "wing-lim", {numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2]});
+  const dl = actx.createDelay(1), lvl = actx.createGain(), sel = actx.createGain(), an = actx.createAnalyser(); an.fftSize = 2048;
+  pan.connect(lim); lim.connect(dl); dl.connect(lvl); lvl.connect(sel); sel.connect(dest); lvl.connect(an);
+  return {src, srcG, aflG, pflG, inv, eq, mx, pan, lim, dl, lvl, sel, an, from:null, limV:null};
+}
+function monSrcNode(src){
+  const m = /^(MAIN|MTX|BUS|AUX)\.(\d+)$/.exec(src || ""); if (!m || !nodes) return null;
+  if (m[1] === "AUX"){ const r = chRun["AUX" + m[2]]; return r && r.chain ? r.chain.panner : null; }
+  const n = routeNode(m[1].toLowerCase(), m[1] + m[2]); return n ? n.out : null;
 }
 function setWidth(wd, w, t){
   w = clamp(+w || 0, 0, 1.5);
@@ -3944,13 +4021,14 @@ $("snapFile").addEventListener("change", async (e)=>{
     setSceneLayers(parseLayers(JSON.parse(text)));
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {});
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
     const routes0 = parseRoutes(JSON.parse(text).ae_data || {});
     snapKeep(text, parsed, routes0); // pentru EXPORT .snap (fisier nou, originalul ramane)
     loadRoutes(routes0);
-    initDcaAssignments(); rebuildWork(); refreshRouteNodes();
+    initDcaAssignments(); rebuildWork(); refreshRouteNodes(); afterMonCfg();
     buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
     buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
     loadChannel(strips[0].id);
@@ -3977,7 +4055,8 @@ $("snapReset").addEventListener("click", ()=>{
   sceneSends = CH_SENDS;
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
-    solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL"}});
+    solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false}, amix:{x:true, y:true}});
+  monCfg = parseMonCfg(MON_BUILTIN); afterMonCfg();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
@@ -4104,31 +4183,127 @@ function buildChannelSelect(){
 /* ---------- monitor (DIM / MUTE / MONO / PHONES) -------------------------- */
 function applyMonitor(){
   if (!nodes || !nodes.monitor || !actx) return;
-  const m = nodes.monitor, t = actx.currentTime;
-  m.gain.setTargetAtTime(monState.mute ? 0 : (monState.dim ? 0.25 : 1), t, 0.02);
-  m.channelCountMode = monState.mono ? "explicit" : "max";
-  m.channelCount = monState.mono ? 1 : 2;
+  const t = actx.currentTime, any = soloActive(), lst = monState.phones ? "1" : "2";
+  nodes.monitor.gain.setTargetAtTime(monState.mute ? 0 : 1, t, 0.02);
+  if (!nodes.mon) return;
+  for (const k of ["1", "2"]){
+    const m = monCfg[k], n = nodes.mon[k], S = (p, v)=>p.setTargetAtTime(v, t, 0.02);
+    const from = monSrcNode(m.src); // sursa monitorului (se reface dupa o fasie AUX reconstruita)
+    if (from !== n.from){ if (n.from) try{ n.from.disconnect(n.src); }catch(_){} if (from) from.connect(n.src); n.from = from; }
+    const toMe = any && monGetsSolo(k);
+    S(n.srcG.gain, toMe ? dbG(m.srcmix) : (any && SOLO_CFG.mute ? 0 : dbG(m.srclvl)));
+    S(n.aflG.gain, toMe ? 1 : 0); S(n.pflG.gain, toMe ? dbG(-(+m.pfldim || 0)) : 0);
+    S(n.inv.gain, m.inv ? -1 : 1);
+    const e = m.eq || {}, on = !!e.on;
+    n.eq.forEach((b, i)=>{
+      const g = i === 0 ? e.lsg : i === 7 ? e.hsg : e[i + "g"], f = i === 0 ? e.lsf : i === 7 ? e.hsf : e[i + "f"];
+      S(b.gain, on ? (+g || 0) : 0); S(b.frequency, clamp(+f || 1000, 20, 20000));
+      if (i > 0 && i < 7) S(b.Q, clamp(+e[i + "q"] || 2, 0.44, 10));
+    });
+    // WIDTH, MONO, FLIP: o matrice 2x2 (iesirea L / R din intrarea L / R)
+    const w = clamp((+m.wid || 0) / 100, -1.5, 1.5), a = (1 + w) / 2, b = (1 - w) / 2;
+    let M = [[a, b], [b, a]];
+    if (monState.mono){ const r = [(M[0][0] + M[1][0]) / 2, (M[0][1] + M[1][1]) / 2]; M = [r, r.slice()]; }
+    if (monState.flip) M = [M[1], M[0]];
+    S(n.mx.g.ll.gain, M[0][0]); S(n.mx.g.lr.gain, M[0][1]); S(n.mx.g.rl.gain, M[1][0]); S(n.mx.g.rr.gain, M[1][1]);
+    S(n.pan.pan, clamp((+m.pan || 0) / 100, -1, 1));
+    if (n.limV !== +m.lim){ n.limV = +m.lim; n.lim.port.postMessage({lim:+m.lim || 0}); }
+    S(n.dl.delayTime, m.dly && m.dly.on ? clamp(+m.dly.m || 0, 0, 100) / 343 : 0);
+    S(n.lvl.gain, (+m.lvl <= -60 ? 0 : dbG(m.lvl)) * (monState.dim ? dbG(-(+m.dim || 0)) : 1));
+    S(n.sel.gain, k === lst ? 1 : 0);
+  }
 }
-$("monDim").addEventListener("click", ()=>{
-  monState.dim = !monState.dim;
-  $("monDim").classList.toggle("on", monState.dim);
-  applyMonitor();
+const MON_NAMES = {"1":"PHONES", "2":"SPEAKERS"};
+function syncMonUI(){
+  $("monDim").classList.toggle("on", monState.dim); $("monMute").classList.toggle("on", monState.mute);
+  $("monMono").classList.toggle("on", monState.mono); $("monFlip").classList.toggle("on", monState.flip);
+  $("monPhones").classList.toggle("on", monState.phones); $("monSpk").classList.toggle("on", !monState.phones);
+  const k = monState.phones ? "1" : "2", v = +monCfg[k].lvl;
+  $("monLvlName").textContent = MON_NAMES[k]; $("monLvl").value = v <= -60 ? -60 : v;
+  $("monLvlTxt").textContent = v <= -60 ? "−oo" : (v > 0 ? "+" : "") + v.toFixed(1) + " dB";
+}
+function afterMonCfg(){ applySoloRouting(); applyMonitor(); syncMonUI(); buildMonSetup(); }
+for (const [id, key] of [["monDim", "dim"], ["monMute", "mute"], ["monMono", "mono"], ["monFlip", "flip"]])
+  $(id).addEventListener("click", ()=>{ monState[key] = !monState[key]; syncMonUI(); applyMonitor(); });
+$("monPhones").addEventListener("click", ()=>{ monState.phones = true; syncMonUI(); applyMonitor(); $("status").textContent = "asculți MONITOR 1 · PHONES."; });
+$("monSpk").addEventListener("click", ()=>{ monState.phones = false; syncMonUI(); applyMonitor(); $("status").textContent = "asculți MONITOR 2 · SPEAKERS."; });
+$("monLvl").addEventListener("input", ()=>{
+  const k = monState.phones ? "1" : "2", v = +$("monLvl").value;
+  monCfg[k].lvl = v <= -60 ? -144 : v; syncMonUI(); applyMonitor(); buildMonSetup();
 });
-$("monMute").addEventListener("click", ()=>{
-  monState.mute = !monState.mute;
-  $("monMute").classList.toggle("on", monState.mute);
-  applyMonitor();
-});
-$("monMono").addEventListener("click", ()=>{
-  monState.mono = !monState.mono;
-  $("monMono").classList.toggle("on", monState.mono);
-  applyMonitor();
-});
-$("monPhones").addEventListener("click", ()=>{
-  monState.phones = !monState.phones;
-  $("monPhones").classList.toggle("on", monState.phones);
-  $("status").textContent = monState.phones ? "ieșire pe căști." : "ieșire pe boxe (în browser e aceeași ieșire).";
-});
+/* SETUP -> MONITOR / SOLO: pagina de configurare, ca in WING Edit */
+function buildMonSetup(){
+  const box = $("monSetup"); if (!box) return;
+  box.innerHTML = "";
+  const S = SOLO_CFG, el = (tag, cls, txt)=>{ const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sel = (label, opts, val, fn)=>{
+    const d = el("label", "msel"); d.appendChild(el("span", "", label));
+    const sl = document.createElement("select");
+    for (const o of opts){ const op = document.createElement("option"); op.value = Array.isArray(o) ? o[0] : o; op.textContent = Array.isArray(o) ? o[1] : o; sl.appendChild(op); }
+    sl.value = val; sl.addEventListener("change", ()=>fn(sl.value)); d.appendChild(sl); return d;
+  };
+  const rng = (label, min, max, step, val, fmt, fn)=>{
+    const d = el("div", "ctl"); d.innerHTML = "<label><span></span><b></b></label><input type=range>";
+    const i = d.querySelector("input"), b = d.querySelector("b"); d.querySelector("span").textContent = label;
+    i.min = min; i.max = max; i.step = step; i.value = val; b.textContent = fmt(+val);
+    i.addEventListener("input", ()=>{ b.textContent = fmt(+i.value); fn(+i.value); }); return d;
+  };
+  const chk = (label, val, fn)=>{ const b = el("button", "mchk" + (val ? " on" : ""), label); b.addEventListener("click", ()=>{ val = !val; b.classList.toggle("on", val); fn(val); }); return b; };
+  const dbf = (v)=> v <= -60 ? "−oo" : (v > 0 ? "+" : "") + v.toFixed(1) + " dB", attf = (v)=> v ? "−" + v + " dB" : "0 dB";
+  const lvlv = (v)=> (+v <= -60 ? -60 : +v), lvls = (v)=> (v <= -60 ? -144 : v);
+  // SOLO
+  const so = el("div", "moncol"); so.appendChild(el("h3", "", "SOLO"));
+  const re = ()=>{ applyRoutingAll(); syncMuteSoloUI(); syncRouteUI(); updateSoloState(); };
+  so.append(
+    sel("MODE", [["LIVE", "LIVE"], ["STUDIO", "STUDIO · exclusiv"], ["SIP", "SIP · solo in place"]], S.mode || "LIVE", (v)=>{ S.mode = v; re(); buildMonSetup(); }),
+    sel("SOLO PE", [["PH", "PHONES"], ["SPK", "SPEAKERS"], ["PH+SPK", "PHONES + SPEAKERS"]], S.mon || "PH", (v)=>{ S.mon = v; applySoloRouting(); }),
+    chk("SOLO MUTE", !!S.mute, (v)=>{ S.mute = v; applySoloRouting(); }),
+    sel("CH TAP", ["PFL", "AFL"], S.chtap || "PFL", (v)=>{ S.chtap = v; re(); }),
+    sel("BUS TAP", ["PFL", "AFL"], S.bustap || "AFL", (v)=>{ S.bustap = v; re(); }),
+    sel("MAIN TAP", ["PFL", "AFL"], S.maintap || "PFL", (v)=>{ S.maintap = v; re(); }),
+    sel("MTX TAP", ["PFL", "AFL"], S.mtxtap || "PFL", (v)=>{ S.mtxtap = v; re(); }));
+  so.appendChild(el("p", "note", S.mode === "SIP"
+    ? "SIP: canalele fără SOLO tac în mix (mainuri și busuri), cât timp e un canal pe SOLO. Doar pentru mixat acasă — niciodată în slujbă."
+    : S.mode === "STUDIO" ? "STUDIO: un singur SOLO odată; noul SOLO îl stinge pe cel vechi."
+    : "LIVE: SOLO-urile se adună în monitor (PFL / AFL), mixurile nu se schimbă."));
+  so.appendChild(el("p", "note", "SOLO MUTE: cât e un SOLO, monitorul care nu primește solo tace."));
+  box.appendChild(so);
+  const srcOpts = [["OFF", "OFF"], ...MAIN_DEFS.map((d, i)=>["MAIN." + (i + 1), "MAIN " + (i + 1) + (routeEntry("main", d.id) && routeEntry("main", d.id).name ? " · " + routeEntry("main", d.id).name : "")]),
+    ...MTX_DEFS.map((d, i)=>["MTX." + (i + 1), "MTX " + (i + 1)]), ...BUS_DEFS.map((d, i)=>["BUS." + (i + 1), "BUS " + (i + 1)]),
+    ...[1, 2, 3, 4, 5, 6, 7, 8].map(i=>["AUX." + i, "AUX " + i])];
+  for (const k of ["1", "2"]){
+    const m = monCfg[k], c = el("div", "moncol"), A = ()=>{ applyMonitor(); syncMonUI(); };
+    c.appendChild(el("h3", "", "MONITOR " + k + " · " + MON_NAMES[k]));
+    c.append(
+      sel("SOURCE", srcOpts, m.src || "OFF", (v)=>{ m.src = v; A(); }),
+      rng("SOURCE LEVEL", -60, 10, 0.5, lvlv(m.srclvl), dbf, (v)=>{ m.srclvl = lvls(v); A(); }),
+      rng("SOLO MIX", -60, 10, 0.5, lvlv(m.srcmix), dbf, (v)=>{ m.srcmix = lvls(v); A(); }),
+      rng("LEVEL" + (m.lvlScene <= -60 && k ? " (în scenă −oo)" : ""), -60, 10, 0.5, lvlv(m.lvl), dbf, (v)=>{ m.lvl = lvls(v); A(); }),
+      rng("DIM", 0, 40, 1, +m.dim || 0, attf, (v)=>{ m.dim = v; A(); }),
+      rng("PFL DIM", 0, 40, 1, +m.pfldim || 0, attf, (v)=>{ m.pfldim = v; A(); }),
+      rng("LIMITER", -40, 0, 1, +m.lim || 0, (v)=>v + " dB", (v)=>{ m.lim = v; A(); }),
+      rng("PAN", -100, 100, 1, +m.pan || 0, (v)=>(v ? (v < 0 ? "L" : "R") + Math.abs(v) : "C"), (v)=>{ m.pan = v; A(); }),
+      rng("WIDTH", -150, 150, 5, +m.wid || 0, (v)=>v + " %", (v)=>{ m.wid = v; A(); }));
+    const row = el("div", "monrow");
+    row.append(chk("INV", !!m.inv, (v)=>{ m.inv = v; A(); }), chk("DELAY", !!(m.dly && m.dly.on), (v)=>{ m.dly.on = v; A(); }));
+    c.appendChild(row);
+    c.appendChild(rng("DELAY", 0.1, 100, 0.1, +m.dly.m || 0.1, (v)=>v.toFixed(1) + " m · " + (v / 343 * 1000).toFixed(1) + " ms", (v)=>{ m.dly.m = v; A(); }));
+    const eh = el("div", "monrow"); eh.appendChild(el("b", "", "EQ"));
+    eh.appendChild(chk("ON", !!m.eq.on, (v)=>{ m.eq.on = v; A(); })); c.appendChild(eh);
+    const eg = el("div", "moneq");
+    const bands = [["LS", "lsg", "lsf", null], ...[1, 2, 3, 4, 5, 6].map(b=>[String(b), b + "g", b + "f", b + "q"]), ["HS", "hsg", "hsf", null]];
+    for (const [nm, gk, fk, qk] of bands){
+      const r = el("div", "moneqb"); r.appendChild(el("i", "", nm));
+      r.appendChild(rng("G", -15, 15, 0.1, +m.eq[gk] || 0, (v)=>(v > 0 ? "+" : "") + v.toFixed(1), (v)=>{ m.eq[gk] = v; A(); }));
+      const lf = Math.log10(clamp(+m.eq[fk] || 1000, 20, 20000));
+      r.appendChild(rng("F", Math.log10(20), Math.log10(20000), 0.005, lf, (v)=>{ const f = Math.pow(10, v); return f >= 1000 ? (f / 1000).toFixed(2) + "k" : f.toFixed(0); }, (v)=>{ m.eq[fk] = +Math.pow(10, v).toFixed(2); A(); }));
+      if (qk) r.appendChild(rng("Q", 0.44, 10, 0.01, +m.eq[qk] || 2, (v)=>v.toFixed(2), (v)=>{ m.eq[qk] = v; A(); }));
+      eg.appendChild(r);
+    }
+    c.appendChild(eg);
+    box.appendChild(c);
+  }
+}
 $("inMute").addEventListener("click", ()=>{ if (cur) setMute(cur, !cur.muted); });
 $("mainMute").addEventListener("click", ()=>{ if (cur) setMute(cur, !cur.muted); });
 $("mainSolo").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); });
@@ -4232,5 +4407,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
+<script>buildMonSetup(); syncMonUI();</script>
 </body>
 </html>

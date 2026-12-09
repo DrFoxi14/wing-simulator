@@ -6,6 +6,34 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.4 — MONITOR 1 / 2 și SOLO, ca pe WING)
+
+- **MONITOR 1 · PHONES și MONITOR 2 · SPEAKERS** sunt două lanțuri separate,
+  ca pe consolă.
+  - Lanțul: sursa (MAIN / MTX / BUS / AUX) cu SOURCE LEVEL, apoi solo-ul,
+    apoi INV → EQ (low shelf, 6 benzi, high shelf) → MONO / FLIP / WIDTH →
+    PAN → LIMITER → DELAY în metri → DIM / LEVEL.
+  - Totul se citește din scenă (cfg/mon). De exemplu, la PHONES delay-ul de
+    8 m (23 ms) din scenele Tabor.
+  - Se scrie la EXPORT.
+- În dreapta:
+  - **PHONES / SPEAKERS** alege ce monitor auzi în browser.
+  - Butoanele **DIM** (cu valoarea DIM a monitorului), **MUTE**, **MONO** și
+    **FLIP**.
+  - Nivelul monitorului ascultat. Butonul fizic e de obicei la −∞ în scenă,
+    așa că în simulator pornește de la 0 dB.
+- **SETUP → MONITOR / SOLO:** pagina de configurare.
+  - **SOLO MODE:**
+    - **LIVE**: SOLO-urile se adună în monitor.
+    - **STUDIO**: un singur SOLO odată.
+    - **SIP**: solo in place. Canalele fără SOLO tac în mix; doar pentru
+      mixat acasă.
+  - **SOLO PE:** PHONES, SPEAKERS sau ambele.
+  - **SOLO MUTE:** monitorul care nu primește solo tace.
+  - Tap-urile PFL / AFL pentru canale, busuri, mainuri și matrice.
+  - **SOLO MIX:** cât din sursă se aude peste solo.
+  - **PFL DIM:** cât coboară solo-ul PFL.
+
 ## Ce face (v6.3 — MUTE GROUPS și LISTEN pe ieșiri)
 
 - **MUTE GROUPS 1–8:** panoul din dreapta are cele 8 grupuri de mute ale
