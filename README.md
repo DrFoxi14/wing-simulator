@@ -6,6 +6,28 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.8 — SCENES și SAFES, ca în Show Control)
+
+- **LIBRARY → Scenes**:
+  - **STORE** ține mixul de acum ca scenă în browser (IndexedDB), cu un nume
+    ca „Duminică seara”.
+  - **RECALL** (apeși de două ori, ca GO) o aduce înapoi.
+  - **UPDATE** o suprascrie cu mixul de acum.
+  - **⇩ .snap** o descarcă ca fișier, iar **✕** o șterge.
+  - Folosește-l să compari două mixuri ale aceleiași repetiții.
+- **SAFES** (`ce_data → safes`, ca pe WING): la RECALL, ce e SAFE rămâne cum
+  e acum.
+  - Grupurile: canale, AUX, busuri, mainuri, matrice, DCA, mute groups,
+    FX, intrări și ieșiri.
+  - La Multumirii sunt SAFE: CH1–7, 11, 12, 33, BUS1–4, MAIN1–4, MTX6,
+    FX11, FX16, ieșirile LCL1–8, A1, A13–16 și B16.
+  - Le schimbi cu un clic. **SAFES ON / OFF** le oprește de tot.
+  - Se scriu la EXPORT și sunt globale: rămân cele de acum, nu vin din
+    scena chemată.
+- **↶ UNDO RECALL** te duce înapoi la mixul de dinainte de ultimul RECALL.
+- **LOAD** (fișierul .snap) încarcă în continuare scena exact cum e, fără
+  SAFES.
+
 ## Ce face (v7.7 — DCA SPILL și SURFACE, ca pe WING)
 
 - **DCA SPILL**: butonul SPILL de pe un DCA îi întinde membrii pe fadere.

@@ -16,7 +16,7 @@ function snapKeep(text, parsed, routes){
   sceneRaw = JSON.parse(text);
   const ae = sceneRaw.ae_data || {};
   sceneBase = {strips:JSON.parse(JSON.stringify(parsed)), routes:JSON.parse(JSON.stringify(routes)),
-    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), mon:parseMonCfg(ae), talk:parseTalk(ae), rta:parseRta(ae), mtr:parseMtr(ae), rec:parseRecCfg(ae), play:parsePlayCfg(ae), surf:parseSurf(sceneRaw), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
+    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), mon:parseMonCfg(ae), talk:parseTalk(ae), rta:parseRta(ae), mtr:parseMtr(ae), rec:parseRecCfg(ae), play:parsePlayCfg(ae), surf:parseSurf(sceneRaw), safes:parseSafes(sceneRaw), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
 }
 /* straturile WING Edit (wedit_layer): 96 locuri pe strat; AUX n = CH 40+n,
    MAIN n = BUS 16+n, MTX n = BUS 20+n; locurile goale sunt OFF */
@@ -259,6 +259,13 @@ function buildSnapExport(){
     }
     const so = ae.cfg.solo || (ae.cfg.solo = {}), sb = (sceneBase.routes && sceneBase.routes.solo) || {};
     for (const key of ["mode", "mon", "mute", "chtap", "bustap", "maintap", "mtxtap", "srcsolo"]) sxSet(so, key, SOLO_CFG[key], sb[key]);
+  }
+  /* ---- SAFES (ce_data/safes): sirurile de "+" / " " */
+  if (d.ce_data && d.ce_data.safes && sceneBase.safes){
+    const sf = d.ce_data.safes, B = sceneBase.safes;
+    for (const [k] of SAFE_GROUPS) if (typeof sf[k] === "string" && safeStr(safesCfg[k]) !== safeStr(B[k])) sf[k] = safeStr(safesCfg[k]).padEnd(sf[k].length, " ");
+    for (const io of ["source", "output"]) for (const [g, fl] of Object.entries(safesCfg[io] || {}))
+      if (sf[io] && typeof sf[io][g] === "string" && safeStr(fl) !== safeStr((B[io] || {})[g] || [])) sf[io][g] = safeStr(fl);
   }
   /* ---- SURFACE (ce_data/cfg) */
   if (d.ce_data && d.ce_data.cfg && sceneBase.surf) for (const k of ["soloexcl", "selfsolo", "solofsel", "dcaspill"]) sxSet(d.ce_data.cfg, k, !!surfCfg[k], !!sceneBase.surf[k]);

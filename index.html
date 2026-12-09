@@ -713,6 +713,19 @@
         <code>.snap</code>-ul original nu se modifică. <b>Testează scena nouă pe consolă înainte
         de slujbă.</b> Fără <code>.snap</code> încărcat, SAVE salvează setările ca JSON.</p>
       </div>
+      <div class="card" id="showCard">
+        <h2>Scenes — Show Control</h2>
+        <div class="row">
+          <input id="showName" maxlength="32" placeholder="numele scenei (ex. Duminică seara)" autocomplete="off" spellcheck="false">
+          <button id="showStore">STORE</button>
+        </div>
+        <p class="note" style="margin:8px 0">STORE ține mixul de acum ca scenă, în browser. RECALL (apeși de două ori) o
+        aduce înapoi, iar ce e <b>SAFE</b> rămâne cum e acum, ca pe WING. Folosește-l să compari două mixuri ale
+        aceleiași repetiții. LOAD de mai sus încarcă un .snap așa cum e, fără SAFES.</p>
+        <div id="showList" class="showlist"></div>
+        <h3 class="markh">SAFES</h3>
+        <div id="safesBox" class="safes"></div>
+      </div>
       <div class="card" id="fxLibCard"><h2>Library — FX presets</h2><div id="fxLib" class="chlib"></div>
         <p class="note">Preset-urile de canal sunt pe pagina canalului: HOME → LIBRARY (cu SCOPE, COPY / PASTE).</p></div>
     </section>
@@ -825,6 +838,7 @@
 <script src="wing-play.js"></script>
 <script src="wing-mark.js"></script>
 <script src="wing-surf.js"></script>
+<script src="wing-show.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -4404,14 +4418,18 @@ $("chDemoBtn").addEventListener("click", ()=>{
 });
 $("snapFile").addEventListener("change", async (e)=>{
   const f = e.target.files[0]; if (!f) return;
+  await loadSceneText(await f.text(), f.name.replace(/\.snap$/i, ""));
+});
+/* incarca o scena (.snap ca text): LOAD si SCENES -> RECALL */
+async function loadSceneText(text, name){
   try{
-    const text = await f.text();
     const parsed = parseSnap(text);
     if (!parsed.length) throw new Error("n-am găsit canale în fișier");
     stopMix(); dropChains(); TAKES = {};
-    sceneOrig = parsed; strips = clone(parsed); sceneName = f.name.replace(/\.snap$/i,"");
+    sceneOrig = parsed; strips = clone(parsed); sceneName = name;
     setSceneLayers(parseLayers(JSON.parse(text)));
     surfCfg = parseSurf(JSON.parse(text)); dcaSpill = null; buildSurfSetup(); // SURFACE (ce_data/cfg)
+    safesCfg = Object.assign(parseSafes(JSON.parse(text)), {on:safesCfg.on}); buildSafes(); // SAFES (ce_data/safes)
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
     monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
@@ -4436,11 +4454,13 @@ $("snapFile").addEventListener("change", async (e)=>{
     $("status").textContent = "scena " + sceneName + ": " + (parsed.length - nAux) + " canale, " + (nAux ? nAux + " aux, " : "")
       + "16 busuri, 8 matrice, 4 mainuri, " + layers.length + " straturi."
       + (mList ? " Pe mute din scenă: " + mList + "." : "");
-  }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; }
-});
+    return true;
+  }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; return false; }
+}
 $("snapReset").addEventListener("click", ()=>{
   stopMix(); dropChains(); TAKES = {};
   snapForget(); $("snapExport").disabled = true;
+  safesCfg = Object.assign(parseSafes(null), {on:safesCfg.on}); buildSafes();
   sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
   setSceneLayers(null);
   setScene_dcas(DCA_DEFS); setScene_mgrps(MGRP_DEFS, null);
@@ -4880,6 +4900,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup(); showInit();</script>
 </body>
 </html>

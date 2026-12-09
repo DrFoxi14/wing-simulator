@@ -1,0 +1,155 @@
+"use strict";
+/* SHOW CONTROL, ca in WING Edit: SCENES + SAFES.
+   STORE pune mixul de acum (exact ce ar iesi la EXPORT .snap) ca scena in
+   browser (IndexedDB); RECALL o aduce inapoi, dar ce e SAFE (ce_data/safes:
+   canale, AUX, busuri, mainuri, matrice, DCA, mute groups, FX, surse si
+   iesiri) ramane cum e acum, ca pe consola. SAFES sunt globale: nu vin din
+   scena chemata. LOAD (fisier .snap) incarca scena asa cum e, fara SAFES. */
+const SAFE_GROUPS = [["ch", "CH", 40], ["aux", "AUX", 8], ["bus", "BUS", 16], ["main", "MAIN", 4], ["mtx", "MTX", 8],
+  ["dca", "DCA", 16], ["mute", "MUTE GRP", 8], ["fx", "FX", 16]];
+const SAFE_AE = {ch:"ch", aux:"aux", bus:"bus", main:"main", mtx:"mtx", dca:"dca", mute:"mgrp", fx:"fx"};
+function parseSafes(raw){
+  const s = ((raw && raw.ce_data) || {}).safes || {}, flags = (str, n)=>Array.from({length:n}, (_, i)=>String(str || "")[i] === "+");
+  const R = {on:true};
+  for (const [k, , n] of SAFE_GROUPS) R[k] = flags(s[k], n);
+  for (const io of ["source", "output"]){
+    R[io] = {};
+    for (const [g, str] of Object.entries(s[io] || {})) R[io][g] = flags(str, String(str || "").length);
+  }
+  return R;
+}
+let safesCfg = parseSafes(null);
+const safeStr = (a)=> a.map(x=>x ? "+" : " ").join("");
+/* scena chemata, cu SAFES: ce e safe se ia din mixul de acum */
+function applySafes(scene, now, S){
+  const out = JSON.parse(JSON.stringify(scene)), ae = out.ae_data || (out.ae_data = {}), na = (now && now.ae_data) || {};
+  const put = (dst, src, k)=>{ if (src && src[k] !== undefined) dst[k] = JSON.parse(JSON.stringify(src[k])); };
+  const kept = [];
+  for (const [k, lab] of SAFE_GROUPS){
+    const sec = SAFE_AE[k]; if (!na[sec]) continue;
+    ae[sec] = ae[sec] || {};
+    (S[k] || []).forEach((on, i)=>{ if (on && na[sec][String(i + 1)] !== undefined){ put(ae[sec], na[sec], String(i + 1)); kept.push(lab + (i + 1)); } });
+  }
+  const io = ae.io || (ae.io = {}), nio = na.io || {};
+  for (const [kind, key] of [["source", "in"], ["output", "out"]]){
+    for (const [g, fl] of Object.entries(S[kind] || {})){
+      const from = (nio[key] || {})[g]; if (!from) continue;
+      io[key] = io[key] || {}; io[key][g] = io[key][g] || {};
+      fl.forEach((on, i)=>{ if (on && from[String(i + 1)] !== undefined){ put(io[key][g], from, String(i + 1)); kept.push((kind === "source" ? "IN " : "OUT ") + g + (i + 1)); } });
+    }
+  }
+  // SAFES sunt globale: raman cele de acum
+  if (now && now.ce_data && now.ce_data.safes){ out.ce_data = out.ce_data || {}; out.ce_data.safes = JSON.parse(JSON.stringify(now.ce_data.safes)); }
+  return {scene:out, kept};
+}
+/* ---- scenele, in IndexedDB (un .snap are ~370 KB) */
+const SHOW_DB = "wingsim", SHOW_ST = "scenes";
+function showDb(){
+  return new Promise((res, rej)=>{
+    const r = indexedDB.open(SHOW_DB, 1);
+    r.onupgradeneeded = ()=>{ if (!r.result.objectStoreNames.contains(SHOW_ST)) r.result.createObjectStore(SHOW_ST, {keyPath:"id", autoIncrement:true}); };
+    r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error);
+  });
+}
+async function showTx(mode, fn){
+  const db = await showDb();
+  return new Promise((res, rej)=>{
+    const t = db.transaction(SHOW_ST, mode), st = t.objectStore(SHOW_ST); let out;
+    Promise.resolve(fn(st)).then((v)=>{ out = v; });
+    t.oncomplete = ()=>{ db.close(); res(out); }; t.onerror = ()=>{ db.close(); rej(t.error); };
+  });
+}
+const showReq = (r)=> new Promise((res, rej)=>{ r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); });
+async function showList(){ return (await showTx("readonly", (st)=>showReq(st.getAll()))) || []; }
+let SHOW = {list:[], armed:null, armT:0, undo:null};
+async function showRefresh(){ try{ SHOW.list = await showList(); }catch(_){ SHOW.list = []; } renderShow(); }
+function showNowJson(){
+  if (!sceneRaw){ $("status").textContent = "SCENES: încarcă întâi un .snap (scena ta de pe WING)."; return null; }
+  if (preset === "bypass"){ $("status").textContent = "SCENES: ești pe Bypass. Treci pe Actual sau Rețeta, apoi STORE."; return null; }
+  return buildSnapExport();
+}
+async function showStore(name, id){
+  const now = showNowJson(); if (!now) return false;
+  const nm = String(name || "").trim() || (sceneName + " " + (SHOW.list.length + 1));
+  const rec = {name:nm.slice(0, 32), date:new Date().toLocaleString("ro-RO"), from:sceneName, text:JSON.stringify(now)};
+  if (id != null) rec.id = id;
+  await showTx("readwrite", (st)=>showReq(st.put(rec)));
+  $("status").textContent = "SCENES: " + (id != null ? "UPDATE " : "STORE ") + "„" + rec.name + "”.";
+  await showRefresh(); return true;
+}
+async function showRecall(id){
+  const rec = SHOW.list.find(x=>x.id === id); if (!rec) return false;
+  let scene = JSON.parse(rec.text), kept = [];
+  const now = sceneRaw ? buildSnapExport() : null;
+  if (safesCfg.on && now){ const r = applySafes(scene, now, safesCfg); scene = r.scene; kept = r.kept; }
+  const before = now ? {text:JSON.stringify(now), name:sceneName} : null; // UNDO: mixul dinainte de RECALL
+  const ok = await loadSceneText(JSON.stringify(scene), rec.name);
+  if (ok){ SHOW.undo = before; renderShow(); }
+  if (ok) $("status").textContent = "SCENES: RECALL „" + rec.name + "”" + (kept.length ? " · " + kept.length + " SAFE au rămas cum erau (" + kept.slice(0, 8).join(", ") + (kept.length > 8 ? "…" : "") + ")" : safesCfg.on ? " · nimic SAFE" : " · SAFES oprite") + ".";
+  return ok;
+}
+/* UNDO RECALL: inapoi la mixul de dinainte de ultimul RECALL (fara SAFES) */
+async function showUndo(){
+  const u = SHOW.undo; if (!u) return false;
+  const ok = await loadSceneText(u.text, u.name);
+  if (ok){ SHOW.undo = null; renderShow(); $("status").textContent = "SCENES: UNDO — înapoi la mixul de dinainte de RECALL („" + u.name + "”)."; }
+  return ok;
+}
+async function showDelete(id){ await showTx("readwrite", (st)=>showReq(st.delete(id))); await showRefresh(); }
+function showDownload(id){
+  const rec = SHOW.list.find(x=>x.id === id); if (!rec) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rec.text], {type:"application/json"}));
+  a.download = rec.name.replace(/[^\w\- ]+/g, "_") + ".snap"; document.body.appendChild(a); a.click(); a.remove();
+}
+function renderShow(){
+  const box = $("showList"); if (!box) return;
+  box.innerHTML = "";
+  if (SHOW.undo){
+    const u = document.createElement("button"); u.className = "libhb showundo"; u.textContent = "↶ UNDO RECALL (înapoi la „" + SHOW.undo.name + "”)";
+    u.addEventListener("click", showUndo); box.appendChild(u);
+  }
+  if (!SHOW.list.length){ box.insertAdjacentHTML("beforeend", '<p class="note">Nicio scenă salvată. STORE pune mixul de acum aici.</p>'); return; }
+  for (const x of SHOW.list){
+    const r = document.createElement("div"); r.className = "showrow";
+    const t = document.createElement("div"); t.className = "showt";
+    t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = x.name; t.querySelector("small").textContent = (x.from || "") + " · " + (x.date || "");
+    const b = (txt, cls, fn, title)=>{ const e = document.createElement("button"); e.textContent = txt; e.className = cls; if (title) e.title = title; e.addEventListener("click", fn); return e; };
+    const go = b(SHOW.armed === x.id ? "GO?" : "RECALL", "libhb showgo" + (SHOW.armed === x.id ? " on" : ""), ()=>{
+      if (SHOW.armed === x.id && performance.now() - SHOW.armT < 4000){ SHOW.armed = null; showRecall(x.id); return; }
+      SHOW.armed = x.id; SHOW.armT = performance.now(); renderShow();
+      setTimeout(()=>{ if (SHOW.armed === x.id && performance.now() - SHOW.armT >= 3900){ SHOW.armed = null; renderShow(); } }, 4000);
+    }, "a doua apăsare (în 4 s) cheamă scena; ce e SAFE rămâne");
+    r.append(t, go,
+      b("UPDATE", "libhb", ()=>showStore(x.name, x.id), "suprascrie scena cu mixul de acum"),
+      b("⇩ .snap", "libhb", ()=>showDownload(x.id), "descarcă scena ca fișier .snap"),
+      b("✕", "libhb", ()=>showDelete(x.id), "șterge scena din browser"));
+    box.appendChild(r);
+  }
+}
+function buildSafes(){
+  const box = $("safesBox"); if (!box) return;
+  box.innerHTML = "";
+  const top = document.createElement("div"); top.className = "safetop";
+  const on = document.createElement("button"); on.className = "libhb" + (safesCfg.on ? " on" : ""); on.textContent = "SAFES " + (safesCfg.on ? "ON" : "OFF");
+  on.title = "la RECALL, ce e SAFE rămâne cum e acum";
+  on.addEventListener("click", ()=>{ safesCfg.on = !safesCfg.on; buildSafes(); });
+  const n = SAFE_GROUPS.reduce((a, [k])=>a + safesCfg[k].filter(Boolean).length, 0)
+    + ["source", "output"].reduce((a, io)=>a + Object.values(safesCfg[io]).reduce((b, f)=>b + f.filter(Boolean).length, 0), 0);
+  const cnt = document.createElement("span"); cnt.className = "note"; cnt.textContent = n + " SAFE";
+  top.append(on, cnt); box.appendChild(top);
+  const grid = (lab, arr, pfx)=>{
+    const row = document.createElement("div"); row.className = "saferow";
+    const h = document.createElement("small"); h.textContent = lab; row.appendChild(h);
+    const g = document.createElement("div"); g.className = "safegrid";
+    arr.forEach((v, i)=>{ const e = document.createElement("button"); e.className = "safeb" + (v ? " on" : ""); e.textContent = String(i + 1);
+      e.title = pfx + (i + 1) + (v ? " SAFE" : ""); e.addEventListener("click", ()=>{ arr[i] = !arr[i]; buildSafes(); }); g.appendChild(e); });
+    row.appendChild(g); box.appendChild(row);
+  };
+  for (const [k, lab] of SAFE_GROUPS) grid(lab, safesCfg[k], lab + " ");
+  for (const [io, lab] of [["source", "IN"], ["output", "OUT"]])
+    for (const [g, fl] of Object.entries(safesCfg[io])) if (fl.some(Boolean)) grid(lab + " " + g, fl, lab + " " + g);
+}
+function showInit(){
+  buildSafes(); showRefresh();
+  const st = $("showStore"); if (st && !st._w){ st._w = 1; st.addEventListener("click", ()=>{ showStore($("showName").value); $("showName").value = ""; }); }
+}
