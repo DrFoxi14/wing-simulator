@@ -752,3 +752,5 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .moneqb{display:grid;grid-template-columns:22px 1fr 1fr 1fr;gap:6px;align-items:end}
 .moneqb i{font-style:normal;font:700 10px var(--wfont);color:#888;padding-bottom:6px}
 @media (max-width:1100px){.monsetup{grid-template-columns:1fr}}
+/* ROUTING -> OSC */
+.rtosc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}

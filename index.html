@@ -1034,6 +1034,7 @@ function parseIo(ae){
       if (e.mute) x.mute = 1;
       if (e.pol) x.pol = 1;
       if (e.col && e.col !== 1) x.col = e.col;
+      if (e.osc) x.osc = {lvl:+e.osc.lvl, mode:e.osc.mode || "PINK", f:+e.osc.f || 1000}; // OSCILATORUL (OSC 1 / 2)
       if (Object.keys(x).length) o[n] = x;
     }
     R.in[g] = o;
@@ -1598,7 +1599,49 @@ function afterInsChange(){
   if (typeof buildFxRack === "function") buildFxRack();
 }
 /* sursele interne ale canalelor: MTX / BUS / MAIN (perechi L/R: MTX13 = MTX7 L) */
+/* OSCILATORUL WING (io/in/OSC/1..2): SINE (FREQ), PINK, WHITE; LEVEL -40..+6 dBFS.
+   E o sursa ca oricare: un canal, un AUX sau un port de iesire il poate lua. */
+const OSC_DEF = {lvl:-20, mode:"PINK", f:1000};
+let oscNodes = {}, NOISE = null;
+function oscCfg(n){ const e = ((ioState.in || {}).OSC || {})[n] || {}; return Object.assign({}, OSC_DEF, e.osc || {}); }
+function noiseBufs(){
+  if (NOISE) return NOISE;
+  const len = actx.sampleRate * 4, wb = actx.createBuffer(1, len, actx.sampleRate), pb = actx.createBuffer(1, len, actx.sampleRate);
+  const W = wb.getChannelData(0), P = pb.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < len; i++){ // roz: filtrul lui P. Kellet
+    const x = Math.random() * 2 - 1; W[i] = x;
+    b0 = 0.99886 * b0 + x * 0.0555179; b1 = 0.99332 * b1 + x * 0.0750759; b2 = 0.96900 * b2 + x * 0.1538520;
+    b3 = 0.86650 * b3 + x * 0.3104856; b4 = 0.55000 * b4 + x * 0.5329522; b5 = -0.7616 * b5 - x * 0.0168980;
+    P[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + x * 0.5362; b6 = x * 0.115926;
+  }
+  for (const a of [W, P]){ let q = 0; for (const v of a) q += v * v; const r = Math.sqrt(q / a.length) || 1; for (let i = 0; i < a.length; i++) a[i] /= r; } // RMS 1
+  return (NOISE = {WHITE:wb, PINK:pb});
+}
+function oscNode(n){ // iesirea stabila a oscilatorului n (generatorul se schimba in spatele ei)
+  if (!actx) return null;
+  if (!oscNodes[n]){ oscNodes[n] = {out:actx.createGain(), gen:null, mode:null, nch:1}; applyOsc(n); }
+  return oscNodes[n];
+}
+function applyOsc(n){
+  const o = oscNodes[n]; if (!o || !actx) return;
+  const c = oscCfg(n), e = ((ioState.in || {}).OSC || {})[n] || {}, t = actx.currentTime;
+  if (o.mode !== c.mode){
+    if (o.gen){ try{ o.gen.stop(); }catch(_){} try{ o.gen.disconnect(); }catch(_){} }
+    if (c.mode === "SINE"){ o.gen = actx.createOscillator(); o.gen.type = "sine"; }
+    else { o.gen = actx.createBufferSource(); o.gen.buffer = noiseBufs()[c.mode === "WHITE" ? "WHITE" : "PINK"]; o.gen.loop = true; }
+    o.gen.connect(o.out); o.gen.start(); o.mode = c.mode;
+  }
+  if (c.mode === "SINE") o.gen.frequency.setTargetAtTime(clamp(+c.f || 1000, 20, 20000), t, 0.01);
+  // SINE: varful = LEVEL; zgomotul are acelasi RMS ca sinusul
+  const a = Math.pow(10, clamp(+c.lvl, -40, 6) / 20) * (c.mode === "SINE" ? 1 : Math.SQRT1_2);
+  o.out.gain.setTargetAtTime(e.mute ? 0 : a, t, 0.01);
+}
+function setOscField(n, key, v){
+  const e = rtInEntry("OSC", n, true); e.osc = Object.assign({}, OSC_DEF, e.osc || {}, {[key]:v}); applyOsc(n);
+}
 function internalSrc(c){
+  const so = /^OSC([12])$/.exec(srcOf(c) || "");
+  if (so) return {kind:"osc", id:"OSC" + so[1], side:0, node:oscNode(+so[1])}; // fara audio pornit: node e null (doar pentru etichete)
   const m = /^(MTX|BUS|MAIN)(\d+)$/.exec(srcOf(c) || ""); if (!m) return null;
   const kind = m[1].toLowerCase(), id = m[1] + Math.ceil(+m[2] / 2), n = routeNode(kind, id);
   return n ? {kind, id, side:(+m[2] - 1) % 2, node:n} : null;
@@ -2901,6 +2944,7 @@ function applyAllRoutes(){
 let outListen = null;
 function outListenSide(src){
   const p = srcParts(src); if (!p) return null;
+  if (p.grp === "OSC"){ const o = oscNode(p.n); return o ? {n:o, ch:0, key:"OSC" + p.n} : null; }
   const kind = {MTX:"mtx", BUS:"bus", MAIN:"main"}[p.grp]; if (!kind) return null;
   const key = p.grp + Math.ceil(p.n / 2), n = routeNode(kind, key);
   return n ? {n, ch:(p.n % 2) ? 0 : 1, key} : null;
@@ -4245,7 +4289,7 @@ function syncMonUI(){
   $("monLvlName").textContent = MON_NAMES[k]; $("monLvl").value = v <= -60 ? -60 : v;
   $("monLvlTxt").textContent = v <= -60 ? "−oo" : (v > 0 ? "+" : "") + v.toFixed(1) + " dB";
 }
-function afterMonCfg(){ applySoloRouting(); applyMonitor(); syncMonUI(); buildMonSetup(); }
+function afterMonCfg(){ applySoloRouting(); applyMonitor(); syncMonUI(); buildMonSetup(); for (const n of Object.keys(oscNodes)) applyOsc(n); }
 for (const [id, key] of [["monDim", "dim"], ["monMute", "mute"], ["monMono", "mono"], ["monFlip", "flip"]])
   $(id).addEventListener("click", ()=>{ monState[key] = !monState[key]; syncMonUI(); applyMonitor(); });
 $("monPhones").addEventListener("click", ()=>{ monState.phones = true; syncMonUI(); applyMonitor(); $("status").textContent = "asculți MONITOR 1 · PHONES."; });

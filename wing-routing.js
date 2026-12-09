@@ -113,6 +113,7 @@ function setSrcField(src, key, v){
   if (v === "" || v === false || v == null || (key === "mode" && v === "M")) delete e[key]; else e[key] = v;
   const users = strips.filter(c=>{ const s = srcParts(srcOf(c)); return s && s.grp === p.grp && Math.abs(s.n - p.n) <= 1; }).map(c=>c.id);
   if (key === "mode") rtRewire(users);
+  if (p.grp === "OSC" && typeof applyOsc === "function") applyOsc(p.n); // MUTE pe oscilator
   for (const id of users){ const c = strips.find(x=>x.id === id); if (c) applyChannel(c); }
   rtAfter();
 }
@@ -249,6 +250,15 @@ function rtEditBuild(){
     const r = WP.el("div", "rtbtns");
     r.append(WP.obtn("MUTE", !!e.mute, (v)=>setSrcField(src, "mute", v ? 1 : 0)), WP.obtn("Ø", !!e.pol, (v)=>setSrcField(src, "pol", v ? 1 : 0)));
     box.appendChild(r);
+    if (g === "OSC"){ // OSCILATORUL: MODE, LEVEL, FREQ (doar la SINE)
+      const oc = oscCfg(i);
+      box.appendChild(WP.wseg("OSC", ["SINE", "PINK", "WHITE"], oc.mode, (v)=>{ setOscField(i, "mode", v); buildRouting(); }));
+      const ob = WP.el("div", "rtosc");
+      ob.appendChild(WP.wpar(WM.L("lvl", "LEVEL", -40, 6, 69, "dB", -20), +oc.lvl, (v)=>setOscField(i, "lvl", v)));
+      if (oc.mode === "SINE") ob.appendChild(WP.wpar(WM.G("f", "FREQ", 20, 20000, 2323, "Hz", 1000), +oc.f, (v)=>setOscField(i, "f", v)));
+      box.appendChild(ob);
+      box.appendChild(WP.el("p", "note", "Oscilatorul consolei: pune OSC " + i + " ca sursă pe un canal (ROUTING → CANALE) sau pe un port de ieșire. Pornește audio-ul (▶) ca să-l auzi."));
+    }
     if (RT_PRE.includes(g)) box.appendChild(WP.el("p", "note", "GAIN " + (e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "—") + " · 48V " + (e.vph ? "ON" : "OFF")
       + " — preamp-ul consolei; pista de pe card e înregistrată după el, deci aici nu schimbă sunetul."));
     const users = rtUsers(src), card = cardMap[src];

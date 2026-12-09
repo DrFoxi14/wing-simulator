@@ -273,6 +273,7 @@ function buildSnapExport(){
       if ((e.mode || "M") !== (b.mode || "M")) o.mode = e.mode || "M";
       if (!!e.mute !== !!b.mute) o.mute = !!e.mute;
       if (!!e.pol !== !!b.pol) o.pol = !!e.pol;
+      if (e.osc && o.osc){ const bo = b.osc || {}; for (const k of ["lvl", "mode", "f"]) sxSet(o.osc, k, e.osc[k], bo[k]); } // OSCILATORUL
     }
   }
   const outGroups = new Set([...Object.keys(ioState.out || {}), ...Object.keys(sceneBase.io.out || {})]);

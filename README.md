@@ -6,6 +6,16 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.6 — OSCILATORUL WING)
+
+- **OSC 1 / OSC 2** (io/in/OSC) sunt surse ca oricare altele.
+  - **SINE** cu FREQ, **PINK** sau **WHITE**; **LEVEL** de la −40 la +6 dB.
+  - Se setează în ROUTING → INPUTS → OSC.
+  - Le poate lua un canal, un AUX (ROUTING → CANALE) sau un port de ieșire.
+  - Un port pe OSC se poate asculta cu LISTEN.
+- Setările oscilatorului se citesc din scenă și se scriu la EXPORT. MUTE-ul
+  sursei îl oprește.
+
 ## Ce face (v6.5 — SOURCE SOLO și BAND SOLO TRIM)
 
 - **SOURCE SOLO** (cfg/solo/srcsolo, pe CH39 sau AUX7): în ROUTING → INPUTS,
