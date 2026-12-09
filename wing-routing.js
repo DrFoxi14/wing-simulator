@@ -44,7 +44,7 @@ function rtSrcLabel(src, short){
     return id + " " + side + (!short && r && r.name ? " · " + r.name : "");
   }
   if (p.grp === "MON") return "MON" + Math.ceil(p.n / 2) + " " + ((p.n % 2) ? "L" : "R");
-  const e = ioIn(src), nm = (e.tags || e.name || "").trim();
+  const e = ioIn(src), nm = (e.name || e.tags || "").trim();
   if (p.grp === "USR" && typeof usrCfg === "function"){ // USER SIGNAL: ce semnal ia
     const u = usrCfg(p.n), sig = p.n <= USR_SIG;
     const what = u.grp === "OFF" ? "OFF" : u.grp + u.in + (sig ? " " + u.tap + (u.lr !== "L+R" ? " " + u.lr : "") : "");
@@ -101,7 +101,9 @@ function setChSource(c, which, src){
   if (which === "alt") setWing(c, "inp", "alt", src);
   else setChField(c, "source", src);
   if (cur && cur.id === c.id && which !== "alt") cur.source = src;
+  const relabel = which !== "alt" && c.clink && typeof syncLink === "function" && syncLink(c); // LINK: numele noii surse
   rtRewire([c.id]); applyChannel(c); rtAfter();
+  if (relabel) nameRefreshUI();
   if (cur && cur.id === c.id) buildChInput();
 }
 function setChAlt(c, on){ setWing(c, "inp", "altsrc", !!on); rtRewire([c.id]); applyChannel(c); rtAfter(); if (cur && cur.id === c.id) buildChInput(); }
@@ -122,6 +124,7 @@ function setSrcField(src, key, v){
   if (p.grp === "OSC" && typeof applyOsc === "function") applyOsc(p.n); // MUTE pe oscilator
   if (p.grp === "USR" && typeof applyUsr === "function") applyUsr(p.n); // MUTE / Ø / ST pe user signal
   if (p.grp === "PLAY" && typeof applyPlayMute === "function") applyPlayMute(); // MUTE / Ø pe USB PLAYER
+  if ((key === "name" || key === "col") && typeof relinkSrc === "function" && relinkSrc(p.grp + p.n)) nameRefreshUI(); // LINK
   for (const id of users){ const c = strips.find(x=>x.id === id); if (c) applyChannel(c); }
   rtAfter();
 }
@@ -136,7 +139,7 @@ function rtUsrEdit(box, i){
       const o = kind ? routeEntry(kind, g + n) : strips.find(c=>c.id === g + n);
       return g + n + (o && o.name ? " · " + o.name : "");
     }
-    const e = rtInEntry(g, n), nm = (e.tags || e.name || "").trim(); return g + n + (nm ? " · " + nm : "");
+    const e = rtInEntry(g, n), nm = (e.name || e.tags || "").trim(); return g + n + (nm ? " · " + nm : "");
   };
   const wrap = WP.el("div", "rtusr");
   const mk = (label, opts, val, fn)=>{
@@ -258,7 +261,7 @@ function rtGridBuild(){
   for (let i = 1; i <= n; i++){
     const t = WP.el("button", "rtp" + (rtSel[rtTab] === i ? " sel" : ""));
     if (rtTab === "in"){
-      const e = rtInEntry(g, i), users = rtUsers(g + i), nm = (e.tags || e.name || "").trim();
+      const e = rtInEntry(g, i), users = rtUsers(g + i), nm = (e.name || e.tags || "").trim();
       t.classList.toggle("used", users.length > 0);
       t.innerHTML = "<i class=\"rtcol\"></i><small>" + g + i + (e.mode === "ST" ? " <em>ST</em>" : "") + (e.vph ? " <em class=\"p48\">48V</em>" : "") + "</small>"
         + "<b>" + rtEsc(nm || "—") + "</b><span>" + rtEsc(users.join(" ") || (RT_PRE.includes(g) && e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "")) + "</span>";

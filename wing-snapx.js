@@ -143,8 +143,9 @@ function buildSnapExport(){
     sxSet(o, "pan", +(w.pan || 0), +(b.pan || 0));
     sxSet(o, "mute", !!w.muted, !!b.muted);
     if ("solosafe" in o) sxSet(o, "solosafe", !!w.solosafe, !!b.solosafe); // SOLO SAFE
-    sxSet(o, "col", c.col || 1, b.col || 1);
-    if (c.name !== b.name) o.name = c.name || "";
+    if ("clink" in o) sxSet(o, "clink", !!c.clink, !!b.clink); // LINK
+    sxSet(o, "col", c.ocol ?? c.col ?? 1, b.ocol ?? b.col ?? 1);
+    { const on = c.oname ?? c.name, bn = b.oname ?? b.name; if ((on || "") !== (bn || "")) o.name = on || ""; }
     if ("wid" in o) sxSet(o, "wid", +(W.wid ?? 100), +(BW.wid ?? 100));
     if (!isAux){
       for (const k of ["flt", "gate", "gatesc", "eq", "dyn", "dynsc", "dynxo"]) sxNode(o, k, W[k], BW[k]);
@@ -304,6 +305,7 @@ function buildSnapExport(){
     for (const [n, e] of Object.entries(ports || {})){
       const b = ((sceneBase.io.in || {})[g] || {})[n] || {}, o = ((io.in || {})[g] || {})[n]; if (!o) continue;
       if ((e.name || "") !== (b.name || "")) o.name = e.name || "";
+      if ((e.col || 1) !== (b.col || 1)) o.col = e.col || 1; // culoarea sursei (LINK)
       if ((e.mode || "M") !== (b.mode || "M")) o.mode = e.mode || "M";
       if (!!e.mute !== !!b.mute) o.mute = !!e.mute;
       if (!!e.pol !== !!b.pol) o.pol = !!e.pol;

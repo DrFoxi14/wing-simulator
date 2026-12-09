@@ -504,6 +504,7 @@
             <p class="note">Culoarea canalului (cele 12 culori WING). Se vede pe fader, în bara de sus și în SAVE.</p></div>
           <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NUMELE CANALULUI</label>
             <input id="chNameIn" maxlength="16" autocomplete="off" spellcheck="false">
+            <div class="wlink"><button id="chLink" class="libhb" title="LINK (clink): numele, culoarea și iconița vin de la sursă">LINK</button><span id="chLinkNote" class="note"></span></div>
             <p class="note">Numele se schimbă doar în simulator și în SAVE; fișierul .snap original nu se atinge.</p></div></div>
           <div class="whsec" data-h="info"><pre id="stripSummary"></pre>
             <p class="note">Tot ce e pe canal vine din scenă: filtru, gate, EQ, dinamică, ordinea.
@@ -831,16 +832,12 @@ function parseSnap(text){
   const ae = d.ae_data || {};
   const io = ae.io || {};
   const inGroups = io.in || {};
-  function tagOf(grp, n){
-    const g = inGroups[grp]; if(!g) return "";
-    const e = g[String(n)]; if(!e) return "";
-    return (e.tags || e.name || "").trim();
-  }
-  function chName(n, fallback){
-    const ch = (ae.ch || {})[String(n)] || {};
-    const conn = (ch.in && ch.in.conn) || {};
-    const t = conn.grp ? tagOf(conn.grp, conn.in) : "";
-    return t || fallback || ("CH" + n);
+  /* LINK (clink): canalul legat ia numele si culoarea sursei ($name / $col pe WING);
+     nelegat, le are pe ale lui (ch/N/name, col) */
+  function linkedLook(o, ioe, dflt){
+    const own = String(o.name || "").trim(), link = !!o.clink;
+    const name = link ? String((ioe && ioe.name) || "").trim() : own;
+    return {name:name || dflt, oname:own, ocol:o.col || 1, clink:link, col:link ? ((ioe && ioe.col) || 1) : (o.col || 1)};
   }
   /* sursa e stereo? intrarile fizice: io.in.<grup>.<n>.mode = "ST"; sursele
      interne (MTX / BUS / MAIN) sunt perechi L/R: stereo daca ruta nu e mono */
@@ -875,9 +872,10 @@ function parseSnap(text){
     const conn = (c.in && c.in.conn) || {};
     const ioe = (conn.grp && inGroups[conn.grp]) ? inGroups[conn.grp][String(conn.in)] : null;
     const sends = snapSends(c);
-    out.push({id:"CH"+n, name:chName(n, ""), fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
+    const look = linkedLook(c, ioe, "CH" + n);
+    out.push({id:"CH"+n, name:look.name, oname:look.oname, ocol:look.ocol, clink:look.clink, fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
-      eq:bands, dynamics:dynamics, sends:sends, col:c.col || 1,
+      eq:bands, dynamics:dynamics, sends:sends, col:look.col,
       muted:!!c.mute, // mute-ul canalului din scena, ca in WING Edit
       solosafe:!!c.solosafe, // SOLO SAFE: in SIP canalul nu se taie
       source: conn.grp ? (conn.grp + conn.in) : null,
@@ -893,15 +891,15 @@ function parseSnap(text){
     const a = auxs[String(n)] || {};
     const conn = (a.in && a.in.conn) || {};
     const src = (conn.grp && conn.grp !== "OFF") ? conn.grp + conn.in : null;
-    const tag = src ? tagOf(conn.grp, conn.in) : "";
+    const alook = linkedLook(a, src ? (inGroups[conn.grp] || {})[String(conn.in)] : null, "");
     const w = wingFromRaw({proc:"GEDI", eq:a.eq || {}, preins:a.preins || {}, in:a.in || {}, wid:a.wid}); // AUX: un singur insert
     w.flt = {lc:false, lcf:100, hc:false, hcf:10000, tf:false, mdl:"TILT", tilt:0, lcs:"24", hcs:"12"};
     w.gate = {on:false, mdl:"GATE", thr:-40, range:40, att:10, hld:10, rel:200, acc:0, ratio:"1:3"};
     const dy = a.dyn || {}, nv = (x, d)=>{ const v = +x; return (x != null && Number.isFinite(v)) ? v : d; };
     w.dyn = {on:!!dy.on, mdl:"CMB", thr:nv(dy.thr, -10), depth:nv(dy.depth, 10), fast:!!dy.fast, peak:!!dy.peak,
       ingain:nv(dy.ingain, 50), cpeak:nv(dy.cpeak, 50), cmode:dy.cmode || "COMP"};
-    out.push({id:"AUX"+n, kind:"aux", name:(a.name || tag || ""), fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
-      pan:a.pan||0, low_cut_hz:null, eq:[], dynamics:null, sends:snapSends(a), col:a.col || 1,
+    out.push({id:"AUX"+n, kind:"aux", name:alook.name, oname:alook.oname, ocol:alook.ocol, clink:alook.clink, fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
+      pan:a.pan||0, low_cut_hz:null, eq:[], dynamics:null, sends:snapSends(a), col:alook.col,
       muted:!!a.mute, solosafe:!!a.solosafe, source:src, input_gain_db:null, phantom_48v:null,
       input_mode:(conn.grp && inGroups[conn.grp] && inGroups[conn.grp][String(conn.in)] || {}).mode || null, stereo:srcStereo(conn),
       trim_db:(a.in && a.in.set && a.in.set.trim != null) ? +(+a.in.set.trim).toFixed(1) : null,
@@ -1057,6 +1055,7 @@ function parseIo(ae){
       if (e.mute) x.mute = 1;
       if (e.pol) x.pol = 1;
       if (e.col && e.col !== 1) x.col = e.col;
+      if (e.icon) x.icon = e.icon;
       if (e.osc) x.osc = {lvl:+e.osc.lvl, mode:e.osc.mode || "PINK", f:+e.osc.f || 1000}; // OSCILATORUL (OSC 1 / 2)
       if (e.user && e.user.grp && e.user.grp !== "OFF"){ // USER SIGNAL / USER PATCH
         x.user = {grp:e.user.grp, in:+e.user.in || 1};
@@ -2051,6 +2050,58 @@ function setChField(ch, key, v){
   const w = workStrips[ch.id];
   if (w) w[key] = v;
 }
+/* LINK (ch/N/clink), ca pe WING: legat, canalul arata numele si culoarea sursei
+   lui; schimbarea numelui / culorii pe un canal legat se scrie in sursa (si o
+   vad toate canalele legate de ea). Nelegat, are numele / culoarea lui (oname / ocol). */
+function linkSrcEntry(c){
+  const p = srcParts(c.source || ""); if (!p) return null;
+  const g = (ioState.in || {})[p.grp]; return g ? (g[String(p.n)] || {}) : null;
+}
+function syncLink(c){
+  if (!c || isRoute(c)) return false;
+  const t = (cur && cur.id === c.id) ? cur : c;
+  if (t.oname === undefined){ setChField(t, "oname", t.name || ""); setChField(t, "ocol", t.col || 1); }
+  let name = t.oname, col = t.ocol || 1;
+  if (t.clink){ const e = linkSrcEntry(t); if (e){ name = String(e.name || "").trim(); col = e.col || 1; } }
+  if (!name && t.kind !== "aux") name = t.id;
+  const ch = name !== t.name || col !== (t.col || 1);
+  setChField(t, "name", name); setChField(t, "col", col);
+  return ch;
+}
+function nameRefreshUI(){
+  if (typeof buildSurface !== "function") return;
+  chHeaderUI(); buildSurface(); buildRouteBank("main"); buildSendsSurface(); updateSurfaceSel(); syncMuteSoloUI();
+  buildChannelSelect(); if (cur) $("chSel").value = cur.id;
+  if (typeof updateSummary === "function") updateSummary();
+  if (typeof syncLinkUI === "function") syncLinkUI();
+}
+/* sursa src s-a redenumit / recolorat: canalele legate de ea se iau dupa ea */
+function relinkSrc(src){ let n = 0; for (const c of strips) if (c.clink && c.source === src && syncLink(c)) n++; return n; }
+function setChLink(c, on){
+  const t = (cur && cur.id === c.id) ? cur : c;
+  if (t.oname === undefined){ setChField(t, "oname", t.name || ""); setChField(t, "ocol", t.col || 1); }
+  setChField(t, "clink", !!on); syncLink(t); nameRefreshUI();
+}
+/* numele / culoarea din HOME: pe canalul legat merg in sursa */
+function setChLook(c, key, v){
+  if (!isRoute(c) && c.clink && linkSrcEntry(c)){
+    const p = srcParts(c.source), e = rtInEntry(p.grp, p.n, true);
+    if (v === "" || v == null) delete e[key]; else e[key] = v;
+    relinkSrc(c.source); syncLink(c);
+    return;
+  }
+  setChField(c, key, v);
+  if (!isRoute(c)) setChField(c, key === "name" ? "oname" : "ocol", v);
+}
+function syncLinkUI(){
+  const b = $("chLink"); if (!b || !cur) return;
+  const route = isRoute(cur), p = route ? null : srcParts(cur.source || "");
+  b.disabled = route || !p; b.classList.toggle("on", !route && !!cur.clink);
+  b.textContent = "LINK" + (p ? " · " + cur.source : "");
+  const n = $("chLinkNote"); if (n) n.textContent = route ? "Busurile, matricele și mainurile au numele lor."
+    : (cur.clink ? "Legat de sursă: numele și culoarea vin de la " + (cur.source || "—") + " (ROUTING → SURSE). Ce schimbi aici se scrie în sursă."
+      : "Nelegat: canalul are numele și culoarea lui. LINK le ia de la sursă, ca pe WING.");
+}
 function setMute(ch, v){
   if (isRoute(ch)) return setRouteMute(ch.kind, ch, v);
   setChField(ch, "muted", v);
@@ -2876,19 +2927,21 @@ function buildHomeExtras(){
     const b = document.createElement("button"); b.textContent = String(i + 1);
     b.style.background = hex; b.style.color = inkOn(hex); b.classList.toggle("on", (cur.col || 1) === i + 1);
     b.addEventListener("click", ()=>{
-      setChField(cur, "col", i + 1);
+      setChLook(cur, "col", i + 1);
       cp.querySelectorAll("button").forEach((x, k)=>x.classList.toggle("on", k === i));
       chHeaderUI(); buildSurface(); buildRouteBank("main"); buildSendsSurface(); updateSurfaceSel(); syncMuteSoloUI();
     });
     cp.appendChild(b);
   });
   $("chNameIn").value = cur.name || "";
+  syncLinkUI();
 }
 $("chNameIn").addEventListener("input", ()=>{
   if (!cur) return;
-  setChField(cur, "name", $("chNameIn").value);
+  setChLook(cur, "name", $("chNameIn").value);
   chHeaderUI(); updateSummary();
 });
+$("chLink").addEventListener("click", ()=>{ if (cur && !isRoute(cur)) setChLink(cur, !cur.clink); });
 $("chNameIn").addEventListener("change", ()=>{ buildSurface(); buildRouteBank("main"); buildSendsSurface(); updateSurfaceSel(); syncMuteSoloUI(); buildChannelSelect(); $("chSel").value = cur.id; });
 document.querySelectorAll("#homeTabs button").forEach(b=>b.addEventListener("click", ()=>{
   homeSub = b.dataset.h;

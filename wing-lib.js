@@ -86,7 +86,7 @@ function chApply(o, P, scope){
   }
   if (scope.name){
     if (route){ o.name = P.name; if (P.col) o.col = P.col; }
-    else { setChField(o, "name", P.name); if (P.col) setChField(o, "col", P.col); }
+    else { setChField(o, "clink", false); setChField(o, "oname", P.name); if (P.col) setChField(o, "ocol", P.col); syncLink(o); } // NAME / COLOR: canalul ia numele copiat (LINK oprit)
     done.push("NAME / COLOR");
   }
   // sunetul si paginile

@@ -812,3 +812,7 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .player .plbar{height:8px;background:#141414;border:1px solid #2a2a2a;margin:10px 0 6px;cursor:pointer}
 .player .plbar i{display:block;height:100%;width:0;background:#3fb96b}
 .player .plstate{font:700 12px var(--wfont);color:#ddd}
+/* LINK (clink) */
+.wlink{display:flex;gap:10px;align-items:center;margin-top:10px}
+#chLink.on{background:#f5c400;border-color:#f5c400;color:#000}
+#chLink:disabled{opacity:.4}

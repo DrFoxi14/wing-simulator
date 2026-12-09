@@ -6,6 +6,24 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.5 — LINK: numele și culoarea de la sursă, ca pe WING)
+
+- Canalele cu **LINK** (`clink` în scenă) arată numele și culoarea **sursei**
+  lor, ca pe consolă. La Multumirii, canalele 1–39 sunt legate:
+  - CH1 e „Cor 1” (culoarea 7), CH14 e „Daiana”, CH30 e „Tobe” (culoarea 4).
+  - Înainte toate erau gri, cu tag-ul sursei („Cor”, „Mic 1”).
+- **HOME → NAME** are butonul **LINK · A16**:
+  - legat: numele sau culoarea schimbate aici se scriu în sursă, așa că le
+    văd toate canalele legate de ea;
+  - nelegat: canalul are numele și culoarea lui.
+- Ce schimbă numele sau culoarea canalului:
+  - o sursă redenumită în ROUTING;
+  - un canal legat mutat pe altă sursă (ia numele ei).
+- ROUTING arată numele surselor (ca pe WING), nu tag-urile.
+- PASTE cu NAME / COLOR dezleagă canalul țintă și îi pune numele copiat.
+- La EXPORT se scriu: `clink`, numele și culoarea proprii ale canalului,
+  numele și culoarea sursei.
+
 ## Ce face (v7.4 — USB PLAYER, ca pe WING)
 
 - **SETUP → USB Player**: LOAD încarcă un fișier (WAV / MP3 / FLAC, orice
