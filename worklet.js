@@ -597,12 +597,14 @@ const PIA_BANDS = [["31", 31], ["63", 63], ["125", 125], ["250", 250], ["500", 5
 function eqBandKeys(eq){
   eq = eq || {};
   if (eq.mdl === "PIA") return PIA_BANDS.map(x=>x[0]);
+  if (VEQ_MODELS.includes(eq.mdl)) return []; // modelele vintage n-au benzi de tras pe grafic
   const n = (eq["5f"] != null || eq["5g"] != null || eq["6f"] != null) ? 6 : 4;
   return ["l", ...Array.from({length:n}, (_, i)=>String(i + 1)), "h"];
 }
 /* treptele unei singure benzi (k = "l", "1".."6", "h", "tilt" sau banda PIA) */
 function eqBandStages(eq, k){
   eq = eq || {};
+  if (VEQ_MODELS.includes(eq.mdl)) return [];
   if (eq.mdl === "PIA"){
     const b = PIA_BANDS.find(x=>x[0] === k); if (!b) return [];
     const g = numv(eq[k], 0);
@@ -618,8 +620,89 @@ function eqBandStages(eq, k){
   }
   return [["peak", f, q, g]];
 }
+/* ---------- modelele "vintage" de EQ ale WING: SOUL ANALOGUE, EVEN 88
+   FORMANT, EVEN 84, FORTISSIMO 110, PULSAR, MACH EQ4. Cheile si scarile (0..10,
+   -5..+5, listele de frecvente) sunt cele din WING Remote Protocols 3.0.6
+   (Appendix "EQ plugins"). Scarile se transforma in Hz / dB dupa aparatele
+   originale (SSL 4000 E, Neve 88RS, Neve 1084, Focusrite ISA 110, Pultec
+   EQP-1A + MEQ-5, Maag EQ4): curbele, fara saturatia lor. Fiecare model da
+   mereu acelasi numar de trepte (o banda oprita are 0 dB), ca filtrele sa nu
+   se reseteze cand misti un buton. */
+const VEQ_MODELS = ["SOUL", "E88", "E84", "F110", "PULSAR", "MACH4"];
+const VEQ_RANGE = {
+  SOUL:{lf:[30, 450], lmf:[200, 2500], lmq:[0.5, 2.5], hmf:[600, 7000], hmq:[0.5, 2.5], hf:[1500, 16000]},
+  E88:{lf:[33, 440], lmf:[120, 2000], lmq:[0.4, 5], hmf:[800, 10000], hmq:[0.4, 5], hf:[1500, 18000]},
+  F110:{lmf:[120, 1200], lmq:[0.5, 5], hmf:[600, 6000], hmq:[0.5, 5]}};
+const VEQ_GAIN = {SOUL:3, E88:3, E84:3, F110:3, MACH4:2}; // -5..+5 pe buton -> dB
+const k10 = (v, a, b)=> a * Math.pow(b / a, Math.min(Math.max(numv(v, 5), 0), 10) / 10);
+/* "1k5" -> 1500, "3k3" -> 3300, "16k" -> 16000, "OFF" -> 0 */
+function eqHz(v){
+  const t = String(v == null ? "" : v).trim().toUpperCase();
+  if (!t || t === "OFF") return 0;
+  const m = /^(\d+)(K(\d*))?$/.exec(t); if (!m) return numv(t, 0);
+  return m[2] ? (+m[1] + (m[3] ? +("0." + m[3]) : 0)) * 1000 : +m[1];
+}
+const veqOn = (v)=> v === true || v === 1 || v === "1" || v === "ON";
+function veqStages(eq){
+  const m = eq.mdl, R = VEQ_RANGE[m] || {}, gk = VEQ_GAIN[m] || 3, out = [];
+  const G = (k)=> numv(eq[k], 0) * gk, F = (k)=> k10(eq[k], R[k][0], R[k][1]);
+  const hiQ = (v)=> /^HI/i.test(String(v || ""));
+  const peak = (f, q, g)=> out.push(["peak", f || 1000, q, f ? g : 0]);
+  const shelf = (t, f, q, g)=> out.push([t, f || 1000, q, f ? g : 0]);
+  if (m === "SOUL"){
+    shelf("ls", F("lf"), 0.7, G("lg"));
+    peak(F("lmf") / (veqOn(eq.lmf3) ? 3 : 1), F("lmq"), G("lmg"));
+    peak(F("hmf") * (veqOn(eq.hmf3) ? 3 : 1), F("hmq"), G("hmg"));
+    shelf("hs", F("hf"), 0.7, G("hg"));
+  } else if (m === "E88"){
+    const edge = (fk, gk2, qk, tk, lo)=>{
+      const bell = String(eq[tk] || "SHELV").toUpperCase() === "BELL", hq = hiQ(eq[qk]);
+      if (bell) peak(F(fk), hq ? 1.4 : 0.7, G(gk2)); else shelf(lo ? "ls" : "hs", F(fk), hq ? 1.2 : 0.6, G(gk2));
+    };
+    edge("lf", "lg", "lq", "lt", true);
+    peak(F("lmf"), F("lmq"), G("lmg"));
+    peak(F("hmf"), F("hmq"), G("hmg"));
+    edge("hf", "hg", "hq", "ht", false);
+  } else if (m === "E84"){
+    shelf("ls", eqHz(eq.lf), 0.7, G("lg"));
+    peak(eqHz(eq.mf), hiQ(eq.mq) ? 2 : 0.8, G("mg"));
+    shelf("hs", eqHz(eq.hf), 0.7, G("hg"));
+    out.push(["gain", 1000, 1, numv(eq.g, 0)]);
+  } else if (m === "F110"){
+    const pq = veqOn(eq.peq), sh = veqOn(eq.shv);
+    peak(F("lmf") / (veqOn(eq.lmf3) ? 3 : 1), F("lmq"), pq ? G("lmg") : 0);
+    peak(F("hmf") * (veqOn(eq.hmf3) ? 3 : 1), F("hmq"), pq ? G("hmg") : 0);
+    shelf("ls", eqHz(eq.lf), 0.7, sh ? G("lg") : 0);
+    shelf("hs", eqHz(eq.hf), 0.7, sh ? G("hg") : 0);
+    out.push(["gain", 1000, 1, numv(eq.g, 0)]);
+  } else if (m === "PULSAR"){
+    /* EQP-1A: BOOST si ATTEN pe joase lucreaza pe aceeasi frecventa, dar
+       cresterea e un raft rezonant, iar atenuarea un raft lin — de aici
+       "trucul Pultec": cu amandoua, bas mai plin si o groapa deasupra. Sus: BOOST cu latime (BANDWIDTH) + ATTEN pe raft.
+       MEQ-5: doua cresteri si o adancire in mijloc. */
+    const e1 = veqOn(eq.eq1), e5 = veqOn(eq.eq5), lf = eqHz(eq["1lf"]) || 60;
+    shelf("ls", lf * 1.25, 1.4, e1 ? numv(eq["1lb"], 0) * 1.35 : 0);  // BOOST: raft rezonant (pana la +13,5 dB)
+    shelf("ls", lf, 0.4, e1 ? -numv(eq["1latt"], 0) * 1.75 : 0);       // ATTEN: raft lin (pana la -17,5 dB)
+    peak(eqHz(eq["1hf"]) || 8000, 3 * Math.pow(0.4 / 3, numv(eq["1hw"], 5) / 10), e1 ? numv(eq["1hb"], 0) * 1.6 : 0);
+    shelf("hs", Math.min(eqHz(eq["1hattf"]) || 10000, 20000), 0.6, e1 ? -numv(eq["1hatt"], 0) * 1.6 : 0);
+    peak(eqHz(eq["5lf"]) || 200, 1, e5 ? numv(eq["5lb"], 0) : 0);
+    peak(eqHz(eq["5mf"]) || 1000, 1, e5 ? -numv(eq["5md"], 0) : 0);
+    peak(eqHz(eq["5hf"]) || 3000, 1.2, e5 ? numv(eq["5hb"], 0) : 0);
+  } else if (m === "MACH4"){
+    /* Maag EQ4: benzi late fixe (SUB ~10 Hz, 40, 160, 650, 2k5) si AIR, un
+       raft foarte larg care urca de la frecventa aleasa (2k5 .. 40k) */
+    const g2 = (k)=> numv(eq[k], 0) * 2, bands = [["sub", 15, 0.45], ["40", 40, 0.6], ["160", 160, 0.6], ["650", 650, 0.6], ["2k5", 2500, 0.6]];
+    for (const [k, f, q] of bands) peak(f, q, g2(k));
+    const af = eqHz(eq.airm), air = af ? numv(eq.air, 0) * 1.5 * (af >= 40000 ? 0.45 : af >= 20000 ? 0.75 : 1) : 0;
+    shelf("hs", Math.min(af || 10000, 15000), 0.5, air);
+    const sum = bands.reduce((s, b)=>s + g2(b[0]), 0);
+    out.push(["gain", 1000, 1, veqOn(eq.again) ? -(sum / bands.length) * 0.6 - air * 0.2 : 0]);
+  }
+  return out;
+}
 function eqStages(eq){
   eq = eq || {};
+  if (VEQ_MODELS.includes(eq.mdl)) return veqStages(eq);
   const out = [];
   for (const k of eqBandKeys(eq)) out.push(...eqBandStages(eq, k));
   if (eq.mdl === "PIA"){ const g = numv(eq.g, 0); if (g) out.push(["gain", 1000, 1, g]); }

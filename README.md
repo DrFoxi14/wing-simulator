@@ -6,6 +6,23 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5.9 — modelele de EQ ale WING: SOUL, EVEN 88/84, FORTISSIMO, PULSAR, MACH EQ4)
+
+- **EQ MODEL** pe canal are acum toate modelele din WING: **WING EQ**, **SOUL
+  ANALOGUE** (după SSL 4000 E), **EVEN 88 FORMANT** (Neve 88RS), **EVEN 84**
+  (Neve 1084), **FORTISSIMO 110** (Focusrite ISA 110), **PULSAR** (Pultec
+  EQP-1A + MEQ-5) și **MACH EQ4** (Maag EQ4). AUX-urile au aceleași fără MACH
+  EQ4; busurile / matricele / mainurile au și **PIA 560**, ca pe consolă.
+- Pagina modelului arată butoanele aparatului pe benzi (LF / LMF / HMF / HF,
+  P1A LOW / HIGH, M5 MID, AIR...), cu scările lor (0–10, −5…+5, frecvențele
+  fixe), și sub fiecare valoarea în Hz / dB; graficul arată curba și FFT-ul.
+- Se aude: curbele sunt calculate după aparatele originale (ex. „trucul
+  Pultec”: BOOST + ATTEN pe aceeași frecvență dau bas mai plin și o groapă
+  deasupra). Saturația aparatelor nu e simulată.
+- Cheile sunt exact cele din .snap (WING Remote Protocols 3.0.6), deci
+  EXPORT .snap scrie modelul ales cu parametrii lui. Dacă te întorci la un
+  model, setările lui de dinainte revin.
+
 ## Ce face (v5.8 — pagina MAIN a canalului și sendurile, ca în WING Edit)
 
 - Tabul **MAIN** al canalului arată ca în WING Edit: **PAN** (BAL pe stereo) și

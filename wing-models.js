@@ -221,6 +221,7 @@ const WM = (()=>{
   const PIA_B = [["31", 31], ["63", 63], ["125", 125], ["250", 250], ["500", 500], ["1k", 1000], ["2k", 2000], ["4k", 4000], ["8k", 8000], ["16k", 16000]];
   function eqBands(eq){
     eq = eq || {};
+    if (VEQ[eq.mdl]) return [];
     if (eq.mdl === "PIA")
       return PIA_B.map(([k, f], i)=>({k, name:k, lab:k, gk:k, pia:true, f:{key:null, def:f}, color:BAND_COLORS8[i % 8]}));
     const six = eq["5f"] != null || eq["5g"] != null || eq["6f"] != null;
@@ -229,6 +230,58 @@ const WM = (()=>{
     return list.map((b, i)=>Object.assign({}, b, {gk:b.k + "g", lab:b.k === "l" ? "L" : b.k === "h" ? "H" : b.k, color:cols[i]}));
   }
   const isCutType = (t)=> t === "CUT" || /^(LR|BW)(12|24|48)$/.test(t || "");
+  /* ---------- modelele vintage de EQ (cheile din WING Remote Protocols 3.0.6;
+     sunetul e in worklet.js, veqStages). Butoanele au scarile aparatelor
+     (0..10, -5..+5); dedesubt se vede valoarea in Hz / dB. */
+  const hzT = (f)=> f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 1 : 2).replace(/\.?0+$/, "") + " kHz" : Math.round(f) + " Hz";
+  const KF = (m, key, label, def)=> Object.assign(L(key, label, 0, 10, 101, "", def), {disp:(v)=>hzT(k10(v, VEQ_RANGE[m][key][0], VEQ_RANGE[m][key][1]))});
+  const KQ = (m, key, label)=> Object.assign(L(key, label, 0, 10, 101, "", 5), {disp:(v)=>"Q " + k10(v, VEQ_RANGE[m][key][0], VEQ_RANGE[m][key][1]).toFixed(2)});
+  const KG = (m, key, label)=> Object.assign(L(key, label, -5, 5, 101, "", 0), {disp:(v)=>{ const d = (+v || 0) * VEQ_GAIN[m]; return (d > 0 ? "+" : "") + d.toFixed(1) + " dB"; }});
+  const K10 = (key, label, def)=> Object.assign(L(key, label, 0, 10, 101, "", def || 0), {disp:(v)=>(+v || 0).toFixed(1)});
+  const VMIX = ()=>L("mix", "MIX", 0, 125, 126, "%", 100);
+  const VEQ = {
+    SOUL:{name:"SOUL ANALOGUE", hw:"după EQ-ul consolei SSL 4000 E", groups:[
+      ["LF", [KF("SOUL", "lf", "FREQ", 3), KG("SOUL", "lg", "GAIN")]],
+      ["LMF", [KF("SOUL", "lmf", "FREQ", 5), KQ("SOUL", "lmq", "Q"), KG("SOUL", "lmg", "GAIN"), B("lmf3", "÷3")]],
+      ["HMF", [KF("SOUL", "hmf", "FREQ", 5), KQ("SOUL", "hmq", "Q"), KG("SOUL", "hmg", "GAIN"), B("hmf3", "×3")]],
+      ["HF", [KF("SOUL", "hf", "FREQ", 5), KG("SOUL", "hg", "GAIN")]]]},
+    E88:{name:"EVEN 88 FORMANT", hw:"după EQ-ul consolei Neve 88RS", groups:[
+      ["LF", [KF("E88", "lf", "FREQ", 3), KG("E88", "lg", "GAIN"), E("lq", "Q", ["LOW", "HIGH"], "LOW"), E("lt", "TYPE", ["BELL", "SHELV"], "SHELV")]],
+      ["LMF", [KF("E88", "lmf", "FREQ", 5), KQ("E88", "lmq", "Q"), KG("E88", "lmg", "GAIN")]],
+      ["HMF", [KF("E88", "hmf", "FREQ", 5), KQ("E88", "hmq", "Q"), KG("E88", "hmg", "GAIN")]],
+      ["HF", [KF("E88", "hf", "FREQ", 5), KG("E88", "hg", "GAIN"), E("hq", "Q", ["LOW", "HIGH"], "LOW"), E("ht", "TYPE", ["BELL", "SHELV"], "SHELV")]]]},
+    E84:{name:"EVEN 84", hw:"după Neve 1084", groups:[
+      ["LF", [E("lf", "FREQ", ["OFF", "35", "60", "110", "220"], "110"), KG("E84", "lg", "GAIN")]],
+      ["MID", [E("mf", "FREQ", ["OFF", "350", "700", "1k6", "3k2", "4k8", "7k2"], "1k6"), KG("E84", "mg", "GAIN"), E("mq", "Q", ["LOW", "HIGH"], "LOW")]],
+      ["HF", [E("hf", "FREQ", ["10k", "12k", "16k", "OFF"], "12k"), KG("E84", "hg", "GAIN")]],
+      ["OUTPUT", [L("g", "GAIN", -20, 20, 81, "dB", 0)]]]},
+    F110:{name:"FORTISSIMO 110", hw:"după Focusrite ISA 110", groups:[
+      ["PEQ", [B("peq", "PEQ", true)]],
+      ["LMF", [KF("F110", "lmf", "FREQ", 5), KQ("F110", "lmq", "Q"), KG("F110", "lmg", "GAIN"), B("lmf3", "÷3")]],
+      ["HMF", [KF("F110", "hmf", "FREQ", 5), KQ("F110", "hmq", "Q"), KG("F110", "hmg", "GAIN"), B("hmf3", "×3")]],
+      ["SHELF", [B("shv", "SHELF", true), E("lf", "LF", ["33", "56", "95", "160", "270", "460"], "95"), KG("F110", "lg", "LF GAIN"),
+        E("hf", "HF", ["3k3", "4k7", "6k8", "10k", "15k", "18k"], "10k"), KG("F110", "hg", "HF GAIN")]],
+      ["OUTPUT", [L("g", "GAIN", -18, 18, 73, "dB", 0)]]]},
+    PULSAR:{name:"PULSAR", hw:"după Pultec EQP-1A + MEQ-5", groups:[
+      ["P1A LOW", [B("eq1", "P1A", true), E("1lf", "CPS", ["20", "30", "60", "100"], "60"), K10("1lb", "BOOST"), K10("1latt", "ATTEN")]],
+      ["P1A HIGH", [E("1hf", "KCS", ["3k", "4k", "5k", "8k", "10k", "12k", "16k"], "8k"), K10("1hw", "BANDWIDTH", 5), K10("1hb", "BOOST"),
+        E("1hattf", "ATTEN SEL", ["5k", "10k", "20k"], "10k"), K10("1hatt", "ATTEN")]],
+      ["M5 MID", [B("eq5", "M5", true), E("5lf", "LOW FREQ", ["200", "300", "500", "700", "1k"], "200"), K10("5lb", "LOW PEAK"),
+        E("5mf", "DIP FREQ", ["200", "300", "500", "700", "1k", "1k5", "2k", "3k", "4k", "5k", "7k"], "1k"), K10("5md", "DIP"),
+        E("5hf", "HIGH FREQ", ["1k5", "2k", "3k", "4k", "5k"], "3k"), K10("5hb", "HIGH PEAK")]]]},
+    MACH4:{name:"MACH EQ4", hw:"după Maag EQ4", groups:[
+      ["BANDS", [KG("MACH4", "sub", "SUB"), KG("MACH4", "40", "40 Hz"), KG("MACH4", "160", "160 Hz"), KG("MACH4", "650", "650 Hz"), KG("MACH4", "2k5", "2.5 kHz")]],
+      ["AIR BAND", [E("airm", "AIR", ["OFF", "2k5", "5k", "10k", "20k", "40k"], "10k"), Object.assign(L("air", "AIR GAIN", 0, 10, 101, "", 0), {disp:(v)=>"+" + ((+v || 0) * 1.5).toFixed(1) + " dB"}),
+        B("again", "AUTO GAIN")]]]}};
+  /* ce modele de EQ are fiecare loc (ca pe WING): canal, AUX, bus / main / matrice */
+  const EQ_MODELS = {ch:["STD", "SOUL", "E88", "E84", "F110", "PULSAR", "MACH4"], aux:["STD", "SOUL", "E88", "E84", "F110", "PULSAR"],
+    route:["STD", "SOUL", "E88", "E84", "F110", "PULSAR", "PIA"]};
+  const EQ_NAMES = {STD:"WING EQ", PIA:"PIA 560", SOUL:"SOUL ANALOGUE", E88:"EVEN 88 FORMANT", E84:"EVEN 84", F110:"FORTISSIMO 110", PULSAR:"PULSAR", MACH4:"MACH EQ4"};
+  function veqDefaults(m){
+    const d = {mix:100};
+    for (const [, ps] of (VEQ[m] || {groups:[]}).groups) for (const p of ps) d[p.key] = p.def;
+    return d;
+  }
   const eqG = (k)=>L(k + "g", "GAIN", -15, 15, 301, "dB", 0), eqQ = (k)=>G(k + "q", "Q", 0.44, 10, 181, "", 1);
   const EQ_MIX = L("mix", "MIX", 0, 125, 126, "%", 100);
   const PROC_ORDERS = ["GEDI", "GEID", "GIED", "IGED", "GDEI", "GDIE", "GIDE", "IGDE", "EGDI", "EGID", "EIGD", "IEGD",
@@ -375,7 +428,7 @@ const WM = (()=>{
     const m = Math.sqrt(re * re + im * im);
     return m > 1e-6 ? 20 * Math.log10(m) : -120;
   }
-  const eqActive = (eq)=> eq && eq.on !== false && (!eq.mdl || eq.mdl === "STD" || eq.mdl === "PIA");
+  const eqActive = (eq)=> !!eq && eq.on !== false && (!eq.mdl || eq.mdl === "STD" || eq.mdl === "PIA" || !!VEQ[eq.mdl]);
   /* raspunsul total: FILTER + EQ (cu MIX), cum il aude canalul */
   /* raspunsul (dB) la frecventa f; prep() calculeaza o data biquad-urile */
   function chanPrep(wing, what){
@@ -731,6 +784,6 @@ const WM = (()=>{
   }
 
   return {MODELS, modelOf, defaults, knob, enumCtl, boolCtl, control, onBtn, renderSlot, renderFilter, renderEq,
-    fmt, L, G, E, B, I, FLT, EQB, BAND_COLORS, eqBands, isCutType, PROC_ORDERS, TOOL_NAMES, TOOL_PARAMS, drawVU, drawTransfer, drawResp, drawSlotMini,
+    fmt, L, G, E, B, I, FLT, EQB, BAND_COLORS, eqBands, VEQ, EQ_MODELS, EQ_NAMES, veqDefaults, isCutType, PROC_ORDERS, TOOL_NAMES, TOOL_PARAMS, drawVU, drawTransfer, drawResp, drawSlotMini,
     transferOut, hasCurve, chanResp, chanPrep, respDb, mkBQ, eqActive, toU, fromU, prepCanvas, slotStages, eqG, eqQ, EQ_MIX, arcPath};
 })();

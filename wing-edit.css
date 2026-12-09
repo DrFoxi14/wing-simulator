@@ -695,3 +695,14 @@
 .sendstrip.sendoff .wfad{opacity:.45}
 .sendstrip .sendon.on{background:#36c46b;color:#06140b}
 @media (max-width:1100px){ .wsndgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* ---------- v5.9: EQ vintage (SOUL / E88 / E84 / F110 / PULSAR / MACH4) ---------- */
+#stripCard .veqbody .weqg{flex:1}
+#stripCard .whw{font:600 11px var(--wfont);color:#9a9a9a;margin-right:10px;white-space:nowrap}
+.veqgrid{display:flex;flex-wrap:wrap;gap:3px;padding:4px 6px 8px;background:#0a0a0a}
+.veqg{flex:1 1 auto;display:flex;flex-direction:column;background:#131313;border:1px solid #242424;border-radius:3px;min-width:0}
+.veqt{font:800 11px var(--wfont);color:#f5a623;letter-spacing:.06em;padding:5px 8px 3px;border-bottom:1px solid #1f1f1f}
+.veqr{display:flex;flex-wrap:wrap;gap:3px;padding:4px}
+.veqr .wpar{flex:1 1 104px;min-width:104px}
+.veqr .wpar .t span{white-space:nowrap}
+.veqr .wob.veqb{flex:0 0 auto;min-width:58px;height:auto;min-height:34px;font-size:11px}

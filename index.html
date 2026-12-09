@@ -1133,7 +1133,7 @@ function legacyFromWing(c){
   const W = c.wing; if (!W) return c;
   c.low_cut_hz = W.flt.lc ? +numv(W.flt.lcf, 100).toFixed(1) : null;
   const bands = [], names = {l:"low", h:"high"};
-  if (WM.eqActive(W.eq)) for (const k of EQ_KEYS){
+  if (WM.eqActive(W.eq) && (!W.eq.mdl || W.eq.mdl === "STD")) for (const k of EQ_KEYS){
     const g = numv(W.eq[k + "g"], 0); if (Math.abs(g) < 0.001) continue;
     bands.push({band:names[k] || ("b" + k), gain_db:+g.toFixed(2), freq_hz:numv(W.eq[k + "f"], 1000),
       q:+numv(W.eq[k + "q"], 1).toFixed(2), type:k === "l" ? (W.eq.leq || "PEQ") : k === "h" ? (W.eq.heq || "PEQ") : "PEQ"});
@@ -2242,16 +2242,36 @@ function buildEqPage(){
     fft:eqFft, bandSolo:(i)=>setSoloFn("eq", i, i >= 0), bandSoloOn:()=>isSoloFn("eq"),
     goFilter:(cur.kind === "aux" || rt) ? null : ()=>showChTab("filter"),
     edgeTypes:rt ? ["PEQ", "SHV", "CUT", "LR12", "LR24", "LR48"] : null,
-    /* pe busuri: WING EQ (8 benzi + TILT) sau PIA 560 grafic */
-    setModel:rt ? (m)=>{
-      const eq = Object.assign({}, wingOf(cur).eq, {mdl:m});
-      if (m === "PIA"){ for (const k of ["g", "31", "63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]) if (eq[k] == null) eq[k] = 0; }
-      else {
-        for (const k of ROUTE_EQ_KEYS){ if (eq[k + "g"] == null) eq[k + "g"] = 0; if (eq[k + "f"] == null) eq[k + "f"] = ROUTE_EQ_F[k]; if (eq[k + "q"] == null) eq[k + "q"] = 1; }
-        if (eq.leq == null) eq.leq = "SHV"; if (eq.heq == null) eq.heq = "SHV"; if (eq.tilt == null) eq.tilt = 0;
-      }
-      stopSoloFn(); chEdit("eq", null, eq); buildEqPage(); redrawChannelPages();
-    } : null});
+    models:rt ? WM.EQ_MODELS.route : cur.kind === "aux" ? WM.EQ_MODELS.aux : WM.EQ_MODELS.ch,
+    setModel:(m)=>setEqModel(cur, m)});
+}
+/* EQ MODEL, ca pe WING: fiecare model are cheile lui in nodul "eq". Setarile
+   modelului parasit se tin minte (pe canal), ca intoarcerea la el sa le
+   regaseasca; un model nou porneste de la valorile lui implicite. ON si MIX
+   raman. */
+const eqMem = {};
+function eqModelDefaults(m, rt){
+  if (m === "PIA"){ const d = {g:0}; for (const k of ["31", "63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]) d[k] = 0; return d; }
+  if (m === "STD"){
+    const d = {}, keys = rt ? ROUTE_EQ_KEYS : ["l", "1", "2", "3", "4", "h"];
+    for (const k of keys){ d[k + "g"] = 0; d[k + "f"] = ROUTE_EQ_F[k]; d[k + "q"] = 1; }
+    d.leq = "SHV"; d.heq = "SHV"; if (rt) d.tilt = 0;
+    return d;
+  }
+  const d = WM.veqDefaults(m); delete d.mix; return d;
+}
+function setEqModel(c, m){
+  const old = wingOf(c).eq || {}, om = old.mdl || "STD";
+  if (m === om) return;
+  const mem = eqMem[c.id] || (eqMem[c.id] = {});
+  mem[om] = clone(old);
+  const eq = Object.assign({on:old.on !== false, mdl:m, mix:old.mix ?? 100}, mem[m] ? clone(mem[m]) : eqModelDefaults(m, isRoute(c)));
+  eq.on = old.on !== false; eq.mdl = m; eq.mix = old.mix ?? 100;
+  const here = !!cur && cur.id === c.id;
+  if (here) stopSoloFn();
+  setWing(c, "eq", null, eq);
+  if (isRoute(c)) pushRouteWing(c.kind, c, "eq"); else pushWing(c, "eq");
+  if (here){ buildEqPage(); redrawChannelPages(); updateSummary(); }
 }
 function buildFltPage(){
   chPages.flt = WP.renderFilter($("fltBox"), {data:()=>wingOf(cur).flt, set:(k, v)=>chEdit("flt", k, v),
@@ -2355,7 +2375,7 @@ function refreshChain(){
       on = !!n.on; cm.textContent = slotShort(slot, n);
       if (cv) WM.drawSlotMini(cv, slot, n.mdl, n, on);
     }
-    else if (k === "E"){ on = WM.eqActive(W.eq); cm.textContent = (W.eq.mdl && W.eq.mdl !== "STD") ? W.eq.mdl : "STD";
+    else if (k === "E"){ on = WM.eqActive(W.eq); cm.textContent = (W.eq.mdl && W.eq.mdl !== "STD") ? (WM.EQ_NAMES[W.eq.mdl] || W.eq.mdl) : "STD";
       if (cv) WP.drawEqW(cv, {flt:{}, eq:W.eq}, {mini:true, on}); }
     else if (k === "I"){ const t = insText(cur); on = !!t; cm.textContent = ""; cvx.textContent = t || "—"; }
     else if (k === "main"){ const f = (cur.fader_db === "-inf") ? -60 : (cur.fader_db ?? 0), pn = cur.pan ?? 0;
@@ -2427,8 +2447,8 @@ function refreshFlow(){
       if (cv) WM.drawSlotMini(cv, slot, n.mdl, n, on);
     }
     else if (k === "E"){ on = WM.eqActive(W.eq);
-      m = W.eq.mdl === "PIA" ? "PIA 560 · MIX " + Math.round(numv(W.eq.mix, 100)) + " %"
-        : (W.eq.mdl && W.eq.mdl !== "STD") ? "model " + W.eq.mdl + " (nesimulat)" : "WING EQ · MIX " + Math.round(numv(W.eq.mix, 100)) + " %";
+      m = (W.eq.mdl && W.eq.mdl !== "STD" && !WM.EQ_NAMES[W.eq.mdl]) ? "model " + W.eq.mdl + " (nesimulat)"
+        : (WM.EQ_NAMES[W.eq.mdl || "STD"]) + " · MIX " + Math.round(numv(W.eq.mix, 100)) + " %";
       if (cv) WP.drawEqW(cv, {flt:{}, eq:W.eq}, {mini:true, on}); }
     else if (k === "I"){ const t = insText(cur); on = !!t; m = t || "—"; }
     else if (k === "main"){ const f = (cur.fader_db === "-inf") ? -60 : (cur.fader_db ?? 0);
@@ -2513,12 +2533,29 @@ function eqBandText(eq, b){
   const g = numv(eq[b.gk], 0);
   return b.lab + " " + f + " " + (g >= 0 ? "+" : "") + g.toFixed(1) + " dB Q " + numv(eq[b.k + "q"], 1).toFixed(2) + (t === "SHV" ? " shelf" : "");
 }
+/* rezumatul unui EQ vintage: butoanele care nu stau pe 0 */
+function veqText(eq){
+  const M = WM.VEQ[eq.mdl]; if (!M) return "";
+  const out = [];
+  for (const [t, ps] of M.groups){
+    const parts = [];
+    for (const p of ps){
+      const v = eq[p.key] ?? p.def;
+      if (p.t === "bool" || p.t === "enum") continue;
+      if (Math.abs(+v || 0) < 0.01 || /FREQ|Q$|CPS|KCS|BANDWIDTH/.test(p.label)) continue;
+      parts.push(p.label + " " + (p.disp ? p.disp(v) : v));
+    }
+    if (parts.length) out.push(t + ": " + parts.join(", "));
+  }
+  return out.length ? out.join(" · ") : "plat";
+}
 function routeSummary(r){
   const W = wingOf(r), eq = W.eq, L = [];
   L.push("INPUT: TRIM " + ((r.trim_db || 0) > 0 ? "+" : "") + (+(r.trim_db || 0)).toFixed(1) + " dB" + (r.pol ? " · polaritate inversată" : ""));
-  if (!WM.eqActive(eq)) L.push("EQ: oprit" + (eq.mdl && !["STD", "PIA"].includes(eq.mdl) ? " (model " + eq.mdl + ", încă nesimulat)" : ""));
+  if (!WM.eqActive(eq)) L.push("EQ: oprit" + (eq.mdl && !WM.EQ_NAMES[eq.mdl] ? " (model " + eq.mdl + ", nesimulat)" : ""));
   else {
-    L.push("EQ: " + (eq.mdl === "PIA" ? "PIA 560, OUTPUT " + numv(eq.g, 0).toFixed(1) + " dB" : "WING EQ" + (eq.tilt != null ? ", TILT " + numv(eq.tilt, 0).toFixed(1) + " dB" : ""))
+    L.push("EQ: " + (eq.mdl === "PIA" ? "PIA 560, OUTPUT " + numv(eq.g, 0).toFixed(1) + " dB" : WM.VEQ[eq.mdl] ? WM.EQ_NAMES[eq.mdl] + " — " + veqText(eq)
+      : "WING EQ" + (eq.tilt != null ? ", TILT " + numv(eq.tilt, 0).toFixed(1) + " dB" : ""))
       + ", MIX " + Math.round(numv(eq.mix, 100)) + " %");
     for (const b of WM.eqBands(eq)){
       const cutB = b.type && WM.isCutType(eq[b.type]);
@@ -2549,7 +2586,8 @@ function wingSummary(c){
     return name + ": " + (mo ? mo.name : (n.mdl || "—")) + (n.on ? " — " + paramText(slot, n, 12) : " (oprit)"); };
   const eqLines = ()=>{
     const eq = W.eq, out = [];
-    if (!WM.eqActive(eq)) out.push("EQ: oprit" + (eq.mdl && eq.mdl !== "STD" ? " (model " + eq.mdl + ", încă nesimulat)" : ""));
+    if (!WM.eqActive(eq)) out.push("EQ: oprit" + (eq.mdl && !WM.EQ_NAMES[eq.mdl] ? " (model " + eq.mdl + ", nesimulat)" : ""));
+    else if (WM.VEQ[eq.mdl]) out.push("EQ: " + WM.EQ_NAMES[eq.mdl] + ", MIX " + Math.round(numv(eq.mix, 100)) + " % — " + veqText(eq));
     else {
       out.push("EQ: STD, MIX " + Math.round(numv(eq.mix, 100)) + " %" + ((c.eq || []).length ? "" : ", plat"));
       for (const b of (c.eq || []))

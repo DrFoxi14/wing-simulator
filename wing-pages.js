@@ -25,6 +25,7 @@ const WP = (()=>{
     return k + "k" + String(r).padStart(2, "0") + " Hz";
   }
   function vtxt(p, v){
+    if (p.disp) return p.disp(v);
     if (p.t === "bool") return v ? "ON" : "OFF";
     if (p.t === "enum"){
       const s = fmt(p, v);
@@ -511,22 +512,63 @@ const WP = (()=>{
     return {fx, fy, W, H, R, gh, top, dots};
   }
 
-  /* ctx: {data() -> eq, flt(), set(k, v), color, fft() -> {db, binHz}|null, bandSolo(i|-1), goFilter()} */
+  /* EQ vintage (SOUL, E88, E84, F110, PULSAR, MACH4): ca in WING Edit, fara
+     puncte de tras: butoanele aparatului pe benzi, iar graficul arata curba */
+  /* campul EQ MODEL: modelele pe care le are locul respectiv (canal, AUX, bus...) */
+  function eqModelField(ctx){
+    const eq = ctx.data(), models = ctx.models || WM.EQ_MODELS.ch, mname = (m)=> WM.EQ_NAMES[m] || m;
+    const known = !eq.mdl || models.includes(eq.mdl);
+    const mf = hfield("EQ MODEL", known ? mname(eq.mdl || "STD") : eq.mdl + " (NESIMULAT)", {cls:"model",
+      options:[...models.map(m=>[m, mname(m)]), ...(known ? [] : [[eq.mdl, eq.mdl + " (nesimulat)", true]])], value:eq.mdl || "STD",
+      onSelect:(v)=>{ if (ctx.setModel && v !== (ctx.data().mdl || "STD")) ctx.setModel(v); }});
+    if (!known) mf.title = "În scenă e modelul " + eq.mdl + ", pe care simulatorul nu-l are; EQ-ul e ocolit.";
+    return mf;
+  }
+  function renderVeq(box, pg, ctx){
+    const M = WM.VEQ[ctx.data().mdl];
+    let frozen = null, lastFft = null;
+    const h = {tog:wtog(ctx.data().on !== false, (v)=>set("on", v)), mf:eqModelField(ctx),
+      mix:hring(WM.EQ_MIX, +(ctx.data().mix ?? 100), (v)=>set("mix", v))};
+    const frz = obtn("FREEZE", false, (v)=>{ frozen = v ? (lastFft ? {db:lastFft.db.slice(), binHz:lastFft.binHz} : null) : null; redraw(); });
+    const hdr = el("div", "whdr");
+    hdr.append(h.tog, h.mf, h.mix, el("span", "sp"), el("div", "whw", M.hw), frz);
+    if (ctx.goFilter) hdr.append(hfield("FILTER", "LC/HC/TILT", {onArrow:()=>ctx.goFilter()}));
+    pg.appendChild(hdr);
+    const body = el("div", "wbody eqbody veqbody");
+    const gwrap = el("div", "weqg"); const cv = el("canvas", "respgraph eqgraph"); gwrap.appendChild(cv);
+    body.appendChild(gwrap); pg.appendChild(body);
+    pg.classList.toggle("off", ctx.data().on === false);
+    const ctl = {};
+    function set(k, v){ ctx.set(k, v); if (k === "on") pg.classList.toggle("off", !v); if (ctl[k] && ctl[k].setValue) ctl[k].setValue(v); redraw(); }
+    const grid = el("div", "veqgrid"); pg.appendChild(grid);
+    for (const [title, ps] of M.groups){
+      const g = el("div", "veqg"); g.appendChild(el("div", "veqt", title));
+      const row = el("div", "veqr");
+      for (const p of ps){
+        const v = ctx.data()[p.key] ?? p.def;
+        if (p.t === "bool"){ const b = obtn(p.label, v === true || v === 1 || v === "1" || v === "ON", (nv)=>set(p.key, nv)); b.classList.add("veqb"); row.appendChild(b); continue; }
+        row.appendChild(ctl[p.key] = wpar(p, v, (nv)=>set(p.key, nv)));
+      }
+      g.appendChild(row); grid.appendChild(g);
+    }
+    function redraw(){ drawEqW(cv, {flt:ctx.flt(), eq:ctx.data()}, {color:ctx.color, on:ctx.data().on !== false, fft:frozen || lastFft, dots:false}); }
+    redraw();
+    return {
+      redraw,
+      tick(){ if (frozen || !ctx.fft) return; const f = ctx.fft(); if (!f) return; lastFft = f; redraw(); },
+      stopSolo(){}, syncSolo(){}
+    };
+  }
+  /* ctx: {data() -> eq, flt(), set(k, v), color, fft() -> {db, binHz}|null, bandSolo(i|-1), goFilter(), models, setModel(m)} */
   function renderEq(box, ctx){
     const eq = ctx.data();
     box.innerHTML = "";
     const pg = el("div", "wpg"); box.appendChild(pg);
+    if (WM.VEQ[eq.mdl]) return renderVeq(box, pg, ctx);
     const hdr = el("div", "whdr");
     const tog = wtog(eq.on !== false, (v)=>{ set("on", v); pg.classList.toggle("off", !v); });
     const pia = eq.mdl === "PIA";
-    const nonStd = eq.mdl && eq.mdl !== "STD" && !pia;
-    const MNAME = {STD:"WING EQ", PIA:"PIA 560"};
-    const mf = hfield("EQ MODEL", nonStd ? eq.mdl + " (NESIMULAT)" : MNAME[eq.mdl || "STD"], {cls:"model",
-      options:[["STD", "WING EQ"], ...(ctx.setModel ? [["PIA", "PIA 560"]] : []), ["SOUL", "SOUL ANALOGUE (încă nu)", true], ["E88", "EVEN 88 FORMANT (încă nu)", true],
-        ["E84", "EVEN 84 (încă nu)", true], ["F110", "FORTISSIMO 110 (încă nu)", true], ["PULSAR", "PULSAR (încă nu)", true],
-        ["MACH4", "MACH EQ4 (încă nu)", true]], value:eq.mdl || "STD",
-      onSelect:(v)=>{ if (ctx.setModel && v !== (ctx.data().mdl || "STD")) ctx.setModel(v); }});
-    if (nonStd) mf.title = "În scenă e modelul " + eq.mdl + "; simulatorul are WING EQ (STD) și PIA 560 deocamdată, deci EQ-ul e ocolit.";
+    const mf = eqModelField(ctx);
     const mix = hring(WM.EQ_MIX, +(eq.mix ?? 100), (v)=>set("mix", v));
     const extra = [];
     if (pia) extra.push(hring(L("g", "OUTPUT", -12, 12, 49, "dB", 0), +(eq.g ?? 0), (v)=>set("g", v)));
