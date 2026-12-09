@@ -758,6 +758,7 @@
       </div>
       <div class="card moncard" id="monCard"><h2>Monitor / Solo</h2><div id="monSetup" class="monsetup"></div></div>
       <div class="card moncard" id="talkCard"><h2>Talkback</h2><div id="talkSetup" class="monsetup"></div></div>
+      <div class="card moncard" id="mtrCard"><h2>Meters</h2><div id="mtrSetup" class="monsetup"></div></div>
     </section>
   </main>
 
@@ -777,6 +778,7 @@
       <input type="range" id="monLvl" min="-60" max="10" step="0.5" value="0"></div>
     <div class="monmeter"><div class="mbar"><div class="mfill" id="monFillL"></div></div>
       <div class="mbar"><div class="mfill" id="monFillR"></div></div></div>
+    <div class="mainmtrlab" id="mainMtrLab" title="MAIN METER (SETUP → Meters)">MAIN 1</div>
     <div class="solostate" id="soloState">SOLO —</div>
     <button id="clrSolo" class="clrsolo">CLR SOLO</button>
     <div class="mgrps"><h4>MUTE GROUPS</h4><div id="mgrpBox" class="mgrpbox"></div>
@@ -3190,6 +3192,7 @@ async function ensureAudio(){
     const soloPre = actx.createGain(); soloPre.gain.value = 0;   // PFL: dupa procesare, inainte de fader
     const soloPost = actx.createGain(); soloPost.gain.value = 0; // AFL: dupa fader si delay
     const an = actx.createAnalyser(); an.fftSize = 1024;
+    const anPre = actx.createAnalyser(); anPre.fftSize = 1024; // meterul PRE (dupa procesare, inainte de fader)
     const eqAn = actx.createAnalyser(); eqAn.fftSize = 4096; eqAn.smoothingTimeConstant = 0.75;
     const mk = (name, ins)=>{ const x = new AudioWorkletNode(actx, name, {numberOfInputs:ins || 1, numberOfOutputs:1, outputChannelCount:[2]}); x.channelCount = nch; x.channelCountMode = "explicit"; return x; };
     const inG = actx.createGain(); // INPUT: TRIM si polaritate (in.set din scena)
@@ -3200,14 +3203,14 @@ async function ensureAudio(){
     inG.connect(insPre.inN); insPre.outN.connect(eq); eq.connect(dyn); dyn.connect(insPost.inN); eq.connect(eqAn);
     dyn.port.onmessage = (e)=>onProcMeter(def.id, "dyn", e.data);
     const procOut = insPost.outN;
-    procOut.connect(fader); procOut.connect(soloPre);
+    procOut.connect(fader); procOut.connect(soloPre); procOut.connect(anPre);
     const pan = actx.createStereoPanner(); // pe stereo: PAN = balans L/R
     const wd = mkWidth(); // WIDTH (pe un bus mono L = R, deci nu schimba nimic)
     fader.connect(wd.in); wd.out.connect(pan); pan.connect(dl);
     dl.connect(out); fader.connect(an);
     soloPre.connect(pflBus); out.connect(soloPost); soloPost.connect(soloBus);
     return {sum, inG, eqNodes:[eq], dynNodes:[dyn], glue:[], eqAn, procOut, insPre, insPost,
-      insIn:insPost.inN, insOut:insPost.outN, fader, wd, pan, dl, out, soloPre, soloPost, an, nch};
+      insIn:insPost.inN, insOut:insPost.outN, fader, wd, pan, dl, out, soloPre, soloPost, an, anPre, nch};
   }
   /* trimiterile bus -> matrice / main si main -> matrice: POST (dupa fader si
      delay) sau PRE (dupa procesare si inserturi, inainte de fader) */
@@ -3391,6 +3394,7 @@ function buildChannelChain(c){
   }
   inTail.connect(wetIn);
   const an = actx.createAnalyser(); an.fftSize = 1024;
+  const anPre = actx.createAnalyser(); anPre.fftSize = 1024;   // meterul PRE (cfg/mtr: in = PRE)
   const inAn = actx.createAnalyser(); inAn.fftSize = 512;       // INPUT (coloana din stanga)
   const eqAn = actx.createAnalyser(); eqAn.fftSize = 4096; eqAn.smoothingTimeConstant = 0.75; // FFT pe pagina EQ
   // senduri spre busuri/matrice: PRE (dupa procesare + inserturi) si POST (dupa fader)
@@ -3443,10 +3447,10 @@ function buildChannelChain(c){
   /* WIDTH pe canalele stereo (0-150 %): M / S, inainte de pan */
   let wd = null;
   if (nch === 2){ wd = mkWidth(); fader.connect(wd.in); wd.out.connect(panner); } else fader.connect(panner);
-  fader.connect(an);
+  fader.connect(an); pre.connect(anPre);
   wetIn.connect(inAn); eqNode.connect(eqAn);
   const all = [...inNodes, flt, gate, eqNode, dyn, ins1.inN, ins1.outN, ...(ins2 ? [ins2.inN, ins2.outN] : []),
-    pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn, an, inAn, eqAn,
+    pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn, an, anPre, inAn, eqAn,
     ...Object.values(busPre), ...Object.values(busPost),
     ...Object.values(mtxPre), ...Object.values(mtxPost),
     ...Object.values(mainSend), ...Object.values(busPan), ...Object.values(mtxPan), ...(wd ? wd.all : []),
@@ -3462,7 +3466,7 @@ function buildChannelChain(c){
     ir.node.out.connect(to); isrc = {from:ir.node.out, to};
   }
   run.chain = {rawIn, inHead, inDl, balL, balR, flt, gate, eqNode, dyn, meters, ins1, ins2, procTaps, ptap, ptHead, ptMute, peqB, tw, mainPre, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
-    an, inAn, eqAn, busPre, busPost, mtxPre, mtxPost, mainSend, busPan, mtxPan, wd, isrc, recMg:null, nch, all};
+    an, anPre, inAn, eqAn, busPre, busPost, mtxPre, mtxPost, mainSend, busPan, mtxPan, wd, isrc, recMg:null, nch, all};
   if (!ir && run.src) run.src.connect(rawIn);
   if (!ir && REC.mode === "card" && REC.player){
     const ks = REC.outs.map((o, k)=>o.id === c.id ? k : -1).filter(k=>k >= 0);
@@ -3645,11 +3649,72 @@ function setWidth(wd, w, t){
 }
 
 function applyAllChannels(){ for (const c of strips) applyChannel(c); }
-function routeAn(kind, id){
+/* METERS (cfg/mtr), ca pe WING: meterele din sectiunea de fadere (mtrsfc) si
+   de pe pagina METERS (mtrpage) sunt PRE (dupa procesare, inainte de fader)
+   sau POST, separat pentru canale / busuri / mainuri / matrice / DCA; MAIN
+   METER (mainmtr) e meterul L / R din dreapta: un main, o matrice sau un
+   monitor. */
+const MTR_TAPS = {in:"PRE", bus:"POST", main:"POST", mtx:"POST", dca:"PRE"};
+const MTR_MAIN = ["MAIN.1", "MAIN.2", "MAIN.3", "MAIN.4", ...Array.from({length:8}, (_, i)=>"MTX." + (i + 1)), "MON.PH", "MON.SPK"];
+function parseMtr(ae){
+  const m = (ae && ae.cfg && ae.cfg.mtr) || {}, o = {mtrsfc:Object.assign({}, MTR_TAPS), mtrpage:Object.assign({}, MTR_TAPS), mainmtr:"MAIN.1", mainpos:"AUTO"};
+  for (const k of ["mtrsfc", "mtrpage"]) for (const t of Object.keys(MTR_TAPS)) if (m[k] && /^(PRE|POST)$/.test(m[k][t])) o[k][t] = m[k][t];
+  if (MTR_MAIN.includes(m.mainmtr)) o.mainmtr = m.mainmtr;
+  if (m.mainpos) o.mainpos = m.mainpos;
+  return o;
+}
+let mtrCfg = parseMtr(null);
+const chMeterAn = (run, where)=> (mtrCfg[where].in === "PRE" && run.chain.anPre) ? run.chain.anPre : run.chain.an;
+function routeAn(kind, id, where){
   if (!nodes) return null;
   const n = kind==="bus" ? nodes.busNodes[id] : kind==="mtx" ? nodes.mtxNodes[id] : nodes.mainNodes[id];
-  return n ? n.an : null;
+  if (!n) return null;
+  return (mtrCfg[where || "mtrsfc"][kind] === "PRE" && n.anPre) ? n.anPre : n.an;
 }
+let mainMtr = null; // {from, sp, aL, aR}
+function mainMtrNode(){
+  const v = mtrCfg.mainmtr || "MAIN.1";
+  if (v === "MON.PH" || v === "MON.SPK"){ const m = nodes.mon && nodes.mon[v === "MON.PH" ? "1" : "2"]; return m ? m.lvl : null; }
+  const m = /^(MAIN|MTX)\.(\d+)$/.exec(v), n = m && routeNode(m[1].toLowerCase(), m[1] + m[2]);
+  return n ? n.out : null;
+}
+function mainMtrAns(){
+  if (!actx || !nodes) return null;
+  const from = mainMtrNode();
+  if (!mainMtr || mainMtr.from !== from){
+    if (mainMtr){ try{ mainMtr.from && mainMtr.from.disconnect(mainMtr.sp); }catch(_){} try{ mainMtr.sp.disconnect(); }catch(_){} }
+    const sp = actx.createChannelSplitter(2), aL = actx.createAnalyser(), aR = actx.createAnalyser();
+    aL.fftSize = aR.fftSize = 1024; sp.connect(aL, 0); sp.connect(aR, 1);
+    if (from) from.connect(sp);
+    mainMtr = {from, sp, aL, aR};
+  }
+  return mainMtr.from ? mainMtr : null;
+}
+function buildMtrSetup(){
+  const box = $("mtrSetup"); if (!box) return;
+  box.innerHTML = "";
+  const names = {in:"CHANNELS", bus:"BUSES", main:"MAINS", mtx:"MATRIX", dca:"DCA"};
+  for (const [k, title] of [["mtrsfc", "FADER SECTION"], ["mtrpage", "METERS PAGE"]]){
+    const col = document.createElement("div"); col.className = "moncol";
+    const h = document.createElement("h3"); h.textContent = title; col.appendChild(h);
+    for (const t of Object.keys(MTR_TAPS)) col.appendChild(WP.wseg(names[t], ["PRE", "POST"], mtrCfg[k][t], (v)=>{ mtrCfg[k][t] = v; }));
+    box.appendChild(col);
+  }
+  const col = document.createElement("div"); col.className = "moncol";
+  const h = document.createElement("h3"); h.textContent = "MAIN METER"; col.appendChild(h);
+  const l = document.createElement("label"); l.className = "msel"; const sp = document.createElement("span"); sp.textContent = "SURSA"; l.appendChild(sp);
+  const sl = document.createElement("select");
+  for (const v of MTR_MAIN){
+    const o = document.createElement("option"), m = /^(MAIN|MTX)\.(\d+)$/.exec(v), r = m && routeEntry(m[1].toLowerCase(), m[1] + m[2]);
+    o.value = v; o.textContent = v === "MON.PH" ? "MON · PHONES" : v === "MON.SPK" ? "MON · SPEAKERS" : v + (r && r.name ? " · " + r.name : ""); sl.appendChild(o);
+  }
+  sl.value = mtrCfg.mainmtr; sl.addEventListener("change", ()=>{ mtrCfg.mainmtr = sl.value; syncMainMtrLabel(); });
+  l.appendChild(sl); col.appendChild(l);
+  const n = document.createElement("p"); n.className = "note"; n.textContent = "PRE = după procesare, înainte de fader; POST = după fader. MAIN METER e meterul L / R din dreapta.";
+  col.appendChild(n); box.appendChild(col);
+  syncMainMtrLabel();
+}
+function syncMainMtrLabel(){ const e = $("mainMtrLab"); if (e) e.textContent = (mtrCfg.mainmtr || "MAIN.1").replace("MON.PH", "PHONES").replace("MON.SPK", "SPEAKERS").replace(".", " "); }
 let eqTick = 0;
 function meterLoop(){
   if (!playing) return;
@@ -3675,38 +3740,39 @@ function meterLoop(){
     const run = chRun[m.dataset.id];
     const fill = m.querySelector(".mfill");
     if (!run || !run.chain || !fill) return;
-    setM(fill, calc(run.chain.an));
+    setM(fill, calc(chMeterAn(run, "mtrsfc")));
   });
   if (cur && isRoute(cur) && $("stripCard").offsetParent !== null){
     const rn = routeNode(cur.kind, cur.id);
     if (rn){
-      const dbc = calc(rn.an), pc = clamp((dbc+60)/60*100, 0, 100) + "%";
+      const dbc = calc(routeAn(cur.kind, cur.id, "mtrsfc") || rn.an), pc = clamp((dbc+60)/60*100, 0, 100) + "%";
       $("chFadMeter").style.clipPath = "inset(" + (100 - clamp((dbc+60)/60*100, 0, 100)).toFixed(1) + "% 0 0 0)";
       const mm = document.querySelector('#chChain [data-k="main"] .cmt i'); if (mm) mm.style.height = pc;
       if (chTab === "eq" && chPages.eq && (++eqTick % 3 === 0)) chPages.eq.tick();
     }
   }
   else if (cur && chRun[cur.id] && chRun[cur.id].chain && $("stripCard").offsetParent !== null){
-    const ch = chRun[cur.id].chain, dbc = calc(ch.an), pc = clamp((dbc+60)/60*100, 0, 100) + "%";
+    const ch = chRun[cur.id].chain, dbc = calc(chMeterAn(chRun[cur.id], "mtrsfc")), pc = clamp((dbc+60)/60*100, 0, 100) + "%";
     $("chFadMeter").style.clipPath = "inset(" + (100 - clamp((dbc+60)/60*100, 0, 100)).toFixed(1) + "% 0 0 0)";
     const mm = document.querySelector('#chChain [data-k="main"] .cmt i'); if (mm) mm.style.height = pc;
     const im = document.querySelector('#chChain [data-k="input"] .cmt i');
     if (im && ch.inAn) im.style.height = clamp((calc(ch.inAn)+60)/60*100, 0, 100) + "%";
     if (chTab === "eq" && chPages.eq && (++eqTick % 3 === 0)) chPages.eq.tick();
   }
-  const monPct = clamp((dbo+60)/60*100, 0, 100) + "%";
-  $("monFillL").style.height = monPct; $("monFillR").style.height = monPct;
+  const mm = mainMtrAns(); // MAIN METER: L / R din sursa aleasa (cfg/mtr/mainmtr)
+  const pctOf = (db)=> clamp((db+60)/60*100, 0, 100) + "%";
+  $("monFillL").style.height = pctOf(mm ? calc(mm.aL) : dbo); $("monFillR").style.height = pctOf(mm ? calc(mm.aR) : dbo);
   document.querySelectorAll(".mbcell").forEach(m=>{
     const run = chRun[m.dataset.id], fill = m.querySelector(".mfill");
     if (!run || !run.chain || !fill) return;
-    const db = calc(run.chain.an);
+    const db = calc(chMeterAn(run, "mtrpage"));
     fill.style.height = clamp((db+60)/60*100, 0, 100) + "%";
     fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
   });
   document.querySelectorAll(".routestrip").forEach(m=>{
     const fill = m.querySelector(".mfill");
     if (!fill) return;
-    const an = routeAn(m.dataset.kind, m.dataset.id);
+    const an = routeAn(m.dataset.kind, m.dataset.id, "mtrsfc");
     if (!an) return;
     setM(fill, calc(an));
   });
@@ -4203,7 +4269,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     setSceneLayers(parseLayers(JSON.parse(text)));
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
-    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {});
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup();
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -4238,7 +4304,7 @@ $("snapReset").addEventListener("click", ()=>{
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
-  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null);
+  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
@@ -4669,6 +4735,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup();</script>
 </body>
 </html>

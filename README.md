@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.1 — METERS: PRE / POST și MAIN METER)
+
+- Meterele urmează scena (cfg/mtr). Ce e PRE arată semnalul după procesare,
+  înainte de fader. Ce e POST arată semnalul după fader.
+  - **FADER SECTION:** meterele din fâșiile de jos și de pe pagina canalului.
+  - **METERS PAGE:** meter bridge-ul.
+  - Fiecare are PRE sau POST separat pentru canale, busuri, mainuri, matrice
+    și DCA.
+  - La Multumirii, canalele sunt PRE și busurile / mainurile / matricele POST.
+    Un canal pe mute sau cu faderul jos tot arată ce intră în el.
+- **MAIN METER** este meterul L / R din dreapta. Arată separat L și R pentru
+  MAIN 1–4, MTX 1–8, PHONES sau SPEAKERS.
+- Totul se setează în **SETUP → Meters**, se citește din scenă și se scrie la
+  EXPORT.
+
 ## Ce face (v7.0 — RTA, ca pe WING)
 
 - **METERS → RTA:** analizor în benzi de 1/3 de octavă (20 Hz–20 kHz).

@@ -790,3 +790,5 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .rtabar{display:flex;align-items:center;gap:10px;margin-top:6px;padding:4px 8px;border-top:1px solid #222}
 .rtabar>b{font:800 10px var(--wfont);letter-spacing:.14em;color:#f5c400}
 .rtabar .rtactl{margin:0}
+/* MAIN METER */
+.mainmtrlab{text-align:center;font:800 9px var(--wfont);letter-spacing:.12em;color:#8a8a8a;margin-top:2px}
