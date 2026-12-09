@@ -289,36 +289,7 @@
   .wmains{flex:0 0 auto;border-left:2px solid #262626;padding-left:6px;display:flex}
   .wbank .surface{flex:1;display:flex;gap:3px;overflow-x:auto;overflow-y:hidden;padding:0;min-height:0}
   .wmains .surface{flex:0 0 auto;overflow:hidden}
-  .wbank .ministrip,.wbank .routestrip,.wbank .dcastrip{flex:0 0 68px;display:flex;flex-direction:column;
-    align-items:stretch;gap:3px;background:#141414;border:1px solid #262626;border-radius:3px;
-    padding:0 3px 4px;text-align:center;cursor:pointer;min-height:0}
-  .wbank .ministrip.sel,.wbank .routestrip.sel{border:2px solid var(--gold);box-shadow:none}
-  .scrib{border-radius:2px;margin:3px 0 0;padding:3px 2px 2px;line-height:1.15}
-  .scrib .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
-  .scrib .id{font-size:9px;font-weight:700;opacity:.85;color:inherit}
-  .wbank .solo{order:2}
-  .wbank .mrow{order:3;flex:1;min-height:0;margin:0;gap:4px}
-  .wbank .db{order:4;background:#e6e6e6;color:#111;border-radius:2px;font-size:10px;font-weight:800;
-    padding:1px 0;font-variant-numeric:tabular-nums}
-  .wbank .mute{order:5}
-  .wbank .cnt{order:6;font-size:9px;color:var(--mut)}
-  .wbank .solo,.wbank .mute{display:block;width:100%;margin:0;padding:3px 0;font-size:10px;
-    border-radius:2px;background:#262626;color:#cfcfcf;border:1px solid #3a3a3a}
-  .wbank .solo.on{background:var(--gold);color:#111;border-color:var(--gold)}
-  .wbank .mute.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-  .wbank .mbar{width:6px;background:#050505;border:1px solid #222;border-radius:1px}
-  .wbank input[type=range]{writing-mode:vertical-lr;direction:rtl;width:30px;height:auto;
-    flex:1;min-height:60px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
-  .wbank .dcastrip input[type=range]{align-self:center}
-  .wbank input[type=range]::-webkit-slider-runnable-track{width:6px;background:#000;
-    border:1px solid #333;border-radius:2px}
-  .wbank input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:40px;
-    margin-left:-11px;border-radius:2px;border:1px solid #111;
-    background:linear-gradient(90deg,#9a9a9a,#e8e8e8 45%,#e8e8e8 55%,#9a9a9a);
-    box-shadow:0 2px 3px rgba(0,0,0,.6),inset 0 20px 0 -19px #111}
-  .wbank input[type=range]::-moz-range-track{width:6px;background:#000;border:1px solid #333}
-  .wbank input[type=range]::-moz-range-thumb{width:26px;height:40px;border-radius:2px;
-    background:linear-gradient(90deg,#9a9a9a,#e8e8e8 45%,#e8e8e8 55%,#9a9a9a)}
+  /* fasiile din banca: vezi wing-edit.css (.bstrip) */
 
   /* metere (bridge) */
   .meterbridge{display:flex;gap:3px;height:200px;margin-top:12px;overflow-x:auto}
@@ -622,7 +593,7 @@
       <button class="wsolo" id="chSoloBtn">SOLO</button>
       <div class="wfad" id="chFader" tabindex="0" title="fader-ul canalului (trage, rotiță, săgeți; dublu-clic = 0 dB)">
         <div class="wfsc"></div><div class="wftr"><i class="fill"></i><i class="zero"></i><div class="wfcap"></div></div>
-        <div class="wfmt"><i id="chFadMeter"></i></div></div>
+        <div class="wfmt"><i id="chFadMeter" class="wm"></i></div></div>
       <b id="faderVal">—</b>
       <input type="range" id="faderRange" min="-60" max="10" step="0.1" value="-2.4" aria-label="fader">
       <button class="wmute" id="chMuteBtn">MUTE</button>
@@ -893,9 +864,9 @@
       <button data-bank="17-32">CH 17–32</button>
       <button data-bank="33-40">CH 33–40</button>
       <button data-bank="all">CH 1–40</button>
-      <button data-bank="bus">BUSSES</button>
-      <button data-bank="mtx">MATRIX</button>
-      <button data-bank="dca">DCA</button>
+      <button data-bank="bus">BUS 1–16</button>
+      <button data-bank="mtx">MTX 1–8</button>
+      <button data-bank="dca">DCA 1–16</button>
     </div>
     <div class="wfaders">
       <div class="surface" id="surface"></div>
@@ -1417,6 +1388,7 @@ function updateLabels(){
   const pn = +$("panRange").value|0;
   $("panVal").textContent = pn === 0 ? "C" : (pn < 0 ? "L " : "R ") + Math.abs(pn);
   if (typeof chFader !== "undefined") chFader.show();
+  if (cur) syncStrip(cur);
   if (homePar.pan) homePar.pan.setValue(pn);
   if (homePar.fdr) homePar.fdr.setValue(f);
   $("revSendVal").textContent = ($("revSendRange").value|0);
@@ -1513,6 +1485,65 @@ function inBank(c){
   if (bank === "33-40") return n >= 33 && n <= 40;
   return true;
 }
+/* fadere ca in WING Edit: fader albastru cu legea WING, metru, caseta cu valoarea.
+   Inputul range ramane (ascuns) ca sursa valorii; fader-ul desenat il misca. */
+const fdrNum = (v)=> (v === "-inf" || v == null || !isFinite(+v) || +v <= -60) ? -60 : +v;
+const fdrTxt = (v)=>{ v = fdrNum(v); return v <= -60 ? "−oo" : (v > 0 ? "+" : "") + v.toFixed(1); };
+function bankBtn(cls, txt, fn){
+  const b = document.createElement("button"); b.className = cls; b.textContent = txt;
+  b.addEventListener("click", (e)=>{ e.stopPropagation(); fn(b); });
+  return b;
+}
+function bankFader(el, value, onInput, meter){
+  const fd = document.createElement("div"); fd.className = "wfad bf"; fd.tabIndex = 0;
+  fd.innerHTML = '<div class="wfsc"></div><div class="wftr"><div class="fill"></div><div class="zero"></div><div class="wfcap"></div></div>'
+    + '<div class="wfmt">' + (meter ? '<i class="mfill wm"></i>' : '') + '</div>';
+  const inp = document.createElement("input");
+  inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = fdrNum(value);
+  inp.className = "bfr"; inp.tabIndex = -1; inp.setAttribute("aria-hidden", "true");
+  const db = document.createElement("div"); db.className = "db"; db.textContent = fdrTxt(value);
+  inp.addEventListener("input", ()=>{ db.textContent = fdrTxt(+inp.value); onInput(+inp.value); });
+  el.appendChild(fd); el.appendChild(inp); el.appendChild(db);
+  fd.addEventListener("click", (e)=>e.stopPropagation());
+  el._wf = WP.fader(fd, ()=>+inp.value, (v)=>{ inp.value = v; inp.dispatchEvent(new Event("input")); });
+  el._setF = (v)=>{ inp.value = fdrNum(v); db.textContent = fdrTxt(v); el._wf.show(); };
+  return inp;
+}
+/* pan-ul canalului: punctul pe bara de sub nume; tragi stanga-dreapta, dublu-clic = centru */
+function bankPan(el, c){
+  const p = document.createElement("div"); p.className = "bpan"; p.title = "PAN";
+  p.innerHTML = "<i></i>"; el.appendChild(p);
+  const val = ()=> +(workFor(c).pan ?? 0) || 0;
+  const show = ()=>{ const v = val(); p.firstChild.style.left = ((v + 100) / 2) + "%"; p.title = "PAN " + (v === 0 ? "C" : (v < 0 ? "L " : "R ") + Math.abs(v)); };
+  let drag = null;
+  p.addEventListener("pointerdown", (e)=>{
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation(); try{ p.setPointerCapture(e.pointerId); }catch(_){}
+    drag = {x:e.clientX, v:val(), w:p.getBoundingClientRect().width || 50};
+  });
+  p.addEventListener("pointermove", (e)=>{
+    if (!drag) return;
+    setStripPan(c, Math.round(Math.max(-100, Math.min(100, drag.v + (e.clientX - drag.x) / drag.w * 200))));
+  });
+  const end = ()=>{ drag = null; };
+  p.addEventListener("pointerup", end); p.addEventListener("pointercancel", end);
+  p.addEventListener("click", (e)=>e.stopPropagation());
+  p.addEventListener("dblclick", (e)=>{ e.stopPropagation(); setStripPan(c, 0); });
+  el._pan = show; show();
+}
+function setStripPan(c, v){
+  if (cur && cur.id === c.id){ $("panRange").value = v; $("panRange").dispatchEvent(new Event("input")); }
+  else { setChField(c, "pan", v); applyChannel(c); }
+  syncStrip(c);
+}
+/* banca de canale urmareste fader-ul si pan-ul canalului deschis */
+function syncStrip(c){
+  if (!c) return;
+  document.querySelectorAll('.bstrip.chs[data-id="' + c.id + '"]').forEach(el=>{
+    if (el._setF) el._setF(workFor(c).fader_db);
+    if (el._pan) el._pan();
+  });
+}
 function buildSurface(){
   const s = $("surface"); s.innerHTML = "";
   const list = strips.filter(inBank);
@@ -1523,34 +1554,15 @@ function buildSurface(){
   }
   for (const c of list){
     const d = document.createElement("div");
-    d.className = "ministrip"; d.dataset.id = c.id;
-    const f = (c.fader_db === "-inf") ? -60 : (c.fader_db ?? 0);
+    d.className = "ministrip bstrip chs"; d.dataset.id = c.id;
     d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id);
-    const inp = document.createElement("input");
-    inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = f;
-    inp.addEventListener("input", ()=>{
-      setChField(c, "fader_db", (+inp.value <= -60) ? "-inf" : +inp.value);
-      d.querySelector(".db").textContent = (+inp.value <= -60) ? "−inf" : (+inp.value).toFixed(1) + " dB";
-      if (cur && cur.id === c.id){
-        $("faderRange").value = inp.value;
-        updateLabels(); updateSummary();
-        applyChannel(c);
-      } else applyChannel(c);
-    });
-    const mrow = document.createElement("div"); mrow.className = "mrow";
-    const mbar = document.createElement("div"); mbar.className = "mbar";
-    const mfill = document.createElement("div"); mfill.className = "mfill";
-    mbar.appendChild(mfill); mrow.appendChild(mbar); mrow.appendChild(inp);
-    d.appendChild(mrow);
-    const db = document.createElement("div"); db.className = "db";
-    db.textContent = (f <= -60) ? "−inf" : f.toFixed(1) + " dB";
-    d.appendChild(db);
-    const so = document.createElement("button"); so.className = "solo"; so.textContent = "SOLO";
-    so.addEventListener("click", (e)=>{ e.stopPropagation(); setSolo(c, !c.solo); });
-    d.appendChild(so);
-    const mu = document.createElement("button"); mu.className = "mute"; mu.textContent = "MUTE";
-    mu.addEventListener("click", (e)=>{ e.stopPropagation(); setMute(c, !c.muted); });
-    d.appendChild(mu);
+    bankPan(d, c);
+    d.appendChild(bankBtn("solo", "SOLO", ()=>setSolo(c, !c.solo)));
+    bankFader(d, workFor(c).fader_db, (v)=>{
+      if (cur && cur.id === c.id){ $("faderRange").value = v; $("faderRange").dispatchEvent(new Event("input")); }
+      else { setChField(c, "fader_db", v <= -60 ? "-inf" : v); applyChannel(c); }
+    }, true);
+    d.appendChild(bankBtn("mute", "MUTE", ()=>setMute(c, !c.muted)));
     d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); });
     s.appendChild(d);
   }
@@ -1566,27 +1578,14 @@ function buildDcaBank(){
   const box = $("dcaBank"); if (!box) return; box.innerHTML = "";
   for (const d of dcas){
     const el = document.createElement("div");
-    el.className = "dcastrip"; el.dataset.id = d.id;
+    el.className = "dcastrip bstrip"; el.dataset.id = d.id;
     const n = dcaMembers(d).length;
     el.innerHTML = scribHTML(wingColor(d.col), d.name, d.id)
       + '<div class="cnt">'+n+' canal'+(n===1?'':'e')+'</div>';
-    const inp = document.createElement("input");
-    inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = d.gain_db;
-    inp.addEventListener("input", ()=>{
-      d.gain_db = +inp.value;
-      el.querySelector(".db").textContent = (+inp.value <= -60) ? "−inf" : (+inp.value).toFixed(1) + " dB";
-      applyAllChannels();
-    });
-    el.appendChild(inp);
-    const db = document.createElement("div"); db.className = "db";
-    db.textContent = (d.gain_db <= -60) ? "−inf" : d.gain_db.toFixed(1) + " dB";
-    el.appendChild(db);
-    const mu = document.createElement("button");
-    mu.className = "mute" + (d.muted ? " on" : ""); mu.textContent = "MUTE";
-    mu.addEventListener("click", ()=>{
-      d.muted = !d.muted; mu.classList.toggle("on", d.muted); applyAllChannels();
-    });
-    el.appendChild(mu);
+    bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyAllChannels(); }, false);
+    el.appendChild(bankBtn("mute" + (d.muted ? " on" : ""), "MUTE", (b)=>{
+      d.muted = !d.muted; b.classList.toggle("on", d.muted); applyAllChannels();
+    }));
     box.appendChild(el);
   }
 }
@@ -1631,33 +1630,20 @@ function buildSendsSurface(){
     const s = chSend(w, kind, t);
     const lvl = (s.lvl === "-inf" || s.lvl == null) ? -60 : s.lvl;
     const el = document.createElement("div");
-    el.className = "ministrip sendstrip"; el.dataset.id = c.id;
-    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id);
-    const inp = document.createElement("input");
-    inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = lvl;
-    inp.addEventListener("input", ()=>{
-      const v = +inp.value;
+    el.className = "ministrip sendstrip bstrip"; el.dataset.id = c.id;
+    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id) + '<div class="bpan none"></div><div class="solo none"></div>';
+    bankFader(el, lvl, (v)=>{
       const cur2 = chSend(workFor(c), kind, t);
       setChSend(c, kind, t, v <= -60 ? "-inf" : v, cur2.tap || (kind==="main" ? "POST" : "PRE"));
-      el.querySelector(".db").textContent = (v <= -60) ? "−inf" : v.toFixed(1) + " dB";
-    });
-    el.appendChild(inp);
-    const db = document.createElement("div"); db.className = "db";
-    db.textContent = (lvl <= -60) ? "−inf" : (+lvl).toFixed(1) + " dB";
-    el.appendChild(db);
+    }, true);
     if (kind !== "main"){
-      const tb = document.createElement("button");
-      tb.className = "tapbtn" + ((s.tap||"PRE")==="PRE" ? " pre" : "");
-      tb.textContent = s.tap || "PRE";
-      tb.addEventListener("click", (e)=>{
-        e.stopPropagation();
+      el.appendChild(bankBtn("tapbtn" + ((s.tap||"PRE")==="PRE" ? " pre" : ""), s.tap || "PRE", (tb)=>{
         const cur2 = chSend(workFor(c), kind, t);
         const nv = (cur2.tap || "PRE") === "PRE" ? "POST" : "PRE";
         setChSend(c, kind, t, cur2.lvl, nv);
         tb.textContent = nv; tb.classList.toggle("pre", nv === "PRE");
-      });
-      el.appendChild(tb);
-    }
+      }));
+    } else el.insertAdjacentHTML("beforeend", '<div class="tapbtn none">POST</div>');
     el.addEventListener("click", ()=>{ loadChannel(c.id); });
     box.appendChild(el);
   }
@@ -1671,32 +1657,15 @@ function buildRouteBank(kind){
   const list = kind==="bus" ? busState : kind==="mtx" ? mtxState : mainState;
   for (const r of list){
     const el = document.createElement("div");
-    el.className = "ministrip routestrip " + kind + "strip"; el.dataset.id = r.id; el.dataset.kind = kind;
-    el.innerHTML = scribHTML(wingColor((routeDef(kind, r.id) || {}).col), r.name, r.id);
-    const mrow = document.createElement("div"); mrow.className = "mrow";
-    const mbar = document.createElement("div"); mbar.className = "mbar";
-    const mfill = document.createElement("div"); mfill.className = "mfill";
-    mbar.appendChild(mfill); mrow.appendChild(mbar);
-    const inp = document.createElement("input");
-    inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1;
-    inp.value = (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0);
-    inp.addEventListener("input", ()=>{
-      r.fader_db = (+inp.value <= -60) ? "-inf" : +inp.value;
-      el.querySelector(".db").textContent = (+inp.value <= -60) ? "−inf" : (+inp.value).toFixed(1) + " dB";
+    el.className = "ministrip routestrip bstrip " + kind + "strip"; el.dataset.id = r.id; el.dataset.kind = kind;
+    el.innerHTML = scribHTML(wingColor((routeDef(kind, r.id) || {}).col), r.name, r.id) + '<div class="bpan none"></div>';
+    el.appendChild(bankBtn("solo", "SOLO", ()=>setRouteSolo(kind, r, !r.solo)));
+    bankFader(el, r.fader_db, (v)=>{
+      r.fader_db = (v <= -60) ? "-inf" : v;
       applyRoute(kind, r);
       if (selRoute.kind === kind && selRoute.id === r.id) buildRouteDetail();
-    });
-    mrow.appendChild(inp);
-    el.appendChild(mrow);
-    const db = document.createElement("div"); db.className = "db";
-    db.textContent = (r.fader_db === "-inf" || r.fader_db <= -60) ? "−inf" : (+r.fader_db).toFixed(1) + " dB";
-    el.appendChild(db);
-    const so = document.createElement("button"); so.className = "solo"; so.textContent = "SOLO";
-    so.addEventListener("click", (e)=>{ e.stopPropagation(); setRouteSolo(kind, r, !r.solo); });
-    el.appendChild(so);
-    const mu = document.createElement("button"); mu.className = "mute"; mu.textContent = "MUTE";
-    mu.addEventListener("click", (e)=>{ e.stopPropagation(); setRouteMute(kind, r, !r.muted); });
-    el.appendChild(mu);
+    }, true);
+    el.appendChild(bankBtn("mute", "MUTE", ()=>setRouteMute(kind, r, !r.muted)));
     el.addEventListener("click", ()=>{ selectRoute(kind, r.id); showHome("route"); });
     box.appendChild(el);
   }
@@ -1704,12 +1673,7 @@ function buildRouteBank(kind){
 }
 function syncRouteFaderUI(kind, r){
   const el = document.querySelector('.routestrip[data-kind="'+kind+'"][data-id="'+r.id+'"]');
-  if (!el) return;
-  const v = (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0);
-  const inp = el.querySelector("input[type=range]");
-  if (inp) inp.value = v;
-  const db = el.querySelector(".db");
-  if (db) db.textContent = (v <= -60) ? "−inf" : (+v).toFixed(1) + " dB";
+  if (el && el._setF) el._setF(r.fader_db);
 }
 function setRouteMute(kind, r, v){
   r.muted = v; syncRouteUI(); applyRoute(kind, r);
@@ -3036,18 +3000,21 @@ function meterLoop(){
   $("outDb").textContent = dbo.toFixed(1)+" dB";
   $("inBar").style.width = clamp((dbi+60)/60*100,0,100)+"%";
   $("outBar").style.width = clamp((dbo+60)/60*100,0,100)+"%";
+  const setM = (fill, db)=>{
+    const pct = clamp((db+60)/60*100, 0, 100);
+    if (fill.classList.contains("wm")){ fill.style.clipPath = "inset(" + (100 - pct).toFixed(1) + "% 0 0 0)"; return; }
+    fill.style.height = pct + "%";
+    fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
+  };
   document.querySelectorAll(".ministrip").forEach(m=>{
     const run = chRun[m.dataset.id];
     const fill = m.querySelector(".mfill");
     if (!run || !run.chain || !fill) return;
-    const db = calc(run.chain.an);
-    const pct = clamp((db+60)/60*100, 0, 100);
-    fill.style.height = pct + "%";
-    fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
+    setM(fill, calc(run.chain.an));
   });
   if (cur && chRun[cur.id] && chRun[cur.id].chain && $("stripCard").offsetParent !== null){
     const ch = chRun[cur.id].chain, dbc = calc(ch.an), pc = clamp((dbc+60)/60*100, 0, 100) + "%";
-    $("chFadMeter").style.height = pc;
+    $("chFadMeter").style.clipPath = "inset(" + (100 - clamp((dbc+60)/60*100, 0, 100)).toFixed(1) + "% 0 0 0)";
     const mm = document.querySelector('#chChain [data-k="main"] .cmt i'); if (mm) mm.style.height = pc;
     const im = document.querySelector('#chChain [data-k="input"] .cmt i');
     if (im && ch.inAn) im.style.height = clamp((calc(ch.inAn)+60)/60*100, 0, 100) + "%";
@@ -3067,10 +3034,7 @@ function meterLoop(){
     if (!fill) return;
     const an = routeAn(m.dataset.kind, m.dataset.id);
     if (!an) return;
-    const db = calc(an);
-    const pct = clamp((db+60)/60*100, 0, 100);
-    fill.style.height = pct + "%";
-    fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
+    setM(fill, calc(an));
   });
   meterRaf = requestAnimationFrame(meterLoop);
 }

@@ -430,3 +430,95 @@
   #stripCard .facewrap{justify-content:flex-start;align-items:flex-start}
   #stripCard .whdr{flex-wrap:nowrap}
 }
+
+/* =====================================================================
+   bancile de fadere de jos, straturile, bara de sus, meniul si monitorul
+   ca in WING Edit
+   ===================================================================== */
+.scrib{border-radius:2px;margin:3px 0 0;padding:3px 2px 2px;line-height:1.15}
+.scrib .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
+.scrib .id{font-size:9px;font-weight:700;opacity:.85;color:inherit}
+
+.wbank{gap:6px;padding:5px 6px 6px;background:#000;font-family:var(--wfont)}
+.wlayers{flex:0 0 84px;gap:3px}
+.wlayers button{font-family:var(--wfont);font-size:11px;font-weight:700;letter-spacing:.04em;padding:8px 2px;
+  background:#0f0f0f;color:#cfcfcf;border:1px solid #2c2c2c;border-radius:2px;white-space:nowrap}
+.wlayers button:hover{border-color:#555}
+.wlayers button.on{background:#0f0f0f;color:var(--wy);border:2px solid var(--wy);padding:7px 1px}
+.wbank .surface{gap:2px}
+.wmains{border-left:2px solid #2a2a2a;padding-left:6px}
+
+.bstrip{flex:0 0 66px;display:flex;flex-direction:column;align-items:stretch;gap:3px;background:#0d0d0d;
+  border:1px solid #232323;border-radius:2px;padding:3px 3px 4px;text-align:center;cursor:pointer;min-height:0;
+  font-family:var(--wfont);position:relative}
+.bstrip:hover{border-color:#3a3a3a}
+.bstrip.sel{border:2px solid var(--wy);padding:2px 2px 3px;box-shadow:none}
+.bstrip .scrib{margin:0;flex:0 0 30px;height:30px;display:flex;flex-direction:column;justify-content:center;padding:1px 2px}
+.bstrip .scrib .nm{font-size:11px}
+.bstrip .bpan{position:relative;flex:0 0 10px;height:10px;margin:0 4px;background:#000;border:1px solid #2c2c2c;
+  border-radius:5px;cursor:ew-resize;touch-action:none}
+.bstrip .bpan::before{content:"";position:absolute;left:50%;top:1px;bottom:1px;width:1px;background:#5a5a5a}
+.bstrip .bpan i{position:absolute;top:50%;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;
+  background:#58a6ff;box-shadow:0 0 4px rgba(88,166,255,.8)}
+.bstrip .bpan.none,.bstrip .solo.none,.bstrip .tapbtn.none{visibility:hidden;cursor:default}
+.bstrip .cnt{flex:0 0 33px;font-size:10px;color:#8a8a8a;display:flex;align-items:center;justify-content:center;order:0}
+.bstrip .solo,.bstrip .mute,.bstrip .tapbtn{display:block;flex:0 0 20px;width:100%;height:20px;margin:0;padding:0;
+  font-family:var(--wfont);font-size:10px;font-weight:800;letter-spacing:.06em;line-height:18px;border-radius:2px;
+  background:#1a1a1a;color:#bdbdbd;border:1px solid #3a3a3a;cursor:pointer}
+.bstrip .solo.on{background:var(--wy);color:#111;border-color:var(--wy)}
+.bstrip .mute.on{background:#e5262b;color:#fff;border-color:#e5262b}
+.bstrip .tapbtn{color:#4cd964}
+.bstrip .tapbtn.pre{color:#f5a623}
+.bstrip .wfad.bf{flex:1;min-height:60px;width:auto;grid-template-columns:1fr 16px 5px;gap:2px;touch-action:pan-x}
+.bstrip .wfad .wfsc span{font-size:8px;color:#8a8a8a}
+.bstrip .wfad .wftr .fill{left:4px;right:4px}
+.bstrip .wfad .wfcap{left:-6px;right:-6px;height:22px;border-radius:2px;
+  background:linear-gradient(#4a4a4a,#2a2a2a 45%,#1b1b1b 55%,#333);border:1px solid #000;
+  box-shadow:0 2px 4px rgba(0,0,0,.8),inset 0 1px 0 #6a6a6a}
+.bstrip .wfad .wfcap::after{top:calc(50% - 1px);height:2px;background:#e8e8e8}
+.bstrip .wfad:focus .wfcap{box-shadow:0 0 0 2px var(--wy)}
+.bstrip input.bfr{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;margin:0}
+.bstrip .db{flex:0 0 auto;margin:0;padding:1px 0;background:#151515;border:1px solid #333;border-radius:2px;
+  color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.bstrip.dcastrip .wfad.bf{grid-template-columns:1fr 16px 0}
+.wfad .wfmt i.wm{height:100%;clip-path:inset(100% 0 0 0)}
+.wfaders .bstrip{flex:1 1 60px;min-width:56px;max-width:74px}
+.wmains .bstrip{flex:0 0 64px}
+#sendsSurface{display:flex;gap:2px;overflow-x:auto;height:300px;padding:0}
+#sendsSurface .bstrip{background:#0d0d0d}
+
+/* bara de sus */
+.wtop{font-family:var(--wfont);background:#000}
+.wlogo{color:var(--wy);font-weight:900;font-style:italic;letter-spacing:.08em}
+.wnum{background:#111;border-color:#333}
+.wtop button{font-family:var(--wfont);background:#151515;border:1px solid #333;border-radius:2px}
+.wtop button.on{background:var(--wy);color:#111;border-color:var(--wy)}
+
+/* navigatia din stanga */
+.wnav{padding:5px;gap:3px}
+.wnav button{font-family:var(--wfont);background:#0f0f0f;color:#bdbdbd;border:1px solid #262626;border-radius:2px;
+  padding:8px 2px 6px;letter-spacing:.06em}
+.wnav button i{color:#e8e8e8;font-size:16px}
+.wnav button:hover{border-color:#4a4a4a}
+.wnav button.on{background:#0f0f0f;color:var(--wy);border:2px solid var(--wy);padding:7px 1px 5px}
+.wnav button.on i{color:var(--wy)}
+
+/* monitorul din dreapta */
+.wmon{font-family:var(--wfont)}
+.wmon h2{font-size:11px;letter-spacing:.14em;color:#bdbdbd;border-bottom:1px solid #262626;padding-bottom:6px}
+.wmon .grid2 button{font-family:var(--wfont);background:#151515;color:#cfcfcf;border:1px solid #333;border-radius:2px;
+  padding:9px 4px;letter-spacing:.06em}
+.wmon .grid2 button.on{background:var(--wy);color:#111;border-color:var(--wy)}
+.wmon .grid2 button.warn.on{background:#e5262b;color:#fff;border-color:#e5262b}
+.monmeter{gap:3px;height:140px;position:relative}
+.monmeter .mbar{width:9px;background:#050505;border:1px solid #222;border-radius:1px}
+.monmeter .mfill{background:linear-gradient(to top,#2fbf4a 0,#2fbf4a 62%,#f5c400 80%,#e5484d 96%);
+  background-size:100% 138px;background-position:bottom;background-repeat:no-repeat}
+.solostate{font-family:var(--wfont);letter-spacing:.08em;border-radius:2px}
+.clrsolo{font-family:var(--wfont);letter-spacing:.06em}
+
+@media (max-width:900px){
+  .bstrip{flex-basis:64px}
+  .wlayers{flex-basis:70px}
+  .wlayers button{font-size:10px}
+}

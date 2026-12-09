@@ -41,6 +41,14 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 - **Fader-ul are legea WING**: 0 dB la trei sferturi din cursă, −10 la
   jumătate, −30 la un sfert, −oo jos. Merge cu tragere, rotiță, săgeți,
   iar dublu-clic îl pune pe 0 dB.
+- **Banca de fadere de jos, ca în WING Edit**: fiecare fașie are numele pe
+  culoarea canalului, punctul de PAN (tragi stânga-dreapta, dublu-clic =
+  centru), SOLO galben, fader albastru cu scala WING și metrul lângă el,
+  caseta cu valoarea (−oo jos) și MUTE roșu. Fader-ul din bancă și cel al
+  canalului deschis se mișcă împreună. Clic pe nume deschide canalul; clic
+  pe fader doar îl mută. Straturile: CH 1–16, CH 17–32, CH 33–40, CH 1–40,
+  BUS 1–16, MTX 1–8, DCA 1–16, iar MAIN 1–4 stau mereu în dreapta.
+  Sends on faders (MIXVIEW) folosește aceleași fadere.
 
 ## Ce face (v5 — canalul ca în WING Edit: FILTER, GATE, EQ, DYNAMICS)
 
@@ -343,8 +351,8 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit și scrie asta.
 - Sidechain din alt canal (SOURCE CH.x) și tap-ul sidechain-ului nu sunt
   simulate; MAXER, AP 90 și AP 180 din TOOL FILTER sunt aproximări.
-- Banca de fadere de jos, straturile (CH 1-16 / 17-32 / … / DCA), bara de
-  sus și monitorul au încă aspectul vechi — urmează să arate ca în WING Edit.
+- Straturile sunt cele fixe de mai sus; straturile proprii (custom) ale
+  WING și AUX 1–8 nu sunt încă.
 - Panourile aparatelor sunt desenate după aparatele reale, dar nu sunt
   copiile pixel cu pixel din WING Edit.
 - Inserturile FX1/FX5 de pe MTX7/8 nu se aplică de două ori — efectul e
