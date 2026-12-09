@@ -113,6 +113,23 @@
   #surfaceCard{order:3}
   #fxCard{order:4}
   #dcaCard{order:5}
+  #sendsCard{order:6}
+  #busCard{order:7}
+  #mtxCard{order:8}
+  #mainCard{order:9}
+  #routeDetailCard{order:10}
+  .routestrip{flex-basis:104px}
+  .routestrip input[type=range]{height:150px}
+  .busstrip input[type=range]{accent-color:var(--blu)}
+  .mtxstrip input[type=range]{accent-color:var(--grn)}
+  .mainstrip input[type=range]{accent-color:var(--acc2)}
+  .routestrip .solo,.routestrip .mute{display:block;width:100%;margin-top:6px;
+    background:var(--panel);color:var(--mut);border:1px solid var(--line);
+    border-radius:6px;padding:4px 0;font-size:11px;font-weight:700;cursor:pointer}
+  .routestrip .solo.on{background:var(--acc2);color:#14100a;border-color:var(--acc2)}
+  .routestrip .mute.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .sendstrip input[type=range]{height:130px}
+  .sendstrip .tapbtn{margin-top:6px}
   .tapbtn{padding:2px 9px;font-size:11px;border-radius:6px;background:var(--panel);color:var(--ink);border:1px solid var(--line);cursor:pointer;font-weight:700}
   .tapbtn.pre{background:var(--blu);color:#08131f;border-color:var(--blu)}
   .fxslots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
@@ -191,6 +208,10 @@
       <button data-nav="mixview" class="on">MIXVIEW</button>
       <button data-nav="effects">EFFECTS</button>
       <button data-nav="dca">DCA</button>
+      <button data-nav="sends">SENDS</button>
+      <button data-nav="buses">BUSURI</button>
+      <button data-nav="mtx">MATRICE</button>
+      <button data-nav="mains">MAIN</button>
       <button data-nav="meters">METERS</button>
       <button data-nav="routing">ROUTING</button>
       <button data-nav="setup">SETUP</button>
@@ -302,6 +323,60 @@
     pornea mut.</p>
   </div>
 
+  <div class="card" id="sendsCard">
+    <h2>Sends — trimiteri pe busuri, matrice și main</h2>
+    <div class="row">
+      <label style="color:var(--mut);font-size:13px">Țintă</label>
+      <select id="sendTargetSel"></select>
+      <span class="note" id="sendTargetNote"></span>
+    </div>
+    <div class="surface" id="sendsSurface" style="margin-top:10px"></div>
+    <p class="note">Sends on faders, ca pe WING: alegi ținta și faderele
+    canalelor devin trimiteri spre ea. Valorile sunt cele din scenă
+    (ex. CH1 → BUS4 Monitor 4: −13 dB PRE). <b>PRE</b> ia semnalul după
+    dinamică+insert, înainte de fader (nu ține cont de DCA sau de mute);
+    <b>POST</b> ia după fader (ține cont de DCA, mute și solo). Trimiteile
+    spre main sunt mereu POST — așa e și pe WING. În modul A/B bypass,
+    sendul PRE tace (calea procesată e oprită), ca la FX.</p>
+  </div>
+
+  <div class="card" id="busCard">
+    <h2>Busuri — monitoare + IEM (16)</h2>
+    <div class="surface" id="busBank"></div>
+    <p class="note">Fiecare bus e un mix separat: BUS1–4 sunt monitoarele
+    de pe scenă (wedge), BUS5–16 sunt IEM-uri. Atingi un bus ca să-i vezi
+    EQ-ul și trimiterile în detaliul de mai jos. Busul nu ajunge în MAIN
+    — se aude prin SOLO sau prin trimiterile lui la matrice/main.
+    Faderele și EQ-ul sunt cele din scenă.</p>
+  </div>
+
+  <div class="card" id="mtxCard">
+    <h2>Matrice — ieșiri (8)</h2>
+    <div class="surface" id="mtxBank"></div>
+    <p class="note">MTX1–5 sunt IEM-uri (Tobe, Pianina, Vioara, Left,
+    orchestră), MTX6 e Mama si Copil, MTX7/8 sunt sendurile de
+    reverb/delay. Matricele sunt ieșiri terminale — pe WING nu trimit
+    mai departe. Se aud prin SOLO. MTX6 are delay de ieșire 12 ms și
+    tăietura de la 2,83 kHz −2,2 dB din scenă.</p>
+  </div>
+
+  <div class="card" id="mainCard">
+    <h2>Main — ieșiri principale (4)</h2>
+    <div class="surface" id="mainBank"></div>
+    <p class="note"><b>MAIN1 e mixul pe care îl auzi</b> (monitor/master).
+    Faderul lui e cel din scenă (−20,9 dB) — de-aia mixul sună mai încet
+    decât în v3; ridică-l dacă vrei tare. MAIN2 e Balcon (delay 12,1 ms),
+    MAIN3 e SUB (mono), MAIN4 e Live. FX16 GEQ (pe MAIN1) și FX11 SPKMAN
+    (crossover pe SUB) nu sunt aplicate încă — pasul următor.</p>
+  </div>
+
+  <div class="card" id="routeDetailCard">
+    <h2 id="routeDetailTitle">Detalii — BUS1 Monitor 1</h2>
+    <div class="detailgrid" id="routeDetailGrid"></div>
+    <div id="routeEqBox"></div>
+    <p class="note" id="routeNote"></p>
+  </div>
+
   <div class="card" id="stripCard">
     <div class="chhead"><span class="sw" id="chColor"></span>
       <div><div class="nm" id="stripTitle">CH1 Cor</div>
@@ -344,6 +419,10 @@
             <option value="DCA8">DCA8 · BAND</option>
             <option value="DCA9">DCA9 · ORCHESTRA</option>
           </select></div>
+        <div class="ctl"><label><span>Trimite la</span></label>
+          <select id="sendSel" style="width:100%"></select></div>
+        <div class="ctl"><label><span>Nivel send</span><span><b id="sendLvlVal">—</b> <button id="sendTapBtn" class="tapbtn">PRE</button></span></label>
+          <input type="range" id="sendLvlRange" min="-60" max="10" step="0.1" value="-60"></div>
         <div class="row2"><span>Solo bus</span><b id="mainSoloState">—</b></div>
         <button id="mainSolo">SOLO</button>
         <button id="mainMute">MUTE</button>
@@ -410,8 +489,9 @@
       </div>
       <p class="note" style="margin-top:12px">DIM −12 dB, MUTE și MONO
       chiar lucrează pe ieșire. PHONES e doar indicator în v2.
-      Trimiteile pe busuri (M1–M8, MX1–MX8) vin mai târziu, cu busurile
-      și matricele.</p>
+      Busurile, matricele și mainurile sunt jos în pagină (SENDS / BUSURI /
+      MATRICE / MAIN). SOLO pe un bus, o matrice sau un main îl auzi în
+      monitor, în locul mixului.</p>
     </aside>
   </div>
 
@@ -474,9 +554,22 @@ function parseSnap(text){
       dynamics = {model:dyn.mdl, thr:dyn.thr, ratio:dyn.ratio, att:dyn.att, rel:dyn.rel, peak:dyn.peak, ingain:dyn.ingain};
     const conn = (c.in && c.in.conn) || {};
     const ioe = (conn.grp && inGroups[conn.grp]) ? inGroups[conn.grp][String(conn.in)] : null;
+    const sends = {bus:{}, mtx:{}, main:{}};
+    for (const k of Object.keys(c.send || {})){
+      const s = c.send[k]; if (!s || !s.on) continue;
+      const lvl = s.lvl; if (lvl == null || lvl <= -144 || lvl < -60) continue;
+      const isMtx = String(k).startsWith("MX");
+      sends[isMtx ? "mtx" : "bus"][(isMtx ? "MTX" : "BUS") + (isMtx ? String(k).slice(2) : k)] =
+        {lvl:+lvl.toFixed(2), tap: s.mode || "PRE"};
+    }
+    for (const k of Object.keys(c.main || {})){
+      const m = c.main[k]; if (!m || !m.on) continue;
+      const lvl = m.lvl; if (lvl == null || lvl <= -144) continue;
+      sends.main["MAIN"+k] = {lvl:+lvl.toFixed(2)};
+    }
     out.push({id:"CH"+n, name:chName(n, ""), fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
-      eq:bands, dynamics:dynamics,
+      eq:bands, dynamics:dynamics, sends:sends,
       source: conn.grp ? (conn.grp + conn.in) : null,
       input_gain_db: ioe ? ioe.g : null, phantom_48v: ioe ? !!ioe.vph : null,
       input_mode: ioe ? ioe.mode : null,
@@ -554,6 +647,65 @@ function initDcaAssignments(){
 }
 function dcaMembers(d){ return strips.filter(c=>workFor(c).dca===d.id); }
 
+const BUS_DEFS = [{"id":"BUS1","name":"Monitor 1","fader_db":-17.5,"mode":"PRE","eq":[{"band":"tilt","gain_db":-1.5,"type":"PEQ"},{"band":"low","gain_db":-14.5,"freq_hz":132.71,"q":1,"type":"CUT"},{"band":"band1","gain_db":-11.8,"freq_hz":257.28,"q":1.21,"type":"PEQ"},{"band":"band2","gain_db":-2.1,"freq_hz":520.78,"q":2.14,"type":"PEQ"},{"band":"band3","gain_db":-1.7,"freq_hz":1165.88,"q":6.05,"type":"PEQ"},{"band":"band4","gain_db":-1.1,"freq_hz":1694.94,"q":1.89,"type":"PEQ"},{"band":"band6","gain_db":-1.9,"freq_hz":4811.49,"q":1.29,"type":"PEQ"},{"band":"high","gain_db":-2.4,"freq_hz":9327.81,"q":4.67,"type":"PEQ"}],"mono":true,"pol":true},{"id":"BUS2","name":"Monitor 2","fader_db":-9.59,"mode":"PRE","eq":[{"band":"low","gain_db":-0.6,"freq_hz":127.1,"q":1,"type":"CUT"},{"band":"band1","gain_db":-2,"freq_hz":183.46,"q":1,"type":"PEQ"},{"band":"band3","gain_db":-2.8,"freq_hz":1271.03,"q":1.68,"type":"PEQ"},{"band":"band5","gain_db":-2.7,"freq_hz":2804.82,"q":4.35,"type":"PEQ"},{"band":"band6","gain_db":-1.9,"freq_hz":6894.93,"q":1.86,"type":"PEQ"},{"band":"high","gain_db":-3.1,"freq_hz":13757.2,"q":1,"type":"SHV"}]},{"id":"BUS3","name":"Monitor 3","fader_db":-9.46,"mode":"PRE","eq":[{"band":"low","gain_db":-3.7,"freq_hz":128.02,"q":1,"type":"CUT"},{"band":"band1","gain_db":-5.2,"freq_hz":161.17,"q":1,"type":"PEQ"},{"band":"band2","gain_db":-5.1,"freq_hz":431.92,"q":3.36,"type":"PEQ"},{"band":"band3","gain_db":-2.8,"freq_hz":1271.03,"q":1.68,"type":"PEQ"},{"band":"band5","gain_db":-2.7,"freq_hz":2804.82,"q":4.35,"type":"PEQ"},{"band":"high","gain_db":3.5,"freq_hz":13658.56,"q":1,"type":"SHV"}],"mono":true},{"id":"BUS4","name":"Monitor 4","fader_db":-13.8,"mode":"PRE","eq":[{"band":"band2","gain_db":-5.1,"freq_hz":431.92,"q":3.36,"type":"PEQ"},{"band":"band3","gain_db":-2.8,"freq_hz":1271.03,"q":1.68,"type":"PEQ"},{"band":"band5","gain_db":-2.7,"freq_hz":2804.82,"q":4.35,"type":"PEQ"},{"band":"band6","gain_db":-3.7,"freq_hz":7303.48,"q":1.86,"type":"PEQ"}]},{"id":"BUS5","name":"IEM Alb","fader_db":-1.67,"mode":"PRE","eq":[]},{"id":"BUS6","name":"IEM Rosu","fader_db":-1.03,"mode":"PRE","eq":[]},{"id":"BUS7","name":"IEM Verde","fader_db":-1.98,"mode":"PRE","eq":[]},{"id":"BUS8","name":"IEM Albastru","fader_db":0.25,"mode":"PRE","eq":[]},{"id":"BUS9","name":"IEM 5 Wrls","fader_db":-27.66,"mode":"PRE","eq":[]},{"id":"BUS10","name":"IEM 6 Wrls","fader_db":-2.5,"mode":"PRE","eq":[]},{"id":"BUS11","name":"IEM 7 Wrls","fader_db":-2.67,"mode":"PRE","eq":[]},{"id":"BUS12","name":"IEM El Gtr 1","fader_db":-20.61,"mode":"PRE","eq":[]},{"id":"BUS13","name":"IEM El Gtr 2","fader_db":-0.7,"mode":"PRE","eq":[]},{"id":"BUS14","name":"IEM Acc Gtr","fader_db":-14.2,"mode":"PRE","eq":[]},{"id":"BUS15","name":"IEM Bass","fader_db":-8.12,"mode":"PRE","eq":[{"band":"low","gain_db":-10.5,"freq_hz":20,"q":1,"type":"SHV"},{"band":"band1","gain_db":-3.2,"freq_hz":22.93,"q":6.26,"type":"PEQ"},{"band":"band2","gain_db":1.3,"freq_hz":45.42,"q":1.13,"type":"PEQ"}]},{"id":"BUS16","name":"IEM Pian","fader_db":-10,"mode":"PRE","eq":[]}];
+const MTX_DEFS = [{"id":"MTX1","name":"IEM Tobe","fader_db":-16.53,"mode":"PRE","eq":[]},{"id":"MTX2","name":"IEM PIANINA","fader_db":-1.18,"mode":"PRE","eq":[]},{"id":"MTX3","name":"IEM VIOARA","fader_db":-0.6,"mode":"PRE","eq":[]},{"id":"MTX4","name":"IEM LEFT","fader_db":-4.3,"mode":"PRE","eq":[]},{"id":"MTX5","name":"orchstra","fader_db":-4.76,"mode":"PRE","eq":[]},{"id":"MTX6","name":"Mama si Copil","fader_db":-0.7,"mode":"POST","eq":[{"band":"band4","gain_db":-1,"freq_hz":1588.66,"q":1,"type":"PEQ"},{"band":"band5","gain_db":-2.2,"freq_hz":2825.08,"q":1,"type":"PEQ"}],"delay_ms":12},{"id":"MTX7","name":"Reverb Send","fader_db":0.1,"mode":"POST","eq":[{"band":"band3","gain_db":-4.2,"freq_hz":393.35,"q":1.29,"type":"PEQ"},{"band":"high","gain_db":-3.5,"freq_hz":4288.25,"q":1,"type":"SHV"}]},{"id":"MTX8","name":"Delay Send","fader_db":-4.1,"mode":"POST","eq":[{"band":"band3","gain_db":-2.6,"freq_hz":454.23,"q":1.27,"type":"PEQ"},{"band":"high","gain_db":-3.9,"freq_hz":5023.77,"q":1,"type":"BW48"}]}];
+const MAIN_DEFS = [{"id":"MAIN1","name":"MAIN","fader_db":-20.94,"eq":[{"band":"band5","gain_db":-5.8,"freq_hz":151.06,"q":10,"type":"PEQ"},{"band":"band1","gain_db":-5.7,"freq_hz":224.4,"q":7.45,"type":"PEQ"},{"band":"band2","gain_db":-4.3,"freq_hz":345.57,"q":2,"type":"PEQ"},{"band":"band3","gain_db":-2.9,"freq_hz":491.65,"q":6.05,"type":"PEQ"},{"band":"band4","gain_db":-3,"freq_hz":1116.62,"q":1.39,"type":"PEQ"},{"band":"high","gain_db":-4,"freq_hz":2725.24,"q":3.24,"type":"PEQ"},{"band":"band6","gain_db":-3.7,"freq_hz":7516.75,"q":1.21,"type":"PEQ"}]},{"id":"MAIN2","name":"BALCON","fader_db":-7.5,"eq":[{"band":"band1","gain_db":-15,"freq_hz":20,"q":1,"type":"PEQ"},{"band":"band2","gain_db":-12.9,"freq_hz":20,"q":1,"type":"PEQ"},{"band":"low","gain_db":-0.1,"freq_hz":161.17,"q":1,"type":"LR48"},{"band":"band3","gain_db":-6.6,"freq_hz":237.7,"q":2.37,"type":"PEQ"},{"band":"band4","gain_db":-4.9,"freq_hz":704.54,"q":3.03,"type":"PEQ"},{"band":"band5","gain_db":-5.1,"freq_hz":2180.37,"q":3.24,"type":"PEQ"},{"band":"band6","gain_db":1.6,"freq_hz":10849.38,"q":1.34,"type":"PEQ"},{"band":"high","gain_db":-2,"freq_hz":15435.83,"q":1,"type":"SHV"}],"delay_ms":12.1},{"id":"MAIN3","name":"SUB","fader_db":-22.3,"eq":[{"band":"band2","gain_db":-6,"freq_hz":79.05,"q":7.98,"type":"PEQ"}],"mono":true},{"id":"MAIN4","name":"Live","fader_db":4.9,"eq":[{"band":"low","gain_db":-4.7,"freq_hz":27.45,"q":1,"type":"SHV"},{"band":"high","gain_db":-7,"freq_hz":20000,"q":1,"type":"SHV"}],"trim_db":5.5}];
+const CH_SENDS = {"CH1":{"bus":{"BUS3":{"lvl":-43.8,"tap":"PRE"},"BUS4":{"lvl":-13,"tap":"PRE"},"BUS15":{"lvl":-48.8,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.5,"tap":"POST"},"MTX7":{"lvl":0.3,"tap":"POST"},"MTX8":{"lvl":3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH2":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.8,"tap":"POST"},"MTX8":{"lvl":-6.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH3":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.5,"tap":"POST"},"MTX8":{"lvl":-4.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH4":{"bus":{},"mtx":{"MTX1":{"lvl":-46.84,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.1,"tap":"POST"},"MTX8":{"lvl":-1.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":0.6}}},"CH5":{"bus":{"BUS12":{"lvl":-50,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-44,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.9,"tap":"POST"},"MTX8":{"lvl":-4.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.6},"MAIN4":{"lvl":4}}},"CH6":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.2,"tap":"POST"},"MTX8":{"lvl":-5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH7":{"bus":{"BUS12":{"lvl":-44.35,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.6,"tap":"POST"},"MTX8":{"lvl":-5.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":2},"MAIN4":{"lvl":-0.2}}},"CH8":{"bus":{"BUS1":{"lvl":-9.25,"tap":"PRE"},"BUS2":{"lvl":-18.95,"tap":"PRE"},"BUS5":{"lvl":-1.05,"tap":"PRE"},"BUS6":{"lvl":-13.8,"tap":"PRE"},"BUS7":{"lvl":-13.22,"tap":"PRE"},"BUS8":{"lvl":-14.14,"tap":"PRE"},"BUS9":{"lvl":-13.8,"tap":"PRE"},"BUS10":{"lvl":-12.4,"tap":"PRE"},"BUS12":{"lvl":-21.9,"tap":"PRE"},"BUS13":{"lvl":-40.4,"tap":"PRE"},"BUS15":{"lvl":-12,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-10.12,"tap":"PRE"},"MTX2":{"lvl":-15.3,"tap":"PRE"},"MTX3":{"lvl":-18.6,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.3,"tap":"POST"},"MTX8":{"lvl":-4.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH9":{"bus":{"BUS1":{"lvl":-9.76,"tap":"PRE"},"BUS2":{"lvl":-25.49,"tap":"PRE"},"BUS3":{"lvl":-35.16,"tap":"PRE"},"BUS4":{"lvl":-30.7,"tap":"PRE"},"BUS6":{"lvl":-15.8,"tap":"PRE"},"BUS7":{"lvl":-9.36,"tap":"PRE"},"BUS8":{"lvl":-24.4,"tap":"PRE"},"BUS9":{"lvl":-15.8,"tap":"PRE"},"BUS10":{"lvl":-28.99,"tap":"PRE"},"BUS11":{"lvl":-27.2,"tap":"PRE"},"BUS12":{"lvl":-15.87,"tap":"PRE"},"BUS13":{"lvl":-9.3,"tap":"PRE"},"BUS14":{"lvl":-3.7,"tap":"PRE"},"BUS15":{"lvl":-16.6,"tap":"PRE"},"BUS16":{"lvl":-18.12,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-6.34,"tap":"PRE"},"MTX2":{"lvl":-17.3,"tap":"PRE"},"MTX3":{"lvl":-3.6,"tap":"PRE"},"MTX4":{"lvl":-6.8,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":-0.01},"MAIN4":{"lvl":0.04}}},"CH10":{"bus":{"BUS1":{"lvl":-12.3,"tap":"PRE"},"BUS2":{"lvl":-15.6,"tap":"PRE"},"BUS3":{"lvl":-36.4,"tap":"PRE"},"BUS4":{"lvl":-12.37,"tap":"PRE"},"BUS6":{"lvl":-15.6,"tap":"PRE"},"BUS7":{"lvl":-15.6,"tap":"PRE"},"BUS8":{"lvl":-23.5,"tap":"PRE"},"BUS9":{"lvl":-15.6,"tap":"PRE"},"BUS10":{"lvl":-20.2,"tap":"PRE"},"BUS12":{"lvl":-47.86,"tap":"PRE"},"BUS14":{"lvl":-28.3,"tap":"PRE"},"BUS15":{"lvl":-15.3,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0.2},"MAIN4":{"lvl":0}}},"CH11":{"bus":{"BUS1":{"lvl":-11.3,"tap":"POST"},"BUS2":{"lvl":-51.2,"tap":"PRE"},"BUS3":{"lvl":-2.8,"tap":"PRE"},"BUS4":{"lvl":-43.6,"tap":"PRE"},"BUS12":{"lvl":-8.71,"tap":"PRE"},"BUS15":{"lvl":-25,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-23,"tap":"PRE"},"MTX6":{"lvl":3.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.4},"MAIN2":{"lvl":1.1}}},"CH12":{"bus":{},"mtx":{"MTX6":{"lvl":-27.3,"tap":"POST"}},"main":{"MAIN4":{"lvl":5}}},"CH13":{"bus":{"BUS2":{"lvl":-57.28,"tap":"PRE"},"BUS3":{"lvl":-56.16,"tap":"PRE"},"BUS4":{"lvl":-35,"tap":"PRE"},"BUS6":{"lvl":-35.2,"tap":"PRE"},"BUS7":{"lvl":-32.38,"tap":"PRE"},"BUS8":{"lvl":-23.8,"tap":"PRE"},"BUS9":{"lvl":-23.8,"tap":"PRE"},"BUS10":{"lvl":-23.8,"tap":"PRE"},"BUS12":{"lvl":-6.9,"tap":"PRE"},"BUS13":{"lvl":-23.8,"tap":"PRE"},"BUS14":{"lvl":-26.8,"tap":"PRE"},"BUS16":{"lvl":-13.62,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-4.65,"tap":"PRE"},"MTX5":{"lvl":-0.11,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.5,"tap":"POST"},"MTX8":{"lvl":-3.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH14":{"bus":{"BUS1":{"lvl":-7.14,"tap":"PRE"},"BUS2":{"lvl":-8.73,"tap":"PRE"},"BUS5":{"lvl":-13.05,"tap":"PRE"},"BUS6":{"lvl":-33.2,"tap":"PRE"},"BUS7":{"lvl":9.97,"tap":"PRE"},"BUS8":{"lvl":-20.84,"tap":"PRE"},"BUS9":{"lvl":-8,"tap":"PRE"},"BUS10":{"lvl":-24.1,"tap":"PRE"},"BUS12":{"lvl":-58.83,"tap":"PRE"},"BUS13":{"lvl":4,"tap":"PRE"},"BUS14":{"lvl":-16,"tap":"PRE"},"BUS16":{"lvl":-22.45,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-4.2,"tap":"PRE"},"MTX4":{"lvl":-20.5,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-3.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":-0.2}}},"CH15":{"bus":{"BUS1":{"lvl":-15.64,"tap":"PRE"},"BUS2":{"lvl":-8.17,"tap":"PRE"},"BUS5":{"lvl":-48.83,"tap":"PRE"},"BUS6":{"lvl":-35.9,"tap":"PRE"},"BUS7":{"lvl":-28.52,"tap":"PRE"},"BUS8":{"lvl":-34.1,"tap":"PRE"},"BUS9":{"lvl":-3.8,"tap":"PRE"},"BUS10":{"lvl":-22.7,"tap":"PRE"},"BUS13":{"lvl":-19.75,"tap":"PRE"},"BUS14":{"lvl":-14.2,"tap":"PRE"},"BUS16":{"lvl":-24.93,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-17.79,"tap":"PRE"},"MTX2":{"lvl":-13.1,"tap":"PRE"},"MTX4":{"lvl":-19.9,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.4,"tap":"POST"},"MTX8":{"lvl":-4.7,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH16":{"bus":{"BUS1":{"lvl":-18.81,"tap":"PRE"},"BUS2":{"lvl":-8.03,"tap":"PRE"},"BUS3":{"lvl":-56.13,"tap":"PRE"},"BUS5":{"lvl":-17.15,"tap":"PRE"},"BUS6":{"lvl":-24.3,"tap":"PRE"},"BUS7":{"lvl":-29.98,"tap":"PRE"},"BUS8":{"lvl":-42.63,"tap":"PRE"},"BUS9":{"lvl":-9.3,"tap":"PRE"},"BUS10":{"lvl":-20.7,"tap":"PRE"},"BUS12":{"lvl":-59,"tap":"PRE"},"BUS14":{"lvl":-2.1,"tap":"PRE"},"BUS15":{"lvl":-26.2,"tap":"PRE"},"BUS16":{"lvl":-2.23,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-54.18,"tap":"PRE"},"MTX2":{"lvl":-14.4,"tap":"PRE"},"MTX4":{"lvl":-18,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-2.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.1},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH17":{"bus":{"BUS1":{"lvl":-19.04,"tap":"PRE"},"BUS2":{"lvl":-24.96,"tap":"PRE"},"BUS5":{"lvl":-13.5,"tap":"PRE"},"BUS6":{"lvl":-0.97,"tap":"PRE"},"BUS7":{"lvl":-30.12,"tap":"PRE"},"BUS8":{"lvl":-29.68,"tap":"PRE"},"BUS9":{"lvl":-3.03,"tap":"PRE"},"BUS10":{"lvl":-28,"tap":"PRE"},"BUS13":{"lvl":-5.9,"tap":"PRE"},"BUS14":{"lvl":-1.9,"tap":"PRE"},"BUS15":{"lvl":1.3,"tap":"PRE"},"BUS16":{"lvl":-17.87,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-0.5,"tap":"PRE"},"MTX4":{"lvl":-0.7,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.1,"tap":"POST"},"MTX8":{"lvl":-5.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH18":{"bus":{"BUS1":{"lvl":-12.79,"tap":"PRE"},"BUS2":{"lvl":-16.58,"tap":"PRE"},"BUS3":{"lvl":-6.41,"tap":"PRE"},"BUS4":{"lvl":-36,"tap":"PRE"},"BUS5":{"lvl":-24.36,"tap":"PRE"},"BUS6":{"lvl":-25.6,"tap":"PRE"},"BUS7":{"lvl":-33.55,"tap":"PRE"},"BUS8":{"lvl":-53.51,"tap":"PRE"},"BUS9":{"lvl":-7.4,"tap":"PRE"},"BUS10":{"lvl":-8.62,"tap":"PRE"},"BUS12":{"lvl":-20.38,"tap":"PRE"},"BUS13":{"lvl":-17.8,"tap":"PRE"},"BUS14":{"lvl":-6,"tap":"PRE"},"BUS15":{"lvl":-9.73,"tap":"PRE"},"BUS16":{"lvl":-38.78,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-14.1,"tap":"PRE"},"MTX4":{"lvl":-25.5,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":-0.1},"MAIN4":{"lvl":0}}},"CH19":{"bus":{"BUS1":{"lvl":-16.72,"tap":"PRE"},"BUS2":{"lvl":-41.05,"tap":"PRE"},"BUS3":{"lvl":-3.75,"tap":"PRE"},"BUS4":{"lvl":-34.6,"tap":"PRE"},"BUS5":{"lvl":-12.32,"tap":"PRE"},"BUS6":{"lvl":-11.62,"tap":"PRE"},"BUS7":{"lvl":-17.13,"tap":"PRE"},"BUS8":{"lvl":-22.6,"tap":"PRE"},"BUS9":{"lvl":-7.8,"tap":"PRE"},"BUS10":{"lvl":1.92,"tap":"PRE"},"BUS12":{"lvl":-17.23,"tap":"PRE"},"BUS13":{"lvl":-3.8,"tap":"PRE"},"BUS14":{"lvl":-4.79,"tap":"PRE"},"BUS15":{"lvl":-9.92,"tap":"PRE"},"BUS16":{"lvl":-37.07,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.73,"tap":"PRE"},"MTX2":{"lvl":-14.1,"tap":"PRE"},"MTX4":{"lvl":-24.7,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.2,"tap":"POST"},"MTX8":{"lvl":-3.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH20":{"bus":{"BUS1":{"lvl":-10,"tap":"PRE"},"BUS2":{"lvl":-10,"tap":"PRE"},"BUS3":{"lvl":-24.72,"tap":"PRE"},"BUS4":{"lvl":-24.8,"tap":"PRE"},"BUS5":{"lvl":-30.35,"tap":"PRE"},"BUS6":{"lvl":-10,"tap":"PRE"},"BUS7":{"lvl":-35.74,"tap":"PRE"},"BUS8":{"lvl":-12.72,"tap":"PRE"},"BUS9":{"lvl":-10,"tap":"PRE"},"BUS10":{"lvl":-10,"tap":"PRE"},"BUS12":{"lvl":-29.4,"tap":"PRE"},"BUS13":{"lvl":-10,"tap":"PRE"},"BUS14":{"lvl":-10,"tap":"PRE"},"BUS15":{"lvl":-10,"tap":"PRE"},"BUS16":{"lvl":-30.4,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-10,"tap":"PRE"},"MTX2":{"lvl":-10,"tap":"PRE"},"MTX4":{"lvl":-17.08,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.4,"tap":"POST"},"MTX8":{"lvl":-4.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.02},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0.1}}},"CH21":{"bus":{"BUS1":{"lvl":-18.36,"tap":"PRE"},"BUS2":{"lvl":-42.48,"tap":"PRE"},"BUS3":{"lvl":-5.22,"tap":"PRE"},"BUS4":{"lvl":-34.1,"tap":"PRE"},"BUS5":{"lvl":-10.64,"tap":"PRE"},"BUS6":{"lvl":-8.2,"tap":"PRE"},"BUS7":{"lvl":-11.6,"tap":"PRE"},"BUS8":{"lvl":3.4,"tap":"PRE"},"BUS9":{"lvl":-8.1,"tap":"PRE"},"BUS10":{"lvl":-14.38,"tap":"PRE"},"BUS11":{"lvl":-20.7,"tap":"PRE"},"BUS12":{"lvl":-7.73,"tap":"PRE"},"BUS13":{"lvl":-16.88,"tap":"PRE"},"BUS14":{"lvl":-4.7,"tap":"PRE"},"BUS15":{"lvl":-7.78,"tap":"PRE"},"BUS16":{"lvl":-19.68,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.1,"tap":"PRE"},"MTX2":{"lvl":-13.7,"tap":"PRE"},"MTX4":{"lvl":-25.2,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":0.2,"tap":"POST"},"MTX8":{"lvl":-3.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH22":{"bus":{"BUS13":{"lvl":-16.8,"tap":"PRE"},"BUS15":{"lvl":-26.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-35.1,"tap":"PRE"},"MTX4":{"lvl":-22.6,"tap":"PRE"},"MTX6":{"lvl":-22.8,"tap":"POST"}},"main":{"MAIN4":{"lvl":0}}},"CH23":{"bus":{"BUS6":{"lvl":-17.7,"tap":"PRE"},"BUS8":{"lvl":-17.7,"tap":"PRE"},"BUS9":{"lvl":-17.7,"tap":"PRE"},"BUS12":{"lvl":-16.38,"tap":"PRE"},"BUS13":{"lvl":-18.3,"tap":"PRE"},"BUS15":{"lvl":-42.9,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-5.95,"tap":"PRE"},"MTX5":{"lvl":-2.95,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"},"MTX7":{"lvl":-1.7,"tap":"POST"},"MTX8":{"lvl":-4.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH24":{"bus":{"BUS6":{"lvl":-25.2,"tap":"PRE"},"BUS7":{"lvl":-15.6,"tap":"PRE"},"BUS8":{"lvl":-17.7,"tap":"PRE"},"BUS9":{"lvl":-15.9,"tap":"PRE"},"BUS12":{"lvl":-12.83,"tap":"PRE"},"BUS13":{"lvl":-15.9,"tap":"PRE"},"BUS15":{"lvl":-29.24,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-6.37,"tap":"PRE"},"MTX5":{"lvl":-2.99,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-5.6,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH25":{"bus":{"BUS1":{"lvl":-17.16,"tap":"PRE"},"BUS2":{"lvl":-42.81,"tap":"PRE"},"BUS3":{"lvl":-40.74,"tap":"PRE"},"BUS5":{"lvl":-11.3,"tap":"PRE"},"BUS7":{"lvl":-35.78,"tap":"PRE"},"BUS8":{"lvl":-18.9,"tap":"PRE"},"BUS9":{"lvl":-12.6,"tap":"PRE"},"BUS10":{"lvl":-59.4,"tap":"PRE"},"BUS11":{"lvl":-41.25,"tap":"PRE"},"BUS12":{"lvl":-4.95,"tap":"PRE"},"BUS13":{"lvl":-17.2,"tap":"PRE"},"BUS14":{"lvl":-9.61,"tap":"PRE"},"BUS16":{"lvl":-25.45,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-20.17,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0.03},"MAIN4":{"lvl":0}}},"CH26":{"bus":{"BUS1":{"lvl":-26.78,"tap":"PRE"},"BUS2":{"lvl":-25.7,"tap":"PRE"},"BUS3":{"lvl":-24.57,"tap":"PRE"},"BUS4":{"lvl":-58.97,"tap":"PRE"},"BUS7":{"lvl":-58.91,"tap":"PRE"},"BUS9":{"lvl":-17.6,"tap":"PRE"},"BUS11":{"lvl":-43.91,"tap":"PRE"},"BUS12":{"lvl":-41.63,"tap":"PRE"},"BUS13":{"lvl":-6.33,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH27":{"bus":{"BUS1":{"lvl":-39.28,"tap":"PRE"},"BUS2":{"lvl":-39.04,"tap":"PRE"},"BUS3":{"lvl":-39.12,"tap":"PRE"},"BUS4":{"lvl":-24.5,"tap":"PRE"},"BUS5":{"lvl":-12.3,"tap":"PRE"},"BUS7":{"lvl":-42.27,"tap":"PRE"},"BUS9":{"lvl":-20.2,"tap":"PRE"},"BUS11":{"lvl":-44.88,"tap":"PRE"},"BUS12":{"lvl":-16.1,"tap":"PRE"},"BUS13":{"lvl":-21.5,"tap":"PRE"},"BUS14":{"lvl":3.71,"tap":"PRE"},"BUS15":{"lvl":-21.52,"tap":"PRE"},"BUS16":{"lvl":-34.4,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-28.46,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-7.4,"tap":"POST"},"MTX8":{"lvl":-46.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0.1}}},"CH28":{"bus":{"BUS1":{"lvl":-56.88,"tap":"PRE"},"BUS5":{"lvl":-23.8,"tap":"PRE"},"BUS7":{"lvl":-41.05,"tap":"PRE"},"BUS8":{"lvl":-44.3,"tap":"PRE"},"BUS9":{"lvl":-21.1,"tap":"PRE"},"BUS11":{"lvl":-49.69,"tap":"PRE"},"BUS12":{"lvl":-24.55,"tap":"PRE"},"BUS13":{"lvl":-22.3,"tap":"PRE"},"BUS14":{"lvl":-15.3,"tap":"PRE"},"BUS15":{"lvl":2.69,"tap":"PRE"},"BUS16":{"lvl":-10.78,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-8.59,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":-5.9},"MAIN3":{"lvl":1.99},"MAIN4":{"lvl":-0.47}}},"CH29":{"bus":{"BUS1":{"lvl":-15.58,"tap":"PRE"},"BUS2":{"lvl":-41.68,"tap":"PRE"},"BUS3":{"lvl":-42.56,"tap":"PRE"},"BUS4":{"lvl":-15.72,"tap":"PRE"},"BUS5":{"lvl":-9.8,"tap":"PRE"},"BUS6":{"lvl":-13.2,"tap":"PRE"},"BUS8":{"lvl":-8.3,"tap":"PRE"},"BUS9":{"lvl":-2.8,"tap":"PRE"},"BUS10":{"lvl":-5.9,"tap":"PRE"},"BUS11":{"lvl":-6.1,"tap":"PRE"},"BUS12":{"lvl":-9.59,"tap":"PRE"},"BUS13":{"lvl":-6.1,"tap":"PRE"},"BUS14":{"lvl":-15.3,"tap":"PRE"},"BUS15":{"lvl":-12.12,"tap":"PRE"},"BUS16":{"lvl":-5.91,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-14.92,"tap":"PRE"},"MTX2":{"lvl":-13.6,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":-36.2},"MAIN4":{"lvl":0}}},"CH30":{"bus":{"BUS1":{"lvl":-12.24,"tap":"PRE"},"BUS2":{"lvl":-48.91,"tap":"PRE"},"BUS3":{"lvl":-48.28,"tap":"PRE"},"BUS5":{"lvl":-11.3,"tap":"PRE"},"BUS6":{"lvl":-29.54,"tap":"PRE"},"BUS7":{"lvl":-11.97,"tap":"PRE"},"BUS8":{"lvl":-33.7,"tap":"PRE"},"BUS9":{"lvl":-13.5,"tap":"PRE"},"BUS10":{"lvl":-28.08,"tap":"PRE"},"BUS11":{"lvl":-7.11,"tap":"PRE"},"BUS12":{"lvl":-8.6,"tap":"PRE"},"BUS13":{"lvl":-11.49,"tap":"PRE"},"BUS14":{"lvl":-8.18,"tap":"PRE"},"BUS15":{"lvl":-15.31,"tap":"PRE"},"BUS16":{"lvl":-25.94,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-13.75,"tap":"PRE"},"MTX2":{"lvl":-1.4,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"},"MTX7":{"lvl":-41.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0.02},"MAIN3":{"lvl":-0.02},"MAIN4":{"lvl":0}}},"CH31":{"bus":{"BUS1":{"lvl":-19.2,"tap":"PRE"},"BUS2":{"lvl":-14.92,"tap":"PRE"},"BUS3":{"lvl":-15.23,"tap":"PRE"},"BUS4":{"lvl":-13.71,"tap":"PRE"},"BUS5":{"lvl":-6.7,"tap":"PRE"},"BUS6":{"lvl":-5.8,"tap":"PRE"},"BUS7":{"lvl":-19.47,"tap":"PRE"},"BUS8":{"lvl":-20.7,"tap":"PRE"},"BUS9":{"lvl":-14.1,"tap":"PRE"},"BUS10":{"lvl":-0.94,"tap":"PRE"},"BUS11":{"lvl":-1.22,"tap":"PRE"},"BUS12":{"lvl":-9.71,"tap":"PRE"},"BUS13":{"lvl":-13,"tap":"PRE"},"BUS14":{"lvl":-6.4,"tap":"PRE"},"BUS15":{"lvl":-4.3,"tap":"PRE"},"BUS16":{"lvl":-11.74,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-9.22,"tap":"PRE"},"MTX2":{"lvl":-3.7,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":-0.1},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"CH32":{"bus":{"BUS5":{"lvl":-16.9,"tap":"PRE"},"BUS6":{"lvl":-4.11,"tap":"PRE"},"BUS7":{"lvl":-6,"tap":"PRE"},"BUS8":{"lvl":0.8,"tap":"PRE"},"BUS10":{"lvl":-6.1,"tap":"PRE"},"BUS11":{"lvl":-3.28,"tap":"PRE"},"BUS12":{"lvl":-9.8,"tap":"PRE"},"BUS13":{"lvl":-16.5,"tap":"PRE"},"BUS14":{"lvl":-14.8,"tap":"PRE"},"BUS15":{"lvl":-9.62,"tap":"PRE"},"BUS16":{"lvl":-9.64,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-7.62,"tap":"PRE"},"MTX2":{"lvl":-5,"tap":"PRE"},"MTX3":{"lvl":-8.24,"tap":"PRE"}},"main":{}},"CH33":{"bus":{"BUS5":{"lvl":-4.73,"tap":"PRE"},"BUS6":{"lvl":-2.9,"tap":"PRE"},"BUS7":{"lvl":-2.3,"tap":"PRE"},"BUS8":{"lvl":-0.14,"tap":"PRE"},"BUS9":{"lvl":-4.9,"tap":"PRE"},"BUS10":{"lvl":-3.9,"tap":"PRE"},"BUS11":{"lvl":10,"tap":"PRE"},"BUS12":{"lvl":0.3,"tap":"PRE"},"BUS13":{"lvl":-21.7,"tap":"PRE"},"BUS14":{"lvl":-2.9,"tap":"PRE"},"BUS15":{"lvl":-1.2,"tap":"PRE"},"BUS16":{"lvl":3.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.5,"tap":"PRE"},"MTX2":{"lvl":-6.9,"tap":"PRE"},"MTX3":{"lvl":1.02,"tap":"PRE"}},"main":{}},"CH34":{"bus":{"BUS1":{"lvl":-18.89,"tap":"POST"},"BUS2":{"lvl":-38,"tap":"PRE"},"BUS3":{"lvl":-9.92,"tap":"PRE"},"BUS4":{"lvl":-18.6,"tap":"PRE"},"BUS7":{"lvl":-26.91,"tap":"PRE"},"BUS8":{"lvl":-22.01,"tap":"PRE"},"BUS9":{"lvl":1.4,"tap":"PRE"},"BUS10":{"lvl":7.01,"tap":"PRE"},"BUS11":{"lvl":-16.72,"tap":"PRE"},"BUS12":{"lvl":-8.54,"tap":"PRE"},"BUS13":{"lvl":-7.74,"tap":"PRE"},"BUS14":{"lvl":-25.12,"tap":"PRE"},"BUS16":{"lvl":-12.25,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-13.92,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH35":{"bus":{"BUS1":{"lvl":-18.96,"tap":"POST"},"BUS2":{"lvl":-29.94,"tap":"PRE"},"BUS3":{"lvl":-7.9,"tap":"PRE"},"BUS4":{"lvl":-22.42,"tap":"PRE"},"BUS7":{"lvl":-23.26,"tap":"PRE"},"BUS8":{"lvl":-23.05,"tap":"PRE"},"BUS9":{"lvl":-9.6,"tap":"PRE"},"BUS10":{"lvl":-9.6,"tap":"PRE"},"BUS11":{"lvl":9.82,"tap":"PRE"},"BUS12":{"lvl":-26.7,"tap":"PRE"},"BUS13":{"lvl":-15.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-24.83,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.8,"tap":"POST"},"MTX8":{"lvl":-3.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH36":{"bus":{"BUS1":{"lvl":-18.96,"tap":"PRE"},"BUS2":{"lvl":-13.9,"tap":"PRE"},"BUS3":{"lvl":-50.2,"tap":"PRE"},"BUS4":{"lvl":-10.1,"tap":"PRE"},"BUS6":{"lvl":-8.6,"tap":"PRE"},"BUS7":{"lvl":-8.6,"tap":"PRE"},"BUS8":{"lvl":-18.18,"tap":"PRE"},"BUS9":{"lvl":-8.6,"tap":"PRE"},"BUS10":{"lvl":-28.1,"tap":"PRE"},"BUS12":{"lvl":-27.2,"tap":"PRE"},"BUS13":{"lvl":-17.2,"tap":"PRE"},"BUS14":{"lvl":-31.8,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.2,"tap":"POST"},"MTX7":{"lvl":-0.9,"tap":"POST"},"MTX8":{"lvl":-4.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH37":{"bus":{"BUS2":{"lvl":-13.5,"tap":"PRE"},"BUS3":{"lvl":-10.2,"tap":"PRE"},"BUS4":{"lvl":-11.1,"tap":"PRE"},"BUS7":{"lvl":-12.4,"tap":"PRE"},"BUS8":{"lvl":-13,"tap":"PRE"},"BUS9":{"lvl":-12.2,"tap":"PRE"},"BUS12":{"lvl":-9.5,"tap":"PRE"},"BUS13":{"lvl":-25.9,"tap":"PRE"},"BUS14":{"lvl":-25.3,"tap":"PRE"},"BUS15":{"lvl":-8.3,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-26,"tap":"PRE"},"MTX3":{"lvl":-5.34,"tap":"PRE"},"MTX5":{"lvl":-1.4,"tap":"PRE"},"MTX6":{"lvl":0.3,"tap":"POST"},"MTX7":{"lvl":-2.8,"tap":"POST"},"MTX8":{"lvl":-22.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH38":{"bus":{},"mtx":{"MTX3":{"lvl":-5.11,"tap":"PRE"},"MTX5":{"lvl":-1.56,"tap":"PRE"},"MTX6":{"lvl":0.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH39":{"bus":{},"mtx":{"MTX3":{"lvl":-5.73,"tap":"PRE"},"MTX5":{"lvl":-1.69,"tap":"PRE"},"MTX6":{"lvl":0.7,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH40":{"bus":{},"mtx":{},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}}};
+
+/* ---------- rutare: stare busuri / matrice / mainuri --------------------- */
+/* Faderele/EQ-urile pornesc din scena (niciun bus/matrice/main nu e pe mute
+   in Multumirii). Trimiteile bus->matrice/main sunt toate OFF in scena. */
+let sceneSends = CH_SENDS; // sendurile canalelor din scena curenta
+function routeState(defs){ return defs.map(d=>({id:d.id, name:d.name, fader_db:d.fader_db,
+  muted:false, solo:false, eq: JSON.parse(JSON.stringify(d.eq||[])),
+  mtxSends:{}, mainSends:{}})); }
+let busState = routeState(BUS_DEFS);
+let mtxState = routeState(MTX_DEFS);
+let mainState = routeState(MAIN_DEFS);
+let selRoute = {kind:"bus", id:"BUS1"}; // bus/mtx/main selectat in detaliu
+let sendTarget = "BUS4"; // tinta selectata in vederea SENDS
+function routeDef(kind, id){ const l = kind==="bus"?BUS_DEFS:kind==="mtx"?MTX_DEFS:MAIN_DEFS; return l.find(d=>d.id===id); }
+function routeEntry(kind, id){ const l = kind==="bus"?busState:kind==="mtx"?mtxState:mainState; return l.find(r=>r.id===id); }
+function anyChSolo(){ return strips.some(x=>workFor(x).solo); }
+function anyRouteSolo(){ return busState.some(b=>b.solo) || mtxState.some(b=>b.solo) || mainState.some(b=>b.solo); }
+
+/* sendul unui canal spre o tinta: mai intai editarile din copia de lucru,
+   apoi valoarea din scena. Lipsa = oprit (-inf). */
+function chSend(w, kind, target){
+  const m = w[kind+"Sends"];
+  if (m && m[target]) return m[target];
+  const d = (sceneSends[w.id]||{})[kind];
+  if (d && d[target]) return d[target];
+  return {lvl:"-inf", tap: kind==="main" ? "POST" : "PRE"};
+}
+function effChSends(w){ // sendurile efective (scena + editari) pentru SAVE
+  const out = {bus:{}, mtx:{}, main:{}};
+  for (const kind of ["bus","mtx","main"]){
+    const all = new Set([...Object.keys((sceneSends[w.id]||{})[kind]||{}),
+      ...Object.keys(w[kind+"Sends"]||{})]);
+    for (const t of all) out[kind][t] = chSend(w, kind, t);
+  }
+  return out;
+}
+function ensureWorkStrip(c){
+  if (!workStrips[c.id]) workStrips[c.id] = applyPreset(c, preset);
+  return workStrips[c.id];
+}
+function setChSend(c, kind, target, lvl, tap){
+  const w = ensureWorkStrip(c);
+  if (!w[kind+"Sends"]) w[kind+"Sends"] = {};
+  w[kind+"Sends"][target] = {lvl, tap};
+  if (cur && cur.id === c.id){ refreshSendCtl(); updateSummary(); }
+  applyChannel(c);
+}
+function sendGainDb(lvl){ return (lvl === "-inf" || lvl == null || lvl <= -60) ? 0 : Math.pow(10, lvl/20); }
+function sendTargetKind(t){ return t.startsWith("BUS") ? "bus" : t.startsWith("MTX") ? "mtx" : "main"; }
+function sendTargetName(t){
+  if (t.startsWith("BUS")){ const d = BUS_DEFS.find(x=>x.id===t); return t+" · "+(d?d.name:""); }
+  if (t.startsWith("MTX")){ const d = MTX_DEFS.find(x=>x.id===t); return t+" · "+(d?d.name:""); }
+  const d = MAIN_DEFS.find(x=>x.id===t); return t+" · "+(d?d.name:"");
+}
+
 /* ---------- inserturi (modele din rack-ul FX al scenei) ------------------ */
 const INSERT_MODELS = {off:"Oprit", cmb:"C5-CMB (multiband)", exciter:"EXCITER",
   sub:"SUB (sub-synth)", tape:"Tape (*MASTER*)", delay:"ST-DL (delay)", reverb:"V-REV (reverb)"};
@@ -601,6 +753,12 @@ const FX_SLOTS = [
   {id:"FX15", model:"EXCITER", state:"ins", ins:"exciter", note:"exciter — pune-l ca insert pe canalul selectat."},
   {id:"FX16", model:"GEQ", state:"soon", note:"EQ grafic pe MAIN1 (−15 dB sub 100 Hz). Nu e insert de canal."}
 ];
+
+
+/* ---------- rutare: busuri / matrice / mainuri (din scena Multumirii) -- */
+/* Generate cu gen-route-data.py din Multumirii.readable.json.         */
+/* Sendurile canalelor sunt cele reale din scena; bus->matrice/main    */
+/* sunt toate OFF in scena (asa e si in realitate) si se pornesc manual. */
 
 const $ = (id)=>document.getElementById(id);
 const fmtHz = (f)=> f>=1000 ? (f/1000).toFixed(2).replace(/0$/,"")+" kHz" : Math.round(f)+" Hz";
@@ -661,6 +819,7 @@ function loadChannel(id){
   $("dlyTapBtn").textContent = cur.sendDlyTap || "POST";
   $("dlyTapBtn").classList.toggle("pre", (cur.sendDlyTap||"POST")==="PRE");
   $("dcaSel").value = cur.dca || "";
+  refreshSendCtl();
   updateSurfaceSel(); syncMuteSoloUI();
   $("chSel").value = cur.id;
   $("lcRange").value = cur.low_cut_hz ?? 20;
@@ -690,6 +849,15 @@ function updateSummary(){
   L.push("fader "+$("faderRange").value+" dB · pan "+$("panRange").value);
   L.push("send reverb "+(cur.sendRev??0)+" ("+(cur.sendRevTap||"POST")+") · send delay "+(cur.sendDly??0)+" ("+(cur.sendDlyTap||"POST")+")");
   L.push("DCA: " + (cur.dca ? (cur.dca+" "+((dcas.find(d=>d.id===cur.dca)||{}).name||"")) : "—"));
+  const es = effChSends(cur);
+  const sl = [];
+  for (const kind of ["bus","mtx","main"])
+    for (const t of Object.keys(es[kind])){
+      const s = es[kind][t];
+      if (s.lvl === "-inf" || s.lvl <= -60) continue;
+      sl.push(t+" "+(s.lvl>=0?"+":"")+s.lvl+" dB "+(kind==="main"?"POST":s.tap));
+    }
+  L.push("senduri: " + (sl.length ? sl.join(" · ") : "—"));
   L.push("take: " + (cur.fileBuf ? (cur.takeName||"WAV") : ("demo · "+takeKindFor(cur))));
   $("stripSummary").textContent = L.join("\n");
 }
@@ -794,7 +962,7 @@ function setSolo(ch, v){
   setChField(ch, "solo", v);
   if (cur && cur.id === ch.id) cur.solo = v;
   syncMuteSoloUI();
-  applyChannel(ch);
+  applyRoutingAll(); // solo pe canal poate inchide/deschide si MAIN1 (poarta de solo)
 }
 
 /* ---------- suprafata mixerului: toate canalele unul langa altul -------- */
@@ -884,6 +1052,246 @@ function buildDcaBank(){
     });
     el.appendChild(mu);
     box.appendChild(el);
+  }
+}
+
+/* ---------- SENDS: sends on faders ---------------------------------------- */
+function buildSendSelOptions(sel){
+  sel.innerHTML = "";
+  for (const [label, defs] of [["Busuri", BUS_DEFS], ["Matrice", MTX_DEFS], ["Main", MAIN_DEFS]]){
+    const og = document.createElement("optgroup"); og.label = label;
+    for (const d of defs){
+      const o = document.createElement("option");
+      o.value = d.id; o.textContent = d.id + " · " + d.name;
+      og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+}
+function buildSendSel(){ buildSendSelOptions($("sendSel")); buildSendSelOptions($("sendTargetSel")); $("sendTargetSel").value = sendTarget; }
+function sendCtlTarget(){ return $("sendSel").value || "BUS4"; }
+function refreshSendCtl(){
+  const sel = $("sendSel"); if (!sel || !cur) return;
+  if (!sel.options.length) buildSendSel();
+  const t = sendCtlTarget(), kind = sendTargetKind(t);
+  const s = chSend(cur, kind, t);
+  const lvl = (s.lvl === "-inf" || s.lvl == null) ? -60 : s.lvl;
+  $("sendLvlRange").value = lvl;
+  $("sendLvlVal").textContent = (lvl <= -60) ? "−inf" : (+lvl).toFixed(1) + " dB";
+  const btn = $("sendTapBtn");
+  if (kind === "main"){ btn.textContent = "POST"; btn.classList.remove("pre"); btn.disabled = true; }
+  else { btn.disabled = false; btn.textContent = s.tap || "PRE"; btn.classList.toggle("pre", (s.tap||"PRE")==="PRE"); }
+}
+function buildSendsSurface(){
+  const box = $("sendsSurface"); if (!box) return; box.innerHTML = "";
+  const t = sendTarget, kind = sendTargetKind(t);
+  const note = $("sendTargetNote");
+  if (note){
+    const d = routeDef(kind, t);
+    note.textContent = t + " · " + (d ? d.name : "") + (kind==="main" ? " — trimiterile spre main sunt mereu POST." : " — fader = nivel send, butonul de sub el = PRE/POST.");
+  }
+  for (const c of strips){
+    const w = workFor(c);
+    const s = chSend(w, kind, t);
+    const lvl = (s.lvl === "-inf" || s.lvl == null) ? -60 : s.lvl;
+    const el = document.createElement("div");
+    el.className = "ministrip sendstrip"; el.dataset.id = c.id;
+    el.innerHTML = '<div class="sw" style="background:' + CH_COLOR(c.name) + '"></div>'
+      + '<div class="id">' + c.id + '</div>'
+      + '<div class="nm">' + (c.name || "") + '</div>';
+    const inp = document.createElement("input");
+    inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = lvl;
+    inp.addEventListener("input", ()=>{
+      const v = +inp.value;
+      const cur2 = chSend(workFor(c), kind, t);
+      setChSend(c, kind, t, v <= -60 ? "-inf" : v, cur2.tap || (kind==="main" ? "POST" : "PRE"));
+      el.querySelector(".db").textContent = (v <= -60) ? "−inf" : v.toFixed(1) + " dB";
+    });
+    el.appendChild(inp);
+    const db = document.createElement("div"); db.className = "db";
+    db.textContent = (lvl <= -60) ? "−inf" : (+lvl).toFixed(1) + " dB";
+    el.appendChild(db);
+    if (kind !== "main"){
+      const tb = document.createElement("button");
+      tb.className = "tapbtn" + ((s.tap||"PRE")==="PRE" ? " pre" : "");
+      tb.textContent = s.tap || "PRE";
+      tb.addEventListener("click", (e)=>{
+        e.stopPropagation();
+        const cur2 = chSend(workFor(c), kind, t);
+        const nv = (cur2.tap || "PRE") === "PRE" ? "POST" : "PRE";
+        setChSend(c, kind, t, cur2.lvl, nv);
+        tb.textContent = nv; tb.classList.toggle("pre", nv === "PRE");
+      });
+      el.appendChild(tb);
+    }
+    el.addEventListener("click", ()=>{ loadChannel(c.id); });
+    box.appendChild(el);
+  }
+}
+
+/* ---------- busuri / matrice / mainuri: banci + detaliu ------------------- */
+const ROUTE_COLORS = {bus:"#6ea8ff", mtx:"#3fb96b", main:"#e5484d"};
+function buildRouteBank(kind){
+  const box = $(kind === "bus" ? "busBank" : kind === "mtx" ? "mtxBank" : "mainBank");
+  if (!box) return; box.innerHTML = "";
+  const list = kind==="bus" ? busState : kind==="mtx" ? mtxState : mainState;
+  for (const r of list){
+    const el = document.createElement("div");
+    el.className = "ministrip routestrip " + kind + "strip"; el.dataset.id = r.id; el.dataset.kind = kind;
+    el.innerHTML = '<div class="sw" style="background:' + ROUTE_COLORS[kind] + '"></div>'
+      + '<div class="id">' + r.id + '</div>'
+      + '<div class="nm">' + r.name + '</div>';
+    const mrow = document.createElement("div"); mrow.className = "mrow";
+    const mbar = document.createElement("div"); mbar.className = "mbar";
+    const mfill = document.createElement("div"); mfill.className = "mfill";
+    mbar.appendChild(mfill); mrow.appendChild(mbar);
+    const inp = document.createElement("input");
+    inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1;
+    inp.value = (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0);
+    inp.addEventListener("input", ()=>{
+      r.fader_db = (+inp.value <= -60) ? "-inf" : +inp.value;
+      el.querySelector(".db").textContent = (+inp.value <= -60) ? "−inf" : (+inp.value).toFixed(1) + " dB";
+      applyRoute(kind, r);
+      if (selRoute.kind === kind && selRoute.id === r.id) buildRouteDetail();
+    });
+    mrow.appendChild(inp);
+    el.appendChild(mrow);
+    const db = document.createElement("div"); db.className = "db";
+    db.textContent = (r.fader_db === "-inf" || r.fader_db <= -60) ? "−inf" : (+r.fader_db).toFixed(1) + " dB";
+    el.appendChild(db);
+    const so = document.createElement("button"); so.className = "solo"; so.textContent = "SOLO";
+    so.addEventListener("click", (e)=>{ e.stopPropagation(); setRouteSolo(kind, r, !r.solo); });
+    el.appendChild(so);
+    const mu = document.createElement("button"); mu.className = "mute"; mu.textContent = "MUTE";
+    mu.addEventListener("click", (e)=>{ e.stopPropagation(); setRouteMute(kind, r, !r.muted); });
+    el.appendChild(mu);
+    el.addEventListener("click", ()=>{ selectRoute(kind, r.id); });
+    box.appendChild(el);
+  }
+  syncRouteUI();
+}
+function syncRouteFaderUI(kind, r){
+  const el = document.querySelector('.routestrip[data-kind="'+kind+'"][data-id="'+r.id+'"]');
+  if (!el) return;
+  const v = (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0);
+  const inp = el.querySelector("input[type=range]");
+  if (inp) inp.value = v;
+  const db = el.querySelector(".db");
+  if (db) db.textContent = (v <= -60) ? "−inf" : (+v).toFixed(1) + " dB";
+}
+function setRouteMute(kind, r, v){
+  r.muted = v; syncRouteUI(); applyRoute(kind, r);
+  if (selRoute.kind === kind && selRoute.id === r.id) buildRouteDetail();
+}
+function setRouteSolo(kind, r, v){
+  r.solo = v; syncRouteUI(); applyRoutingAll();
+  if (selRoute.kind === kind && selRoute.id === r.id) buildRouteDetail();
+}
+function syncRouteUI(){
+  document.querySelectorAll(".routestrip").forEach(m=>{
+    const r = routeEntry(m.dataset.kind, m.dataset.id); if (!r) return;
+    const so = m.querySelector(".solo"), mu = m.querySelector(".mute");
+    if (so) so.classList.toggle("on", !!r.solo);
+    if (mu) mu.classList.toggle("on", !!r.muted);
+    m.classList.toggle("sel", selRoute.kind === m.dataset.kind && selRoute.id === m.dataset.id);
+  });
+}
+function selectRoute(kind, id){
+  selRoute = {kind, id};
+  syncRouteUI(); buildRouteDetail();
+}
+function routeBandLabel(b){
+  if (b.band === "tilt") return "Tilt";
+  if (b.band === "low" && (b.type === "CUT" || b.type === "LR48")) return "Tăietură jos @ " + fmtHz(b.freq_hz);
+  if (b.band === "high" && b.type === "BW48") return "Tăietură sus @ " + fmtHz(b.freq_hz);
+  return fmtHz(b.freq_hz) + " · Q " + b.q + (b.type === "SHV" ? " · shelf" : "");
+}
+function routeSendRow(m, lvl, oninput){
+  const row = document.createElement("div"); row.className = "ctl"; row.dataset.tgt = m.id;
+  const v = (lvl == null) ? -60 : lvl;
+  row.innerHTML = "<label><span>" + m.id + " · " + m.name + "</span><b>" + ((v <= -60) ? "−inf" : (+v).toFixed(1) + " dB") + "</b></label>";
+  const inp = document.createElement("input");
+  inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = v;
+  inp.addEventListener("input", ()=>{
+    const val = +inp.value;
+    row.querySelector("b").textContent = (val <= -60) ? "−inf" : val.toFixed(1) + " dB";
+    oninput(val <= -60 ? "-inf" : val);
+  });
+  row.appendChild(inp);
+  return row;
+}
+function buildRouteDetail(){
+  const {kind, id} = selRoute;
+  const r = routeEntry(kind, id); if (!r) return;
+  const def = routeDef(kind, id);
+  const kindName = kind === "bus" ? "Bus" : kind === "mtx" ? "Matrice" : "Main";
+  $("routeDetailTitle").textContent = "Detalii — " + r.id + " " + r.name + " (" + kindName + ")";
+  const grid = $("routeDetailGrid"); grid.innerHTML = "";
+  const fp = document.createElement("div"); fp.className = "dpanel";
+  fp.innerHTML = "<h3>Fader</h3>"
+    + (def.mono ? '<div class="row2"><span>Mod</span><b>MONO</b></div>' : "")
+    + (def.pol ? '<div class="row2"><span>Polaritate</span><b style="color:var(--acc2)">inversată!</b></div>' : "")
+    + (def.delay_ms ? '<div class="row2"><span>Delay ieșire</span><b>' + def.delay_ms + " ms</b></div>" : "")
+    + (def.trim_db != null ? '<div class="row2"><span>Trim</span><b>+' + def.trim_db + " dB</b></div>" : "");
+  fp.appendChild(sliderRow("Fader", -60, 10, 0.1, (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0), (v)=>{
+    r.fader_db = (v <= -60) ? "-inf" : v;
+    applyRoute(kind, r); syncRouteFaderUI(kind, r);
+  }));
+  const so = document.createElement("button"); so.textContent = "SOLO"; so.className = r.solo ? "on" : "";
+  so.style.marginTop = "6px";
+  so.addEventListener("click", ()=>setRouteSolo(kind, r, !r.solo));
+  const mu = document.createElement("button"); mu.textContent = "MUTE"; mu.className = r.muted ? "on" : "";
+  mu.style.marginTop = "6px";
+  mu.addEventListener("click", ()=>setRouteMute(kind, r, !r.muted));
+  fp.appendChild(so); fp.appendChild(mu);
+  grid.appendChild(fp);
+  if (kind === "bus"){
+    const sp = document.createElement("div"); sp.className = "dpanel";
+    sp.innerHTML = "<h3>Trimite la matrice</h3>";
+    for (const m of MTX_DEFS)
+      sp.appendChild(routeSendRow(m, (r.mtxSends||{})[m.id], (v)=>{ r.mtxSends[m.id] = v; applyRoute(kind, r); }));
+    sp.insertAdjacentHTML("beforeend", "<h3 style='margin-top:10px'>Trimite la main</h3>");
+    for (const m of MAIN_DEFS)
+      sp.appendChild(routeSendRow(m, (r.mainSends||{})[m.id], (v)=>{ r.mainSends[m.id] = v; applyRoute(kind, r); }));
+    grid.appendChild(sp);
+  }
+  const eqBox = $("routeEqBox"); eqBox.innerHTML = "";
+  if (!r.eq || !r.eq.length){ eqBox.innerHTML = '<p class="note">EQ plat pe ' + r.id + '.</p>'; }
+  else {
+    const h = document.createElement("h2"); h.style.margin = "0 0 4px"; h.textContent = "EQ (din scenă)";
+    eqBox.appendChild(h);
+    r.eq.forEach((b, i)=>{
+      const wrap = document.createElement("div"); wrap.className = "eqband";
+      const t = document.createElement("div"); t.className = "t";
+      t.textContent = routeBandLabel(b);
+      wrap.appendChild(t);
+      if ((b.band === "low" && (b.type === "CUT" || b.type === "LR48")) || (b.band === "high" && b.type === "BW48")){
+        const n = document.createElement("p"); n.className = "note";
+        n.textContent = "Filtru de tăietură — nu are gain, doar frecvența.";
+        wrap.appendChild(n);
+      } else {
+        wrap.appendChild(sliderRow("Gain", -15, 15, 0.1, b.gain_db, (v)=>{
+          b.gain_db = v; applyRoute(kind, r);
+        }));
+      }
+      eqBox.appendChild(wrap);
+    });
+  }
+  const note = $("routeNote");
+  if (kind === "bus") note.textContent = "Busul e un mix de monitor/IEM — nu ajunge în MAIN. Se aude prin SOLO sau prin trimiterile lui la matrice/main. În scenă, trimiterile bus→matrice/main sunt toate OFF (așa e și în realitate); le pornești tu de sus. Trimiteile canalelor spre bus sunt PRE în scenă (aproape toate).";
+  else if (kind === "mtx"){
+    let t = "Matricea e o ieșire terminală — pe WING nu trimite mai departe. Se aude prin SOLO.";
+    if (id === "MTX6") t += " MTX6 are delay de ieșire 12 ms și tăietura de la 2,83 kHz −2,2 dB din scenă.";
+    if (id === "MTX7") t += " Insertul FX1 (V-REV) de pe MTX7 e deja modelat ca send de reverb — nu se aplică de două ori.";
+    if (id === "MTX8") t += " Insertul FX5 (ST-DL) de pe MTX8 e deja modelat ca send de delay — nu se aplică de două ori.";
+    note.textContent = t;
+  } else {
+    let t = "";
+    if (id === "MAIN1") t = "MAIN1 e mixul pe care îl auzi (monitor/master). Faderul e cel din scenă (−20,9 dB). FX16 GEQ nu e aplicat încă — pasul următor.";
+    else if (id === "MAIN2") t = "MAIN2 Balcon — delay de ieșire 12,1 ms (aplicat). Se aude prin SOLO.";
+    else if (id === "MAIN3") t = "MAIN3 SUB — mono. FX11 SPKMAN (crossover HPF 20 Hz / LPF 94 Hz) nu e aplicat încă — pasul următor.";
+    else t = "MAIN4 Live — are COMP în scenă (neaplicat încă). Se aude prin SOLO.";
+    note.textContent = t;
   }
 }
 
@@ -1020,19 +1428,95 @@ function pushInsertParams(){
     run.chain.ins.update(insParams);
 }
 
+/* ---------- EQ pentru busuri / matrice / mainuri -------------------------- */
+/* Benzile sunt cele din scena. Tipuri: PEQ (peaking), SHV (shelf), CUT/LR48
+   pe low = taietura jos (highpass, fara gain), BW48 pe high = taietura sus
+   (lowpass, fara gain), tilt = doua shelf-uri opuse (250 Hz / 4 kHz). */
+function buildRouteEq(bands){
+  const input = actx.createGain();
+  const output = actx.createGain();
+  let prev = input;
+  const perBand = [];
+  for (const b of (bands || [])){
+    if (b.band === "tilt"){
+      const lo = actx.createBiquadFilter(); lo.type = "lowshelf"; lo.frequency.value = 250; lo.gain.value = b.gain_db;
+      const hi = actx.createBiquadFilter(); hi.type = "highshelf"; hi.frequency.value = 4000; hi.gain.value = -b.gain_db;
+      prev.connect(lo); lo.connect(hi); prev = hi;
+      perBand.push({def:b, nodes:[lo, hi], kind:"tilt"});
+      continue;
+    }
+    const n = actx.createBiquadFilter();
+    let kind = "gain";
+    if (b.band === "low" && (b.type === "CUT" || b.type === "LR48")){ n.type = "highpass"; n.frequency.value = b.freq_hz; n.Q.value = 0.7071; kind = "cut"; }
+    else if (b.band === "high" && b.type === "BW48"){ n.type = "lowpass"; n.frequency.value = b.freq_hz; n.Q.value = 0.7071; kind = "cut"; }
+    else if (b.band === "low" && b.type === "SHV"){ n.type = "lowshelf"; n.frequency.value = b.freq_hz; n.gain.value = b.gain_db; }
+    else if (b.band === "high" && b.type === "SHV"){ n.type = "highshelf"; n.frequency.value = b.freq_hz; n.gain.value = b.gain_db; }
+    else { n.type = "peaking"; n.frequency.value = b.freq_hz; n.gain.value = b.gain_db; n.Q.value = b.q || 1; }
+    prev.connect(n); prev = n;
+    perBand.push({def:b, nodes:[n], kind});
+  }
+  prev.connect(output);
+  return {input, output, perBand};
+}
+function routeEqSetGain(eq, bandIdx, v){
+  const pb = eq.perBand[bandIdx]; if (!pb) return;
+  const t = actx.currentTime;
+  if (pb.kind === "tilt"){ pb.nodes[0].gain.setTargetAtTime(v, t, 0.02); pb.nodes[1].gain.setTargetAtTime(-v, t, 0.02); }
+  else if (pb.kind === "gain"){ pb.nodes[0].gain.setTargetAtTime(v, t, 0.02); }
+}
+function applyRoute(kind, r){
+  if (!actx || !nodes) return;
+  const n = kind==="bus" ? nodes.busNodes[r.id] : kind==="mtx" ? nodes.mtxNodes[r.id] : nodes.mainNodes[r.id];
+  if (!n) return;
+  const t = actx.currentTime;
+  (r.eq || []).forEach((b, i)=>{ if (n.eq.perBand[i]) routeEqSetGain(n.eq, i, b.gain_db); });
+  const f = (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0);
+  n.fader.gain.setTargetAtTime((!r.muted && f > -60) ? Math.pow(10, f/20) : 0, t, 0.02);
+  n.soloGain.gain.setTargetAtTime(routeSoloGain(kind, r), t, 0.02);
+  if (kind === "bus"){
+    for (const m of MTX_DEFS) n.mtxSend[m.id].gain.setTargetAtTime(sendGainDb((r.mtxSends||{})[m.id]), t, 0.02);
+    for (const m of MAIN_DEFS) n.mainSend[m.id].gain.setTargetAtTime(sendGainDb((r.mainSends||{})[m.id]), t, 0.02);
+  }
+}
+function routeSoloGain(kind, r){
+  if (!r.solo) return 0;
+  if (kind === "main" && r.id === "MAIN1" && anyChSolo()) return 0; // altfel s-ar auzi de doua ori (master + soloBus)
+  return 1;
+}
+function applyAllRoutes(){
+  for (const r of busState) applyRoute("bus", r);
+  for (const r of mtxState) applyRoute("mtx", r);
+  for (const r of mainState) applyRoute("main", r);
+}
+function applySoloRouting(){
+  if (!actx || !nodes) return;
+  const t = actx.currentTime;
+  const rs = anyRouteSolo(), cs = anyChSolo();
+  nodes.masterToMon.gain.setTargetAtTime((rs && !cs) ? 0 : 1, t, 0.02);
+  nodes.soloBus.gain.setTargetAtTime(rs ? 1 : 0, t, 0.02);
+  const m1 = mainState.find(m=>m.id==="MAIN1");
+  if (m1 && nodes.mainNodes.MAIN1)
+    nodes.mainNodes.MAIN1.out.gain.setTargetAtTime((rs && !m1.solo && !cs) ? 0 : 1, t, 0.02);
+}
+function applyRoutingAll(){ applyAllChannels(); applyAllRoutes(); applySoloRouting(); }
+
 /* ---------- audio: mixer intreg ---------- */
 async function ensureAudio(){
   if (actx) return;
   actx = new (window.AudioContext || window.webkitAudioContext)();
   await loadWorklet(actx);
-  const mixBus = actx.createGain();
+  const mixBus = actx.createGain(); // suma de intrare MAIN1
   const master = actx.createGain();
   const monitor = actx.createGain();
+  const masterToMon = actx.createGain(); // master -> monitor, inchis cand e solo pe ruta
+  const soloBus = actx.createGain(); soloBus.gain.value = 0; // solo bus/matrice/main
   const anIn = actx.createAnalyser(); anIn.fftSize = 2048;
   const anOut = actx.createAnalyser(); anOut.fftSize = 2048;
   const mediaDest = actx.createMediaStreamDestination();
-  mixBus.connect(anIn); mixBus.connect(master);
-  master.connect(monitor); monitor.connect(actx.destination);
+  mixBus.connect(anIn);
+  master.connect(masterToMon); masterToMon.connect(monitor);
+  soloBus.connect(monitor);
+  monitor.connect(actx.destination);
   master.connect(anOut); master.connect(mediaDest);
   // FX: reverb (convolver, impuls sintetizat) + delay (DelayNode cu feedback)
   const rev = actx.createConvolver(); rev.buffer = makeImpulse(2.5);
@@ -1047,9 +1531,43 @@ async function ensureAudio(){
   dly.connect(dlyRet); dlyRet.connect(mixBus);
   fx = {rev, revIn, revRet, revOn:true, revDecay:2.5,
         dly, dlyIn, dlyFb, dlyRet, dlyOn:true};
-  nodes = {mixBus, master, monitor, anIn, anOut, mediaDest};
+  // rutare: busuri / matrice / mainuri (lanturi construite o singura data)
+  const busNodes = {}, mtxNodes = {}, mainNodes = {};
+  const routeSums = {};
+  for (const d of BUS_DEFS) routeSums[d.id] = actx.createGain();
+  for (const d of MTX_DEFS) routeSums[d.id] = actx.createGain();
+  for (const d of MAIN_DEFS) routeSums[d.id] = (d.id === "MAIN1") ? mixBus : actx.createGain();
+  function buildRouteStrip(def){
+    const sum = routeSums[def.id];
+    const eq = buildRouteEq(def.eq);
+    const fader = actx.createGain();
+    const out = actx.createGain();
+    const soloGain = actx.createGain(); soloGain.gain.value = 0;
+    const an = actx.createAnalyser(); an.fftSize = 1024;
+    sum.connect(eq.input); eq.output.connect(fader); fader.connect(out);
+    fader.connect(an);
+    out.connect(soloGain); soloGain.connect(soloBus);
+    if (def.delay_ms){ // delay de iesire (MTX6 12 ms, MAIN2 12.1 ms): dupa out, inainte de solo
+      const dl = actx.createDelay(0.1); dl.delayTime.value = def.delay_ms/1000;
+      out.disconnect(soloGain); out.connect(dl); dl.connect(soloGain);
+    }
+    return {sum, eq, fader, out, soloGain, an};
+  }
+  for (const d of BUS_DEFS){
+    const n = buildRouteStrip(d);
+    n.mtxSend = {}; n.mainSend = {};
+    for (const m of MTX_DEFS){ const g = actx.createGain(); g.gain.value = 0; n.out.connect(g); g.connect(routeSums[m.id]); n.mtxSend[m.id] = g; }
+    for (const m of MAIN_DEFS){ const g = actx.createGain(); g.gain.value = 0; n.out.connect(g); g.connect(routeSums[m.id]); n.mainSend[m.id] = g; }
+    busNodes[d.id] = n;
+  }
+  for (const d of MTX_DEFS) mtxNodes[d.id] = buildRouteStrip(d);
+  for (const d of MAIN_DEFS) mainNodes[d.id] = buildRouteStrip(d);
+  mainNodes.MAIN1.out.connect(master); // MAIN1 e mixul pe care il auzi
+  nodes = {mixBus, master, monitor, masterToMon, soloBus, anIn, anOut, mediaDest,
+    busNodes, mtxNodes, mainNodes};
   window.__wingNodes = nodes; window.__wingCtx = actx; window.__wingCh = chRun;
-  applyMonitor(); applyFx();
+  window.__wingRoutes = {busState, mtxState, mainState};
+  applyMonitor(); applyFx(); applyAllRoutes(); applySoloRouting();
 }
 function makeImpulse(seconds){
   const rate = actx.sampleRate, len = Math.floor(rate*seconds);
@@ -1316,21 +1834,46 @@ function buildChannelChain(c){
   const sendDlyPre = actx.createGain(); sendDlyPre.gain.value = 0;
   const sendDlyPost = actx.createGain(); sendDlyPost.gain.value = 0;
   const an = actx.createAnalyser(); an.fftSize = 1024;
+  // senduri spre busuri/matrice: PRE (dupa dinamica+insert) si POST (dupa fader)
+  const busPre = {}, busPost = {}, mtxPre = {}, mtxPost = {}, mainSend = {};
+  for (const b of BUS_DEFS){
+    const pre = actx.createGain(); pre.gain.value = 0;
+    const post = actx.createGain(); post.gain.value = 0;
+    prev.connect(pre); fader.connect(post);
+    pre.connect(nodes.busNodes[b.id].sum); post.connect(nodes.busNodes[b.id].sum);
+    busPre[b.id] = pre; busPost[b.id] = post;
+  }
+  for (const m of MTX_DEFS){
+    const pre = actx.createGain(); pre.gain.value = 0;
+    const post = actx.createGain(); post.gain.value = 0;
+    prev.connect(pre); fader.connect(post);
+    pre.connect(nodes.mtxNodes[m.id].sum); post.connect(nodes.mtxNodes[m.id].sum);
+    mtxPre[m.id] = pre; mtxPost[m.id] = post;
+  }
+  for (const m of MAIN_DEFS){ // mainurile sunt POST (dupa fader, cu pan)
+    const g = actx.createGain(); g.gain.value = 0;
+    panner.connect(g); g.connect(nodes.mainNodes[m.id].sum);
+    mainSend[m.id] = g;
+  }
   wetIn.connect(hp);
   dryIn.connect(fader);
   prev.connect(fader);
   prev.connect(sendRevPre); sendRevPre.connect(fx.revIn);
   prev.connect(sendDlyPre); sendDlyPre.connect(fx.dlyIn);
-  fader.connect(panner); panner.connect(nodes.mixBus);
+  fader.connect(panner);
   fader.connect(sendRevPost); sendRevPost.connect(fx.revIn);
   fader.connect(sendDlyPost); sendDlyPost.connect(fx.dlyIn);
   fader.connect(an);
   const all = [hp, ...eqNodes, fader, panner, wetIn, dryIn,
-    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an];
+    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an,
+    ...Object.values(busPre), ...Object.values(busPost),
+    ...Object.values(mtxPre), ...Object.values(mtxPost),
+    ...Object.values(mainSend)];
   if (dyn) all.push(dyn);
   if (ins) all.push(...ins.nodes);
   run.chain = {hp, eq:eqNodes, dyn, ins, fader, panner, wetIn, dryIn,
-    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an, all};
+    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an,
+    busPre, busPost, mtxPre, mtxPost, mainSend, all};
   if (run.src){ run.src.connect(wetIn); run.src.connect(dryIn); }
   applyChannel(c);
 }
@@ -1344,7 +1887,7 @@ function applyChannel(c){
     if (s.eq[i]) s.eq[i].gain.setTargetAtTime(b.gain_db, t, 0.02);
   });
   const f = (w.fader_db === "-inf") ? -60 : (w.fader_db ?? 0);
-  const anySolo = strips.some(x=>workFor(x).solo);
+  const anySolo = strips.some(x=>workFor(x).solo) || anyRouteSolo();
   const audible = !w.muted && (!anySolo || w.solo);
   const chGain = audible ? (f <= -60 ? 0 : Math.pow(10, f/20)) : 0;
   const dca = dcaOf(w);
@@ -1359,6 +1902,20 @@ function applyChannel(c){
   s.sendRevPost.gain.setTargetAtTime((w.sendRevTap||"POST")==="POST" ? revAmt : 0, t, 0.02);
   s.sendDlyPre.gain.setTargetAtTime((w.sendDlyTap||"POST")==="PRE" ? dlyAmt : 0, t, 0.02);
   s.sendDlyPost.gain.setTargetAtTime((w.sendDlyTap||"POST")==="POST" ? dlyAmt : 0, t, 0.02);
+  for (const b of BUS_DEFS){
+    const sd = chSend(w, "bus", b.id), amt = sendGainDb(sd.lvl);
+    s.busPre[b.id].gain.setTargetAtTime(sd.tap === "PRE" ? amt : 0, t, 0.02);
+    s.busPost[b.id].gain.setTargetAtTime(sd.tap === "POST" ? amt : 0, t, 0.02);
+  }
+  for (const m of MTX_DEFS){
+    const sd = chSend(w, "mtx", m.id), amt = sendGainDb(sd.lvl);
+    s.mtxPre[m.id].gain.setTargetAtTime(sd.tap === "PRE" ? amt : 0, t, 0.02);
+    s.mtxPost[m.id].gain.setTargetAtTime(sd.tap === "POST" ? amt : 0, t, 0.02);
+  }
+  for (const m of MAIN_DEFS){
+    const sd = chSend(w, "main", m.id);
+    s.mainSend[m.id].gain.setTargetAtTime(sendGainDb(sd.lvl), t, 0.02);
+  }
   if (s.dyn) s.dyn.port.postMessage({mode:chainDynModel(c), params:chainDynParams(c)});
   if (s.ins && s.ins.update) s.ins.update(chainInsertParams(c));
 }
@@ -1374,6 +1931,11 @@ function applyFx(){
   $("revState").textContent = fx.revOn ? "pornit" : "oprit";
   $("dlyState").textContent = fx.dlyOn ? "pornit" : "oprit";
   applyAllChannels();
+}
+function routeAn(kind, id){
+  if (!nodes) return null;
+  const n = kind==="bus" ? nodes.busNodes[id] : kind==="mtx" ? nodes.mtxNodes[id] : nodes.mainNodes[id];
+  return n ? n.an : null;
 }
 function meterLoop(){
   if (!playing) return;
@@ -1394,6 +1956,16 @@ function meterLoop(){
     const fill = m.querySelector(".mfill");
     if (!run || !run.chain || !fill) return;
     const db = calc(run.chain.an);
+    const pct = clamp((db+60)/60*100, 0, 100);
+    fill.style.height = pct + "%";
+    fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
+  });
+  document.querySelectorAll(".routestrip").forEach(m=>{
+    const fill = m.querySelector(".mfill");
+    if (!fill) return;
+    const an = routeAn(m.dataset.kind, m.dataset.id);
+    if (!an) return;
+    const db = calc(an);
     const pct = clamp((db+60)/60*100, 0, 100);
     fill.style.height = pct + "%";
     fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
@@ -1541,16 +2113,19 @@ $("snapFile").addEventListener("change", async (e)=>{
     if (!parsed.length) throw new Error("n-am găsit canale în fișier");
     stopMix(); chRun = {}; workStrips = {};
     strips = parsed; sceneName = f.name.replace(/\.snap$/i,"");
+    sceneSends = {};
+    for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
     initDcaAssignments();
-    buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel("CH1");
-    $("status").textContent = "scena " + sceneName + ": " + parsed.length + " canale.";
+    buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendsSurface(); loadChannel("CH1");
+    $("status").textContent = "scena " + sceneName + ": " + parsed.length + " canale. Busurile/matricele/mainurile rămân cele din Multumirii (nu se citesc din .snap încă).";
   }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; }
 });
 $("snapReset").addEventListener("click", ()=>{
   stopMix(); chRun = {}; workStrips = {};
   strips = BUILTIN_STRIPS; sceneName = "Multumirii";
+  sceneSends = CH_SENDS;
   initDcaAssignments();
-  buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel("CH1");
+  buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendsSurface(); loadChannel("CH1");
   $("status").textContent = "înapoi la scena Multumirii.";
 });
 $("dynSel").addEventListener("change", ()=>{
@@ -1606,6 +2181,28 @@ $("dlySendRange").addEventListener("input", ()=>{
   setChField(cur, "sendDly", +$("dlySendRange").value);
   updateLabels(); updateSummary(); applyChannel(cur);
 });
+$("sendSel").addEventListener("change", ()=>{ refreshSendCtl(); });
+$("sendLvlRange").addEventListener("input", ()=>{
+  if (!cur) return;
+  const t = sendCtlTarget(), kind = sendTargetKind(t);
+  const v = +$("sendLvlRange").value;
+  const cur2 = chSend(cur, kind, t);
+  setChSend(cur, kind, t, v <= -60 ? "-inf" : v, cur2.tap || (kind==="main" ? "POST" : "PRE"));
+  $("sendLvlVal").textContent = (v <= -60) ? "−inf" : v.toFixed(1) + " dB";
+});
+$("sendTapBtn").addEventListener("click", ()=>{
+  if (!cur) return;
+  const t = sendCtlTarget(), kind = sendTargetKind(t);
+  if (kind === "main") return; // mainurile sunt mereu POST
+  const cur2 = chSend(cur, kind, t);
+  const nv = (cur2.tap || "PRE") === "PRE" ? "POST" : "PRE";
+  setChSend(cur, kind, t, cur2.lvl, nv);
+  refreshSendCtl();
+});
+$("sendTargetSel").addEventListener("change", ()=>{
+  sendTarget = $("sendTargetSel").value;
+  buildSendsSurface();
+});
 $("resetStrip").addEventListener("click", ()=>{
   delete workStrips[cur.id];
   loadChannel(cur.id);
@@ -1658,11 +2255,18 @@ $("saveBtn").addEventListener("click", ()=>{
   const data = {scene: sceneName, preset,
     dcas: dcas.map(d=>({id:d.id, name:d.name, gain_db:d.gain_db, muted:d.muted,
       members: dcaMembers(d).map(c=>c.id)})),
+    buses: busState.map(b=>({id:b.id, name:b.name, fader_db:b.fader_db,
+      muted:!!b.muted, solo:!!b.solo, eq:b.eq, mtxSends:b.mtxSends, mainSends:b.mainSends})),
+    matrices: mtxState.map(b=>({id:b.id, name:b.name, fader_db:b.fader_db,
+      muted:!!b.muted, solo:!!b.solo, eq:b.eq})),
+    mains: mainState.map(b=>({id:b.id, name:b.name, fader_db:b.fader_db,
+      muted:!!b.muted, solo:!!b.solo, eq:b.eq})),
     strips: strips.map(c=>{ const w = workFor(c);
       return {id:c.id, name:c.name, fader_db:w.fader_db, pan:w.pan,
         low_cut_hz:w.low_cut_hz, eq:w.eq, dynamics:w.dynamics,
         muted:!!w.muted, solo:!!w.solo, sendRev:w.sendRev??0, sendDly:w.sendDly??0,
         sendRevTap:w.sendRevTap||"POST", sendDlyTap:w.sendDlyTap||"POST",
+        sends:effChSends(w),
         dca:w.dca||null, insertModel:w.insertModel||"off", insertParams:w.insertParams||{},
         take: w.fileBuf ? (w.takeName||"WAV") : ("demo · "+takeKindFor(w))}; })};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
@@ -1676,8 +2280,12 @@ document.querySelectorAll(".leftnav [data-nav]").forEach(b=>{
     if (b.dataset.nav === "mixview") return;
     if (b.dataset.nav === "effects"){ $("fxCard").scrollIntoView({behavior:"smooth"}); return; }
     if (b.dataset.nav === "dca"){ $("dcaCard").scrollIntoView({behavior:"smooth"}); return; }
+    if (b.dataset.nav === "sends"){ $("sendsCard").scrollIntoView({behavior:"smooth"}); return; }
+    if (b.dataset.nav === "buses"){ $("busCard").scrollIntoView({behavior:"smooth"}); return; }
+    if (b.dataset.nav === "mtx"){ $("mtxCard").scrollIntoView({behavior:"smooth"}); return; }
+    if (b.dataset.nav === "mains"){ $("mainCard").scrollIntoView({behavior:"smooth"}); return; }
     if (b.dataset.nav === "meters"){ $("transportCard").scrollIntoView({behavior:"smooth"}); return; }
-    $("status").textContent = b.textContent + " nu e încă în simulator — v3 e MIXVIEW + EFFECTS + DCA + canalul selectat.";
+    $("status").textContent = b.textContent + " nu e încă în simulator — v4 e MIXVIEW + EFFECTS + DCA + SENDS + BUSURI + MATRICE + MAIN + canalul selectat.";
   });
 });
 document.querySelectorAll(".leftnav [data-bank]").forEach(b=>{
@@ -1745,6 +2353,12 @@ buildChannelSelect();
 buildSurface();
 buildDcaBank();
 buildFxSlots();
+buildSendSel();
+buildSendsSurface();
+buildRouteBank("bus");
+buildRouteBank("mtx");
+buildRouteBank("main");
+buildRouteDetail();
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
