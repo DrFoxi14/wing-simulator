@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.3 — USB RECORDER, ca pe WING)
+
+- **● REC** (sus) înregistrează porturile **REC 1–2** sau **REC 1–4** într-un
+  **WAV** PCM de 24 sau 16 biți, ca stick-ul USB al consolei.
+  - Fișierul se numește `R_AAAALLZZ-HHMMSS.wav`. Îl descarci cu **⇩ WAV**.
+  - Înainte, butonul dădea un .webm din MAIN1.
+- Ce intră pe fiecare port se alege în **ROUTING → OUTPUTS → REC**. La
+  Multumirii: REC 1/2 = MAIN4 L/R („Live”), REC 3 = A26, REC 4 = A24.
+  - Pe un port poate fi un main, bus, matrice, monitor, OSC sau USR, ori o
+    intrare fizică (pista ei de pe card).
+- **SETUP → USB Recorder** are CHANNELS (2 / 4) și RESOLUTION (16 / 24 bit).
+  Se citesc din scenă (rec) și se scriu la EXPORT.
+- Un WAV stereo de 24 de biți ocupă ~17 MB pe minut și stă în memorie până
+  îl descarci.
+
 ## Ce face (v7.2 — MATRIX DIRECT IN, MAIN → MATRICE, SOLO SAFE, TAP)
 
 - **MATRIX DIRECT IN:** pe pagina INPUT a unei matrice. Matricea ia direct,

@@ -459,7 +459,7 @@
     </span>
     <span class="sp"></span>
     <button id="abBtn" class="ghost">A/B: procesat</button>
-    <button id="recBtn" class="ghost" title="Înregistrează ce iese din MAIN1">● REC</button>
+    <button id="recBtn" class="ghost" title="USB RECORDER: înregistrează porturile REC (ROUTING → OUTPUTS → REC) într-un WAV">● REC</button>
     <button id="dlBtn" class="ghost" disabled title="Descarcă ce ai înregistrat">⇩ WAV</button>
     <span class="wclock"><b id="wClock">--:--:--</b><i id="wDate"></i></span>
     <button id="loadBtn" class="ghost">LOAD</button>
@@ -760,6 +760,7 @@
       <div class="card moncard" id="monCard"><h2>Monitor / Solo</h2><div id="monSetup" class="monsetup"></div></div>
       <div class="card moncard" id="talkCard"><h2>Talkback</h2><div id="talkSetup" class="monsetup"></div></div>
       <div class="card moncard" id="mtrCard"><h2>Meters</h2><div id="mtrSetup" class="monsetup"></div></div>
+      <div class="card" id="recCard"><h2>USB Recorder</h2><div id="recSetup" class="recsetup"></div></div>
     </section>
   </main>
 
@@ -809,6 +810,7 @@
 <script src="wing-sends.js"></script>
 <script src="wing-lib.js"></script>
 <script src="wing-rta.js"></script>
+<script src="wing-rec.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -1289,7 +1291,6 @@ function talkBusDim(id){
 function talkMonDim(){ let db = 0; for (const k of ["A", "B"]) if (talkOn[k]) db = Math.max(db, +talkCfg[k].mondim || 0); return db ? dbG(-db) : 1; }
 let actx = null, nodes = null;
 let playing = false, bypassed = false;
-let mediaRec = null, recChunks = [], recUrl = null;
 let meterRaf = null;
 let chRun = {}; // id -> {src, chain}
 let workStrips = {}; // id -> copia de lucru a strip-ului (cu preset + editari)
@@ -4251,32 +4252,8 @@ $("abBtn").addEventListener("click", ()=>{
   $("abBtn").classList.toggle("on", bypassed);
   applyAllChannels();
 });
-$("recBtn").addEventListener("click", ()=>{
-  if (!actx){ $("status").textContent = "apasă mai întâi Ascultă mixul."; return; }
-  if (!mediaRec || mediaRec.state === "inactive"){
-    recChunks = [];
-    mediaRec = new MediaRecorder(nodes.mediaDest.stream);
-    mediaRec.ondataavailable = (e)=>{ if (e.data.size) recChunks.push(e.data); };
-    mediaRec.onstop = ()=>{
-      const blob = new Blob(recChunks, {type:mediaRec.mimeType});
-      if (recUrl) URL.revokeObjectURL(recUrl);
-      recUrl = URL.createObjectURL(blob);
-      $("dlBtn").disabled = false;
-      $("status").textContent = "înregistrat " + (blob.size/1024).toFixed(0) + " KB — apasă Descarcă.";
-    };
-    mediaRec.start();
-    $("recBtn").textContent = "■ Oprește înregistrarea";
-    $("status").textContent = "înregistrez ieșirea… (apasă Ascultă ca să cânte)";
-  } else {
-    mediaRec.stop();
-    $("recBtn").textContent = "● Înregistrează";
-  }
-});
-$("dlBtn").addEventListener("click", ()=>{
-  if (!recUrl) return;
-  const a = document.createElement("a");
-  a.href = recUrl; a.download = "wing-simulator-take.webm"; a.click();
-});
+$("recBtn").addEventListener("click", ()=>{ if (USBREC.on) recStop(); else if (recStart()) recBtnSync(); }); // USB RECORDER (wing-rec.js)
+$("dlBtn").addEventListener("click", recDownload);
 $("chSel").addEventListener("change", ()=>{ loadChannel($("chSel").value); });
 $("presetSeg").addEventListener("click", (e)=>{
   const b = e.target.closest("button"); if (!b) return;
@@ -4349,7 +4326,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     setSceneLayers(parseLayers(JSON.parse(text)));
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
-    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup();
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync();
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -4384,7 +4361,7 @@ $("snapReset").addEventListener("click", ()=>{
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
-  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup();
+  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
@@ -4815,6 +4792,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync();</script>
 </body>
 </html>

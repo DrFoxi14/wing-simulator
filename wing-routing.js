@@ -93,6 +93,7 @@ function rtAfter(){
   if (typeof updateSummary === "function" && cur) updateSummary();
   if (typeof updateCardInfo === "function") updateCardInfo();
   if ($("routingCard") && $("routingCard").offsetParent !== null) buildRouting();
+  if (typeof buildRecSetup === "function") buildRecSetup(); // porturile REC ale USB RECORDER-ului
 }
 /* sursa MAIN sau ALT a unui canal */
 function setChSource(c, which, src){

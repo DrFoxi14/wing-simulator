@@ -2127,3 +2127,26 @@ class WingLim extends AWP_BASE {
   }
 }
 REGISTER("wing-lim", WingLim);
+
+/* wing-rec: USB RECORDER-ul (rec / io/out/REC): ia N canale (2 sau 4) si le
+   trimite paginii in bucati de 8192 de probe, cat e pornit. Iesirea e doar
+   ca nodul sa fie tras de graf (merge spre un gain 0). */
+class WingRec extends AWP_BASE {
+  constructor(opt){
+    super(); this.nch = ((opt && opt.processorOptions) || {}).nch || 2; this.on = false; this.n = 0;
+    this.buf = Array.from({length:this.nch}, ()=>new Float32Array(8192));
+    this.port.onmessage = (e)=>{ const d = e.data || {};
+      if (d.on === true){ this.n = 0; this.on = true; }
+      if (d.on === false){ this.flush(); this.on = false; this.port.postMessage({done:true}); } };
+  }
+  flush(){ if (this.n){ this.port.postMessage({frames:this.n, ch:this.buf.map(b=>b.slice(0, this.n))}); this.n = 0; } }
+  process(inputs, outputs){
+    if (outputs[0] && outputs[0][0]) outputs[0][0].fill(0);
+    if (!this.on) return true;
+    const inp = inputs[0] || [], L = (inp[0] || (outputs[0] && outputs[0][0]) || {length:128}).length;
+    for (let c = 0; c < this.nch; c++){ const s = inp[c]; if (s) this.buf[c].set(s, this.n); else this.buf[c].fill(0, this.n, this.n + L); }
+    this.n += L; if (this.n + L > 8192) this.flush();
+    return true;
+  }
+}
+REGISTER("wing-rec", WingRec);
