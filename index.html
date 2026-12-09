@@ -769,6 +769,8 @@
       <div class="card moncard" id="talkCard"><h2>Talkback</h2><div id="talkSetup" class="monsetup"></div></div>
       <div class="card moncard" id="mtrCard"><h2>Meters</h2><div id="mtrSetup" class="monsetup"></div></div>
       <div class="card" id="usbRecCard"><h2>USB Recorder</h2><div id="recSetup" class="recsetup"></div></div>
+      <div class="card" id="surfCard"><h2>Surface</h2><div id="surfSetup" class="surfsetup"></div>
+        <p class="note">Preferințele consolei din scenă (ce_data → cfg). Se scriu la EXPORT.</p></div>
       <div class="card" id="playerCard"><h2>USB Player</h2><div id="playerBox" class="player"></div></div>
     </section>
   </main>
@@ -822,6 +824,7 @@
 <script src="wing-rec.js"></script>
 <script src="wing-play.js"></script>
 <script src="wing-mark.js"></script>
+<script src="wing-surf.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -2119,11 +2122,12 @@ function setMute(ch, v){
 }
 function setSolo(ch, v){
   if (isRoute(ch)) return setRouteSolo(ch.kind, ch, v);
-  if (v && SOLO_CFG.mode === "STUDIO"){ soloExclusive(ch.id); syncRouteUI(); }
+  if (v && soloIsExcl()){ soloExclusive(ch.id); syncRouteUI(); }
   setChField(ch, "solo", v);
   if (cur && cur.id === ch.id) cur.solo = v;
   syncMuteSoloUI();
   applyRoutingAll(); // monitorul trece pe bus-ul de solo (sau inapoi pe MAIN1)
+  surfOnSolo(ch, v);
 }
 
 /* ---------- suprafata mixerului: toate canalele unul langa altul -------- */
@@ -2198,7 +2202,7 @@ function mkChStrip(c){
     else { setChField(c, "fader_db", v <= -60 ? "-inf" : v); applyChannel(c); }
   }, true);
   d.appendChild(bankBtn("mute", "MUTE", ()=>setMute(c, !c.muted)));
-  d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); });
+  d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); surfOnSelect(c.id); });
   return d;
 }
 /* ---------- straturile (ca in WING Edit) -------------------------------- */
@@ -2213,7 +2217,7 @@ function itemInfo(id){
   if (k === "dca"){ const d = dcas.find(x=>x.id === id); return d ? {name:d.name, color:wingColor(d.col), ok:true} : {name:"", color:"#2a2a2a", ok:false}; }
   const def = routeDef(k, id); return def ? {name:def.name, color:wingColor(def.col), ok:true} : {name:"", color:"#2a2a2a", ok:false};
 }
-const curLayer = ()=> layers[layerSel] || layers[0] || {name:"", items:[]};
+const curLayer = ()=> (dcaSpill && spillLayer()) || layers[layerSel] || layers[0] || {name:"", items:[]};
 const layerHas = (kind)=> curLayer().items.some(id=>itemKind(id) === kind);
 function buildSurface(){
   const s = $("surface"); s.innerHTML = "";
@@ -2237,16 +2241,20 @@ function buildLayerButtons(){
   layers.forEach((L, i)=>{
     const b = document.createElement("button");
     b.dataset.bank = String(i); b.textContent = L.name; b.title = L.name + " · " + L.items.length + " fășii";
-    b.classList.toggle("on", i === layerSel);
+    b.classList.toggle("on", i === layerSel && !dcaSpill);
     b.addEventListener("click", ()=>setBank(i));
     box.appendChild(b);
   });
+  const sp = dcaSpill && spillLayer();
+  if (sp){ const x = document.createElement("button"); x.className = "spillb on"; x.textContent = sp.name + " ✕"; x.title = "strânge SPILL-ul (înapoi la strat)";
+    x.addEventListener("click", ()=>setSpill(null)); box.appendChild(x); }
   const e = document.createElement("button");
   e.className = "ledit"; e.textContent = "✎ EDIT"; e.title = "editează straturile";
   e.addEventListener("click", ()=>openLayerEdit());
   box.appendChild(e);
 }
 function setBank(v){
+  if (dcaSpill){ dcaSpill = null; buildLayerButtons(); } // un strat strange SPILL-ul
   if (typeof v === "string" && !/^\d+$/.test(v)) v = LEGACY_BANKS[v] ?? 0;
   layerSel = Math.max(0, Math.min(layers.length - 1, +v || 0));
   document.querySelectorAll("#wlayers [data-bank]").forEach(x=>x.classList.toggle("on", +x.dataset.bank === layerSel));
@@ -2379,6 +2387,8 @@ function mkDcaStrip(d){
     d.muted = !d.muted; applyDcas();
     document.querySelectorAll('.dcastrip[data-id="' + d.id + '"] .mute').forEach(b=>b.classList.toggle("on", d.muted));
   }));
+  el.appendChild(bankBtn("spill" + (dcaSpill === d.id ? " on" : ""), "SPILL", ()=>setSpill(dcaSpill === d.id ? null : d.id)));
+  el.addEventListener("click", (e)=>{ if (surfCfg.dcaspill && !e.target.closest("input,button")) setSpill(dcaSpill === d.id ? null : d.id); });
   return el;
 }
 function syncDcaFaders(d){ document.querySelectorAll('.dcastrip[data-id="' + d.id + '"]').forEach(el=>{ if (el._setF && +el.querySelector("input.bfr").value !== fdrNum(d.gain_db)) el._setF(d.gain_db); }); }
@@ -2443,7 +2453,7 @@ function buildSendsSurface(){
         tb.textContent = nv; tb.classList.toggle("pre", nv === "PRE");
       }));
     } else el.insertAdjacentHTML("beforeend", '<div class="tapbtn none">POST</div>');
-    el.addEventListener("click", ()=>{ loadChannel(c.id); });
+    el.addEventListener("click", ()=>{ loadChannel(c.id); surfOnSelect(c.id); });
     box.appendChild(el);
   }
 }
@@ -2461,7 +2471,7 @@ function mkRouteStrip(kind, r){
     if (cur === r){ $("faderRange").value = fdrNum(r.fader_db); updateLabels(); refreshChain(); refreshFlow(); }
   }, true);
   el.appendChild(bankBtn("mute", "MUTE", ()=>setRouteMute(kind, r, !r.muted)));
-  el.addEventListener("click", ()=>{ loadRoute(kind, r.id); showHome(); });
+  el.addEventListener("click", ()=>{ loadRoute(kind, r.id); showHome(); surfOnSelect(r.id); });
   return el;
 }
 /* MAIN 1-4 stau mereu in dreapta; busurile si matricele apar in stratul ales */
@@ -2482,9 +2492,10 @@ function setRouteMute(kind, r, v){
   if (cur === r){ syncMuteSoloUI(); updateSummary(); }
 }
 function setRouteSolo(kind, r, v){
-  if (v && SOLO_CFG.mode === "STUDIO") soloExclusive(r.id);
+  if (v && soloIsExcl()) soloExclusive(r.id);
   r.solo = v; syncRouteUI(); applyRoutingAll(); updateSoloState();
   if (cur === r){ syncMuteSoloUI(); updateSummary(); }
+  surfOnSolo(r, v);
 }
 function syncRouteUI(){
   document.querySelectorAll(".routestrip").forEach(m=>{
@@ -4330,7 +4341,7 @@ $("abBtn").addEventListener("click", ()=>{
 });
 $("recBtn").addEventListener("click", ()=>{ if (USBREC.on) recStop(); else if (recStart()) recBtnSync(); }); // USB RECORDER (wing-rec.js)
 $("dlBtn").addEventListener("click", recDownload);
-$("chSel").addEventListener("change", ()=>{ loadChannel($("chSel").value); });
+$("chSel").addEventListener("change", ()=>{ loadChannel($("chSel").value); surfOnSelect($("chSel").value); });
 $("presetSeg").addEventListener("click", (e)=>{
   const b = e.target.closest("button"); if (!b) return;
   preset = b.dataset.p;
@@ -4400,6 +4411,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     stopMix(); dropChains(); TAKES = {};
     sceneOrig = parsed; strips = clone(parsed); sceneName = f.name.replace(/\.snap$/i,"");
     setSceneLayers(parseLayers(JSON.parse(text)));
+    surfCfg = parseSurf(JSON.parse(text)); dcaSpill = null; buildSurfSetup(); // SURFACE (ce_data/cfg)
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
     monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
@@ -4842,7 +4854,7 @@ function buildMeterBridge(){
     el.innerHTML = '<div class="mbar"><div class="mfill"></div></div>'
       + '<span style="background:' + CH_COLOR(c) + ';color:' + inkOn(CH_COLOR(c)) + '">' + esc(c.kind === "aux" ? "A" + c.id.slice(3) : c.id.replace("CH", "")) + '</span>';
     el.title = c.id + " " + (c.name || "");
-    el.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); });
+    el.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); surfOnSelect(c.id); });
     box.appendChild(el);
   }
 }
@@ -4868,6 +4880,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup();</script>
 </body>
 </html>

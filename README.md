@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.7 — DCA SPILL și SURFACE, ca pe WING)
+
+- **DCA SPILL**: butonul SPILL de pe un DCA îi întinde membrii pe fadere.
+  - Exemplu: SPILL pe COR pune CH1–7 lângă faderul DCA-ului.
+  - Butonul „SPILL COR ✕” din straturi, sau orice strat, le strânge la loc.
+  - Cu DCA SPILL pornit (`dcaspill`, ca în scenă), și un clic pe un DCA face
+    spill.
+- **SETUP → Surface**: preferințele consolei din scenă (`ce_data → cfg`),
+  scrise la EXPORT:
+  - **SOLO EXCLUSIVE**: un SOLO nou le stinge pe celelalte, chiar și când
+    SOLO nu e în modul STUDIO;
+  - **SELECT FOLLOWS SOLO**: SOLO pe o fâșie o și selectează;
+  - **SOLO FOLLOWS SELECT**: cu un SOLO aprins, fâșia pe care dai clic ia
+    SOLO-ul.
+
 ## Ce face (v7.6 — MARKERII WING-LIVE)
 
 - Când alegi folderul sesiunii de pe card, simulatorul citește și
