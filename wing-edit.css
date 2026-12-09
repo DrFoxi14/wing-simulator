@@ -806,3 +806,9 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .recports>div{background:#141414;border:1px solid #2a2a2a;padding:4px 10px;min-width:110px}
 .recports small{display:block;font:800 9px var(--wfont);letter-spacing:.12em;color:#8a8a8a}
 .recports b{font-size:12px;color:#eee}
+/* USB PLAYER */
+.player .plrow{display:flex;flex-wrap:wrap;gap:6px}
+.player .plrow button.on,.player .plrep.on{background:#f5c400;border-color:#f5c400;color:#000}
+.player .plbar{height:8px;background:#141414;border:1px solid #2a2a2a;margin:10px 0 6px;cursor:pointer}
+.player .plbar i{display:block;height:100%;width:0;background:#3fb96b}
+.player .plstate{font:700 12px var(--wfont);color:#ddd}

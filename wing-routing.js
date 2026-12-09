@@ -121,6 +121,7 @@ function setSrcField(src, key, v){
   if (key === "mode") rtRewire(users);
   if (p.grp === "OSC" && typeof applyOsc === "function") applyOsc(p.n); // MUTE pe oscilator
   if (p.grp === "USR" && typeof applyUsr === "function") applyUsr(p.n); // MUTE / Ø / ST pe user signal
+  if (p.grp === "PLAY" && typeof applyPlayMute === "function") applyPlayMute(); // MUTE / Ø pe USB PLAYER
   for (const id of users){ const c = strips.find(x=>x.id === id); if (c) applyChannel(c); }
   rtAfter();
 }
@@ -299,6 +300,7 @@ function rtEditBuild(){
       box.appendChild(WP.el("p", "note", "Oscilatorul consolei: pune OSC " + i + " ca sursă pe un canal (ROUTING → CANALE) sau pe un port de ieșire. Pornește audio-ul (▶) ca să-l auzi."));
     }
     if (g === "USR") rtUsrEdit(box, i);
+    if (g === "PLAY") box.appendChild(WP.el("p", "note", "USB PLAYER: fișierul se încarcă în SETUP → USB Player (" + (typeof PLAYER !== "undefined" && PLAYER.name ? PLAYER.name + " · " + PLAYER.state : "niciun fișier") + "). Stereo = PLAY 1 / 2."));
     if (RT_PRE.includes(g)) box.appendChild(WP.el("p", "note", "GAIN " + (e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "—") + " · 48V " + (e.vph ? "ON" : "OFF")
       + " — preamp-ul consolei; pista de pe card e înregistrată după el, deci aici nu schimbă sunetul."));
     const users = rtUsers(src), card = cardMap[src];

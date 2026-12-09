@@ -761,6 +761,7 @@
       <div class="card moncard" id="talkCard"><h2>Talkback</h2><div id="talkSetup" class="monsetup"></div></div>
       <div class="card moncard" id="mtrCard"><h2>Meters</h2><div id="mtrSetup" class="monsetup"></div></div>
       <div class="card" id="recCard"><h2>USB Recorder</h2><div id="recSetup" class="recsetup"></div></div>
+      <div class="card" id="playerCard"><h2>USB Player</h2><div id="playerBox" class="player"></div></div>
     </section>
   </main>
 
@@ -811,6 +812,7 @@
 <script src="wing-lib.js"></script>
 <script src="wing-rta.js"></script>
 <script src="wing-rec.js"></script>
+<script src="wing-play.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -1794,6 +1796,8 @@ function setUsrField(n, key, v){
   rtAfter();
 }
 function internalSrc(c){
+  const sp = /^PLAY([1-4])$/.exec(srcOf(c) || ""); // USB PLAYER
+  if (sp){ const pn = playNode(+sp[1]); return {kind:"play", id:"PLAY" + sp[1], side:pn ? pn.side : 0, node:pn}; }
   const su = /^USR(\d+)$/.exec(srcOf(c) || "");
   if (su && +su[1] <= USR_SIG) return {kind:"usr", id:"USR" + su[1], side:0, node:usrNode(+su[1])};
   const so = /^OSC([12])$/.exec(srcOf(c) || "");
@@ -3132,6 +3136,7 @@ let outListen = null;
 function outListenSide(src){
   const p = srcParts(src); if (!p) return null;
   if (p.grp === "OSC"){ const o = oscNode(p.n); return o ? {n:o, ch:0, key:"OSC" + p.n} : null; }
+  if (p.grp === "PLAY"){ const o = playNode(p.n); return o ? {n:o, ch:o.side, key:"PLAY" + (o.nch === 2 ? Math.ceil(p.n / 2) * 2 - 1 : p.n)} : null; }
   if (p.grp === "USR"){
     if (p.n <= USR_SIG){ const o = usrNode(p.n); return o ? {n:o, ch:0, key:"USR" + p.n} : null; }
     return null;
@@ -4326,7 +4331,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     setSceneLayers(parseLayers(JSON.parse(text)));
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
-    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync();
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -4361,7 +4366,7 @@ $("snapReset").addEventListener("click", ()=>{
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
-  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync();
+  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync(); PLAYER.repeat = true; playerSync();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
@@ -4792,6 +4797,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer();</script>
 </body>
 </html>

@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.4 — USB PLAYER, ca pe WING)
+
+- **SETUP → USB Player**: LOAD încarcă un fișier (WAV / MP3 / FLAC, orice
+  decodează browserul) care cântă pe sursele **PLAY 1–4**, ca stick-ul USB
+  al consolei.
+  - Stereo intră pe PLAY 1 / 2 (L / R), 4 canale pe PLAY 1–4, iar mono pe
+    PLAY 1 și 2.
+  - Ai ▶ PLAY, ❚❚ PAUSE, ■ STOP și **REPEAT** (play/repeat, citit din scenă și
+    scris la EXPORT). Un clic pe bară sare la poziția aleasă.
+- PLAY 1 se pune pe un canal din **ROUTING → CANALE**. La Multumirii, PLAY
+  1/2 e „2TR”, stereo. Poate merge și pe un port de ieșire (LISTEN, REC).
+  - MUTE și Ø pe sursa PLAY se aplică.
+- Așa verifici acasă un playback sau un fond muzical prin canalul lui, cu
+  EQ, dinamică și sends, înainte de repetiție.
+
 ## Ce face (v7.3 — USB RECORDER, ca pe WING)
 
 - **● REC** (sus) înregistrează porturile **REC 1–2** sau **REC 1–4** într-un
