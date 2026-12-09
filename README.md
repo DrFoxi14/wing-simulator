@@ -6,6 +6,29 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5.3 — straturile din scenă și AUX 1–8)
+
+- **Straturile din scenă, ca în WING Edit**: butoanele din stânga băncii de
+  fadere vin din `.snap` (`wedit_layer`), cu numele și fășiile lor: CH 1-16,
+  CH 17-32, CH 33-40 (CH 33–40 + AUX 1–8), CH 1-40, AUX, BUSES, MAIN|MTX,
+  DCA, ALL și straturile tale (în Tabor2: USER 1 și Orchestra). O scenă fără
+  straturi primește cele 11 straturi implicite ale WING Edit. Un strat poate
+  amesteca orice: canale, AUX, busuri, mainuri, matrice și DCA.
+- **LAYER EDIT** (butonul ✎ EDIT): alegi stratul, îi schimbi numele, pui
+  fășii din CH / AUX / BUS / MAIN / MTX / DCA cu un clic, le muți trăgându-le
+  (sau cu ◀ ▶), le scoți cu ✕, faci strat nou, golești sau ștergi un strat.
+  DIN SCENĂ te duce înapoi la straturile din `.snap`. Straturile tale se țin
+  minte în browser pentru fiecare scenă și intră în SAVE.
+- **AUX 1–8 sunt canale întregi**: nume, culoare, fader, pan, mute, solo,
+  EQ (WING EQ), dinamică PSE/LA Combo (singurul model de dinamică al
+  AUX-urilor pe WING, cu panourile PSE-545 și Model 2A), MAIN și trimiteri
+  pe busuri și matrice, toate din scenă. Ca pe WING, AUX-urile n-au FILTER
+  și GATE, iar în antet arată TRIM în loc de GAIN.
+- **AUX-urile nu au sunet de pe card**: cardul înregistrează doar grupurile
+  A și B, iar intrările AUX vin de la jack, laptop, server sau sunt retururile
+  de efect (AUX7 Reverb Return, AUX8 Delay Return), care în simulator sunt
+  deja făcute de efectele interne. Pe demo AUX-urile sunt liniște.
+
 ## Ce face (v5.1 — ecranul canalului ca în WING Edit)
 
 - **Ecranul canalului arată ca în WING Edit**: în stânga, coloana cu
@@ -46,8 +69,8 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   centru), SOLO galben, fader albastru cu scala WING și metrul lângă el,
   caseta cu valoarea (−oo jos) și MUTE roșu. Fader-ul din bancă și cel al
   canalului deschis se mișcă împreună. Clic pe nume deschide canalul; clic
-  pe fader doar îl mută. Straturile: CH 1–16, CH 17–32, CH 33–40, CH 1–40,
-  BUS 1–16, MTX 1–8, DCA 1–16, iar MAIN 1–4 stau mereu în dreapta.
+  pe fader doar îl mută. Straturile vin din scenă (vezi v5.3), iar
+  MAIN 1–4 stau mereu în dreapta.
   Sends on faders (MIXVIEW) folosește aceleași fadere.
 
 ## Ce face (v5 — canalul ca în WING Edit: FILTER, GATE, EQ, DYNAMICS)
@@ -337,7 +360,7 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   Fairchild etc.) pentru toate modelele GATE și DYNAMICS.
 - `wing-edit.css` — aspectul WING Edit (coloana canalului, pagini, panouri).
 - `gen-route-data.js` — regenerează datele scenei incorporate (`BUS_DEFS`,
-  `MTX_DEFS`, `MAIN_DEFS`, `FX_DEFS`, `CH_SENDS`, `CH_WING`) direct din
+  `MTX_DEFS`, `MAIN_DEFS`, `FX_DEFS`, `CH_SENDS`, `CH_WING`, `AUX_STRIPS`) direct din
   `.snap`, cu parserul din `index.html`:
   `node gen-route-data.js Multumirii.snap --write`
 
@@ -351,8 +374,10 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit și scrie asta.
 - Sidechain din alt canal (SOURCE CH.x) și tap-ul sidechain-ului nu sunt
   simulate; MAXER, AP 90 și AP 180 din TOOL FILTER sunt aproximări.
-- Straturile sunt cele fixe de mai sus; straturile proprii (custom) ale
-  WING și AUX 1–8 nu sunt încă.
+- Straturile consolei (secțiunile L / C / R ale WING-ului fizic) nu sunt
+  folosite; simulatorul are o singură bancă, ca WING Edit.
+- AUX-urile nu primesc sunet (nu sunt pe card); FX returns sunt deja
+  efectele interne.
 - Panourile aparatelor sunt desenate după aparatele reale, dar nu sunt
   copiile pixel cu pixel din WING Edit.
 - Inserturile FX1/FX5 de pe MTX7/8 nu se aplică de două ori — efectul e

@@ -811,6 +811,27 @@
         încă un <code>.snap</code> pentru consolă.</p>
       </div>
     </section>
+    <section class="view" data-view="layers">
+      <div class="card wlyr" id="layerCard">
+        <div class="lyhdr">
+          <span class="lyt">LAYER EDIT</span>
+          <select id="lySel" aria-label="stratul"></select>
+          <label class="lyname"><small>NAME</small><input id="lyName" maxlength="16" spellcheck="false"></label>
+          <span class="sp"></span>
+          <button id="lyNew">+ STRAT NOU</button>
+          <button id="lyClear">GOLEȘTE</button>
+          <button id="lyDel">ȘTERGE STRATUL</button>
+          <button id="lyReset" title="straturile din scena încărcată">DIN SCENĂ</button>
+          <button id="lyDone" class="on">DONE</button>
+        </div>
+        <div class="lysec"><div class="lyh"><b>ÎN STRAT</b><span id="lyCount"></span></div><div id="lyItems" class="lyitems"></div></div>
+        <div class="lysec"><div class="lyh"><b>ADAUGĂ</b><div id="lyTabs" class="lytabs"></div></div><div id="lyPick" class="lypick"></div></div>
+        <p class="note">Clic pe o fășie din ADAUGĂ o pune la capătul stratului; dacă e deja în strat, o scoate.
+        Ordinea o schimbi trăgând fășiile din ÎN STRAT (sau cu ◀ ▶); ✕ scoate fășia. Straturile se țin minte în
+        browser pentru scena asta și intră în SAVE. Ca în WING, AUX 1–8 sunt după CH 40, iar MAIN și MTX au straturile lor.</p>
+      </div>
+    </section>
+
     <section class="view" data-view="setup">
       <div class="card" id="setupCard">
         <h2>Setup</h2>
@@ -859,20 +880,9 @@
   </aside>
 
   <footer class="wbank">
-    <div class="wlayers">
-      <button data-bank="1-16" class="on">CH 1–16</button>
-      <button data-bank="17-32">CH 17–32</button>
-      <button data-bank="33-40">CH 33–40</button>
-      <button data-bank="all">CH 1–40</button>
-      <button data-bank="bus">BUS 1–16</button>
-      <button data-bank="mtx">MTX 1–8</button>
-      <button data-bank="dca">DCA 1–16</button>
-    </div>
+    <div class="wlayers" id="wlayers"></div>
     <div class="wfaders">
       <div class="surface" id="surface"></div>
-      <div class="surface" id="busBank" style="display:none"></div>
-      <div class="surface" id="mtxBank" style="display:none"></div>
-      <div class="surface" id="dcaBank" style="display:none"></div>
     </div>
     <div class="wmains"><div class="surface" id="mainBank"></div></div>
   </footer>
@@ -891,6 +901,9 @@ const BUILTIN_STRIPS = [{"id": "CH1", "name": "Cor", "fader_db": -2.4, "pan": -1
    generat cu gen-route-data.js */
 const CH_WING = {"CH1":{"flt":{"lc":true,"lcf":188.8122,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":-12.4,"1f":262.8936,"1q":1.9616,"2g":-10.3,"2f":660.3588,"2q":3.4153,"3g":-11.6,"3f":1957.2889,"3q":3.1866,"4g":-11.4,"4f":5476.8398,"4q":1.9279,"hg":-7.1,"hf":10541.5625,"hq":7.7111,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH2":{"flt":{"lc":true,"lcf":197.1424,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":74.6285,"lq":0.998,"leq":"PEQ","1g":-13.3,"1f":294.9715,"1q":1.9616,"2g":-10.1,"2f":694.4725,"2q":2.3327,"3g":-9.4,"3f":1588.6566,"3q":2.6336,"4g":-12.4,"4f":3713.4707,"4q":3.9916,"hg":-9.8,"hf":7571.0308,"hq":3.1318,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH3":{"flt":{"lc":true,"lcf":187.4584,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":-12.4,"1f":262.8936,"1q":1.9616,"2g":-10.3,"2f":660.3588,"2q":3.4153,"3g":-11.6,"3f":1957.2889,"3q":3.1866,"4g":-11.4,"4f":5476.8398,"4q":1.9279,"hg":-7.1,"hf":10541.5625,"hq":7.7111,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28.5,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH4":{"flt":{"lc":true,"lcf":183.4552,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-6.1,"lf":234.3042,"lq":6.713,"leq":"PEQ","1g":-11.7,"1f":335.7608,"1q":2.2146,"2g":-9.8,"2f":605.7313,"2q":2.1391,"3g":-9.8,"3f":1821.3987,"3q":2.0663,"4g":-11.8,"4f":5476.8398,"4q":2.7264,"hg":-7.6,"hf":10541.5625,"hq":9.6594,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-29.5,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH5":{"flt":{"lc":true,"lcf":195.7289,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-8.6,"lf":239.417,"lq":2.3327,"leq":"PEQ","1g":-11,"1f":488.1238,"1q":2.1024,"2g":-9.6,"2f":1132.8044,"2q":2.5001,"3g":-11.7,"3f":2866.0251,"3q":2.5001,"4g":-9.1,"4f":6145.1133,"4q":2.6796,"hg":-8.2,"hf":10617.6875,"hq":10,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28.5,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH6":{"flt":{"lc":true,"lcf":192.9323,"hc":false,"hcf":8992.4932,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-14.1,"lf":222.7948,"lq":2.415,"leq":"PEQ","1g":-10.4,"1f":524.5416,"1q":2.6336,"2g":-9.2,"2f":932.7817,"2q":3.1318,"3g":-10.9,"3f":1795.3746,"3q":2.5883,"4g":-10.7,"4f":5207.8076,"4q":2.2533,"hg":-6.5,"hf":12173.209,"hq":1.5126,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28.5,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH7":{"flt":{"lc":true,"lcf":197.1424,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-7,"lf":2446.4141,"lq":4.3529,"leq":"PEQ","1g":-12.4,"1f":276.4745,"1q":1.8948,"2g":-10.1,"2f":669.9308,"2q":2.3327,"3g":-7.2,"3f":1327.104,"3q":2.7741,"4g":-13.1,"4f":5437.5728,"4q":2.6796,"hg":-7.1,"hf":10617.6875,"hq":2.7264,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-30,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH11":{"flt":{"lc":true,"lcf":155.473,"hc":true,"hcf":14257.3467,"tf":false,"mdl":"TILT","tilt":-0.5,"lcs":"24","hcs":"12"},"gate":{"on":true,"mdl":"DS902","f":5499.1973,"range":5,"mode":"FULL"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":118,"lg":-10,"lf":198.566,"lq":2.5883,"leq":"PEQ","1g":-8.8,"1f":399.0524,"1q":2.5883,"2g":-7.9,"2f":893.3672,"2q":2.415,"3g":-8.8,"3f":1670.7249,"3q":1.7375,"4g":-8.7,"4f":4350.4082,"4q":1.8622,"hg":-8.9,"hf":10694.3672,"hq":2.2533,"heq":"PEQ"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":51,"peak":70,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH12":{"flt":{"lc":true,"lcf":130.8142,"hc":false,"hcf":15544.2012,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":true,"mdl":"DS902","f":6457.5356,"range":5.5,"mode":"HF"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":71.4751,"lq":3.8557,"leq":"PEQ","1g":-9.4,"1f":175.7033,"1q":3.2989,"2g":-6.1,"2f":524.5416,"2q":1.566,"3g":-3.7,"3f":1395.6614,"3q":2.0663,"4g":-3.9,"4f":3608.1118,"4q":1.0883,"hg":-3,"hf":13658.5625,"hq":2.5001,"heq":"PEQ"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":50,"peak":61,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH13":{"flt":{"lc":true,"lcf":167.0725,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":75.1675,"lq":0.998,"leq":"SHV","1g":-10.7,"1f":330.9634,"1q":1.566,"2g":-5.7,"2f":813.5888,"2q":2.1391,"3g":-9.3,"3f":2359.9619,"3q":2.8719,"4g":0,"4f":6603.5894,"4q":0.9474,"hg":0.3,"hf":11913.2432,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":50,"peak":66,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH14":{"flt":{"lc":true,"lcf":138.5655,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":true,"mdl":"DS902","f":6012.5547,"range":4.5,"mode":"FULL"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-12,"lf":191.549,"lq":2.6796,"leq":"PEQ","1g":-9.4,"1f":410.705,"1q":1.8948,"2g":-7.1,"2f":906.3168,"2q":2.5001,"3g":-7.8,"3f":2481.876,"3q":1.5391,"4g":-2.1,"4f":5801.3633,"4q":2.8226,"hg":-1.1,"hf":10242.4756,"hq":3.7243,"heq":"PEQ"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":51,"peak":64,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH23":{"flt":{"lc":true,"lcf":167.0725,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"DS902","f":6012.5547,"range":5,"mode":"FULL"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":75.1675,"lq":0.998,"leq":"SHV","1g":-10.7,"1f":330.9634,"1q":1.566,"2g":-5.7,"2f":813.5888,"2q":2.1391,"3g":-9.3,"3f":2359.9619,"3q":2.8719,"4g":0,"4f":6603.5894,"4q":0.9474,"hg":0.3,"hf":11913.2432,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":50,"peak":70,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH24":{"flt":{"lc":true,"lcf":167.0725,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"DS902","f":5906.1855,"range":5,"mode":"FULL"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":75.1675,"lq":0.998,"leq":"SHV","1g":-10.7,"1f":330.9634,"1q":1.566,"2g":-5.7,"2f":813.5888,"2q":2.1391,"3g":-9.3,"3f":2359.9619,"3q":2.8719,"4g":0,"4f":6603.5894,"4q":0.9474,"hg":0.3,"hf":11913.2432,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":50,"peak":55,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH25":{"flt":{"lc":false,"lcf":100.2375,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":true,"mdl":"LA","ingain":45,"peak":41,"mode":"COMP"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":59.2796,"lq":0.998,"leq":"SHV","1g":0,"1f":186.1144,"1q":0.998,"2g":1.3,"2f":575.9768,"2q":0.998,"3g":1.3,"3f":1446.7883,"3q":0.998,"4g":0,"4f":3767.2974,"4q":0.998,"hg":0.4,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-22,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH27":{"flt":{"lc":true,"lcf":103.1644,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":152.1528,"lq":0.998,"leq":"SHV","1g":-5.5,"1f":513.3399,"1q":1.8622,"2g":-5.3,"2f":1124.6826,"2q":3.9916,"3g":-6.1,"3f":184.78,"3q":2.1024,"4g":2.9,"4f":4811.4946,"4q":0.998,"hg":0,"hf":10465.9824,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"B560","mix":100,"gain":1,"thr":-7,"ratio":3,"easy":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH28":{"flt":{"lc":true,"lcf":30.1408,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"LA","ingain":0,"peak":2,"mode":"LIM"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":20,"lq":0.998,"leq":"SHV","1g":-5.8,"1f":59.7077,"1q":4.6653,"2g":-3,"2f":102.4248,"2q":6.8303,"3g":4,"3f":37.4029,"3q":3.1866,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":58,"peak":57,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH29":{"flt":{"lc":true,"lcf":105.4156,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-6.5,"lf":138.5655,"lq":4.7469,"leq":"PEQ","1g":-6.5,"1f":294.9715,"1q":1.9616,"2g":-6.3,"2f":725.1118,"2q":2.6796,"3g":-4.3,"3f":1436.4154,"3q":1.8948,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"PEQ"},"dyn":{"on":true,"mdl":"RED3","mix":100,"gain":0,"thr":-12,"ratio":3,"att":19.9882,"rel":398.816,"auto":false},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH30":{"flt":{"lc":false,"lcf":100.2375,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"DEQ","thr":-43.5,"ratio":2,"att":42,"rel":58.184,"filt":"BP","g":-0.1,"f":112.4683,"q":1.9959,"mode":"low"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-0.4,"lf":97.3935,"lq":0.998,"leq":"SHV","1g":3.1,"1f":36.6041,"1q":5.7436,"2g":-5.6,"2f":76.257,"2q":4.8298,"3g":3.7,"3f":234.3042,"3q":4.2781,"4g":2.1,"4f":2845.4766,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"76LA","mix":100,"gain":0,"in":-32.5,"out":-21,"att":2.4,"rel":7,"ratio":"4"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"}};
 for (const c of BUILTIN_STRIPS) c.wing = CH_WING[c.id] ? JSON.parse(JSON.stringify(CH_WING[c.id])) : null;
+/* AUX 1-8 din Multumirii.snap (generat cu gen-route-data.js) */
+const AUX_STRIPS = [{"id":"AUX1","kind":"aux","name":"Jack","fader_db":"-inf","pan":0,"low_cut_hz":null,"eq":[],"dynamics":null,"sends":{"bus":{"BUS1":{"lvl":-13.23,"tap":"PRE"},"BUS2":{"lvl":-23.56,"tap":"PRE"},"BUS3":{"lvl":-29.74,"tap":"PRE"},"BUS6":{"lvl":-19.1,"tap":"PRE"},"BUS7":{"lvl":-15.9,"tap":"PRE"},"BUS9":{"lvl":-11.7,"tap":"PRE"},"BUS10":{"lvl":-14.2,"tap":"PRE"},"BUS11":{"lvl":-29.1,"tap":"PRE"},"BUS13":{"lvl":-14.4,"tap":"PRE"},"BUS14":{"lvl":-27,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"col":5,"muted":true,"source":"AUX7","input_gain_db":null,"phantom_48v":null,"input_mode":null,"trim_db":5.4,"gate":null,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":0,"1f":38.7731,"1q":3.5975,"2g":0,"2f":207.3266,"2q":2.2927,"3g":0,"3f":1499.7883,"3q":0.998,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"CMB","thr":-36,"depth":12,"fast":false,"peak":false,"ingain":40,"cpeak":0,"cmode":"COMP"},"dynsc":{},"dynxo":{},"proc":"GEDI"}},{"id":"AUX2","kind":"aux","name":"Laptop","fader_db":-89.06,"pan":0,"low_cut_hz":null,"eq":[],"dynamics":null,"sends":{"bus":{"BUS1":{"lvl":-15.04,"tap":"POST"},"BUS11":{"lvl":-29.47,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"col":5,"muted":true,"source":"LCL5","input_gain_db":null,"phantom_48v":null,"input_mode":null,"trim_db":1.8,"gate":null,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":28.6603,"lq":0.998,"leq":"SHV","1g":0,"1f":200,"1q":0.998,"2g":0,"2f":601.3884,"2q":0.998,"3g":0,"3f":1499.7883,"3q":0.998,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"CMB","thr":-36,"depth":12,"fast":false,"peak":false,"ingain":40,"cpeak":0,"cmode":"COMP"},"dynsc":{},"dynxo":{},"proc":"GEDI"}},{"id":"AUX3","kind":"aux","name":"Server","fader_db":-1.46,"pan":0,"low_cut_hz":null,"eq":[],"dynamics":null,"sends":{"bus":{"BUS1":{"lvl":-15.27,"tap":"POST"},"BUS11":{"lvl":-32.3,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0.2},"MAIN4":{"lvl":0}}},"col":5,"muted":false,"source":"LCL7","input_gain_db":null,"phantom_48v":null,"input_mode":null,"trim_db":0,"gate":null,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":0,"1f":200,"1q":0.998,"2g":0,"2f":601.3884,"2q":0.998,"3g":0,"3f":1499.7883,"3q":0.998,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"CMB","thr":-13,"depth":12,"fast":false,"peak":false,"ingain":40,"cpeak":28,"cmode":"COMP"},"dynsc":{},"dynxo":{},"proc":"GEDI"}},{"id":"AUX4","kind":"aux","name":"AUX4","fader_db":"-inf","pan":0,"low_cut_hz":null,"eq":[],"dynamics":null,"sends":{"bus":{},"mtx":{"MTX6":{"lvl":0.6,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"col":1,"muted":true,"source":"LCL3","input_gain_db":null,"phantom_48v":null,"input_mode":null,"trim_db":0,"gate":null,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":0,"1f":200,"1q":0.998,"2g":0,"2f":601.3884,"2q":0.998,"3g":0,"3f":1499.7883,"3q":0.998,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"CMB","thr":-36,"depth":12,"fast":false,"peak":false,"ingain":40,"cpeak":0,"cmode":"COMP"},"dynsc":{},"dynxo":{},"proc":"GEDI"}},{"id":"AUX5","kind":"aux","name":"","fader_db":"-inf","pan":0,"low_cut_hz":null,"eq":[],"dynamics":null,"sends":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"col":1,"muted":true,"source":null,"input_gain_db":null,"phantom_48v":null,"input_mode":null,"trim_db":0,"gate":null,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":0,"1f":200,"1q":0.998,"2g":0,"2f":601.3884,"2q":0.998,"3g":0,"3f":1499.7883,"3q":0.998,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"CMB","thr":-34,"depth":12,"fast":false,"peak":false,"ingain":40,"cpeak":0,"cmode":"COMP"},"dynsc":{},"dynxo":{},"proc":"GEDI"}},{"id":"AUX6","kind":"aux","name":"","fader_db":"-inf","pan":0,"low_cut_hz":null,"eq":[],"dynamics":null,"sends":{"bus":{},"mtx":{"MTX6":{"lvl":0.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"col":1,"muted":true,"source":null,"input_gain_db":null,"phantom_48v":null,"input_mode":null,"trim_db":0,"gate":null,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":0,"1f":200,"1q":0.998,"2g":0,"2f":601.3884,"2q":0.998,"3g":0,"3f":1499.7883,"3q":0.998,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"CMB","thr":-36,"depth":12,"fast":false,"peak":false,"ingain":40,"cpeak":0,"cmode":"COMP"},"dynsc":{},"dynxo":{},"proc":"GEDI"}},{"id":"AUX7","kind":"aux","name":"Reverb Return","fader_db":-1.67,"pan":0,"low_cut_hz":null,"eq":[],"dynamics":null,"sends":{"bus":{},"mtx":{"MTX6":{"lvl":-1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.1},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"col":11,"muted":false,"source":"MTX13","input_gain_db":null,"phantom_48v":null,"input_mode":null,"trim_db":0,"gate":null,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":0,"1f":200,"1q":0.998,"2g":0,"2f":601.3884,"2q":0.998,"3g":0,"3f":1499.7883,"3q":0.998,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"CMB","thr":-36,"depth":12,"fast":false,"peak":false,"ingain":40,"cpeak":0,"cmode":"COMP"},"dynsc":{},"dynxo":{},"proc":"GEDI"}},{"id":"AUX8","kind":"aux","name":"Delay Return","fader_db":-7.05,"pan":0,"low_cut_hz":null,"eq":[],"dynamics":null,"sends":{"bus":{},"mtx":{"MTX6":{"lvl":-1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"col":11,"muted":false,"source":"MTX15","input_gain_db":null,"phantom_48v":null,"input_mode":null,"trim_db":0,"gate":null,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":0,"1f":200,"1q":0.998,"2g":0,"2f":601.3884,"2q":0.998,"3g":0,"3f":1499.7883,"3q":0.998,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"CMB","thr":-36,"depth":12,"fast":false,"peak":false,"ingain":40,"cpeak":0,"cmode":"COMP"},"dynsc":{},"dynxo":{},"proc":"GEDI"}}];
+BUILTIN_STRIPS.push(...JSON.parse(JSON.stringify(AUX_STRIPS)));
 
 /* ---------- citire .snap compacta (aceeasi structura ca snap_reader.py) --- */
 function parseSnap(text){
@@ -932,19 +945,7 @@ function parseSnap(text){
       dynamics = {model:dyn.mdl, thr:dyn.thr, ratio:dyn.ratio, att:dyn.att, rel:dyn.rel, peak:dyn.peak, ingain:dyn.ingain};
     const conn = (c.in && c.in.conn) || {};
     const ioe = (conn.grp && inGroups[conn.grp]) ? inGroups[conn.grp][String(conn.in)] : null;
-    const sends = {bus:{}, mtx:{}, main:{}};
-    for (const k of Object.keys(c.send || {})){
-      const s = c.send[k]; if (!s || !s.on) continue;
-      const lvl = s.lvl; if (lvl == null || lvl <= -144 || lvl < -60) continue;
-      const isMtx = String(k).startsWith("MX");
-      sends[isMtx ? "mtx" : "bus"][(isMtx ? "MTX" : "BUS") + (isMtx ? String(k).slice(2) : k)] =
-        {lvl:+lvl.toFixed(2), tap: s.mode || "PRE"};
-    }
-    for (const k of Object.keys(c.main || {})){
-      const m = c.main[k]; if (!m || !m.on) continue;
-      const lvl = m.lvl; if (lvl == null || lvl <= -144) continue;
-      sends.main["MAIN"+k] = {lvl:+lvl.toFixed(2)};
-    }
+    const sends = snapSends(c);
     out.push({id:"CH"+n, name:chName(n, ""), fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
       eq:bands, dynamics:dynamics, sends:sends, col:c.col || 1,
@@ -954,7 +955,78 @@ function parseSnap(text){
       gate:(gate.on||gate.mdl==="GATE") ? {thr:gate.thr, range:gate.range, att:gate.att, hld:gate.hld, rel:gate.rel, ratio:gate.ratio} : null,
       wing: wingFromRaw(c)});
   }
+  /* AUX 1-8: canale de intrare cu EQ (STD) si dinamica fixa PSE/LA Combo,
+     fara FILTER si GATE, ca pe WING */
+  const auxs = ae.aux || {};
+  for (const n of Object.keys(auxs).map(Number).sort((a,b)=>a-b)){
+    const a = auxs[String(n)] || {};
+    const conn = (a.in && a.in.conn) || {};
+    const src = (conn.grp && conn.grp !== "OFF") ? conn.grp + conn.in : null;
+    const tag = src ? tagOf(conn.grp, conn.in) : "";
+    const w = wingFromRaw({proc:"GEDI", eq:a.eq || {}});
+    w.flt = {lc:false, lcf:100, hc:false, hcf:10000, tf:false, mdl:"TILT", tilt:0, lcs:"24", hcs:"12"};
+    w.gate = {on:false, mdl:"GATE", thr:-40, range:40, att:10, hld:10, rel:200, acc:0, ratio:"1:3"};
+    const dy = a.dyn || {}, nv = (x, d)=>{ const v = +x; return (x != null && Number.isFinite(v)) ? v : d; };
+    w.dyn = {on:!!dy.on, mdl:"CMB", thr:nv(dy.thr, -10), depth:nv(dy.depth, 10), fast:!!dy.fast, peak:!!dy.peak,
+      ingain:nv(dy.ingain, 50), cpeak:nv(dy.cpeak, 50), cmode:dy.cmode || "COMP"};
+    out.push({id:"AUX"+n, kind:"aux", name:(a.name || tag || ""), fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
+      pan:a.pan||0, low_cut_hz:null, eq:[], dynamics:null, sends:snapSends(a), col:a.col || 1,
+      muted:!!a.mute, source:src, input_gain_db:null, phantom_48v:null, input_mode:null,
+      trim_db:(a.in && a.in.set && a.in.set.trim != null) ? +(+a.in.set.trim).toFixed(1) : null,
+      gate:null, wing:w});
+  }
   return out;
+}
+/* trimiterile unui canal (CH sau AUX) din .snap: busuri, matrice (MXn), mainuri */
+function snapSends(c){
+  const sends = {bus:{}, mtx:{}, main:{}};
+  for (const k of Object.keys(c.send || {})){
+    const s = c.send[k]; if (!s || !s.on) continue;
+    const lvl = s.lvl; if (lvl == null || lvl <= -144 || lvl < -60) continue;
+    const isMtx = String(k).startsWith("MX");
+    sends[isMtx ? "mtx" : "bus"][(isMtx ? "MTX" : "BUS") + (isMtx ? String(k).slice(2) : k)] =
+      {lvl:+lvl.toFixed(2), tap: s.mode || "PRE"};
+  }
+  for (const k of Object.keys(c.main || {})){
+    const m = c.main[k]; if (!m || !m.on) continue;
+    const lvl = m.lvl; if (lvl == null || lvl <= -144) continue;
+    sends.main["MAIN"+k] = {lvl:+lvl.toFixed(2)};
+  }
+  return sends;
+}
+/* straturile de fadere din WING Edit (wedit_layer in .snap). In WING, AUX 1-8
+   sunt CH 41-48, iar MAIN 1-4 si MTX 1-8 sunt BUS 17-20 si BUS 21-28. */
+function layerItemId(e){
+  const t = e && e.type, i = +(e && e.i);
+  if (!t || t === "OFF" || !i) return null;
+  if (t === "CH") return i <= 40 ? "CH" + i : i <= 48 ? "AUX" + (i - 40) : null;
+  if (t === "AUX") return i <= 8 ? "AUX" + i : null;
+  if (t === "BUS") return i <= 16 ? "BUS" + i : i <= 20 ? "MAIN" + (i - 16) : i <= 28 ? "MTX" + (i - 20) : null;
+  if (t === "MAIN") return i <= 4 ? "MAIN" + i : null;
+  if (t === "MTX") return i <= 8 ? "MTX" + i : null;
+  if (t === "DCA") return i <= 16 ? "DCA" + i : null;
+  return null;
+}
+function parseLayers(d){
+  const w = d && d.wedit_layer; if (!w || typeof w !== "object") return null;
+  const nums = (o)=> Object.keys(o).filter(k=>/^\d+$/.test(k)).sort((a, b)=>a - b);
+  const out = [];
+  for (const k of nums(w)){
+    const L = w[k] || {}, items = [];
+    for (const sk of nums(L)){ const id = layerItemId(L[sk]); if (id) items.push(id); }
+    out.push({name:String(L.name || ("LAYER " + k)).trim() || ("LAYER " + k), items});
+  }
+  return out.length ? out : null;
+}
+function defaultLayers(){
+  const r = (pre, a, b)=> Array.from({length:b - a + 1}, (_, i)=>pre + (a + i));
+  return [
+    {name:"CH 1-16", items:r("CH", 1, 16)}, {name:"CH 17-32", items:r("CH", 17, 32)},
+    {name:"CH 33-40", items:[...r("CH", 33, 40), ...r("AUX", 1, 8)]}, {name:"CH 1-40", items:r("CH", 1, 40)},
+    {name:"AUX", items:r("AUX", 1, 8)}, {name:"BUSES", items:r("BUS", 1, 16)},
+    {name:"MAIN|MTX", items:[...r("MAIN", 1, 4), ...r("MTX", 1, 8)]}, {name:"DCA", items:r("DCA", 1, 16)},
+    {name:"ALL", items:[...r("CH", 1, 40), ...r("AUX", 1, 8), ...r("BUS", 1, 16), ...r("MAIN", 1, 4), ...r("MTX", 1, 8), ...r("DCA", 1, 16)]},
+    {name:"USER 1", items:[]}, {name:"USER 2", items:[]}];
 }
 /* procesarea canalului din .snap: nodurile flt / gate / gatesc / eq / dyn /
    dynsc / dynxo si ordinea (proc), copiate ca atare. Scenele 3.1 n-au pantele
@@ -1160,7 +1232,7 @@ let strips = clone(sceneOrig), sceneName = "Multumirii";
 let TAKES = {}; // id -> {fileBuf, takeName, demoBuf}
 function takeOf(c){ return TAKES[c.id] || (TAKES[c.id] = {}); }
 let cur = null, preset = "reteta";
-let bank = "1-16";
+let layers = defaultLayers(), layerSel = 0, sceneLayers = defaultLayers();
 let monState = {dim:false, mute:false, mono:false, phones:true};
 let actx = null, nodes = null;
 let playing = false, bypassed = false;
@@ -1215,7 +1287,7 @@ let BUS_DEFS = [{"id":"BUS1","name":"Monitor 1","fader_db":-17.5,"col":1,"eq":[{
 let MTX_DEFS = [{"id":"MTX1","name":"IEM Tobe","fader_db":-16.53,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX2","name":"IEM PIANINA","fader_db":-1.18,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX3","name":"IEM VIOARA","fader_db":-0.6,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX4","name":"IEM LEFT","fader_db":-4.3,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX5","name":"orchstra","fader_db":-4.76,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX6","name":"Mama si Copil","fader_db":-0.7,"col":7,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":139.57,"gain_db":0,"q":1,"type":"LR48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1588.66,"gain_db":-1,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2825.08,"gain_db":-2.2,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"POST","delay_ms":34.99},{"id":"MTX7","name":"Reverb Send","fader_db":0.1,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":180.83,"gain_db":0,"q":1,"type":"LR48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":393.35,"gain_db":-4.2,"q":1.29,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":4288.25,"gain_db":-3.5,"q":1,"type":"SHV"}],"mode":"POST"},{"id":"MTX8","name":"Delay Send","fader_db":-4.1,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":204.36,"gain_db":0,"q":1,"type":"BW48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":454.23,"gain_db":-2.6,"q":1.27,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":5023.77,"gain_db":-3.9,"q":1,"type":"BW48"}],"mode":"POST"}];
 let MAIN_DEFS = [{"id":"MAIN1","name":"MAIN","fader_db":-20.94,"col":3,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":90.63,"gain_db":0,"q":1,"type":"LR24"},{"band":"band1","freq_hz":224.4,"gain_db":-5.7,"q":7.45,"type":"PEQ"},{"band":"band2","freq_hz":345.57,"gain_db":-4.3,"q":2,"type":"PEQ"},{"band":"band3","freq_hz":491.65,"gain_db":-2.9,"q":6.05,"type":"PEQ"},{"band":"band4","freq_hz":1116.62,"gain_db":-3,"q":1.39,"type":"PEQ"},{"band":"band5","freq_hz":151.06,"gain_db":-5.8,"q":10,"type":"PEQ"},{"band":"band6","freq_hz":7516.75,"gain_db":-3.7,"q":1.21,"type":"PEQ"},{"band":"high","freq_hz":2725.24,"gain_db":-4,"q":3.24,"type":"PEQ"}],"eqMix":95},{"id":"MAIN2","name":"BALCON","fader_db":-7.5,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":161.17,"gain_db":-0.1,"q":1,"type":"LR48"},{"band":"band1","freq_hz":20,"gain_db":-15,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":20,"gain_db":-12.9,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":237.7,"gain_db":-6.6,"q":2.37,"type":"PEQ"},{"band":"band4","freq_hz":704.54,"gain_db":-4.9,"q":3.03,"type":"PEQ"},{"band":"band5","freq_hz":2180.37,"gain_db":-5.1,"q":3.24,"type":"PEQ"},{"band":"band6","freq_hz":10849.38,"gain_db":1.6,"q":1.34,"type":"PEQ"},{"band":"high","freq_hz":15435.83,"gain_db":-2,"q":1,"type":"SHV"}],"delay_ms":35.28},{"id":"MAIN3","name":"SUB","fader_db":-22.3,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":26.86,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":38.22,"gain_db":0,"q":5.55,"type":"PEQ"},{"band":"band2","freq_hz":79.05,"gain_db":-6,"q":7.98,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":96,"gain_db":0,"q":1,"type":"LR48"}],"mono":true},{"id":"MAIN4","name":"Live","fader_db":4.9,"col":9,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":27.45,"gain_db":-4.7,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":20000,"gain_db":-7,"q":1,"type":"SHV"}],"dyn":{"model":"COMP","thr":-22,"ratio":3,"att":119,"rel":4000,"knee":1,"gain":2},"trim_db":5.5}];
 let FX_DEFS = {"1":{"model":"V-REV"},"4":{"model":"*MASTER*"},"5":{"model":"ST-DL"},"8":{"model":"RACKAMP"},"9":{"model":"C5-CMB"},"10":{"model":"C5-CMB"},"11":{"model":"SPKMAN","mix":100,"hpf":20,"hptype":"BW48","lpf":93.95,"lptype":"BW48","tiltf":1000,"tiltg":0,"phase":0,"invert":false,"dyneq":true,"deqthr":0,"deqratio":10,"deqatt":200,"deqrel":20,"deqfilt":"BP","deqg":-6.6,"deqf":61.01,"deqq":8.41,"deqmode":"low","lim":false,"limthr":0,"limrms":true,"limrel":151.21},"12":{"model":"SUB"},"13":{"model":"C5-CMB"},"14":{"model":"C5-CMB"},"15":{"model":"EXCITER"},"16":{"model":"GEQ","type":"STD","mix":100,"trim":0,"bands":[{"f":20,"g":-15},{"f":25,"g":-15},{"f":31.5,"g":-15},{"f":40,"g":-15},{"f":50,"g":-15},{"f":63,"g":-15},{"f":80,"g":-15},{"f":100,"g":-1.5},{"f":125,"g":-2.75},{"f":160,"g":0},{"f":200,"g":0},{"f":250,"g":-1},{"f":315,"g":-0.75},{"f":400,"g":-2.75},{"f":500,"g":-0.75},{"f":630,"g":-3.5},{"f":800,"g":0},{"f":1000,"g":0},{"f":1250,"g":0},{"f":1600,"g":0},{"f":2000,"g":-1.5},{"f":2500,"g":-1},{"f":3150,"g":0},{"f":4000,"g":0},{"f":5000,"g":0},{"f":6300,"g":0},{"f":8000,"g":0},{"f":10000,"g":0},{"f":12500,"g":0.25},{"f":16000,"g":0},{"f":20000,"g":0}]}};
-const CH_SENDS = {"CH1":{"bus":{"BUS3":{"lvl":-43.8,"tap":"PRE"},"BUS4":{"lvl":-13,"tap":"PRE"},"BUS15":{"lvl":-48.8,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.5,"tap":"POST"},"MTX7":{"lvl":0.3,"tap":"POST"},"MTX8":{"lvl":3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH2":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.8,"tap":"POST"},"MTX8":{"lvl":-6.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH3":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.5,"tap":"POST"},"MTX8":{"lvl":-4.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH4":{"bus":{},"mtx":{"MTX1":{"lvl":-46.84,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.1,"tap":"POST"},"MTX8":{"lvl":-1.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":0.6}}},"CH5":{"bus":{"BUS12":{"lvl":-50,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-44,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.9,"tap":"POST"},"MTX8":{"lvl":-4.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.6},"MAIN4":{"lvl":4}}},"CH6":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.2,"tap":"POST"},"MTX8":{"lvl":-5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH7":{"bus":{"BUS12":{"lvl":-44.35,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.6,"tap":"POST"},"MTX8":{"lvl":-5.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":2},"MAIN4":{"lvl":-0.2}}},"CH8":{"bus":{"BUS1":{"lvl":-9.25,"tap":"PRE"},"BUS2":{"lvl":-18.95,"tap":"PRE"},"BUS5":{"lvl":-1.05,"tap":"PRE"},"BUS6":{"lvl":-13.8,"tap":"PRE"},"BUS7":{"lvl":-13.22,"tap":"PRE"},"BUS8":{"lvl":-14.14,"tap":"PRE"},"BUS9":{"lvl":-13.8,"tap":"PRE"},"BUS10":{"lvl":-12.4,"tap":"PRE"},"BUS12":{"lvl":-21.9,"tap":"PRE"},"BUS13":{"lvl":-40.4,"tap":"PRE"},"BUS15":{"lvl":-12,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-10.12,"tap":"PRE"},"MTX2":{"lvl":-15.3,"tap":"PRE"},"MTX3":{"lvl":-18.6,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.3,"tap":"POST"},"MTX8":{"lvl":-4.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH9":{"bus":{"BUS1":{"lvl":-9.76,"tap":"PRE"},"BUS2":{"lvl":-25.49,"tap":"PRE"},"BUS3":{"lvl":-35.16,"tap":"PRE"},"BUS4":{"lvl":-30.7,"tap":"PRE"},"BUS6":{"lvl":-15.8,"tap":"PRE"},"BUS7":{"lvl":-9.36,"tap":"PRE"},"BUS8":{"lvl":-24.4,"tap":"PRE"},"BUS9":{"lvl":-15.8,"tap":"PRE"},"BUS10":{"lvl":-28.99,"tap":"PRE"},"BUS11":{"lvl":-27.2,"tap":"PRE"},"BUS12":{"lvl":-15.87,"tap":"PRE"},"BUS13":{"lvl":-9.3,"tap":"PRE"},"BUS14":{"lvl":-3.7,"tap":"PRE"},"BUS15":{"lvl":-16.6,"tap":"PRE"},"BUS16":{"lvl":-18.12,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-6.34,"tap":"PRE"},"MTX2":{"lvl":-17.3,"tap":"PRE"},"MTX3":{"lvl":-3.6,"tap":"PRE"},"MTX4":{"lvl":-6.8,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":-0.01},"MAIN4":{"lvl":0.04}}},"CH10":{"bus":{"BUS1":{"lvl":-12.3,"tap":"PRE"},"BUS2":{"lvl":-15.6,"tap":"PRE"},"BUS3":{"lvl":-36.4,"tap":"PRE"},"BUS4":{"lvl":-12.37,"tap":"PRE"},"BUS6":{"lvl":-15.6,"tap":"PRE"},"BUS7":{"lvl":-15.6,"tap":"PRE"},"BUS8":{"lvl":-23.5,"tap":"PRE"},"BUS9":{"lvl":-15.6,"tap":"PRE"},"BUS10":{"lvl":-20.2,"tap":"PRE"},"BUS12":{"lvl":-47.86,"tap":"PRE"},"BUS14":{"lvl":-28.3,"tap":"PRE"},"BUS15":{"lvl":-15.3,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0.2},"MAIN4":{"lvl":0}}},"CH11":{"bus":{"BUS1":{"lvl":-11.3,"tap":"POST"},"BUS2":{"lvl":-51.2,"tap":"PRE"},"BUS3":{"lvl":-2.8,"tap":"PRE"},"BUS4":{"lvl":-43.6,"tap":"PRE"},"BUS12":{"lvl":-8.71,"tap":"PRE"},"BUS15":{"lvl":-25,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-23,"tap":"PRE"},"MTX6":{"lvl":3.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.4},"MAIN2":{"lvl":1.1}}},"CH12":{"bus":{},"mtx":{"MTX6":{"lvl":-27.3,"tap":"POST"}},"main":{"MAIN4":{"lvl":5}}},"CH13":{"bus":{"BUS2":{"lvl":-57.28,"tap":"PRE"},"BUS3":{"lvl":-56.16,"tap":"PRE"},"BUS4":{"lvl":-35,"tap":"PRE"},"BUS6":{"lvl":-35.2,"tap":"PRE"},"BUS7":{"lvl":-32.38,"tap":"PRE"},"BUS8":{"lvl":-23.8,"tap":"PRE"},"BUS9":{"lvl":-23.8,"tap":"PRE"},"BUS10":{"lvl":-23.8,"tap":"PRE"},"BUS12":{"lvl":-6.9,"tap":"PRE"},"BUS13":{"lvl":-23.8,"tap":"PRE"},"BUS14":{"lvl":-26.8,"tap":"PRE"},"BUS16":{"lvl":-13.62,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-4.65,"tap":"PRE"},"MTX5":{"lvl":-0.11,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.5,"tap":"POST"},"MTX8":{"lvl":-3.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH14":{"bus":{"BUS1":{"lvl":-7.14,"tap":"PRE"},"BUS2":{"lvl":-8.73,"tap":"PRE"},"BUS5":{"lvl":-13.05,"tap":"PRE"},"BUS6":{"lvl":-33.2,"tap":"PRE"},"BUS7":{"lvl":9.97,"tap":"PRE"},"BUS8":{"lvl":-20.84,"tap":"PRE"},"BUS9":{"lvl":-8,"tap":"PRE"},"BUS10":{"lvl":-24.1,"tap":"PRE"},"BUS12":{"lvl":-58.83,"tap":"PRE"},"BUS13":{"lvl":4,"tap":"PRE"},"BUS14":{"lvl":-16,"tap":"PRE"},"BUS16":{"lvl":-22.45,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-4.2,"tap":"PRE"},"MTX4":{"lvl":-20.5,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-3.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":-0.2}}},"CH15":{"bus":{"BUS1":{"lvl":-15.64,"tap":"PRE"},"BUS2":{"lvl":-8.17,"tap":"PRE"},"BUS5":{"lvl":-48.83,"tap":"PRE"},"BUS6":{"lvl":-35.9,"tap":"PRE"},"BUS7":{"lvl":-28.52,"tap":"PRE"},"BUS8":{"lvl":-34.1,"tap":"PRE"},"BUS9":{"lvl":-3.8,"tap":"PRE"},"BUS10":{"lvl":-22.7,"tap":"PRE"},"BUS13":{"lvl":-19.75,"tap":"PRE"},"BUS14":{"lvl":-14.2,"tap":"PRE"},"BUS16":{"lvl":-24.93,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-17.79,"tap":"PRE"},"MTX2":{"lvl":-13.1,"tap":"PRE"},"MTX4":{"lvl":-19.9,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.4,"tap":"POST"},"MTX8":{"lvl":-4.7,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH16":{"bus":{"BUS1":{"lvl":-18.81,"tap":"PRE"},"BUS2":{"lvl":-8.03,"tap":"PRE"},"BUS3":{"lvl":-56.13,"tap":"PRE"},"BUS5":{"lvl":-17.15,"tap":"PRE"},"BUS6":{"lvl":-24.3,"tap":"PRE"},"BUS7":{"lvl":-29.98,"tap":"PRE"},"BUS8":{"lvl":-42.63,"tap":"PRE"},"BUS9":{"lvl":-9.3,"tap":"PRE"},"BUS10":{"lvl":-20.7,"tap":"PRE"},"BUS12":{"lvl":-59,"tap":"PRE"},"BUS14":{"lvl":-2.1,"tap":"PRE"},"BUS15":{"lvl":-26.2,"tap":"PRE"},"BUS16":{"lvl":-2.23,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-54.18,"tap":"PRE"},"MTX2":{"lvl":-14.4,"tap":"PRE"},"MTX4":{"lvl":-18,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-2.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.1},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH17":{"bus":{"BUS1":{"lvl":-19.04,"tap":"PRE"},"BUS2":{"lvl":-24.96,"tap":"PRE"},"BUS5":{"lvl":-13.5,"tap":"PRE"},"BUS6":{"lvl":-0.97,"tap":"PRE"},"BUS7":{"lvl":-30.12,"tap":"PRE"},"BUS8":{"lvl":-29.68,"tap":"PRE"},"BUS9":{"lvl":-3.03,"tap":"PRE"},"BUS10":{"lvl":-28,"tap":"PRE"},"BUS13":{"lvl":-5.9,"tap":"PRE"},"BUS14":{"lvl":-1.9,"tap":"PRE"},"BUS15":{"lvl":1.3,"tap":"PRE"},"BUS16":{"lvl":-17.87,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-0.5,"tap":"PRE"},"MTX4":{"lvl":-0.7,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.1,"tap":"POST"},"MTX8":{"lvl":-5.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH18":{"bus":{"BUS1":{"lvl":-12.79,"tap":"PRE"},"BUS2":{"lvl":-16.58,"tap":"PRE"},"BUS3":{"lvl":-6.41,"tap":"PRE"},"BUS4":{"lvl":-36,"tap":"PRE"},"BUS5":{"lvl":-24.36,"tap":"PRE"},"BUS6":{"lvl":-25.6,"tap":"PRE"},"BUS7":{"lvl":-33.55,"tap":"PRE"},"BUS8":{"lvl":-53.51,"tap":"PRE"},"BUS9":{"lvl":-7.4,"tap":"PRE"},"BUS10":{"lvl":-8.62,"tap":"PRE"},"BUS12":{"lvl":-20.38,"tap":"PRE"},"BUS13":{"lvl":-17.8,"tap":"PRE"},"BUS14":{"lvl":-6,"tap":"PRE"},"BUS15":{"lvl":-9.73,"tap":"PRE"},"BUS16":{"lvl":-38.78,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-14.1,"tap":"PRE"},"MTX4":{"lvl":-25.5,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":-0.1},"MAIN4":{"lvl":0}}},"CH19":{"bus":{"BUS1":{"lvl":-16.72,"tap":"PRE"},"BUS2":{"lvl":-41.05,"tap":"PRE"},"BUS3":{"lvl":-3.75,"tap":"PRE"},"BUS4":{"lvl":-34.6,"tap":"PRE"},"BUS5":{"lvl":-12.32,"tap":"PRE"},"BUS6":{"lvl":-11.62,"tap":"PRE"},"BUS7":{"lvl":-17.13,"tap":"PRE"},"BUS8":{"lvl":-22.6,"tap":"PRE"},"BUS9":{"lvl":-7.8,"tap":"PRE"},"BUS10":{"lvl":1.92,"tap":"PRE"},"BUS12":{"lvl":-17.23,"tap":"PRE"},"BUS13":{"lvl":-3.8,"tap":"PRE"},"BUS14":{"lvl":-4.79,"tap":"PRE"},"BUS15":{"lvl":-9.92,"tap":"PRE"},"BUS16":{"lvl":-37.07,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.73,"tap":"PRE"},"MTX2":{"lvl":-14.1,"tap":"PRE"},"MTX4":{"lvl":-24.7,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.2,"tap":"POST"},"MTX8":{"lvl":-3.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH20":{"bus":{"BUS1":{"lvl":-10,"tap":"PRE"},"BUS2":{"lvl":-10,"tap":"PRE"},"BUS3":{"lvl":-24.72,"tap":"PRE"},"BUS4":{"lvl":-24.8,"tap":"PRE"},"BUS5":{"lvl":-30.35,"tap":"PRE"},"BUS6":{"lvl":-10,"tap":"PRE"},"BUS7":{"lvl":-35.74,"tap":"PRE"},"BUS8":{"lvl":-12.72,"tap":"PRE"},"BUS9":{"lvl":-10,"tap":"PRE"},"BUS10":{"lvl":-10,"tap":"PRE"},"BUS12":{"lvl":-29.4,"tap":"PRE"},"BUS13":{"lvl":-10,"tap":"PRE"},"BUS14":{"lvl":-10,"tap":"PRE"},"BUS15":{"lvl":-10,"tap":"PRE"},"BUS16":{"lvl":-30.4,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-10,"tap":"PRE"},"MTX2":{"lvl":-10,"tap":"PRE"},"MTX4":{"lvl":-17.08,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.4,"tap":"POST"},"MTX8":{"lvl":-4.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.02},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0.1}}},"CH21":{"bus":{"BUS1":{"lvl":-18.36,"tap":"PRE"},"BUS2":{"lvl":-42.48,"tap":"PRE"},"BUS3":{"lvl":-5.22,"tap":"PRE"},"BUS4":{"lvl":-34.1,"tap":"PRE"},"BUS5":{"lvl":-10.64,"tap":"PRE"},"BUS6":{"lvl":-8.2,"tap":"PRE"},"BUS7":{"lvl":-11.6,"tap":"PRE"},"BUS8":{"lvl":3.4,"tap":"PRE"},"BUS9":{"lvl":-8.1,"tap":"PRE"},"BUS10":{"lvl":-14.38,"tap":"PRE"},"BUS11":{"lvl":-20.7,"tap":"PRE"},"BUS12":{"lvl":-7.73,"tap":"PRE"},"BUS13":{"lvl":-16.88,"tap":"PRE"},"BUS14":{"lvl":-4.7,"tap":"PRE"},"BUS15":{"lvl":-7.78,"tap":"PRE"},"BUS16":{"lvl":-19.68,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.1,"tap":"PRE"},"MTX2":{"lvl":-13.7,"tap":"PRE"},"MTX4":{"lvl":-25.2,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":0.2,"tap":"POST"},"MTX8":{"lvl":-3.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH22":{"bus":{"BUS13":{"lvl":-16.8,"tap":"PRE"},"BUS15":{"lvl":-26.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-35.1,"tap":"PRE"},"MTX4":{"lvl":-22.6,"tap":"PRE"},"MTX6":{"lvl":-22.8,"tap":"POST"}},"main":{"MAIN4":{"lvl":0}}},"CH23":{"bus":{"BUS6":{"lvl":-17.7,"tap":"PRE"},"BUS8":{"lvl":-17.7,"tap":"PRE"},"BUS9":{"lvl":-17.7,"tap":"PRE"},"BUS12":{"lvl":-16.38,"tap":"PRE"},"BUS13":{"lvl":-18.3,"tap":"PRE"},"BUS15":{"lvl":-42.9,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-5.95,"tap":"PRE"},"MTX5":{"lvl":-2.95,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"},"MTX7":{"lvl":-1.7,"tap":"POST"},"MTX8":{"lvl":-4.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH24":{"bus":{"BUS6":{"lvl":-25.2,"tap":"PRE"},"BUS7":{"lvl":-15.6,"tap":"PRE"},"BUS8":{"lvl":-17.7,"tap":"PRE"},"BUS9":{"lvl":-15.9,"tap":"PRE"},"BUS12":{"lvl":-12.83,"tap":"PRE"},"BUS13":{"lvl":-15.9,"tap":"PRE"},"BUS15":{"lvl":-29.24,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-6.37,"tap":"PRE"},"MTX5":{"lvl":-2.99,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-5.6,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH25":{"bus":{"BUS1":{"lvl":-17.16,"tap":"PRE"},"BUS2":{"lvl":-42.81,"tap":"PRE"},"BUS3":{"lvl":-40.74,"tap":"PRE"},"BUS5":{"lvl":-11.3,"tap":"PRE"},"BUS7":{"lvl":-35.78,"tap":"PRE"},"BUS8":{"lvl":-18.9,"tap":"PRE"},"BUS9":{"lvl":-12.6,"tap":"PRE"},"BUS10":{"lvl":-59.4,"tap":"PRE"},"BUS11":{"lvl":-41.25,"tap":"PRE"},"BUS12":{"lvl":-4.95,"tap":"PRE"},"BUS13":{"lvl":-17.2,"tap":"PRE"},"BUS14":{"lvl":-9.61,"tap":"PRE"},"BUS16":{"lvl":-25.45,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-20.17,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0.03},"MAIN4":{"lvl":0}}},"CH26":{"bus":{"BUS1":{"lvl":-26.78,"tap":"PRE"},"BUS2":{"lvl":-25.7,"tap":"PRE"},"BUS3":{"lvl":-24.57,"tap":"PRE"},"BUS4":{"lvl":-58.97,"tap":"PRE"},"BUS7":{"lvl":-58.91,"tap":"PRE"},"BUS9":{"lvl":-17.6,"tap":"PRE"},"BUS11":{"lvl":-43.91,"tap":"PRE"},"BUS12":{"lvl":-41.63,"tap":"PRE"},"BUS13":{"lvl":-6.33,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH27":{"bus":{"BUS1":{"lvl":-39.28,"tap":"PRE"},"BUS2":{"lvl":-39.04,"tap":"PRE"},"BUS3":{"lvl":-39.12,"tap":"PRE"},"BUS4":{"lvl":-24.5,"tap":"PRE"},"BUS5":{"lvl":-12.3,"tap":"PRE"},"BUS7":{"lvl":-42.27,"tap":"PRE"},"BUS9":{"lvl":-20.2,"tap":"PRE"},"BUS11":{"lvl":-44.88,"tap":"PRE"},"BUS12":{"lvl":-16.1,"tap":"PRE"},"BUS13":{"lvl":-21.5,"tap":"PRE"},"BUS14":{"lvl":3.71,"tap":"PRE"},"BUS15":{"lvl":-21.52,"tap":"PRE"},"BUS16":{"lvl":-34.4,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-28.46,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-7.4,"tap":"POST"},"MTX8":{"lvl":-46.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0.1}}},"CH28":{"bus":{"BUS1":{"lvl":-56.88,"tap":"PRE"},"BUS5":{"lvl":-23.8,"tap":"PRE"},"BUS7":{"lvl":-41.05,"tap":"PRE"},"BUS8":{"lvl":-44.3,"tap":"PRE"},"BUS9":{"lvl":-21.1,"tap":"PRE"},"BUS11":{"lvl":-49.69,"tap":"PRE"},"BUS12":{"lvl":-24.55,"tap":"PRE"},"BUS13":{"lvl":-22.3,"tap":"PRE"},"BUS14":{"lvl":-15.3,"tap":"PRE"},"BUS15":{"lvl":2.69,"tap":"PRE"},"BUS16":{"lvl":-10.78,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-8.59,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":-5.9},"MAIN3":{"lvl":1.99},"MAIN4":{"lvl":-0.47}}},"CH29":{"bus":{"BUS1":{"lvl":-15.58,"tap":"PRE"},"BUS2":{"lvl":-41.68,"tap":"PRE"},"BUS3":{"lvl":-42.56,"tap":"PRE"},"BUS4":{"lvl":-15.72,"tap":"PRE"},"BUS5":{"lvl":-9.8,"tap":"PRE"},"BUS6":{"lvl":-13.2,"tap":"PRE"},"BUS8":{"lvl":-8.3,"tap":"PRE"},"BUS9":{"lvl":-2.8,"tap":"PRE"},"BUS10":{"lvl":-5.9,"tap":"PRE"},"BUS11":{"lvl":-6.1,"tap":"PRE"},"BUS12":{"lvl":-9.59,"tap":"PRE"},"BUS13":{"lvl":-6.1,"tap":"PRE"},"BUS14":{"lvl":-15.3,"tap":"PRE"},"BUS15":{"lvl":-12.12,"tap":"PRE"},"BUS16":{"lvl":-5.91,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-14.92,"tap":"PRE"},"MTX2":{"lvl":-13.6,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":-36.2},"MAIN4":{"lvl":0}}},"CH30":{"bus":{"BUS1":{"lvl":-12.24,"tap":"PRE"},"BUS2":{"lvl":-48.91,"tap":"PRE"},"BUS3":{"lvl":-48.28,"tap":"PRE"},"BUS5":{"lvl":-11.3,"tap":"PRE"},"BUS6":{"lvl":-29.54,"tap":"PRE"},"BUS7":{"lvl":-11.97,"tap":"PRE"},"BUS8":{"lvl":-33.7,"tap":"PRE"},"BUS9":{"lvl":-13.5,"tap":"PRE"},"BUS10":{"lvl":-28.08,"tap":"PRE"},"BUS11":{"lvl":-7.11,"tap":"PRE"},"BUS12":{"lvl":-8.6,"tap":"PRE"},"BUS13":{"lvl":-11.49,"tap":"PRE"},"BUS14":{"lvl":-8.18,"tap":"PRE"},"BUS15":{"lvl":-15.31,"tap":"PRE"},"BUS16":{"lvl":-25.94,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-13.75,"tap":"PRE"},"MTX2":{"lvl":-1.4,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"},"MTX7":{"lvl":-41.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0.02},"MAIN3":{"lvl":-0.02},"MAIN4":{"lvl":0}}},"CH31":{"bus":{"BUS1":{"lvl":-19.2,"tap":"PRE"},"BUS2":{"lvl":-14.92,"tap":"PRE"},"BUS3":{"lvl":-15.23,"tap":"PRE"},"BUS4":{"lvl":-13.71,"tap":"PRE"},"BUS5":{"lvl":-6.7,"tap":"PRE"},"BUS6":{"lvl":-5.8,"tap":"PRE"},"BUS7":{"lvl":-19.47,"tap":"PRE"},"BUS8":{"lvl":-20.7,"tap":"PRE"},"BUS9":{"lvl":-14.1,"tap":"PRE"},"BUS10":{"lvl":-0.94,"tap":"PRE"},"BUS11":{"lvl":-1.22,"tap":"PRE"},"BUS12":{"lvl":-9.71,"tap":"PRE"},"BUS13":{"lvl":-13,"tap":"PRE"},"BUS14":{"lvl":-6.4,"tap":"PRE"},"BUS15":{"lvl":-4.3,"tap":"PRE"},"BUS16":{"lvl":-11.74,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-9.22,"tap":"PRE"},"MTX2":{"lvl":-3.7,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":-0.1},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"CH32":{"bus":{"BUS5":{"lvl":-16.9,"tap":"PRE"},"BUS6":{"lvl":-4.11,"tap":"PRE"},"BUS7":{"lvl":-6,"tap":"PRE"},"BUS8":{"lvl":0.8,"tap":"PRE"},"BUS10":{"lvl":-6.1,"tap":"PRE"},"BUS11":{"lvl":-3.28,"tap":"PRE"},"BUS12":{"lvl":-9.8,"tap":"PRE"},"BUS13":{"lvl":-16.5,"tap":"PRE"},"BUS14":{"lvl":-14.8,"tap":"PRE"},"BUS15":{"lvl":-9.62,"tap":"PRE"},"BUS16":{"lvl":-9.64,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-7.62,"tap":"PRE"},"MTX2":{"lvl":-5,"tap":"PRE"},"MTX3":{"lvl":-8.24,"tap":"PRE"}},"main":{}},"CH33":{"bus":{"BUS5":{"lvl":-4.73,"tap":"PRE"},"BUS6":{"lvl":-2.9,"tap":"PRE"},"BUS7":{"lvl":-2.3,"tap":"PRE"},"BUS8":{"lvl":-0.14,"tap":"PRE"},"BUS9":{"lvl":-4.9,"tap":"PRE"},"BUS10":{"lvl":-3.9,"tap":"PRE"},"BUS11":{"lvl":10,"tap":"PRE"},"BUS12":{"lvl":0.3,"tap":"PRE"},"BUS13":{"lvl":-21.7,"tap":"PRE"},"BUS14":{"lvl":-2.9,"tap":"PRE"},"BUS15":{"lvl":-1.2,"tap":"PRE"},"BUS16":{"lvl":3.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.5,"tap":"PRE"},"MTX2":{"lvl":-6.9,"tap":"PRE"},"MTX3":{"lvl":1.02,"tap":"PRE"}},"main":{}},"CH34":{"bus":{"BUS1":{"lvl":-18.89,"tap":"POST"},"BUS2":{"lvl":-38,"tap":"PRE"},"BUS3":{"lvl":-9.92,"tap":"PRE"},"BUS4":{"lvl":-18.6,"tap":"PRE"},"BUS7":{"lvl":-26.91,"tap":"PRE"},"BUS8":{"lvl":-22.01,"tap":"PRE"},"BUS9":{"lvl":1.4,"tap":"PRE"},"BUS10":{"lvl":7.01,"tap":"PRE"},"BUS11":{"lvl":-16.72,"tap":"PRE"},"BUS12":{"lvl":-8.54,"tap":"PRE"},"BUS13":{"lvl":-7.74,"tap":"PRE"},"BUS14":{"lvl":-25.12,"tap":"PRE"},"BUS16":{"lvl":-12.25,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-13.92,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH35":{"bus":{"BUS1":{"lvl":-18.96,"tap":"POST"},"BUS2":{"lvl":-29.94,"tap":"PRE"},"BUS3":{"lvl":-7.9,"tap":"PRE"},"BUS4":{"lvl":-22.42,"tap":"PRE"},"BUS7":{"lvl":-23.26,"tap":"PRE"},"BUS8":{"lvl":-23.05,"tap":"PRE"},"BUS9":{"lvl":-9.6,"tap":"PRE"},"BUS10":{"lvl":-9.6,"tap":"PRE"},"BUS11":{"lvl":9.82,"tap":"PRE"},"BUS12":{"lvl":-26.7,"tap":"PRE"},"BUS13":{"lvl":-15.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-24.83,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.8,"tap":"POST"},"MTX8":{"lvl":-3.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH36":{"bus":{"BUS1":{"lvl":-18.96,"tap":"PRE"},"BUS2":{"lvl":-13.9,"tap":"PRE"},"BUS3":{"lvl":-50.2,"tap":"PRE"},"BUS4":{"lvl":-10.1,"tap":"PRE"},"BUS6":{"lvl":-8.6,"tap":"PRE"},"BUS7":{"lvl":-8.6,"tap":"PRE"},"BUS8":{"lvl":-18.18,"tap":"PRE"},"BUS9":{"lvl":-8.6,"tap":"PRE"},"BUS10":{"lvl":-28.1,"tap":"PRE"},"BUS12":{"lvl":-27.2,"tap":"PRE"},"BUS13":{"lvl":-17.2,"tap":"PRE"},"BUS14":{"lvl":-31.8,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.2,"tap":"POST"},"MTX7":{"lvl":-0.9,"tap":"POST"},"MTX8":{"lvl":-4.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH37":{"bus":{"BUS2":{"lvl":-13.5,"tap":"PRE"},"BUS3":{"lvl":-10.2,"tap":"PRE"},"BUS4":{"lvl":-11.1,"tap":"PRE"},"BUS7":{"lvl":-12.4,"tap":"PRE"},"BUS8":{"lvl":-13,"tap":"PRE"},"BUS9":{"lvl":-12.2,"tap":"PRE"},"BUS12":{"lvl":-9.5,"tap":"PRE"},"BUS13":{"lvl":-25.9,"tap":"PRE"},"BUS14":{"lvl":-25.3,"tap":"PRE"},"BUS15":{"lvl":-8.3,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-26,"tap":"PRE"},"MTX3":{"lvl":-5.34,"tap":"PRE"},"MTX5":{"lvl":-1.4,"tap":"PRE"},"MTX6":{"lvl":0.3,"tap":"POST"},"MTX7":{"lvl":-2.8,"tap":"POST"},"MTX8":{"lvl":-22.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH38":{"bus":{},"mtx":{"MTX3":{"lvl":-5.11,"tap":"PRE"},"MTX5":{"lvl":-1.56,"tap":"PRE"},"MTX6":{"lvl":0.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH39":{"bus":{},"mtx":{"MTX3":{"lvl":-5.73,"tap":"PRE"},"MTX5":{"lvl":-1.69,"tap":"PRE"},"MTX6":{"lvl":0.7,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH40":{"bus":{},"mtx":{},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}}};
+const CH_SENDS = {"CH1":{"bus":{"BUS3":{"lvl":-43.8,"tap":"PRE"},"BUS4":{"lvl":-13,"tap":"PRE"},"BUS15":{"lvl":-48.8,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.5,"tap":"POST"},"MTX7":{"lvl":0.3,"tap":"POST"},"MTX8":{"lvl":3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH2":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.8,"tap":"POST"},"MTX8":{"lvl":-6.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH3":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.5,"tap":"POST"},"MTX8":{"lvl":-4.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH4":{"bus":{},"mtx":{"MTX1":{"lvl":-46.84,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.1,"tap":"POST"},"MTX8":{"lvl":-1.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":0.6}}},"CH5":{"bus":{"BUS12":{"lvl":-50,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-44,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.9,"tap":"POST"},"MTX8":{"lvl":-4.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.6},"MAIN4":{"lvl":4}}},"CH6":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.2,"tap":"POST"},"MTX8":{"lvl":-5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH7":{"bus":{"BUS12":{"lvl":-44.35,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.6,"tap":"POST"},"MTX8":{"lvl":-5.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":2},"MAIN4":{"lvl":-0.2}}},"CH8":{"bus":{"BUS1":{"lvl":-9.25,"tap":"PRE"},"BUS2":{"lvl":-18.95,"tap":"PRE"},"BUS5":{"lvl":-1.05,"tap":"PRE"},"BUS6":{"lvl":-13.8,"tap":"PRE"},"BUS7":{"lvl":-13.22,"tap":"PRE"},"BUS8":{"lvl":-14.14,"tap":"PRE"},"BUS9":{"lvl":-13.8,"tap":"PRE"},"BUS10":{"lvl":-12.4,"tap":"PRE"},"BUS12":{"lvl":-21.9,"tap":"PRE"},"BUS13":{"lvl":-40.4,"tap":"PRE"},"BUS15":{"lvl":-12,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-10.12,"tap":"PRE"},"MTX2":{"lvl":-15.3,"tap":"PRE"},"MTX3":{"lvl":-18.6,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.3,"tap":"POST"},"MTX8":{"lvl":-4.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH9":{"bus":{"BUS1":{"lvl":-9.76,"tap":"PRE"},"BUS2":{"lvl":-25.49,"tap":"PRE"},"BUS3":{"lvl":-35.16,"tap":"PRE"},"BUS4":{"lvl":-30.7,"tap":"PRE"},"BUS6":{"lvl":-15.8,"tap":"PRE"},"BUS7":{"lvl":-9.36,"tap":"PRE"},"BUS8":{"lvl":-24.4,"tap":"PRE"},"BUS9":{"lvl":-15.8,"tap":"PRE"},"BUS10":{"lvl":-28.99,"tap":"PRE"},"BUS11":{"lvl":-27.2,"tap":"PRE"},"BUS12":{"lvl":-15.87,"tap":"PRE"},"BUS13":{"lvl":-9.3,"tap":"PRE"},"BUS14":{"lvl":-3.7,"tap":"PRE"},"BUS15":{"lvl":-16.6,"tap":"PRE"},"BUS16":{"lvl":-18.12,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-6.34,"tap":"PRE"},"MTX2":{"lvl":-17.3,"tap":"PRE"},"MTX3":{"lvl":-3.6,"tap":"PRE"},"MTX4":{"lvl":-6.8,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":-0.01},"MAIN4":{"lvl":0.04}}},"CH10":{"bus":{"BUS1":{"lvl":-12.3,"tap":"PRE"},"BUS2":{"lvl":-15.6,"tap":"PRE"},"BUS3":{"lvl":-36.4,"tap":"PRE"},"BUS4":{"lvl":-12.37,"tap":"PRE"},"BUS6":{"lvl":-15.6,"tap":"PRE"},"BUS7":{"lvl":-15.6,"tap":"PRE"},"BUS8":{"lvl":-23.5,"tap":"PRE"},"BUS9":{"lvl":-15.6,"tap":"PRE"},"BUS10":{"lvl":-20.2,"tap":"PRE"},"BUS12":{"lvl":-47.86,"tap":"PRE"},"BUS14":{"lvl":-28.3,"tap":"PRE"},"BUS15":{"lvl":-15.3,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0.2},"MAIN4":{"lvl":0}}},"CH11":{"bus":{"BUS1":{"lvl":-11.3,"tap":"POST"},"BUS2":{"lvl":-51.2,"tap":"PRE"},"BUS3":{"lvl":-2.8,"tap":"PRE"},"BUS4":{"lvl":-43.6,"tap":"PRE"},"BUS12":{"lvl":-8.71,"tap":"PRE"},"BUS15":{"lvl":-25,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-23,"tap":"PRE"},"MTX6":{"lvl":3.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.4},"MAIN2":{"lvl":1.1}}},"CH12":{"bus":{},"mtx":{"MTX6":{"lvl":-27.3,"tap":"POST"}},"main":{"MAIN4":{"lvl":5}}},"CH13":{"bus":{"BUS2":{"lvl":-57.28,"tap":"PRE"},"BUS3":{"lvl":-56.16,"tap":"PRE"},"BUS4":{"lvl":-35,"tap":"PRE"},"BUS6":{"lvl":-35.2,"tap":"PRE"},"BUS7":{"lvl":-32.38,"tap":"PRE"},"BUS8":{"lvl":-23.8,"tap":"PRE"},"BUS9":{"lvl":-23.8,"tap":"PRE"},"BUS10":{"lvl":-23.8,"tap":"PRE"},"BUS12":{"lvl":-6.9,"tap":"PRE"},"BUS13":{"lvl":-23.8,"tap":"PRE"},"BUS14":{"lvl":-26.8,"tap":"PRE"},"BUS16":{"lvl":-13.62,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-4.65,"tap":"PRE"},"MTX5":{"lvl":-0.11,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.5,"tap":"POST"},"MTX8":{"lvl":-3.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH14":{"bus":{"BUS1":{"lvl":-7.14,"tap":"PRE"},"BUS2":{"lvl":-8.73,"tap":"PRE"},"BUS5":{"lvl":-13.05,"tap":"PRE"},"BUS6":{"lvl":-33.2,"tap":"PRE"},"BUS7":{"lvl":9.97,"tap":"PRE"},"BUS8":{"lvl":-20.84,"tap":"PRE"},"BUS9":{"lvl":-8,"tap":"PRE"},"BUS10":{"lvl":-24.1,"tap":"PRE"},"BUS12":{"lvl":-58.83,"tap":"PRE"},"BUS13":{"lvl":4,"tap":"PRE"},"BUS14":{"lvl":-16,"tap":"PRE"},"BUS16":{"lvl":-22.45,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-4.2,"tap":"PRE"},"MTX4":{"lvl":-20.5,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-3.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":-0.2}}},"CH15":{"bus":{"BUS1":{"lvl":-15.64,"tap":"PRE"},"BUS2":{"lvl":-8.17,"tap":"PRE"},"BUS5":{"lvl":-48.83,"tap":"PRE"},"BUS6":{"lvl":-35.9,"tap":"PRE"},"BUS7":{"lvl":-28.52,"tap":"PRE"},"BUS8":{"lvl":-34.1,"tap":"PRE"},"BUS9":{"lvl":-3.8,"tap":"PRE"},"BUS10":{"lvl":-22.7,"tap":"PRE"},"BUS13":{"lvl":-19.75,"tap":"PRE"},"BUS14":{"lvl":-14.2,"tap":"PRE"},"BUS16":{"lvl":-24.93,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-17.79,"tap":"PRE"},"MTX2":{"lvl":-13.1,"tap":"PRE"},"MTX4":{"lvl":-19.9,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.4,"tap":"POST"},"MTX8":{"lvl":-4.7,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH16":{"bus":{"BUS1":{"lvl":-18.81,"tap":"PRE"},"BUS2":{"lvl":-8.03,"tap":"PRE"},"BUS3":{"lvl":-56.13,"tap":"PRE"},"BUS5":{"lvl":-17.15,"tap":"PRE"},"BUS6":{"lvl":-24.3,"tap":"PRE"},"BUS7":{"lvl":-29.98,"tap":"PRE"},"BUS8":{"lvl":-42.63,"tap":"PRE"},"BUS9":{"lvl":-9.3,"tap":"PRE"},"BUS10":{"lvl":-20.7,"tap":"PRE"},"BUS12":{"lvl":-59,"tap":"PRE"},"BUS14":{"lvl":-2.1,"tap":"PRE"},"BUS15":{"lvl":-26.2,"tap":"PRE"},"BUS16":{"lvl":-2.23,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-54.18,"tap":"PRE"},"MTX2":{"lvl":-14.4,"tap":"PRE"},"MTX4":{"lvl":-18,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-2.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.1},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH17":{"bus":{"BUS1":{"lvl":-19.04,"tap":"PRE"},"BUS2":{"lvl":-24.96,"tap":"PRE"},"BUS5":{"lvl":-13.5,"tap":"PRE"},"BUS6":{"lvl":-0.97,"tap":"PRE"},"BUS7":{"lvl":-30.12,"tap":"PRE"},"BUS8":{"lvl":-29.68,"tap":"PRE"},"BUS9":{"lvl":-3.03,"tap":"PRE"},"BUS10":{"lvl":-28,"tap":"PRE"},"BUS13":{"lvl":-5.9,"tap":"PRE"},"BUS14":{"lvl":-1.9,"tap":"PRE"},"BUS15":{"lvl":1.3,"tap":"PRE"},"BUS16":{"lvl":-17.87,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-0.5,"tap":"PRE"},"MTX4":{"lvl":-0.7,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.1,"tap":"POST"},"MTX8":{"lvl":-5.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH18":{"bus":{"BUS1":{"lvl":-12.79,"tap":"PRE"},"BUS2":{"lvl":-16.58,"tap":"PRE"},"BUS3":{"lvl":-6.41,"tap":"PRE"},"BUS4":{"lvl":-36,"tap":"PRE"},"BUS5":{"lvl":-24.36,"tap":"PRE"},"BUS6":{"lvl":-25.6,"tap":"PRE"},"BUS7":{"lvl":-33.55,"tap":"PRE"},"BUS8":{"lvl":-53.51,"tap":"PRE"},"BUS9":{"lvl":-7.4,"tap":"PRE"},"BUS10":{"lvl":-8.62,"tap":"PRE"},"BUS12":{"lvl":-20.38,"tap":"PRE"},"BUS13":{"lvl":-17.8,"tap":"PRE"},"BUS14":{"lvl":-6,"tap":"PRE"},"BUS15":{"lvl":-9.73,"tap":"PRE"},"BUS16":{"lvl":-38.78,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-14.1,"tap":"PRE"},"MTX4":{"lvl":-25.5,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":-0.1},"MAIN4":{"lvl":0}}},"CH19":{"bus":{"BUS1":{"lvl":-16.72,"tap":"PRE"},"BUS2":{"lvl":-41.05,"tap":"PRE"},"BUS3":{"lvl":-3.75,"tap":"PRE"},"BUS4":{"lvl":-34.6,"tap":"PRE"},"BUS5":{"lvl":-12.32,"tap":"PRE"},"BUS6":{"lvl":-11.62,"tap":"PRE"},"BUS7":{"lvl":-17.13,"tap":"PRE"},"BUS8":{"lvl":-22.6,"tap":"PRE"},"BUS9":{"lvl":-7.8,"tap":"PRE"},"BUS10":{"lvl":1.92,"tap":"PRE"},"BUS12":{"lvl":-17.23,"tap":"PRE"},"BUS13":{"lvl":-3.8,"tap":"PRE"},"BUS14":{"lvl":-4.79,"tap":"PRE"},"BUS15":{"lvl":-9.92,"tap":"PRE"},"BUS16":{"lvl":-37.07,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.73,"tap":"PRE"},"MTX2":{"lvl":-14.1,"tap":"PRE"},"MTX4":{"lvl":-24.7,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.2,"tap":"POST"},"MTX8":{"lvl":-3.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH20":{"bus":{"BUS1":{"lvl":-10,"tap":"PRE"},"BUS2":{"lvl":-10,"tap":"PRE"},"BUS3":{"lvl":-24.72,"tap":"PRE"},"BUS4":{"lvl":-24.8,"tap":"PRE"},"BUS5":{"lvl":-30.35,"tap":"PRE"},"BUS6":{"lvl":-10,"tap":"PRE"},"BUS7":{"lvl":-35.74,"tap":"PRE"},"BUS8":{"lvl":-12.72,"tap":"PRE"},"BUS9":{"lvl":-10,"tap":"PRE"},"BUS10":{"lvl":-10,"tap":"PRE"},"BUS12":{"lvl":-29.4,"tap":"PRE"},"BUS13":{"lvl":-10,"tap":"PRE"},"BUS14":{"lvl":-10,"tap":"PRE"},"BUS15":{"lvl":-10,"tap":"PRE"},"BUS16":{"lvl":-30.4,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-10,"tap":"PRE"},"MTX2":{"lvl":-10,"tap":"PRE"},"MTX4":{"lvl":-17.08,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.4,"tap":"POST"},"MTX8":{"lvl":-4.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.02},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0.1}}},"CH21":{"bus":{"BUS1":{"lvl":-18.36,"tap":"PRE"},"BUS2":{"lvl":-42.48,"tap":"PRE"},"BUS3":{"lvl":-5.22,"tap":"PRE"},"BUS4":{"lvl":-34.1,"tap":"PRE"},"BUS5":{"lvl":-10.64,"tap":"PRE"},"BUS6":{"lvl":-8.2,"tap":"PRE"},"BUS7":{"lvl":-11.6,"tap":"PRE"},"BUS8":{"lvl":3.4,"tap":"PRE"},"BUS9":{"lvl":-8.1,"tap":"PRE"},"BUS10":{"lvl":-14.38,"tap":"PRE"},"BUS11":{"lvl":-20.7,"tap":"PRE"},"BUS12":{"lvl":-7.73,"tap":"PRE"},"BUS13":{"lvl":-16.88,"tap":"PRE"},"BUS14":{"lvl":-4.7,"tap":"PRE"},"BUS15":{"lvl":-7.78,"tap":"PRE"},"BUS16":{"lvl":-19.68,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.1,"tap":"PRE"},"MTX2":{"lvl":-13.7,"tap":"PRE"},"MTX4":{"lvl":-25.2,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":0.2,"tap":"POST"},"MTX8":{"lvl":-3.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH22":{"bus":{"BUS13":{"lvl":-16.8,"tap":"PRE"},"BUS15":{"lvl":-26.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-35.1,"tap":"PRE"},"MTX4":{"lvl":-22.6,"tap":"PRE"},"MTX6":{"lvl":-22.8,"tap":"POST"}},"main":{"MAIN4":{"lvl":0}}},"CH23":{"bus":{"BUS6":{"lvl":-17.7,"tap":"PRE"},"BUS8":{"lvl":-17.7,"tap":"PRE"},"BUS9":{"lvl":-17.7,"tap":"PRE"},"BUS12":{"lvl":-16.38,"tap":"PRE"},"BUS13":{"lvl":-18.3,"tap":"PRE"},"BUS15":{"lvl":-42.9,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-5.95,"tap":"PRE"},"MTX5":{"lvl":-2.95,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"},"MTX7":{"lvl":-1.7,"tap":"POST"},"MTX8":{"lvl":-4.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH24":{"bus":{"BUS6":{"lvl":-25.2,"tap":"PRE"},"BUS7":{"lvl":-15.6,"tap":"PRE"},"BUS8":{"lvl":-17.7,"tap":"PRE"},"BUS9":{"lvl":-15.9,"tap":"PRE"},"BUS12":{"lvl":-12.83,"tap":"PRE"},"BUS13":{"lvl":-15.9,"tap":"PRE"},"BUS15":{"lvl":-29.24,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-6.37,"tap":"PRE"},"MTX5":{"lvl":-2.99,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-5.6,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH25":{"bus":{"BUS1":{"lvl":-17.16,"tap":"PRE"},"BUS2":{"lvl":-42.81,"tap":"PRE"},"BUS3":{"lvl":-40.74,"tap":"PRE"},"BUS5":{"lvl":-11.3,"tap":"PRE"},"BUS7":{"lvl":-35.78,"tap":"PRE"},"BUS8":{"lvl":-18.9,"tap":"PRE"},"BUS9":{"lvl":-12.6,"tap":"PRE"},"BUS10":{"lvl":-59.4,"tap":"PRE"},"BUS11":{"lvl":-41.25,"tap":"PRE"},"BUS12":{"lvl":-4.95,"tap":"PRE"},"BUS13":{"lvl":-17.2,"tap":"PRE"},"BUS14":{"lvl":-9.61,"tap":"PRE"},"BUS16":{"lvl":-25.45,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-20.17,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0.03},"MAIN4":{"lvl":0}}},"CH26":{"bus":{"BUS1":{"lvl":-26.78,"tap":"PRE"},"BUS2":{"lvl":-25.7,"tap":"PRE"},"BUS3":{"lvl":-24.57,"tap":"PRE"},"BUS4":{"lvl":-58.97,"tap":"PRE"},"BUS7":{"lvl":-58.91,"tap":"PRE"},"BUS9":{"lvl":-17.6,"tap":"PRE"},"BUS11":{"lvl":-43.91,"tap":"PRE"},"BUS12":{"lvl":-41.63,"tap":"PRE"},"BUS13":{"lvl":-6.33,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH27":{"bus":{"BUS1":{"lvl":-39.28,"tap":"PRE"},"BUS2":{"lvl":-39.04,"tap":"PRE"},"BUS3":{"lvl":-39.12,"tap":"PRE"},"BUS4":{"lvl":-24.5,"tap":"PRE"},"BUS5":{"lvl":-12.3,"tap":"PRE"},"BUS7":{"lvl":-42.27,"tap":"PRE"},"BUS9":{"lvl":-20.2,"tap":"PRE"},"BUS11":{"lvl":-44.88,"tap":"PRE"},"BUS12":{"lvl":-16.1,"tap":"PRE"},"BUS13":{"lvl":-21.5,"tap":"PRE"},"BUS14":{"lvl":3.71,"tap":"PRE"},"BUS15":{"lvl":-21.52,"tap":"PRE"},"BUS16":{"lvl":-34.4,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-28.46,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-7.4,"tap":"POST"},"MTX8":{"lvl":-46.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0.1}}},"CH28":{"bus":{"BUS1":{"lvl":-56.88,"tap":"PRE"},"BUS5":{"lvl":-23.8,"tap":"PRE"},"BUS7":{"lvl":-41.05,"tap":"PRE"},"BUS8":{"lvl":-44.3,"tap":"PRE"},"BUS9":{"lvl":-21.1,"tap":"PRE"},"BUS11":{"lvl":-49.69,"tap":"PRE"},"BUS12":{"lvl":-24.55,"tap":"PRE"},"BUS13":{"lvl":-22.3,"tap":"PRE"},"BUS14":{"lvl":-15.3,"tap":"PRE"},"BUS15":{"lvl":2.69,"tap":"PRE"},"BUS16":{"lvl":-10.78,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-8.59,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":-5.9},"MAIN3":{"lvl":1.99},"MAIN4":{"lvl":-0.47}}},"CH29":{"bus":{"BUS1":{"lvl":-15.58,"tap":"PRE"},"BUS2":{"lvl":-41.68,"tap":"PRE"},"BUS3":{"lvl":-42.56,"tap":"PRE"},"BUS4":{"lvl":-15.72,"tap":"PRE"},"BUS5":{"lvl":-9.8,"tap":"PRE"},"BUS6":{"lvl":-13.2,"tap":"PRE"},"BUS8":{"lvl":-8.3,"tap":"PRE"},"BUS9":{"lvl":-2.8,"tap":"PRE"},"BUS10":{"lvl":-5.9,"tap":"PRE"},"BUS11":{"lvl":-6.1,"tap":"PRE"},"BUS12":{"lvl":-9.59,"tap":"PRE"},"BUS13":{"lvl":-6.1,"tap":"PRE"},"BUS14":{"lvl":-15.3,"tap":"PRE"},"BUS15":{"lvl":-12.12,"tap":"PRE"},"BUS16":{"lvl":-5.91,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-14.92,"tap":"PRE"},"MTX2":{"lvl":-13.6,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":-36.2},"MAIN4":{"lvl":0}}},"CH30":{"bus":{"BUS1":{"lvl":-12.24,"tap":"PRE"},"BUS2":{"lvl":-48.91,"tap":"PRE"},"BUS3":{"lvl":-48.28,"tap":"PRE"},"BUS5":{"lvl":-11.3,"tap":"PRE"},"BUS6":{"lvl":-29.54,"tap":"PRE"},"BUS7":{"lvl":-11.97,"tap":"PRE"},"BUS8":{"lvl":-33.7,"tap":"PRE"},"BUS9":{"lvl":-13.5,"tap":"PRE"},"BUS10":{"lvl":-28.08,"tap":"PRE"},"BUS11":{"lvl":-7.11,"tap":"PRE"},"BUS12":{"lvl":-8.6,"tap":"PRE"},"BUS13":{"lvl":-11.49,"tap":"PRE"},"BUS14":{"lvl":-8.18,"tap":"PRE"},"BUS15":{"lvl":-15.31,"tap":"PRE"},"BUS16":{"lvl":-25.94,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-13.75,"tap":"PRE"},"MTX2":{"lvl":-1.4,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"},"MTX7":{"lvl":-41.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0.02},"MAIN3":{"lvl":-0.02},"MAIN4":{"lvl":0}}},"CH31":{"bus":{"BUS1":{"lvl":-19.2,"tap":"PRE"},"BUS2":{"lvl":-14.92,"tap":"PRE"},"BUS3":{"lvl":-15.23,"tap":"PRE"},"BUS4":{"lvl":-13.71,"tap":"PRE"},"BUS5":{"lvl":-6.7,"tap":"PRE"},"BUS6":{"lvl":-5.8,"tap":"PRE"},"BUS7":{"lvl":-19.47,"tap":"PRE"},"BUS8":{"lvl":-20.7,"tap":"PRE"},"BUS9":{"lvl":-14.1,"tap":"PRE"},"BUS10":{"lvl":-0.94,"tap":"PRE"},"BUS11":{"lvl":-1.22,"tap":"PRE"},"BUS12":{"lvl":-9.71,"tap":"PRE"},"BUS13":{"lvl":-13,"tap":"PRE"},"BUS14":{"lvl":-6.4,"tap":"PRE"},"BUS15":{"lvl":-4.3,"tap":"PRE"},"BUS16":{"lvl":-11.74,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-9.22,"tap":"PRE"},"MTX2":{"lvl":-3.7,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":-0.1},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"CH32":{"bus":{"BUS5":{"lvl":-16.9,"tap":"PRE"},"BUS6":{"lvl":-4.11,"tap":"PRE"},"BUS7":{"lvl":-6,"tap":"PRE"},"BUS8":{"lvl":0.8,"tap":"PRE"},"BUS10":{"lvl":-6.1,"tap":"PRE"},"BUS11":{"lvl":-3.28,"tap":"PRE"},"BUS12":{"lvl":-9.8,"tap":"PRE"},"BUS13":{"lvl":-16.5,"tap":"PRE"},"BUS14":{"lvl":-14.8,"tap":"PRE"},"BUS15":{"lvl":-9.62,"tap":"PRE"},"BUS16":{"lvl":-9.64,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-7.62,"tap":"PRE"},"MTX2":{"lvl":-5,"tap":"PRE"},"MTX3":{"lvl":-8.24,"tap":"PRE"}},"main":{}},"CH33":{"bus":{"BUS5":{"lvl":-4.73,"tap":"PRE"},"BUS6":{"lvl":-2.9,"tap":"PRE"},"BUS7":{"lvl":-2.3,"tap":"PRE"},"BUS8":{"lvl":-0.14,"tap":"PRE"},"BUS9":{"lvl":-4.9,"tap":"PRE"},"BUS10":{"lvl":-3.9,"tap":"PRE"},"BUS11":{"lvl":10,"tap":"PRE"},"BUS12":{"lvl":0.3,"tap":"PRE"},"BUS13":{"lvl":-21.7,"tap":"PRE"},"BUS14":{"lvl":-2.9,"tap":"PRE"},"BUS15":{"lvl":-1.2,"tap":"PRE"},"BUS16":{"lvl":3.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.5,"tap":"PRE"},"MTX2":{"lvl":-6.9,"tap":"PRE"},"MTX3":{"lvl":1.02,"tap":"PRE"}},"main":{}},"CH34":{"bus":{"BUS1":{"lvl":-18.89,"tap":"POST"},"BUS2":{"lvl":-38,"tap":"PRE"},"BUS3":{"lvl":-9.92,"tap":"PRE"},"BUS4":{"lvl":-18.6,"tap":"PRE"},"BUS7":{"lvl":-26.91,"tap":"PRE"},"BUS8":{"lvl":-22.01,"tap":"PRE"},"BUS9":{"lvl":1.4,"tap":"PRE"},"BUS10":{"lvl":7.01,"tap":"PRE"},"BUS11":{"lvl":-16.72,"tap":"PRE"},"BUS12":{"lvl":-8.54,"tap":"PRE"},"BUS13":{"lvl":-7.74,"tap":"PRE"},"BUS14":{"lvl":-25.12,"tap":"PRE"},"BUS16":{"lvl":-12.25,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-13.92,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH35":{"bus":{"BUS1":{"lvl":-18.96,"tap":"POST"},"BUS2":{"lvl":-29.94,"tap":"PRE"},"BUS3":{"lvl":-7.9,"tap":"PRE"},"BUS4":{"lvl":-22.42,"tap":"PRE"},"BUS7":{"lvl":-23.26,"tap":"PRE"},"BUS8":{"lvl":-23.05,"tap":"PRE"},"BUS9":{"lvl":-9.6,"tap":"PRE"},"BUS10":{"lvl":-9.6,"tap":"PRE"},"BUS11":{"lvl":9.82,"tap":"PRE"},"BUS12":{"lvl":-26.7,"tap":"PRE"},"BUS13":{"lvl":-15.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-24.83,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.8,"tap":"POST"},"MTX8":{"lvl":-3.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH36":{"bus":{"BUS1":{"lvl":-18.96,"tap":"PRE"},"BUS2":{"lvl":-13.9,"tap":"PRE"},"BUS3":{"lvl":-50.2,"tap":"PRE"},"BUS4":{"lvl":-10.1,"tap":"PRE"},"BUS6":{"lvl":-8.6,"tap":"PRE"},"BUS7":{"lvl":-8.6,"tap":"PRE"},"BUS8":{"lvl":-18.18,"tap":"PRE"},"BUS9":{"lvl":-8.6,"tap":"PRE"},"BUS10":{"lvl":-28.1,"tap":"PRE"},"BUS12":{"lvl":-27.2,"tap":"PRE"},"BUS13":{"lvl":-17.2,"tap":"PRE"},"BUS14":{"lvl":-31.8,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.2,"tap":"POST"},"MTX7":{"lvl":-0.9,"tap":"POST"},"MTX8":{"lvl":-4.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH37":{"bus":{"BUS2":{"lvl":-13.5,"tap":"PRE"},"BUS3":{"lvl":-10.2,"tap":"PRE"},"BUS4":{"lvl":-11.1,"tap":"PRE"},"BUS7":{"lvl":-12.4,"tap":"PRE"},"BUS8":{"lvl":-13,"tap":"PRE"},"BUS9":{"lvl":-12.2,"tap":"PRE"},"BUS12":{"lvl":-9.5,"tap":"PRE"},"BUS13":{"lvl":-25.9,"tap":"PRE"},"BUS14":{"lvl":-25.3,"tap":"PRE"},"BUS15":{"lvl":-8.3,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-26,"tap":"PRE"},"MTX3":{"lvl":-5.34,"tap":"PRE"},"MTX5":{"lvl":-1.4,"tap":"PRE"},"MTX6":{"lvl":0.3,"tap":"POST"},"MTX7":{"lvl":-2.8,"tap":"POST"},"MTX8":{"lvl":-22.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH38":{"bus":{},"mtx":{"MTX3":{"lvl":-5.11,"tap":"PRE"},"MTX5":{"lvl":-1.56,"tap":"PRE"},"MTX6":{"lvl":0.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH39":{"bus":{},"mtx":{"MTX3":{"lvl":-5.73,"tap":"PRE"},"MTX5":{"lvl":-1.69,"tap":"PRE"},"MTX6":{"lvl":0.7,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH40":{"bus":{},"mtx":{},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"AUX1":{"bus":{"BUS1":{"lvl":-13.23,"tap":"PRE"},"BUS2":{"lvl":-23.56,"tap":"PRE"},"BUS3":{"lvl":-29.74,"tap":"PRE"},"BUS6":{"lvl":-19.1,"tap":"PRE"},"BUS7":{"lvl":-15.9,"tap":"PRE"},"BUS9":{"lvl":-11.7,"tap":"PRE"},"BUS10":{"lvl":-14.2,"tap":"PRE"},"BUS11":{"lvl":-29.1,"tap":"PRE"},"BUS13":{"lvl":-14.4,"tap":"PRE"},"BUS14":{"lvl":-27,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"AUX2":{"bus":{"BUS1":{"lvl":-15.04,"tap":"POST"},"BUS11":{"lvl":-29.47,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"AUX3":{"bus":{"BUS1":{"lvl":-15.27,"tap":"POST"},"BUS11":{"lvl":-32.3,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0.2},"MAIN4":{"lvl":0}}},"AUX4":{"bus":{},"mtx":{"MTX6":{"lvl":0.6,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"AUX5":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"AUX6":{"bus":{},"mtx":{"MTX6":{"lvl":0.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"AUX7":{"bus":{},"mtx":{"MTX6":{"lvl":-1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.1},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"AUX8":{"bus":{},"mtx":{"MTX6":{"lvl":-1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}}};
 
 /* ---------- rutare: stare busuri / matrice / mainuri --------------------- */
 /* Faderele/EQ-urile pornesc din scena (niciun bus/matrice/main nu e pe mute
@@ -1350,6 +1422,7 @@ const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- preset + canal ---------- */
 function stripById(id){ return strips.find(c=>c.id===id) || strips[0]; }
+const stripOf = (id)=> strips.find(c=>c.id === id) || null; // fara rezerva: null daca nu e in scena
 function loadChannel(id){
   const base = stripById(id || ($("chSel").value || "CH1"));
   if (!workStrips[base.id]) workStrips[base.id] = applyPreset(base, preset);
@@ -1362,7 +1435,13 @@ function loadChannel(id){
   chHeaderUI();
   $("topScene").textContent = sceneName;
   $("inSrc").textContent = cur.source || "—";
-  $("inGain").textContent = (cur.input_gain_db == null) ? "—" : ("+" + cur.input_gain_db + " dB");
+  if (cur.kind === "aux"){
+    $("inGain").previousElementSibling.textContent = "TRIM";
+    $("inGain").textContent = cur.trim_db == null ? "—" : ((cur.trim_db > 0 ? "+" : "") + cur.trim_db + " dB");
+  } else {
+    $("inGain").previousElementSibling.textContent = "GAIN";
+    $("inGain").textContent = (cur.input_gain_db == null) ? "—" : ("+" + cur.input_gain_db + " dB");
+  }
   $("inPhantom").textContent = cur.phantom_48v ? "ON" : "off";
   $("inMode").textContent = cur.input_mode || "—";
   $("chTakeName").textContent = takeLabel(cur);
@@ -1478,13 +1557,7 @@ function setSolo(ch, v){
 }
 
 /* ---------- suprafata mixerului: toate canalele unul langa altul -------- */
-function inBank(c){
-  const n = parseInt((c.id || "").replace("CH",""), 10);
-  if (bank === "1-16") return n >= 1 && n <= 16;
-  if (bank === "17-32") return n >= 17 && n <= 32;
-  if (bank === "33-40") return n >= 33 && n <= 40;
-  return true;
-}
+/* ---------- suprafata mixerului: fasiile stratului ales ----------------- */
 /* fadere ca in WING Edit: fader albastru cu legea WING, metru, caseta cu valoarea.
    Inputul range ramane (ascuns) ca sursa valorii; fader-ul desenat il misca. */
 const fdrNum = (v)=> (v === "-inf" || v == null || !isFinite(+v) || +v <= -60) ? -60 : +v;
@@ -1544,51 +1617,201 @@ function syncStrip(c){
     if (el._pan) el._pan();
   });
 }
+function mkChStrip(c){
+  const d = document.createElement("div");
+  d.className = "ministrip bstrip chs" + (c.kind === "aux" ? " auxs" : ""); d.dataset.id = c.id;
+  d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id);
+  bankPan(d, c);
+  d.appendChild(bankBtn("solo", "SOLO", ()=>setSolo(c, !c.solo)));
+  bankFader(d, workFor(c).fader_db, (v)=>{
+    if (cur && cur.id === c.id){ $("faderRange").value = v; $("faderRange").dispatchEvent(new Event("input")); }
+    else { setChField(c, "fader_db", v <= -60 ? "-inf" : v); applyChannel(c); }
+  }, true);
+  d.appendChild(bankBtn("mute", "MUTE", ()=>setMute(c, !c.muted)));
+  d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); });
+  return d;
+}
+/* ---------- straturile (ca in WING Edit) -------------------------------- */
+const LEGACY_BANKS = {"1-16":0, "17-32":1, "33-40":2, "all":3, "aux":4, "bus":5, "mtx":6, "dca":7};
+function itemKind(id){
+  return /^CH\d/.test(id) ? "ch" : /^AUX\d/.test(id) ? "aux" : /^BUS\d/.test(id) ? "bus"
+    : /^MTX\d/.test(id) ? "mtx" : /^MAIN\d/.test(id) ? "main" : /^DCA\d/.test(id) ? "dca" : "";
+}
+function itemInfo(id){
+  const k = itemKind(id);
+  if (k === "ch" || k === "aux"){ const c = stripOf(id); return c ? {name:c.name || "", color:CH_COLOR(c), ok:true} : {name:"", color:"#2a2a2a", ok:false}; }
+  if (k === "dca"){ const d = dcas.find(x=>x.id === id); return d ? {name:d.name, color:wingColor(d.col), ok:true} : {name:"", color:"#2a2a2a", ok:false}; }
+  const def = routeDef(k, id); return def ? {name:def.name, color:wingColor(def.col), ok:true} : {name:"", color:"#2a2a2a", ok:false};
+}
+const curLayer = ()=> layers[layerSel] || layers[0] || {name:"", items:[]};
+const layerHas = (kind)=> curLayer().items.some(id=>itemKind(id) === kind);
 function buildSurface(){
   const s = $("surface"); s.innerHTML = "";
-  const list = strips.filter(inBank);
-  if (!list.length){
-    s.innerHTML = '<p class="note">Niciun canal în banca asta în scena '
-      + esc(sceneName) + '.</p>';
-    return;
+  const L = curLayer();
+  let n = 0;
+  for (const id of L.items){
+    const k = itemKind(id);
+    let el = null;
+    if (k === "ch" || k === "aux"){ const c = stripOf(id); if (c) el = mkChStrip(c); }
+    else if (k === "bus" || k === "mtx" || k === "main"){ const r = routeEntry(k, id); if (r) el = mkRouteStrip(k, r); }
+    else if (k === "dca"){ const d = dcas.find(x=>x.id === id); if (d) el = mkDcaStrip(d); }
+    if (el){ s.appendChild(el); n++; }
   }
-  for (const c of list){
-    const d = document.createElement("div");
-    d.className = "ministrip bstrip chs"; d.dataset.id = c.id;
-    d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id);
-    bankPan(d, c);
-    d.appendChild(bankBtn("solo", "SOLO", ()=>setSolo(c, !c.solo)));
-    bankFader(d, workFor(c).fader_db, (v)=>{
-      if (cur && cur.id === c.id){ $("faderRange").value = v; $("faderRange").dispatchEvent(new Event("input")); }
-      else { setChField(c, "fader_db", v <= -60 ? "-inf" : v); applyChannel(c); }
-    }, true);
-    d.appendChild(bankBtn("mute", "MUTE", ()=>setMute(c, !c.muted)));
-    d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); });
-    s.appendChild(d);
-  }
-  updateSurfaceSel(); syncMuteSoloUI();
+  if (!n) s.innerHTML = '<p class="note bnote">' + (L.items.length
+    ? 'Fășiile din stratul ' + esc(L.name) + ' nu sunt în scena ' + esc(sceneName) + '.'
+    : 'Stratul ' + esc(L.name) + ' e gol. Apasă ✎ EDIT ca să pui fășii în el.') + '</p>';
+  updateSurfaceSel(); syncMuteSoloUI(); syncRouteUI();
 }
+function buildLayerButtons(){
+  const box = $("wlayers"); if (!box) return; box.innerHTML = "";
+  layers.forEach((L, i)=>{
+    const b = document.createElement("button");
+    b.dataset.bank = String(i); b.textContent = L.name; b.title = L.name + " · " + L.items.length + " fășii";
+    b.classList.toggle("on", i === layerSel);
+    b.addEventListener("click", ()=>setBank(i));
+    box.appendChild(b);
+  });
+  const e = document.createElement("button");
+  e.className = "ledit"; e.textContent = "✎ EDIT"; e.title = "editează straturile";
+  e.addEventListener("click", ()=>openLayerEdit());
+  box.appendChild(e);
+}
+function setBank(v){
+  if (typeof v === "string" && !/^\d+$/.test(v)) v = LEGACY_BANKS[v] ?? 0;
+  layerSel = Math.max(0, Math.min(layers.length - 1, +v || 0));
+  document.querySelectorAll("#wlayers [data-bank]").forEach(x=>x.classList.toggle("on", +x.dataset.bank === layerSel));
+  buildSurface();
+  if (layerEditOn()) buildLayerEdit();
+}
+/* straturile scenei: cele din .snap (wedit_layer), sau editarile tale tinute in browser */
+const layerKey = ()=> "wingsim.layers." + sceneName;
+function saveLayers(){ try{ localStorage.setItem(layerKey(), JSON.stringify(layers)); }catch(_){} }
+function storedLayers(){
+  try{
+    const v = JSON.parse(localStorage.getItem(layerKey()) || "null");
+    if (Array.isArray(v) && v.length && v.every(L=>L && typeof L.name === "string" && Array.isArray(L.items)))
+      return v.map(L=>({name:L.name.slice(0, 16), items:L.items.filter(id=>itemKind(id))}));
+  }catch(_){}
+  return null;
+}
+function setSceneLayers(fromScene){
+  sceneLayers = fromScene || defaultLayers();
+  layers = storedLayers() || JSON.parse(JSON.stringify(sceneLayers));
+  layerSel = 0;
+  buildLayerButtons();
+}
+/* ---------- LAYER EDIT -------------------------------------------------- */
+let lyTab = "ch";
+const LY_GROUPS = [["ch", "CH 1–40", "CH", 40], ["aux", "AUX 1–8", "AUX", 8], ["bus", "BUS 1–16", "BUS", 16],
+  ["main", "MAIN 1–4", "MAIN", 4], ["mtx", "MTX 1–8", "MTX", 8], ["dca", "DCA 1–16", "DCA", 16]];
+const layerEditOn = ()=> !!document.querySelector('.view[data-view="layers"].on');
+function openLayerEdit(){ showView("layers"); buildLayerEdit(); }
+function layerChanged(rebuildEdit){
+  saveLayers(); buildLayerButtons(); buildSurface();
+  if (rebuildEdit !== false) buildLayerEdit();
+}
+function lyChip(id, i, L){
+  const inf = itemInfo(id), d = document.createElement("div");
+  d.className = "lyit" + (inf.ok ? "" : " miss"); d.draggable = true; d.dataset.i = String(i);
+  d.style.background = inf.color; d.style.color = inkOn(inf.color.length === 7 ? inf.color : "#2a2a2a");
+  d.title = inf.ok ? id + " " + inf.name : id + " (nu e în scena asta)";
+  d.innerHTML = '<span class="nm">' + esc(inf.name || "—") + '</span><span class="id">' + esc(id) + '</span>'
+    + '<span class="mv"><button data-a="l" title="mai la stânga">◀</button><button data-a="x" title="scoate">✕</button><button data-a="r" title="mai la dreapta">▶</button></span>';
+  d.addEventListener("click", (e)=>{
+    const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+    if (a === "x") L.items.splice(i, 1);
+    else { const j = a === "l" ? i - 1 : i + 1; if (j < 0 || j >= L.items.length) return; [L.items[i], L.items[j]] = [L.items[j], L.items[i]]; }
+    layerChanged();
+  });
+  d.addEventListener("dragstart", (e)=>{ e.dataTransfer.setData("text/plain", String(i)); d.classList.add("drag"); });
+  d.addEventListener("dragend", ()=>d.classList.remove("drag"));
+  d.addEventListener("dragover", (e)=>{ e.preventDefault(); d.classList.add("over"); });
+  d.addEventListener("dragleave", ()=>d.classList.remove("over"));
+  d.addEventListener("drop", (e)=>{
+    e.preventDefault(); d.classList.remove("over");
+    const from = +e.dataTransfer.getData("text/plain"); if (!Number.isInteger(from) || from === i) return;
+    const [it] = L.items.splice(from, 1); L.items.splice(i, 0, it);
+    layerChanged();
+  });
+  return d;
+}
+function buildLayerEdit(){
+  const L = curLayer();
+  const sel = $("lySel"); sel.innerHTML = "";
+  layers.forEach((x, i)=>{ const o = document.createElement("option"); o.value = String(i); o.textContent = (i + 1) + " · " + x.name; sel.appendChild(o); });
+  sel.value = String(layerSel);
+  if (document.activeElement !== $("lyName")) $("lyName").value = L.name;
+  $("lyDel").disabled = layers.length <= 1;
+  $("lyCount").textContent = L.items.length + " fășii";
+  const box = $("lyItems"); box.innerHTML = "";
+  L.items.forEach((id, i)=>box.appendChild(lyChip(id, i, L)));
+  if (!L.items.length) box.innerHTML = '<p class="note">Gol — alege fășii din ADAUGĂ.</p>';
+  const tabs = $("lyTabs"); tabs.innerHTML = "";
+  for (const [k, t] of LY_GROUPS){
+    const b = document.createElement("button"); b.textContent = t; b.classList.toggle("on", k === lyTab);
+    b.addEventListener("click", ()=>{ lyTab = k; buildLayerEdit(); });
+    tabs.appendChild(b);
+  }
+  const g = LY_GROUPS.find(x=>x[0] === lyTab), pick = $("lyPick"); pick.innerHTML = "";
+  for (let n = 1; n <= g[3]; n++){
+    const id = g[2] + n, inf = itemInfo(id), on = L.items.includes(id);
+    const b = document.createElement("button");
+    b.className = "lyp" + (on ? " on" : "") + (inf.ok ? "" : " miss"); b.dataset.id = id;
+    b.innerHTML = '<i style="background:' + inf.color + '"></i><span class="nm">' + esc(inf.name || "—") + '</span><span class="id">' + id + '</span>';
+    b.title = inf.ok ? "" : "nu e în scena asta";
+    b.addEventListener("click", ()=>{
+      const at = L.items.indexOf(id);
+      if (at >= 0) L.items.splice(at, 1); else L.items.push(id);
+      layerChanged();
+    });
+    pick.appendChild(b);
+  }
+}
+$("lySel").addEventListener("change", ()=>setBank(+$("lySel").value));
+$("lyName").addEventListener("input", ()=>{
+  curLayer().name = $("lyName").value.slice(0, 16) || "LAYER";
+  saveLayers(); buildLayerButtons();
+  const o = $("lySel").options[layerSel]; if (o) o.textContent = (layerSel + 1) + " · " + curLayer().name;
+});
+$("lyNew").addEventListener("click", ()=>{
+  let n = 1; while (layers.some(L=>L.name === "USER " + n)) n++;
+  layers.push({name:"USER " + n, items:[]}); layerSel = layers.length - 1;
+  layerChanged(); $("lyName").focus(); $("lyName").select();
+});
+$("lyClear").addEventListener("click", ()=>{ curLayer().items = []; layerChanged(); });
+$("lyDel").addEventListener("click", ()=>{
+  if (layers.length <= 1) return;
+  layers.splice(layerSel, 1); layerSel = Math.min(layerSel, layers.length - 1);
+  layerChanged();
+});
+$("lyReset").addEventListener("click", ()=>{
+  layers = JSON.parse(JSON.stringify(sceneLayers)); layerSel = Math.min(layerSel, layers.length - 1);
+  try{ localStorage.removeItem(layerKey()); }catch(_){}
+  buildLayerButtons(); buildSurface(); buildLayerEdit();
+  $("status").textContent = "straturile din scena " + sceneName + ".";
+});
+$("lyDone").addEventListener("click", ()=>showHome($("routeDetailCard").style.display === "none" ? "ch" : "route"));
 function updateSurfaceSel(){
   document.querySelectorAll(".ministrip").forEach(m=>
     m.classList.toggle("sel", !!(cur && m.dataset.id === cur.id)));
 }
 
 /* ---------- DCA: banca de grupuri ---------------------------------------- */
-function buildDcaBank(){
-  const box = $("dcaBank"); if (!box) return; box.innerHTML = "";
-  for (const d of dcas){
-    const el = document.createElement("div");
-    el.className = "dcastrip bstrip"; el.dataset.id = d.id;
-    const n = dcaMembers(d).length;
-    el.innerHTML = scribHTML(wingColor(d.col), d.name, d.id)
-      + '<div class="cnt">'+n+' canal'+(n===1?'':'e')+'</div>';
-    bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyAllChannels(); }, false);
-    el.appendChild(bankBtn("mute" + (d.muted ? " on" : ""), "MUTE", (b)=>{
-      d.muted = !d.muted; b.classList.toggle("on", d.muted); applyAllChannels();
-    }));
-    box.appendChild(el);
-  }
+function mkDcaStrip(d){
+  const el = document.createElement("div");
+  el.className = "dcastrip bstrip"; el.dataset.id = d.id;
+  const n = dcaMembers(d).length;
+  el.innerHTML = scribHTML(wingColor(d.col), d.name, d.id)
+    + '<div class="cnt">'+n+' canal'+(n===1?'':'e')+'</div>';
+  bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyAllChannels(); syncDcaFaders(d); }, false);
+  el.appendChild(bankBtn("mute" + (d.muted ? " on" : ""), "MUTE", ()=>{
+    d.muted = !d.muted; applyAllChannels();
+    document.querySelectorAll('.dcastrip[data-id="' + d.id + '"] .mute').forEach(b=>b.classList.toggle("on", d.muted));
+  }));
+  return el;
 }
+function syncDcaFaders(d){ document.querySelectorAll('.dcastrip[data-id="' + d.id + '"]').forEach(el=>{ if (el._setF && +el.querySelector("input.bfr").value !== fdrNum(d.gain_db)) el._setF(d.gain_db); }); }
+function buildDcaBank(){ if (layerHas("dca")) buildSurface(); }
 
 /* ---------- SENDS: sends on faders ---------------------------------------- */
 function buildSendSelOptions(sel){
@@ -1651,29 +1874,32 @@ function buildSendsSurface(){
 
 /* ---------- busuri / matrice / mainuri: banci + detaliu ------------------- */
 const ROUTE_COLORS = {bus:"#6ea8ff", mtx:"#3fb96b", main:"#e5484d"};
-function buildRouteBank(kind){
-  const box = $(kind === "bus" ? "busBank" : kind === "mtx" ? "mtxBank" : "mainBank");
-  if (!box) return; box.innerHTML = "";
-  const list = kind==="bus" ? busState : kind==="mtx" ? mtxState : mainState;
-  for (const r of list){
-    const el = document.createElement("div");
-    el.className = "ministrip routestrip bstrip " + kind + "strip"; el.dataset.id = r.id; el.dataset.kind = kind;
-    el.innerHTML = scribHTML(wingColor((routeDef(kind, r.id) || {}).col), r.name, r.id) + '<div class="bpan none"></div>';
-    el.appendChild(bankBtn("solo", "SOLO", ()=>setRouteSolo(kind, r, !r.solo)));
-    bankFader(el, r.fader_db, (v)=>{
-      r.fader_db = (v <= -60) ? "-inf" : v;
-      applyRoute(kind, r);
-      if (selRoute.kind === kind && selRoute.id === r.id) buildRouteDetail();
-    }, true);
-    el.appendChild(bankBtn("mute", "MUTE", ()=>setRouteMute(kind, r, !r.muted)));
-    el.addEventListener("click", ()=>{ selectRoute(kind, r.id); showHome("route"); });
-    box.appendChild(el);
-  }
-  syncRouteUI();
+function mkRouteStrip(kind, r){
+  const el = document.createElement("div");
+  el.className = "ministrip routestrip bstrip " + kind + "strip"; el.dataset.id = r.id; el.dataset.kind = kind;
+  el.innerHTML = scribHTML(wingColor((routeDef(kind, r.id) || {}).col), r.name, r.id) + '<div class="bpan none"></div>';
+  el.appendChild(bankBtn("solo", "SOLO", ()=>setRouteSolo(kind, r, !r.solo)));
+  bankFader(el, r.fader_db, (v)=>{
+    r.fader_db = (v <= -60) ? "-inf" : v;
+    applyRoute(kind, r); syncRouteFaderUI(kind, r, el);
+    if (selRoute.kind === kind && selRoute.id === r.id) buildRouteDetail();
+  }, true);
+  el.appendChild(bankBtn("mute", "MUTE", ()=>setRouteMute(kind, r, !r.muted)));
+  el.addEventListener("click", ()=>{ selectRoute(kind, r.id); showHome("route"); });
+  return el;
 }
-function syncRouteFaderUI(kind, r){
-  const el = document.querySelector('.routestrip[data-kind="'+kind+'"][data-id="'+r.id+'"]');
-  if (el && el._setF) el._setF(r.fader_db);
+/* MAIN 1-4 stau mereu in dreapta; busurile si matricele apar in stratul ales */
+function buildRouteBank(kind){
+  if (kind === "main"){
+    const box = $("mainBank");
+    if (box){ box.innerHTML = ""; for (const r of mainState) box.appendChild(mkRouteStrip("main", r)); }
+  }
+  if (layerHas(kind)) buildSurface(); else syncRouteUI();
+}
+function syncRouteFaderUI(kind, r, skip){
+  document.querySelectorAll('.routestrip[data-kind="'+kind+'"][data-id="'+r.id+'"]').forEach(el=>{
+    if (el !== skip && el._setF) el._setF(r.fader_db);
+  });
 }
 function setRouteMute(kind, r, v){
   r.muted = v; syncRouteUI(); applyRoute(kind, r);
@@ -1861,6 +2087,7 @@ let chPages = {}; // flt / eq / gate / dyn -> {redraw, meter, ...}
 const homePar = {};
 function wingOf(c){ if (!c.wing){ c.wing = wingFromLegacy(c); legacyFromWing(c); } return c.wing; }
 function showChTab(t){
+  if (cur && cur.kind === "aux" && (t === "filter" || t === "gate")) t = "home";
   if (t !== chTab && soloFn.cid && soloFn.slot === ({gate:"gate", dyn:"dyn", eq:"eq"})[chTab]) stopSoloFn();
   if (t !== chTab) chPrevTab = chTab;
   chTab = t;
@@ -1918,6 +2145,7 @@ function buildSlotPage(slot){
       chEdit(slot, null, Object.assign({on}, WM.defaults(slot, id), {mdl:id}));
       buildSlotPage(slot); redrawChannelPages();
     },
+    models:(cur.kind === "aux" && slot === "dyn") ? ["CMB"] : null,
     sc:()=>wingOf(cur)[sc] || {}, setSc:(k, v)=>chEdit(sc, k, v),
     xo:slot === "dyn" ? ()=>wingOf(cur).dynxo || {} : null, setXo:(k, v)=>chEdit("dynxo", k, v),
     keySolo:(v)=> v === undefined ? isSoloFn(slot, "key") : setSoloFn(slot, "key", v),
@@ -1935,7 +2163,8 @@ function eqFft(){
 }
 function buildEqPage(){
   chPages.eq = WP.renderEq($("eqBox"), {data:()=>wingOf(cur).eq, flt:()=>wingOf(cur).flt, set:(k, v)=>chEdit("eq", k, v),
-    fft:eqFft, bandSolo:(i)=>setSoloFn("eq", i, i >= 0), bandSoloOn:()=>isSoloFn("eq"), goFilter:()=>showChTab("filter")});
+    fft:eqFft, bandSolo:(i)=>setSoloFn("eq", i, i >= 0), bandSoloOn:()=>isSoloFn("eq"),
+    goFilter:cur.kind === "aux" ? null : ()=>showChTab("filter")});
 }
 function buildFltPage(){
   chPages.flt = WP.renderFilter($("fltBox"), {data:()=>wingOf(cur).flt, set:(k, v)=>chEdit("flt", k, v),
@@ -1995,9 +2224,14 @@ const FLOW_INFO = {input:["INPUT", "input"], flt:["FILTER", "filter"], G:["GATE"
   D:["DYNAMICS", "dyn"], I:["INSERT", "insert"], main:["MAIN", "main"], sends:["SENDS", "main"]};
 const slotShort = (slot, n)=>{ const mo = WM.modelOf(slot, n.mdl); return mo ? ({GATE:"GATE", DUCK:"DUCKER", COMP:"COMP", EXP:"EXP"})[mo.id] || mo.name.replace(/^(WING|Even|Soul|Draw More|BDX)\s+/i, "").toUpperCase() : (n.mdl || "—"); };
 /* coloana din stanga: blocurile canalului in ordinea procesarii */
+/* blocurile canalului in ordinea procesarii; AUX n-are FILTER si GATE (ca pe WING) */
+function chainKeys(c, extra){
+  const aux = c && c.kind === "aux";
+  return ["input", ...(aux ? [] : ["flt"]), ...procOrder(c).filter(k=>!(aux && k === "G")), "main", ...(extra || [])];
+}
 function buildChain(){
   const box = $("chChain"); box.innerHTML = "";
-  for (const k of ["input", "flt", ...procOrder(cur), "main"]){
+  for (const k of chainKeys(cur)){
     const [t, tab] = FLOW_INFO[k], d = document.createElement("button");
     d.className = "cb"; d.dataset.tab = tab; d.dataset.k = k; d.title = t;
     let body = "";
@@ -2046,7 +2280,7 @@ function refreshChain(){
 /* HOME / OVERVIEW: blocurile mari, cu mini-grafice, in ordinea procesarii */
 function buildFlow(){
   const box = $("chFlow"); box.innerHTML = "";
-  for (const k of ["input", "flt", ...procOrder(cur), "main", "sends"]){
+  for (const k of chainKeys(cur, ["sends"])){
     const [t, tab] = FLOW_INFO[k], d = document.createElement("div");
     d.className = "blk"; d.dataset.k = k; d.title = "deschide " + t;
     const tog = ["G", "E", "D"].includes(k);
@@ -2158,7 +2392,7 @@ function chHeaderUI(){
   $("chSub").textContent = sceneName + " · " + preset;
   $("topChBadge").textContent = cur.name || cur.id;
   $("topChBadge").style.background = CH_COLOR(cur); $("topChBadge").style.color = inkOn(CH_COLOR(cur));
-  $("topChNum").textContent = cur.id.replace(/\D/g, "");
+  $("topChNum").textContent = (cur.kind === "aux" ? "A" : "") + cur.id.replace(/\D/g, "");
 }
 /* fader-ul canalului (dreapta), cu legea fader-ului WING */
 const chFader = WP.fader($("chFader"), ()=>+$("faderRange").value, (db)=>{
@@ -2595,6 +2829,7 @@ function makeImpulse(seconds){
 }
 /* take-uri demo pe instrument */
 function takeKindFor(c){
+  if (c.kind === "aux") return "liniște";
   const n = (c.name||"").toLowerCase(), id = c.id||"";
   if (/vioar/.test(n)) return "vioara";
   if (/rode/.test(n)) return "rode";
@@ -2606,6 +2841,7 @@ function takeKindFor(c){
 }
 function synthTake(kind){
   const rate = actx.sampleRate, dur = 8, buf = actx.createBuffer(1, rate*dur, rate);
+  if (kind === "liniște") return buf;
   const d = buf.getChannelData(0);
   const add = (t0, fn, len)=>{ for (let i=0;i<len && t0+i<d.length;i++) d[t0+i] += fn(i/rate, i); };
   if (kind === "vioara"){
@@ -3222,9 +3458,12 @@ function updateCardInfo(){
   }
   if (REC.mode === "card"){
     const outs = REC.outs.length ? REC.outs : recOutputs();
-    const miss = strips.filter(c=>!outs.some(o=>o.id===c.id)).map(c=>c.id);
-    L.push(outs.length + " din " + strips.length + " canale au pistă pe card"
-      + (miss.length ? " (fără: " + miss.join(", ") + ")" : "") + ".");
+    const chs = strips.filter(c=>c.kind !== "aux"), auxs = strips.filter(c=>c.kind === "aux");
+    const has = (c)=> outs.some(o=>o.id === c.id);
+    const miss = chs.filter(c=>!has(c)).map(c=>c.id);
+    L.push(chs.filter(has).length + " din " + chs.length + " canale au pistă pe card"
+      + (miss.length ? " (fără: " + miss.join(", ") + ")" : "") + "."
+      + (auxs.length ? " AUX: " + auxs.filter(has).length + " din " + auxs.length + " au pistă." : ""));
   }
   $("cardInfo").textContent = L.join("\n");
 }
@@ -3521,6 +3760,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     if (!parsed.length) throw new Error("n-am găsit canale în fișier");
     stopMix(); dropChains(); TAKES = {};
     sceneOrig = parsed; strips = clone(parsed); sceneName = f.name.replace(/\.snap$/i,"");
+    setSceneLayers(parseLayers(JSON.parse(text)));
     cardMap = parseCardMap(text);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -3530,12 +3770,15 @@ $("snapFile").addEventListener("change", async (e)=>{
     buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main"); buildRouteDetail();
     loadChannel(strips[0].id);
     if (REC.mode === "card") await setupPlayer();
-    $("status").textContent = "scena " + sceneName + ": " + parsed.length + " canale, 16 busuri, 8 matrice, 4 mainuri.";
+    const nAux = parsed.filter(c=>c.kind === "aux").length;
+    $("status").textContent = "scena " + sceneName + ": " + (parsed.length - nAux) + " canale, " + (nAux ? nAux + " aux, " : "")
+      + "16 busuri, 8 matrice, 4 mainuri, " + layers.length + " straturi.";
   }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; }
 });
 $("snapReset").addEventListener("click", ()=>{
   stopMix(); dropChains(); TAKES = {};
   sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
+  setSceneLayers(null);
   dcas.forEach(d=>{ d.gain_db = 0; d.muted = false; });
   cardMap = defaultCardMap();
   sceneSends = CH_SENDS;
@@ -3678,6 +3921,7 @@ $("saveBtn").addEventListener("click", ()=>{
     mains: mainState.map(b=>({id:b.id, name:b.name, fader_db:b.fader_db,
       muted:!!b.muted, solo:!!b.solo, eq:b.eq, dyn:b.dyn||null})),
     geq: geqState, spkman: spkState,
+    layers: layers.map(L=>({name:L.name, items:L.items.slice()})), layerSel,
     strips: strips.map(c=>{ const w = workFor(c);
       return {id:c.id, name:c.name, col:c.col || 1, fader_db:w.fader_db, pan:w.pan,
         low_cut_hz:w.low_cut_hz, eq:w.eq, dynamics:w.dynamics, wing:w.wing,
@@ -3710,19 +3954,6 @@ document.querySelectorAll(".wnav [data-nav]").forEach(b=>{
     else showView(b.dataset.nav);
   });
 });
-function setBank(v){
-  bank = v;
-  document.querySelectorAll(".wlayers [data-bank]").forEach(x=>x.classList.toggle("on", x.dataset.bank === v));
-  const chLayer = !["bus", "mtx", "dca"].includes(v);
-  $("surface").style.display = chLayer ? "" : "none";
-  $("busBank").style.display = (v === "bus") ? "" : "none";
-  $("mtxBank").style.display = (v === "mtx") ? "" : "none";
-  $("dcaBank").style.display = (v === "dca") ? "" : "none";
-  if (chLayer) buildSurface();
-}
-document.querySelectorAll(".wlayers [data-bank]").forEach(b=>{
-  b.addEventListener("click", ()=>setBank(b.dataset.bank));
-});
 $("clrSolo").addEventListener("click", ()=>{
   soloFn.auto = false; stopSoloFn();
   for (const c of strips) if (workFor(c).solo || c.solo){ setChField(c, "solo", false); if (cur && cur.id === c.id) cur.solo = false; }
@@ -3737,7 +3968,7 @@ function buildMeterBridge(){
   for (const c of strips){
     const el = document.createElement("div"); el.className = "mbcell"; el.dataset.id = c.id;
     el.innerHTML = '<div class="mbar"><div class="mfill"></div></div>'
-      + '<span style="background:' + CH_COLOR(c) + ';color:' + inkOn(CH_COLOR(c)) + '">' + esc(c.id.replace("CH", "")) + '</span>';
+      + '<span style="background:' + CH_COLOR(c) + ';color:' + inkOn(CH_COLOR(c)) + '">' + esc(c.kind === "aux" ? "A" + c.id.slice(3) : c.id.replace("CH", "")) + '</span>';
     el.title = c.id + " " + (c.name || "");
     el.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); });
     box.appendChild(el);
@@ -3919,6 +4150,7 @@ refreshFxState();
 initDcaAssignments();
 rebuildWork();
 buildChannelSelect();
+setSceneLayers(null);
 buildSurface();
 buildDcaBank();
 buildFxSlots();

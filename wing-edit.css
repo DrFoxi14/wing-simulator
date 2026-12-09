@@ -517,6 +517,55 @@
 .solostate{font-family:var(--wfont);letter-spacing:.08em;border-radius:2px}
 .clrsolo{font-family:var(--wfont);letter-spacing:.06em}
 
+/* straturile: se fac din scena (wedit_layer), plus ✎ EDIT */
+.wlayers{gap:2px}
+.wlayers button{padding:5px 2px;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.wlayers button.on{padding:4px 1px}
+.wlayers .ledit{margin-top:4px;color:#58a6ff;border-color:#2a3a52;background:#0b111a}
+.wlayers .ledit:hover{border-color:#58a6ff}
+#surface .bnote{align-self:center;margin:0 auto;color:#8a8a8a;font-size:12px}
+.bstrip.auxs .scrib .id{letter-spacing:.04em}
+
+/* LAYER EDIT */
+.wlyr{background:#000;border:1px solid #262626;border-radius:3px;padding:0;font-family:var(--wfont)}
+.lyhdr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px;background:#0b0b0b;border-bottom:1px solid #262626}
+.lyhdr .lyt{font-weight:800;letter-spacing:.14em;font-size:12px;color:#e8e8e8;margin-right:6px}
+.lyhdr select{min-width:170px;font-family:var(--wfont);font-weight:700}
+.lyhdr .lyname{display:flex;flex-direction:column;background:#151515;border:1px solid #333;border-radius:2px;padding:2px 6px}
+.lyhdr .lyname small{font-size:9px;color:#8a8a8a;letter-spacing:.1em}
+.lyhdr .lyname input{background:transparent;border:0;color:#fff;font:700 14px var(--wfont);width:150px;outline:none;padding:0}
+.lyhdr .sp{flex:1}
+.lyhdr button{font-family:var(--wfont);font-size:11px;letter-spacing:.06em;background:#151515;border:1px solid #333;border-radius:2px;padding:7px 10px}
+.lyhdr button.on{background:var(--wy);color:#111;border-color:var(--wy)}
+.lyhdr button:disabled{opacity:.35}
+.lysec{padding:6px 8px;border-bottom:1px solid #1d1d1d}
+.lyh{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.lyh b{font-size:11px;letter-spacing:.14em;color:#bdbdbd}
+.lyh span{font-size:11px;color:#8a8a8a}
+.lyitems{display:flex;flex-wrap:wrap;gap:4px;min-height:46px}
+.lyit{position:relative;width:74px;height:46px;border-radius:2px;padding:3px 3px 2px;display:flex;flex-direction:column;
+  justify-content:flex-start;cursor:grab;user-select:none;-webkit-user-select:none;line-height:1.1;border:1px solid #000}
+.lyit .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyit .id{font-size:9px;font-weight:700;opacity:.85}
+.lyit .mv{position:absolute;left:2px;right:2px;bottom:2px;display:flex;justify-content:space-between;gap:2px}
+.lyit .mv button{flex:1;padding:0;height:14px;font-size:9px;line-height:12px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:2px}
+.lyit .mv button:hover{background:rgba(0,0,0,.85)}
+.lyit.miss{opacity:.45}
+.lyit.drag{opacity:.35}
+.lyit.over{outline:2px solid var(--wy)}
+.lytabs{display:flex;gap:3px;flex-wrap:wrap}
+.lytabs button{font-family:var(--wfont);font-size:11px;padding:5px 9px;background:#111;border:1px solid #2c2c2c;border-radius:2px;color:#cfcfcf}
+.lytabs button.on{background:#111;color:var(--wy);border-color:var(--wy)}
+.lypick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;max-height:240px;overflow:auto}
+.lyp{display:grid;grid-template-columns:6px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;text-align:left;
+  padding:4px 6px;background:#111;border:1px solid #2c2c2c;border-radius:2px;font-family:var(--wfont)}
+.lyp i{grid-row:1 / 3;align-self:stretch;border-radius:1px}
+.lyp .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e8e8e8}
+.lyp .id{font-size:9px;color:#8a8a8a}
+.lyp.on{border-color:var(--wy);background:#1d1a0a}
+.lyp.on .id{color:var(--wy)}
+.lyp.miss{opacity:.45}
+
 @media (max-width:900px){
   .bstrip{flex-basis:64px}
   .wlayers{flex-basis:70px}

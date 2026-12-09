@@ -293,7 +293,7 @@ const WP = (()=>{
     // antetul: [OFF] MODEL | MIX | GAIN ...  KEY SOURCE | XOVER SOLO | XOVER MODE | KEY SOLO | KEY FILTER
     const hdr = el("div", "whdr");
     const tog = wtog(!!d.on, (v)=>{ ctx.setOn(v); pg.classList.toggle("off", !v); api.redraw(); });
-    const models = MODELS[slot].map(x=>[x.id, x.name]);
+    const models = MODELS[slot].filter(x=>!ctx.models || ctx.models.includes(x.id)).map(x=>[x.id, x.name]);
     const mf = hfield(slot === "gate" ? "GATE MODEL" : "DYNAMICS MODEL", m.name.toUpperCase(),
       {options:models, value:m.id, onSelect:(id)=>ctx.setModel(id), cls:"model"});
     hdr.append(tog, mf);
@@ -527,8 +527,8 @@ const WP = (()=>{
     const mix = hring(WM.EQ_MIX, +(eq.mix ?? 100), (v)=>set("mix", v));
     let frozen = null;
     const frz = obtn("FREEZE", false, (v)=>{ frozen = v ? (lastFft ? {db:lastFft.db.slice(), binHz:lastFft.binHz} : null) : null; redraw(); });
-    const fl = hfield("FILTER", "LC/HC/TILT", {onArrow:()=>ctx.goFilter && ctx.goFilter()});
-    hdr.append(tog, mf, mix, el("span", "sp"), frz, fl);
+    hdr.append(tog, mf, mix, el("span", "sp"), frz);
+    if (ctx.goFilter) hdr.append(hfield("FILTER", "LC/HC/TILT", {onArrow:()=>ctx.goFilter()}));
     pg.appendChild(hdr);
 
     const body = el("div", "wbody eqbody");
