@@ -482,13 +482,24 @@ const WP = (()=>{
     for (let dB = -R + 6; dB < R; dB += 6){ g.strokeStyle = dB === 0 ? "#3a3a3a" : "#1e1e1e"; g.beginPath(); g.moveTo(0, Math.round(fy(dB)) + 0.5); g.lineTo(W, Math.round(fy(dB)) + 0.5); g.stroke(); }
     // FFT-ul semnalului (in spate), ca pe WING
     if (o.fft && o.fft.db){
-      const a = o.fft.db, bin = o.fft.binHz;
-      g.fillStyle = "rgba(120,120,120,.35)"; g.beginPath(); g.moveTo(0, gh);
-      for (let x = 0; x <= W; x += 2){
-        const f = 20 * Math.pow(1000, x / W), i = Math.min(Math.round(f / bin), a.length - 1);
-        const v = clampN((a[i] + 100) / 80, 0, 1); g.lineTo(x, gh - v * (gh - top));
+      const a = o.fft.db, bin = o.fft.binHz, vw = o.fft.view || {}, hh = (gh - top) * (vw.h || 1);
+      g.fillStyle = vw.col || "rgba(120,120,120,.35)";
+      if (vw.bands && typeof RTA_BANDS !== "undefined"){ // benzi de 1/3 de octava (OVL/3, 1/4, 1/3, 1/2)
+        const xOf = (f)=> W * Math.log(f / 20) / Math.log(1000), k6 = Math.pow(2, 1 / 6);
+        for (const fc of RTA_BANDS){
+          const x0 = Math.max(0, xOf(fc / k6)), x1 = Math.min(W, xOf(fc * k6)); if (x1 <= 0 || x0 >= W) continue;
+          const i0 = Math.max(1, Math.floor(fc / k6 / bin)), i1 = Math.min(a.length - 1, Math.max(i0, Math.ceil(fc * k6 / bin)));
+          let mx = -200; for (let i = i0; i <= i1; i++) if (a[i] > mx) mx = a[i];
+          const v = clampN((mx + 100) / 80, 0, 1); g.fillRect(Math.round(x0) + 1, gh - v * hh, Math.max(1, Math.round(x1 - x0) - 2), v * hh);
+        }
+      } else {
+        g.beginPath(); g.moveTo(0, gh);
+        for (let x = 0; x <= W; x += 2){
+          const f = 20 * Math.pow(1000, x / W), i = Math.min(Math.round(f / bin), a.length - 1);
+          const v = clampN((a[i] + 100) / 80, 0, 1); g.lineTo(x, gh - v * hh);
+        }
+        g.lineTo(W, gh); g.closePath(); g.fill();
       }
-      g.lineTo(W, gh); g.closePath(); g.fill();
     }
     // benzile: linie verticala + eticheta (L 1 2 3 4 H)
     const eq = wing.eq || {}, bands = WM.eqBands(eq);

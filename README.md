@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.0 — RTA-ul de pe EQ ca pe consolă: EQ TAP, MODE, COLOR)
+
+- Pagina **EQ → RTA** are acum și setările din scenă (`ce_data.cfg.rta`),
+  scrise la EXPORT:
+  - **EQ TAP**: PRE (semnalul care intră în EQ, după ordinea procesării)
+    sau POST (după EQ);
+  - **MODE**:
+    - OFF;
+    - 1/4, 1/3, 1/2: benzi de 1/3 de octavă jos, pe atâta din înălțime;
+    - OVL/3: benzi pe tot graficul;
+    - OVL: curbă continuă.
+  - **COLOR**: roșu, chihlimbar sau albastru, la 25 / 50 / 75 %.
+- Merge pe canale, AUX, busuri, matrice și mainuri.
+
 ## Ce face (v7.9 — WING-LIVE SETUP: PLAY / LOOP / A → B)
 
 - **CARDS → WING-LIVE SETUP**: setările cardurilor din scenă (`cards.wlive`),

@@ -192,6 +192,32 @@ function rtaControls(box, pre){
   gi.addEventListener("input", ()=>{ c[k("gain")] = +gi.value; sg(); });
   gl.append("GAIN", gi, gb); sg(); box.appendChild(gl);
   box.appendChild(WP.obtn("AUTO", !!c[k("auto")], (v)=>{ c[k("auto")] = !!v; (pre === "rta" ? rtaSt : rtaEqSt).top = null; sg(); }));
+  if (pre === "eq"){ // RTA VIEW pe pagina EQ (ce_data/cfg/rta), ca pe WING
+    box.appendChild(WP.wseg("EQ TAP", ["PRE", "POST"], rtav.cheqtap, (v)=>{ rtav.cheqtap = v; rtaEqSt.v = null; rtaEqSt.top = null; }));
+    box.appendChild(sel("MODE", RTAV_MODES.map(m=>[m, m === "Off" ? "OFF" : m]), rtav.eqdisp, (v)=>{ rtav.eqdisp = v; }));
+    box.appendChild(sel("COLOR", RTAV_COLS.map(m=>[m, m.replace("RD", "RED ").replace("AM", "AMBER ").replace("BL", "BLUE ") + "%"]), rtav.eqcol, (v)=>{ rtav.eqcol = v; }));
+  }
+}
+/* RTA VIEW (ce_data/cfg/rta): pe pagina EQ TAP (cheqtap PRE = inainte de EQ,
+   POST = dupa), MODE (eqdisp: OFF; 1/4, 1/3, 1/2 = benzi de 1/3 oct in partea
+   de jos, cat atata din inaltime; OVL/3 = benzi peste tot graficul; OVL =
+   curba continua) si COLOR (eqcol: rosu / chihlimbar / albastru 25-75 %). */
+const RTAV_MODES = ["Off", "1/4", "1/3", "1/2", "OVL/3", "OVL"];
+const RTAV_COLS = ["RD25", "RD50", "RD75", "AM25", "AM50", "AM75", "BL25", "BL50", "BL75"];
+function parseRtav(raw){
+  const r = ((((raw && raw.ce_data) || {}).cfg) || {}).rta || {}, one = (v, ok, d)=> ok.includes(String(v)) ? String(v) : d;
+  return {eqdisp:one(r.eqdisp, RTAV_MODES, "OVL"), eqcol:one(r.eqcol, RTAV_COLS, "BL75"), cheqtap:one(r.cheqtap, ["PRE", "POST"], "PRE"),
+    homedisp:one(r.homedisp, ["OFF", "1/3", "FULL"], "1/3"), homecol:one(r.homecol, RTAV_COLS, "BL50"), hometap:one(r.hometap, ["IN", "EQ", "POST"], "IN"),
+    chflttap:one(r.chflttap, ["PRE", "POST"], "PRE")};
+}
+let rtav = parseRtav(null);
+function rtavColor(code){
+  const rgb = {RD:"229,72,77", AM:"245,166,35", BL:"63,150,255"}[String(code).slice(0, 2)] || "120,120,120";
+  return "rgba(" + rgb + "," + ((+String(code).slice(2) || 50) / 100) + ")";
+}
+function rtavView(){
+  const m = rtav.eqdisp; if (m === "Off") return null;
+  return {col:rtavColor(rtav.eqcol), h:m === "1/4" ? 0.25 : m === "1/3" ? 1 / 3 : m === "1/2" ? 0.5 : 1, bands:m !== "OVL", mode:m};
 }
 function rtaBuild(){
   const a = document.getElementById("rtaCtl"); if (a) rtaControls(a, "rta");

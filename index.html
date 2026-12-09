@@ -2704,11 +2704,12 @@ let eqFftBuf = null;
 function eqFft(){
   if (!playing || !cur) return null;
   const run = chRun[cur.id], rn = isRoute(cur) ? routeNode(cur.kind, cur.id) : null;
-  const an = rn ? rn.eqAn : (run && run.chain && run.chain.eqAn);
+  const k = rtav.cheqtap === "PRE" ? "eqAnPre" : "eqAn", an = rn ? (rn[k] || rn.eqAn) : (run && run.chain && (run.chain[k] || run.chain.eqAn));
   if (!an) return null;
+  const view = rtavView(); if (!view) return {db:null, binHz:1}; // MODE Off
   if (!eqFftBuf || eqFftBuf.length !== an.frequencyBinCount) eqFftBuf = new Float32Array(an.frequencyBinCount);
   an.getFloatFrequencyData(eqFftBuf);
-  return {db:rtaEqTransform(an, eqFftBuf), binHz:actx.sampleRate / an.fftSize}; // RTA-ul EQ: DECAY / DETECTOR / RANGE / GAIN / AUTO
+  return {db:rtaEqTransform(an, eqFftBuf), binHz:actx.sampleRate / an.fftSize, view}; // RTA-ul EQ: DECAY / DETECTOR / RANGE / GAIN / AUTO; MODE / COLOR
 }
 const ROUTE_EQ_KEYS = ["l", "1", "2", "3", "4", "5", "6", "h"];
 const ROUTE_EQ_F = {l:80, "1":200, "2":500, "3":1000, "4":2500, "5":5000, "6":8000, h:12000};
@@ -3369,13 +3370,14 @@ async function ensureAudio(){
     const an = actx.createAnalyser(); an.fftSize = 1024;
     const anPre = actx.createAnalyser(); anPre.fftSize = 1024; // meterul PRE (dupa procesare, inainte de fader)
     const eqAn = actx.createAnalyser(); eqAn.fftSize = 4096; eqAn.smoothingTimeConstant = 0.75;
+    const eqAnPre = actx.createAnalyser(); eqAnPre.fftSize = 4096; eqAnPre.smoothingTimeConstant = 0.75; // RTA EQ PRE
     const mk = (name, ins)=>{ const x = new AudioWorkletNode(actx, name, {numberOfInputs:ins || 1, numberOfOutputs:1, outputChannelCount:[2]}); x.channelCount = nch; x.channelCountMode = "explicit"; return x; };
     const inG = actx.createGain(); // INPUT: TRIM si polaritate (in.set din scena)
     inG.gain.value = (def.pol ? -1 : 1) * Math.pow(10, (def.trim_db || 0) / 20);
     sum.connect(inG);
     const insPre = mkInsPoint(def.id, "1", nch), insPost = mkInsPoint(def.id, "2", nch);
     const eq = mk("wing-eq"), dyn = mk("wing-proc", 2); // dinamica: a doua intrare = KEY SOURCE
-    inG.connect(insPre.inN); insPre.outN.connect(eq); eq.connect(dyn); dyn.connect(insPost.inN); eq.connect(eqAn);
+    inG.connect(insPre.inN); insPre.outN.connect(eq); eq.connect(dyn); dyn.connect(insPost.inN); eq.connect(eqAn); insPre.outN.connect(eqAnPre);
     dyn.port.onmessage = (e)=>onProcMeter(def.id, "dyn", e.data);
     const procOut = insPost.outN;
     procOut.connect(fader); procOut.connect(soloPre); procOut.connect(anPre);
@@ -3384,7 +3386,7 @@ async function ensureAudio(){
     fader.connect(wd.in); wd.out.connect(pan); pan.connect(dl);
     dl.connect(out); fader.connect(an);
     soloPre.connect(pflBus); out.connect(soloPost); soloPost.connect(soloBus);
-    return {sum, inG, eqNodes:[eq], dynNodes:[dyn], glue:[], eqAn, procOut, insPre, insPost,
+    return {sum, inG, eqNodes:[eq], dynNodes:[dyn], glue:[], eqAn, eqAnPre, procOut, insPre, insPost,
       insIn:insPost.inN, insOut:insPost.outN, fader, wd, pan, dl, out, soloPre, soloPost, an, anPre, nch};
   }
   /* trimiterile bus -> matrice / main si main -> matrice: POST (dupa fader si
@@ -3541,8 +3543,8 @@ function buildChannelChain(c){
   const ins1 = mkInsPoint(cid, "1", nch), ins2 = c.kind === "aux" ? null : mkInsPoint(cid, "2", nch);
   if (c.kind === "aux") delete insPoints[cid + ":2"];
   const blocks = {G:[gate, gate], E:[eqNode, eqNode], D:[dyn, dyn], I:[ins1.inN, ins1.outN]};
-  let prev = flt; const procTaps = [];
-  for (const k of procOrder(w)){ const b = blocks[k]; if (!b) continue; prev.connect(b[0]); prev = b[1]; procTaps.push(prev); }
+  let prev = flt, eqInNode = flt; const procTaps = [];
+  for (const k of procOrder(w)){ const b = blocks[k]; if (!b) continue; if (k === "E") eqInNode = prev; prev.connect(b[0]); prev = b[1]; procTaps.push(prev); }
   if (ins2){ prev.connect(ins2.inN); prev = ins2.outN; }
   const pre = actx.createGain();   // dupa procesare + inserturi (si in Bypass), inainte de mute
   const muteG = actx.createGain(); // MUTE (canal sau DCA): opreste si sendurile PRE
@@ -3572,6 +3574,7 @@ function buildChannelChain(c){
   const anPre = actx.createAnalyser(); anPre.fftSize = 1024;   // meterul PRE (cfg/mtr: in = PRE)
   const inAn = actx.createAnalyser(); inAn.fftSize = 512;       // INPUT (coloana din stanga)
   const eqAn = actx.createAnalyser(); eqAn.fftSize = 4096; eqAn.smoothingTimeConstant = 0.75; // FFT pe pagina EQ
+  const eqAnPre = actx.createAnalyser(); eqAnPre.fftSize = 4096; eqAnPre.smoothingTimeConstant = 0.75; // ... si inainte de EQ (cheqtap PRE)
   // senduri spre busuri/matrice: PRE (dupa procesare + inserturi) si POST (dupa fader)
   const busPre = {}, busPost = {}, mtxPre = {}, mtxPost = {}, mainSend = {}, busPan = {}, mtxPan = {};
   /* senduri spre busuri / matrice; pe un bus stereo, un send cu PAN (sau
@@ -3623,9 +3626,9 @@ function buildChannelChain(c){
   let wd = null;
   if (nch === 2){ wd = mkWidth(); fader.connect(wd.in); wd.out.connect(panner); } else fader.connect(panner);
   fader.connect(an); pre.connect(anPre);
-  wetIn.connect(inAn); eqNode.connect(eqAn);
+  wetIn.connect(inAn); eqNode.connect(eqAn); eqInNode.connect(eqAnPre);
   const all = [...inNodes, flt, gate, eqNode, dyn, ins1.inN, ins1.outN, ...(ins2 ? [ins2.inN, ins2.outN] : []),
-    pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn, an, anPre, inAn, eqAn,
+    pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn, an, anPre, inAn, eqAn, eqAnPre,
     ...Object.values(busPre), ...Object.values(busPost),
     ...Object.values(mtxPre), ...Object.values(mtxPost),
     ...Object.values(mainSend), ...Object.values(busPan), ...Object.values(mtxPan), ...(wd ? wd.all : []),
@@ -3641,7 +3644,7 @@ function buildChannelChain(c){
     ir.node.out.connect(to); isrc = {from:ir.node.out, to};
   }
   run.chain = {rawIn, inHead, inDl, balL, balR, flt, gate, eqNode, dyn, meters, ins1, ins2, procTaps, ptap, ptHead, ptMute, peqB, tw, mainPre, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
-    an, anPre, inAn, eqAn, busPre, busPost, mtxPre, mtxPost, mainSend, busPan, mtxPan, wd, isrc, recMg:null, nch, all};
+    an, anPre, inAn, eqAn, eqAnPre, busPre, busPost, mtxPre, mtxPost, mainSend, busPan, mtxPan, wd, isrc, recMg:null, nch, all};
   if (!ir && run.src) run.src.connect(rawIn);
   if (!ir && REC.mode === "card" && REC.player){
     const ks = REC.outs.map((o, k)=>o.id === c.id ? k : -1).filter(k=>k >= 0);
@@ -4436,6 +4439,7 @@ async function loadSceneText(text, name){
     surfCfg = parseSurf(JSON.parse(text)); dcaSpill = null; buildSurfSetup(); // SURFACE (ce_data/cfg)
     safesCfg = Object.assign(parseSafes(JSON.parse(text)), {on:safesCfg.on}); buildSafes(); // SAFES (ce_data/safes)
     WLIVE = Object.assign(parseWlive(JSON.parse(text).ae_data || {}), {a:WLIVE.a, b:WLIVE.b}); buildWlive(); // WING-LIVE (cards/wlive)
+    rtav = parseRtav(JSON.parse(text)); rtaBuild(); // RTA VIEW (ce_data/cfg/rta)
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
     monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
@@ -4468,6 +4472,7 @@ $("snapReset").addEventListener("click", ()=>{
   snapForget(); $("snapExport").disabled = true;
   safesCfg = Object.assign(parseSafes(null), {on:safesCfg.on}); buildSafes();
   WLIVE = Object.assign(parseWlive(null), {a:WLIVE.a, b:WLIVE.b}); buildWlive();
+  rtav = parseRtav(null); rtaBuild();
   sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
   setSceneLayers(null);
   setScene_dcas(DCA_DEFS); setScene_mgrps(MGRP_DEFS, null);
