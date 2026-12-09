@@ -1,0 +1,233 @@
+/* wing-snapx.js — EXPORT .snap: scena incarcata + tot ce ai schimbat in
+   simulator, intr-un FISIER NOU (originalul nu se atinge niciodata).
+
+   Regula: se scrie doar ce s-a schimbat fata de cum a fost citita scena.
+   O cheie neschimbata ramane exact cum era in fisier (aceeasi valoare,
+   acelasi tip), deci un export fara editari e identic cu originalul.
+   Se schimba: fadere, mute, pan, culori, nume, FILTER / GATE / EQ / DYNAMICS
+   (si modelul), ordinea procesarii, inserturile, INPUT (trim, Ø, BAL, delay,
+   sursa MAIN / ALT), sendurile, DCA-urile (tag-urile #Dn), busurile /
+   matricele / mainurile, rack-ul FX, ROUTING-ul (io.in / io.out / ALT SW). */
+
+let sceneRaw = null;    // JSON-ul .snap-ului incarcat (null la scena incorporata)
+let sceneBase = null;   // ce a citit simulatorul din el la LOAD (pentru comparatie)
+
+function snapKeep(text, parsed, routes){
+  sceneRaw = JSON.parse(text);
+  const ae = sceneRaw.ae_data || {};
+  sceneBase = {strips:JSON.parse(JSON.stringify(parsed)), routes:JSON.parse(JSON.stringify(routes)),
+    io:parseIo(ae), dcas:parseDcas(sceneRaw)};
+}
+function snapForget(){ sceneRaw = null; sceneBase = null; }
+
+const sxEq = (a, b)=> JSON.stringify(a) === JSON.stringify(b);
+/* valoarea noua cu tipul din fisier ("24" ramane text, 24 ramane numar) */
+function sxTyped(old, v){
+  if (typeof old === "number" && typeof v === "string" && v.trim() !== "" && Number.isFinite(+v)) return +v;
+  if (typeof old === "string" && typeof v === "number") return String(v);
+  if (typeof old === "boolean" && typeof v !== "boolean") return !!v;
+  return v;
+}
+/* scrie in dst cheile din cur care difera de base (ce citise simulatorul) */
+function sxMerge(dst, cur, base){
+  if (!cur || typeof cur !== "object") return dst;
+  base = base || {};
+  for (const [k, v] of Object.entries(cur)){
+    if (sxEq(v, base[k])) continue;
+    if (v && typeof v === "object" && !Array.isArray(v)){
+      if (!dst[k] || typeof dst[k] !== "object") dst[k] = {};
+      sxMerge(dst[k], v, base[k] || {});
+    } else dst[k] = sxTyped(dst[k], v);
+  }
+  return dst;
+}
+/* un nod de procesare (eq, dyn...): acelasi model -> doar cheile schimbate;
+   alt model -> nodul nou intreg (parametrii modelului nou) */
+function sxNode(o, key, cur, base){
+  if (!cur) return;
+  if (!o[key] || typeof o[key] !== "object") o[key] = {};
+  if (cur.mdl !== undefined && base && cur.mdl !== base.mdl){
+    const keep = {}; for (const [k, v] of Object.entries(cur)) keep[k] = sxTyped(o[key][k], v);
+    o[key] = keep; return;
+  }
+  sxMerge(o[key], cur, base);
+}
+const sxFdr = (v)=> (v === "-inf" || v == null || !Number.isFinite(+v) || +v <= -60) ? -144 : +v; // jos de tot (−oo in simulator) = -inf pe WING
+function sxSet(o, k, cur, base){ if (!sxEq(cur, base)) o[k] = sxTyped(o[k], cur); }
+function sxConn(src){ const p = srcParts(src); return p ? {grp:p.grp, in:p.n} : {grp:"OFF", in:1}; }
+/* tag-urile cu DCA-uri: "#D1,Cor" -> scoate #Dn si pune DCA-urile curente */
+function sxTags(tags, dcaIds){
+  const rest = String(tags || "").split(",").map(t=>t.trim()).filter(t=>t && !/^#D\d+$/.test(t));
+  return [...(dcaIds || []).map(id=>"#D" + id.replace(/\D/g, "")), ...rest].join(",");
+}
+function sxSends(o, eff, base){
+  // eff / base: {bus:{BUS1:{lvl,tap}}, mtx:{MTX1:{lvl,tap}}, main:{MAIN1:{lvl}}}
+  if (!o.send) o.send = {};
+  for (const [kind, pre, key] of [["bus", "BUS", (n)=>n], ["mtx", "MTX", (n)=>"MX" + n]]){
+    const ids = new Set([...Object.keys(eff[kind] || {}), ...Object.keys((base || {})[kind] || {})]);
+    for (const id of ids){
+      const a = (eff[kind] || {})[id], b = ((base || {})[kind] || {})[id];
+      const norm = (x)=> x ? {lvl:(x.lvl === "-inf" || x.lvl == null) ? -144 : +x.lvl, tap:x.tap || "PRE"} : null;
+      if (sxEq(norm(a), norm(b))) continue;
+      const k = key(id.slice(pre.length)), s = o.send[k] || (o.send[k] = {});
+      const na = norm(a);
+      if (!na || na.lvl <= -144){ s.on = false; continue; }
+      s.on = true; s.lvl = na.lvl; s.mode = na.tap;
+    }
+  }
+  if (!o.main) o.main = {};
+  const ids = new Set([...Object.keys(eff.main || {}), ...Object.keys((base || {}).main || {})]);
+  for (const id of ids){
+    const a = (eff.main || {})[id], b = ((base || {}).main || {})[id];
+    const la = a ? ((a.lvl === "-inf" || a.lvl == null) ? -144 : +a.lvl) : null, lb = b ? +b.lvl : null;
+    if (la === lb) continue;
+    const s = o.main[id.replace(/\D/g, "")] || (o.main[id.replace(/\D/g, "")] = {});
+    if (la == null || la <= -144) s.on = false; else { s.on = true; s.lvl = la; }
+  }
+}
+
+function buildSnapExport(){
+  if (!sceneRaw || !sceneBase) return null;
+  const d = JSON.parse(JSON.stringify(sceneRaw)), ae = d.ae_data || (d.ae_data = {});
+  const baseOf = (id)=> sceneBase.strips.find(x=>x.id === id);
+  /* ---- canale si AUX */
+  for (const c of strips){
+    const isAux = c.kind === "aux", n = c.id.replace(/\D/g, ""), o = (ae[isAux ? "aux" : "ch"] || {})[n];
+    const b = baseOf(c.id); if (!o || !b) continue;
+    const w = workFor(c), W = wingOf(w), BW = b.wing || {};
+    sxSet(o, "fdr", sxFdr(w.fader_db), sxFdr(b.fader_db));
+    sxSet(o, "pan", +(w.pan || 0), +(b.pan || 0));
+    sxSet(o, "mute", !!w.muted, !!b.muted);
+    sxSet(o, "col", c.col || 1, b.col || 1);
+    if (c.name !== b.name) o.name = c.name || "";
+    if (!isAux){
+      for (const k of ["flt", "gate", "gatesc", "eq", "dyn", "dynsc", "dynxo"]) sxNode(o, k, W[k], BW[k]);
+      sxSet(o, "proc", W.proc || "GEDI", BW.proc || "GEDI");
+    } else {
+      sxNode(o, "eq", W.eq, BW.eq);
+      const dy = Object.assign({}, W.dyn || {}), bd = Object.assign({}, BW.dyn || {}); delete dy.mdl; delete bd.mdl; // AUX: dinamica fixa
+      if (!o.dyn) o.dyn = {}; sxMerge(o.dyn, dy, bd);
+    }
+    for (const [n2, key] of [["1", "preins"], ["2", "postins"]]){
+      const x = (W.ins || {})[n2], y = (BW.ins || {})[n2]; if (!x || sxEq(x, y)) continue;
+      if (!o[key]) o[key] = {}; o[key].ins = x.fx || "NONE"; o[key].on = !!x.on;
+    }
+    // INPUT
+    if (!o.in) o.in = {};
+    if (W.inp){ if (!o.in.set) o.in.set = {}; const ib = Object.assign({}, BW.inp || {}), ic = Object.assign({}, W.inp);
+      delete ib.alt; delete ic.alt; sxMerge(o.in.set, ic, ib); }
+    if (!o.in.conn) o.in.conn = {};
+    if ((c.source || null) !== (b.source || null)){ const x = sxConn(c.source); o.in.conn.grp = x.grp; o.in.conn.in = x.in; }
+    const altC = (W.inp || {}).alt || null, altB = (BW.inp || {}).alt || null;
+    if (altC !== altB){ const x = sxConn(altC); o.in.conn.altgrp = x.grp; o.in.conn.altin = x.in; }
+    // sendurile si DCA-urile
+    sxSends(o, effChSends(w), b.sends || {bus:{}, mtx:{}, main:{}});
+    const dcB = sceneBase.dcas.filter(x=>(x.members || []).includes(c.id)).map(x=>x.id);
+    const dcC = (w.dcaIds || []).slice();
+    if (!sxEq([...dcC].sort(), [...dcB].sort())) o.tags = sxTags(o.tags, dcC);
+  }
+  /* ---- busuri, matrice, mainuri */
+  for (const [kind, st] of [["bus", busState], ["mtx", mtxState], ["main", mainState]]){
+    for (const r of st){
+      const n = r.id.replace(/\D/g, ""), o = (ae[kind] || {})[n], b = (sceneBase.routes[kind] || []).find(x=>x.id === r.id);
+      if (!o || !b) continue;
+      sxSet(o, "fdr", sxFdr(r.fader_db), sxFdr(b.fader_db));
+      sxSet(o, "pan", +(r.pan || 0), +(b.pan || 0));
+      sxSet(o, "mute", !!r.muted, !!b.muted);
+      sxSet(o, "col", r.col || 1, b.col || 1);
+      if ((r.name || r.id) !== (b.name || b.id)) o.name = r.name || "";
+      for (const k of ["eq", "dyn", "dynsc", "dynxo"]) sxNode(o, k, (r.wing || {})[k], (b.wing || {})[k]);
+      for (const [n2, key] of [["1", "preins"], ["2", "postins"]]){
+        const x = ((r.wing || {}).ins || {})[n2], y = ((b.wing || {}).ins || {})[n2]; if (!x || sxEq(x, y)) continue;
+        if (!o[key]) o[key] = {}; o[key].ins = x.fx || "NONE"; o[key].on = !!x.on;
+      }
+      if (!o.in) o.in = {}; if (!o.in.set) o.in.set = {};
+      sxSet(o.in.set, "trim", +(r.trim_db || 0), +(b.trim_db || 0));
+      sxSet(o.in.set, "inv", !!r.pol, !!b.pol);
+      if (+(r.delay_ms || 0) !== +(b.delay_ms || 0)){
+        const dl = o.dly || (o.dly = {}), ms = +(r.delay_ms || 0), mode = dl.mode || "MS";
+        dl.on = ms > 0;
+        const v = mode === "MS" ? ms : mode === "SMP" ? ms * 48 : mode === "FT" ? ms / 1000 * 343 / 0.3048 : ms / 1000 * 343;
+        if ("dly" in dl || !("m" in dl)) dl.dly = +v.toFixed(3); else dl.m = +v.toFixed(3);
+      }
+      if (kind !== "mtx"){
+        if (!o.send) o.send = {};
+        const ms = new Set([...Object.keys(r.mtxSends || {}), ...Object.keys(b.mtxSends || {})]);
+        for (const id of ms){
+          const a = (r.mtxSends || {})[id], bb = (b.mtxSends || {})[id];
+          const pa = (r.mtxPre || []).includes(id), pb = (b.mtxPre || []).includes(id);
+          if (a === bb && pa === pb) continue;
+          const num = id.replace(/\D/g, ""), k = Object.keys(o.send).find(x=>x === "MX" + num) || Object.keys(o.send).find(x=>x === num) || ("MX" + num);
+          const s = o.send[k] || (o.send[k] = {});
+          if (a == null || a === "-inf" || a <= -144) s.on = false; else { s.on = true; s.lvl = +a; }
+          s.pre = pa;
+        }
+        if (kind === "bus"){
+          if (!o.main) o.main = {};
+          const mn = new Set([...Object.keys(r.mainSends || {}), ...Object.keys(b.mainSends || {})]);
+          for (const id of mn){
+            const a = (r.mainSends || {})[id], bb = (b.mainSends || {})[id]; if (a === bb) continue;
+            const s = o.main[id.replace(/\D/g, "")] || (o.main[id.replace(/\D/g, "")] = {});
+            if (a == null || a === "-inf" || a <= -144) s.on = false; else { s.on = true; s.lvl = +a; }
+          }
+        }
+      }
+      const dcB = sceneBase.dcas.filter(x=>(x.members || []).includes(r.id)).map(x=>x.id);
+      const dcC = (r.dcaIds || []).slice();
+      if (!sxEq([...dcC].sort(), [...dcB].sort())) o.tags = sxTags(o.tags, dcC);
+    }
+  }
+  /* ---- DCA */
+  for (const x of dcas){
+    const n = x.id.replace(/\D/g, ""), o = (ae.dca || {})[n], b = sceneBase.dcas.find(y=>y.id === x.id); if (!o || !b) continue;
+    // in simulator faderul DCA tine -inf ca "-inf" / -60; se scrie doar daca l-ai miscat
+    if (fdrNum(x.gain_db) !== fdrNum(dcaDb(b.fader_db))) o.fdr = fdrNum(x.gain_db) <= -60 ? -144 : sxTyped(o.fdr, +fdrNum(x.gain_db));
+    sxSet(o, "mute", !!x.muted, !!b.muted);
+    if ((x.name || "") !== (b.name || "")) o.name = x.name || "";
+    sxSet(o, "col", x.col || 1, b.col || 1);
+  }
+  /* ---- rack-ul FX */
+  const fb = (sceneBase.routes.fx || {});
+  for (let k = 1; k <= 16; k++){
+    const cur = fxRack[k], base = fb[k] || fb[String(k)] || {model:"NONE", p:{}};
+    if (!cur || sxEq(cur, base)) continue;
+    if (!ae.fx) ae.fx = {};
+    const o = ae.fx[String(k)] || (ae.fx[String(k)] = {});
+    if (cur.model !== base.model){ const n = {mdl:cur.model}; for (const [pk, v] of Object.entries(cur.p || {})) n[pk] = v; ae.fx[String(k)] = n; }
+    else sxMerge(o, cur.p, base.p);
+  }
+  /* ---- ROUTING */
+  const io = ae.io || (ae.io = {});
+  if (!!ioState.altsw !== !!sceneBase.io.altsw) io.altsw = !!ioState.altsw;
+  for (const [g, ports] of Object.entries(ioState.in || {})){
+    for (const [n, e] of Object.entries(ports || {})){
+      const b = ((sceneBase.io.in || {})[g] || {})[n] || {}, o = ((io.in || {})[g] || {})[n]; if (!o) continue;
+      if ((e.name || "") !== (b.name || "")) o.name = e.name || "";
+      if ((e.mode || "M") !== (b.mode || "M")) o.mode = e.mode || "M";
+      if (!!e.mute !== !!b.mute) o.mute = !!e.mute;
+      if (!!e.pol !== !!b.pol) o.pol = !!e.pol;
+    }
+  }
+  const outGroups = new Set([...Object.keys(ioState.out || {}), ...Object.keys(sceneBase.io.out || {})]);
+  for (const g of outGroups){
+    const cur = (ioState.out || {})[g] || {}, base = (sceneBase.io.out || {})[g] || {};
+    for (const n of new Set([...Object.keys(cur), ...Object.keys(base)])){
+      if ((cur[n] || null) === (base[n] || null)) continue;
+      const o = ((io.out || {})[g] || {})[n]; if (!o) continue;
+      const x = sxConn(cur[n]); o.grp = x.grp; o.in = x.in;
+    }
+  }
+  return d;
+}
+function exportSnap(){
+  const d = buildSnapExport();
+  if (!d){ $("status").textContent = "EXPORT .snap: încarcă întâi .snap-ul scenei (LOAD) — scena încorporată nu are fișierul original."; return null; }
+  const p = (x)=> String(x).padStart(2, "0"), t = new Date();
+  const name = (sceneName || "scena") + "-simulator-" + t.getFullYear() + p(t.getMonth() + 1) + p(t.getDate()) + "-" + p(t.getHours()) + p(t.getMinutes()) + ".snap";
+  const blob = new Blob([JSON.stringify(d)], {type:"application/octet-stream"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  $("status").textContent = "exportat " + name + " — fișier NOU; " + sceneName + ".snap a rămas neatins."
+    + (preset === "reteta" ? " Include și rețeta (preset Rețeta); pentru scena fără ea, treci pe Actual și exportă din nou." : "")
+    + " Testează-l pe consolă înainte de slujbă.";
+  return name;
+}

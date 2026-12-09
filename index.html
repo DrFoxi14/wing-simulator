@@ -681,10 +681,17 @@
           <input type="file" id="snapFile" accept=".snap,application/json">
       <button id="snapReset" class="ghost">Înapoi la Multumirii</button>
         </div>
+        <div class="row" style="margin-top:10px">
+          <button id="snapExport" disabled>EXPORT .snap (fișier nou)</button>
+          <button id="saveJson" class="ghost">Setările simulatorului (JSON)</button>
+        </div>
         <p class="note" style="margin-top:12px">Încarci un <code>.snap</code> salvat de pe
-        WING: vin canalele, sendurile, cele 16 busuri, 8 matrice, 4 mainuri și setarea
-        de SOLO. <b>SAVE</b> (sus) salvează setările tale din simulator ca JSON — nu e
-        încă un <code>.snap</code> pentru consolă.</p>
+        WING: vin canalele, sendurile, busurile, matricele, mainurile, rack-ul FX, routing-ul
+        și setarea de SOLO. <b>EXPORT .snap</b> (și <b>SAVE</b> sus) face un <b>fișier nou</b>:
+        scena ta cu tot ce ai schimbat aici (fadere, mute, EQ / dinamică / modele, inserturi,
+        FX, senduri, DCA, INPUT, routing). Ce n-ai atins rămâne exact cum era în fișier;
+        <code>.snap</code>-ul original nu se modifică. <b>Testează scena nouă pe consolă înainte
+        de slujbă.</b> Fără <code>.snap</code> încărcat, SAVE salvează setările ca JSON.</p>
       </div>
     </section>
     <section class="view" data-view="layers">
@@ -771,6 +778,7 @@
 <script src="wing-faces.js"></script>
 <script src="wing-fxui.js"></script>
 <script src="wing-routing.js"></script>
+<script src="wing-snapx.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -3569,12 +3577,15 @@ $("snapFile").addEventListener("change", async (e)=>{
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
-    loadRoutes(parseRoutes(JSON.parse(text).ae_data || {}));
+    const routes0 = parseRoutes(JSON.parse(text).ae_data || {});
+    snapKeep(text, parsed, routes0); // pentru EXPORT .snap (fisier nou, originalul ramane)
+    loadRoutes(routes0);
     initDcaAssignments(); rebuildWork(); refreshRouteNodes();
     buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
     buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
     loadChannel(strips[0].id);
     if (REC.mode === "card") await setupPlayer();
+    $("snapExport").disabled = false;
     const nAux = parsed.filter(c=>c.kind === "aux").length;
     const mutedOf = (pre)=> parsed.filter(c=>c.muted && c.id.startsWith(pre)).map(c=>c.id.slice(pre.length));
     const mCh = mutedOf("CH"), mAux = mutedOf("AUX");
@@ -3588,6 +3599,7 @@ $("snapFile").addEventListener("change", async (e)=>{
 });
 $("snapReset").addEventListener("click", ()=>{
   stopMix(); dropChains(); TAKES = {};
+  snapForget(); $("snapExport").disabled = true;
   sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
   setSceneLayers(null);
   setScene_dcas(DCA_DEFS);
@@ -3721,7 +3733,7 @@ $("mainSolo").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); 
 
 /* ---------- LOAD / SAVE / nav / banci ------------------------------------- */
 $("loadBtn").addEventListener("click", ()=>{ $("snapFile").click(); });
-$("saveBtn").addEventListener("click", ()=>{
+function saveJson(){
   const data = {scene: sceneName, preset,
     dcas: dcas.map(d=>({id:d.id, name:d.name, col:d.col, gain_db:d.gain_db, muted:d.muted,
       members: dcaMembers(d).map(c=>c.id)})),
@@ -3746,7 +3758,19 @@ $("saveBtn").addEventListener("click", ()=>{
   a.href = URL.createObjectURL(blob);
   a.download = "wing-simulator-scena.json"; a.click();
   $("status").textContent = "salvat wing-simulator-scena.json — setările tale din simulator (nu e .snap).";
+}
+/* SAVE, ca in WING Edit: scena ca .snap (fisier NOU); fara .snap incarcat, JSON */
+$("saveBtn").addEventListener("click", ()=>{
+  if (sceneRaw){
+    if (preset === "bypass"){ $("status").textContent = "SAVE: ești pe Bypass (ascultare fără procesare). Treci pe Actual sau Rețeta, apoi salvează."; return; }
+    exportSnap();
+  } else saveJson();
 });
+$("snapExport").addEventListener("click", ()=>{
+  if (preset === "bypass"){ $("status").textContent = "EXPORT: ești pe Bypass (ascultare fără procesare). Treci pe Actual sau Rețeta, apoi exportă."; return; }
+  exportSnap();
+});
+$("saveJson").addEventListener("click", saveJson);
 /* ---------- WING Edit: ecrane, banci de fadere, ceas --------------------- */
 function showView(v){
   document.querySelectorAll(".wscreen .view").forEach(s=>s.classList.toggle("on", s.dataset.view === v));

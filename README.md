@@ -6,6 +6,24 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5.7 — EXPORT .snap: mixul de acasă înapoi pe consolă)
+
+- **SAVE** (sus) sau **EXPORT .snap** (LIBRARY) face un **fișier nou**
+  `<scena>-simulator-<data>-<ora>.snap`: scena încărcată plus tot ce ai
+  schimbat în simulator — fadere, mute, pan, culori, nume, FILTER / GATE / EQ
+  / DYNAMICS (și modelul ales), ordinea procesării, inserturile, INPUT (TRIM,
+  Ø, BAL, DELAY, sursa MAIN / ALT), sendurile, DCA-urile, busurile / matricele
+  / mainurile (EQ, dinamică, trimiteri, delay), rack-ul FX (model + parametri)
+  și ROUTING-ul (surse, ieșiri, card, ALT SW).
+- **Ce n-ai atins rămâne exact cum era în fișier** (aceeași valoare, același
+  tip). Verificat: un export fără editări e identic, cheie cu cheie, cu
+  originalul, pe Multumirii, Tabor2, Elias1 și dimineata paste. Fișierul
+  exportat se poate încărca din nou în simulator.
+- `.snap`-ul original nu se modifică niciodată. Fără `.snap` încărcat (scena
+  încorporată), SAVE salvează setările ca JSON, ca înainte.
+- Pe preset **Rețeta** exportul include și rețeta; pe **Bypass** exportul e
+  oprit (Bypass e doar pentru ascultare).
+
 ## Ce face (v5.6 — ROUTING și INPUT, ca în WING Edit)
 
 - **ROUTING cu patru pagini**, din scenă (`io.in` / `io.out`) și editabil:
