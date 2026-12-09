@@ -24,6 +24,11 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   AUX-urilor pe WING, cu panourile PSE-545 și Model 2A), MAIN și trimiteri
   pe busuri și matrice, toate din scenă. Ca pe WING, AUX-urile n-au FILTER
   și GATE, iar în antet arată TRIM în loc de GAIN.
+- **Mute-urile din scenă**: canalele și AUX-urile care sunt pe mute în
+  `.snap` pornesc pe mute, cu MUTE roșu, ca în WING Edit (în Multumirii:
+  CH 10, 18, 20, 26, 28, 36–39). Bara de stare spune care sunt; le scoți de
+  pe mute cu un clic. Mute-ul și faderele DCA din scenă nu se aplică (vezi
+  DCA mai jos).
 - **AUX-urile nu au sunet de pe card**: cardul înregistrează doar grupurile
   A și B, iar intrările AUX vin de la jack, laptop, server sau sunt retururile
   de efect (AUX7 Reverb Return, AUX8 Delay Return), care în simulator sunt
