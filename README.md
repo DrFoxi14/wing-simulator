@@ -6,7 +6,7 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
-## Ce face (v4 — înregistrarea de pe card trece prin mixer)
+## Ce face (v4 — înregistrarea de pe card + busuri, matrice, mainuri)
 
 - **Înregistrarea de la repetiție, de pe cardurile SD (WING-LIVE)**: copiezi
   pe Mac folderul sesiunii de pe fiecare card și îl alegi în pagină (Card 1 ·
@@ -25,6 +25,53 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   WAVE_FORMAT_EXTENSIBLE; antetul greșit al unei înregistrări oprite brusc
   e tolerat. Testat pe o sesiune generată (32 de piste × 2 carduri, fișiere
   de până la 4 GB). **Încă netestat pe un card WING-LIVE real.**
+
+### Busuri, matrice, mainuri
+
+- **Senduri canal → bus / matrice / main**: vedere SENDS („sends on
+  faders", ca WING-Edit) — alegi ținta (16 busuri, 8 matrice, 4 mainuri)
+  și faderele celor 18 canale devin trimiteri spre ea, fiecare cu buton
+  PRE/POST. Valorile sunt cele reale din scenă: 343 senduri PRE + 3 POST
+  spre busuri (cele 3 POST sunt CH11, CH34, CH35 → BUS1), 84 POST + 63
+  PRE spre matrice, senduri spre MAIN1/2/4 (MAIN3 doar 6 canale).
+  **PRE** ia semnalul după dinamică+insert, înainte de fader (nu ține cont
+  de DCA); **POST** ia după fader (ține cont de DCA) — verificat cu semnal
+  real: cu DCA1/DCA2 la −inf, sendul PRE al lui CH1 spre BUS4 a rămas la
+  −19 dB, iar cel POST al lui CH11 spre BUS1 a căzut la tăcere.
+  În detaliul canalului (panoul MAIN) e și un control compact „Trimite la"
+  cu slider + buton PRE/POST pentru orice țintă. Sendurile spre main sunt
+  mereu POST (ca pe WING). Rezumatul canalului arată sendurile active.
+- **Busuri (16)**: fiecare bus are strip-ul lui — nume și EQ din scenă
+  (BUS1–4 monitoare cu EQ, BUS15 IEM Bass cu 3 benzi, restul IEM-urilor
+  plate), fader, MUTE, SOLO, metru. Audio: suma busului → EQ → fader →
+  ieșire. Faderele pornesc la valorile din scenă (BUS1 −17.5 dB, BUS9
+  −27.66 dB…). Un bus nu ajunge în MAIN de unul singur — pe WING nici nu
+  ajunge: se aude prin SOLO sau prin trimiterile lui spre matrice/main.
+  BUS1 are polaritatea inversată în scenă (singurul strip inversat) — e
+  afișat în detaliu („Polaritate inversată!").
+- **Matrice (8)**: stripuri cu nume + EQ din scenă — MTX6 „Mama si Copil"
+  cu tăietura de la 2,83 kHz −2,2 dB și delay de ieșire 12 ms, MTX7/8
+  sendurile de reverb/delay. Matricele sunt ieșiri terminale (ca pe WING):
+  nu trimit mai departe. Se aud prin SOLO.
+- **Mainuri (4)**: MAIN1 (fader −20.94 dB din scenă — mixul sună mai încet
+  decât în v3, e gain staging onest: ridică faderul dacă vrei tare),
+  MAIN2 BALCON (delay 12.1 ms), MAIN3 SUB (mono), MAIN4 Live. MAIN1 e
+  ieșirea finală care alimentează monitorul/masterul și înregistrarea.
+  Fără GEQ/crossover încă — vin în pasul următor.
+- **Trimiteri bus → matrice / main**: în detaliul unui bus, 8 slide-uri
+  spre matrice + 4 spre main (în scenă toate sunt OFF — pornesc de la
+  −inf, le ridici tu). Audio real: busul ajunge în matrice/main prin ele.
+- **SOLO extins**: SOLO pe un bus/matrice/main îl auzi în monitor în
+  locul mixului (SIP); MAIN1 se închide cât timp un bus e pe solo, ca să
+  nu auzi canalul de două ori. SOLO pe canal + SOLO pe bus împreună se
+  comportă coerent (canalul solo deschide MAIN1 din nou).
+- **SAVE exportă tot**: JSON-ul salvat include acum `buses`, `matrices`,
+  `mains` (fader, mute, solo, EQ, trimiteri) și `sends` pe fiecare canal
+  (nivel + tap). Încărcarea unui `.snap` nou citește și sendurile din el
+  (bus/matrice/main pe canal); definițiile de bus/matrice/main rămân cele
+  din Multumirii — nu se citesc din `.snap` încă.
+- Datele de rutare sunt generate din scenă cu `gen-route-data.py`
+  (reproductibil, din `Multumirii.readable.json`).
 
 ### Din v3
 
@@ -110,11 +157,20 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 - `index.html` — toată aplicația (UI + graf audio + parser .snap + cititorul de card)
 - `worklet.js` — procesoarele AudioWorklet: dinamica (`wing-dynamics`) și
   playerul pistelor de pe card (`wing-player`)
+- `gen-route-data.py` — generează definițiile de bus/matrice/main + senduri
+  (`BUS_DEFS`, `MTX_DEFS`, `MAIN_DEFS`, `CH_SENDS`) din scena citită cu
+  snap-reader (`~/workspace/snap-reader/out/Multumirii.readable.json`)
 
 ## Ce NU face (încă)
 
-- Fără busuri (M1–M8), matrice (MX1–MX8) și mainuri cu EQ/dinamică
-  (MAIN1 GEQ, FX16, FX11 SPKMAN pe SUB) — vin într-o versiune viitoare.
+- Fără GEQ pe MAIN1 (FX16), crossover pe SUB (FX11 SPKMAN) și RACKAMP /
+  SUB real (generator de octavă) — vin în pasul următor.
+- Dinamica de pe busuri (COMP pe BUS1–4) și de pe MAIN4 nu e aplicată încă
+  — busurile/matricele/mainurile au EQ + fader + MUTE + SOLO + metru.
+- Inserturile FX1/FX5 de pe MTX7/8 nu se aplică de două ori — efectul e
+  deja modelat ca send FX pe canale.
+- Trimiteile main → matrice nu sunt construite (există pe WING, dar nu
+  erau cerute în v4).
 - În modul A/B bypass, sendul PRE tace (calea procesată e oprită), în timp
   ce POST merge mai departe cu semnalul uscat — comportament coerent cu
   tap-ul, nu un bug.
