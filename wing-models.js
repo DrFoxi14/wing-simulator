@@ -713,6 +713,6 @@ const WM = (()=>{
   }
 
   return {MODELS, modelOf, defaults, knob, enumCtl, boolCtl, control, onBtn, renderSlot, renderFilter, renderEq,
-    fmt, L, G, E, B, I, FLT, EQB, BAND_COLORS, PROC_ORDERS, TOOL_NAMES, drawVU, drawTransfer, drawResp, drawSlotMini,
-    transferOut, hasCurve, chanResp, eqActive};
+    fmt, L, G, E, B, I, FLT, EQB, BAND_COLORS, PROC_ORDERS, TOOL_NAMES, TOOL_PARAMS, drawVU, drawTransfer, drawResp, drawSlotMini,
+    transferOut, hasCurve, chanResp, chanPrep, respDb, mkBQ, eqActive, toU, fromU, prepCanvas, slotStages, eqG, eqQ, EQ_MIX, arcPath};
 })();

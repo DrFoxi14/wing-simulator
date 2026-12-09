@@ -467,6 +467,7 @@
     .chtabs button{padding:6px 8px}
   }
 </style>
+<link rel="stylesheet" href="wing-edit.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -509,78 +510,87 @@
   <main class="wscreen">
     <div class="wstatus"><span id="status"></span></div>
     <section class="view on" data-view="home">
-<div class="card" id="stripCard">
-    <div class="chhead"><span class="sw" id="chColor"></span>
-      <div><div class="nm" id="stripTitle">CH1 Cor</div>
-      <div class="sb" id="chSub"></div></div>
-      <span style="flex:1"></span>
-      <button id="resetStrip" class="ghost">Resetează strip-ul</button></div>
-    <nav class="chtabs" id="chTabs">
-      <button data-tab="home" class="on">HOME</button>
-      <button data-tab="input">INPUT</button>
-      <button data-tab="filter">FILTER<i id="ledFlt"></i></button>
-      <button data-tab="gate">GATE<i id="ledGate"></i></button>
-      <button data-tab="eq">EQ<i id="ledEq"></i></button>
-      <button data-tab="dyn">DYNAMICS<i id="ledDyn"></i></button>
-      <button data-tab="insert">INSERT<i id="ledIns"></i></button>
-      <button data-tab="main">MAIN</button>
+<div class="card wch" id="stripCard">
+  <div class="chbody">
+    <nav class="chchain" id="chTabs">
+      <button class="cb home on" data-tab="home" title="HOME: privirea de ansamblu a canalului">
+        <span class="sw" id="chColor"></span><span class="hn"><b id="stripTitle">CH1 Cor</b><small id="chSub"></small></span></button>
+      <div id="chChain"></div>
     </nav>
-    <div class="chbody">
     <div class="chpages">
       <section class="chpage on" data-page="home">
-        <div class="chflow" id="chFlow"></div>
-        <div class="homerow"><label for="procSel">ORDINE PROCESARE</label><select id="procSel"></select>
-          <span class="note">G = gate, E = EQ, D = dynamics, I = insert — ca pe WING. Filtrul e mereu primul.</span></div>
-        <h2 style="margin-top:12px">Ce ai acum pe canal</h2>
-        <div id="stripSummary"></div>
-        <p class="note">Tot ce e pe canal vine din scenă: filtru, gate, EQ, dinamică, ordinea.
-        Preset <b>Rețeta</b> aplică rețeta cinematică (low-cut 120 Hz pe cor, tăietura cea mai adâncă
-        înjumătățită, vioara scoasă din EQ); <b>Bypass</b> oprește filtrul, gate-ul, EQ-ul și dinamica.</p>
-      </section>
-      <section class="chpage" data-page="input">
-        <div class="detailgrid">
-      <div class="dpanel"><h3>Input</h3>
-        <div class="row2"><span>Sursă</span><b id="inSrc">—</b></div>
-        <div class="row2"><span>Gain</span><b id="inGain">—</b></div>
-        <div class="row2"><span>48V</span><b id="inPhantom">—</b></div>
-        <div class="row2"><span>Mod</span><b id="inMode">—</b></div>
-        <div class="row2"><span>Take</span><b id="chTakeName">demo</b></div>
-        <button id="inMute" style="margin-top:6px">MUTE</button>
-        <button id="chWavBtn" style="margin-top:6px">WAV pentru canal</button>
-        <button id="chDemoBtn" style="margin-top:6px">Take demo</button>
-      </div>
+        <div class="whome">
+          <div class="whdr">
+            <div class="whtabs" id="homeTabs"><button data-h="ov" class="on">OVERVIEW</button><button data-h="col">ICON / COLOR</button><button data-h="name">NAME</button><button data-h="info">INFO</button></div>
+            <span class="sp"></span>
+            <div class="whf dd" id="procBox" title="ordinea blocurilor GATE / EQ / DYNAMICS / INSERT, ca pe WING (filtrul e mereu primul)"><small>PROCESS ORDER</small><b id="procTxt">G E D I</b><select id="procSel"></select><em class="ddarr"></em></div>
+            <button id="resetStrip" title="pune canalul înapoi cum e în scenă">RESET</button>
+          </div>
+          <div class="whsec on" data-h="ov"><div class="chflow" id="chFlow"></div><div class="wparams" id="homePars"></div></div>
+          <div class="whsec" data-h="col"><div class="wcols" id="colPick"></div>
+            <p class="note">Culoarea canalului (cele 12 culori WING). Se vede pe fader, în bara de sus și în SAVE.</p></div>
+          <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NUMELE CANALULUI</label>
+            <input id="chNameIn" maxlength="16" autocomplete="off" spellcheck="false">
+            <p class="note">Numele se schimbă doar în simulator și în SAVE; fișierul .snap original nu se atinge.</p></div></div>
+          <div class="whsec" data-h="info"><pre id="stripSummary"></pre>
+            <p class="note">Tot ce e pe canal vine din scenă: filtru, gate, EQ, dinamică, ordinea.
+            Preset <b>Rețeta</b> aplică rețeta cinematică (low-cut 120 Hz pe cor, tăietura cea mai adâncă
+            înjumătățită, vioara scoasă din EQ); <b>Bypass</b> oprește filtrul, gate-ul, EQ-ul și dinamica.</p></div>
         </div>
       </section>
+      <section class="chpage" data-page="input"><div class="wpgx">
+        <div class="whdr">
+          <div class="whf model"><small>SOURCE</small><b id="inSrc">—</b></div>
+          <div class="whf"><small>GAIN</small><b id="inGain">—</b></div>
+          <div class="whf"><small>48V</small><b id="inPhantom">—</b></div>
+          <div class="whf"><small>MODE</small><b id="inMode">—</b></div>
+          <span class="sp"></span>
+          <button id="inMute" class="wob">MUTE</button>
+        </div>
+        <div class="wpgb">
+          <div class="dpanel"><h3>TAKE</h3>
+            <div class="row2"><span>Ce cântă pe canal</span><b id="chTakeName">demo</b></div>
+            <button id="chWavBtn">WAV pentru canal</button>
+            <button id="chDemoBtn">Take demo</button>
+            <p class="note">Sursa, gain-ul și 48V sunt cele din scenă (de pe consolă). În simulator canalul cântă
+            pista de pe card (A1–32 / B1–32), un WAV ales de tine sau take-ul demo.</p>
+          </div>
+        </div>
+      </div></section>
       <section class="chpage" data-page="filter"><div id="fltBox"></div></section>
       <section class="chpage" data-page="gate"><div id="gateBox"></div></section>
       <section class="chpage" data-page="eq"><div id="eqBox"></div></section>
       <section class="chpage" data-page="dyn"><div id="dynBox"></div></section>
-      <section class="chpage" data-page="insert">
-        <h2 style="margin:0 0 8px">Insert</h2>
-        <div class="row" style="margin-bottom:8px">
-        <select id="insSel">
-          <option value="off">Oprit</option>
-          <option value="cmb">C5-CMB (multiband)</option>
-          <option value="exciter">EXCITER</option>
-          <option value="sub">SUB (sub-synth)</option>
-          <option value="tape">Tape (*MASTER*)</option>
-          <option value="delay">ST-DL (delay)</option>
-          <option value="reverb">V-REV (reverb)</option>
-        </select>
-        <span class="note">Insertul stă unde zice ORDINEA PROCESĂRII (litera I), înainte de fader — ca pe WING.</span>
-      </div>
-      <div id="insBox"></div>
-      <p class="note" id="insNote"></p>
-      </section>
-      <section class="chpage" data-page="main">
-        <div class="detailgrid">
-      <div class="dpanel"><h3>Main</h3>
-        <div class="ctl"><label><span>Pan</span><b id="panVal">—</b></label>
+      <section class="chpage" data-page="insert"><div class="wpgx">
+        <div class="whdr">
+          <div class="whf dd model"><small>INSERT 1</small><b id="insTxt">OFF</b>
+          <select id="insSel">
+            <option value="off">Oprit</option>
+            <option value="cmb">C5-CMB (multiband)</option>
+            <option value="exciter">EXCITER</option>
+            <option value="sub">SUB (sub-synth)</option>
+            <option value="tape">Tape (*MASTER*)</option>
+            <option value="delay">ST-DL (delay)</option>
+            <option value="reverb">V-REV (reverb)</option>
+          </select><em class="ddarr"></em></div>
+          <span class="sp"></span>
+        </div>
+        <div class="wpgb"><div class="dpanel"><h3>PARAMETRI</h3><div id="insBox"></div>
+          <p class="note" id="insNote"></p>
+          <p class="note">Insertul stă unde zice ORDINEA PROCESĂRII (litera I), înainte de fader — ca pe WING.</p></div></div>
+      </div></section>
+      <section class="chpage" data-page="main"><div class="wpgx">
+        <div class="whdr">
+          <div class="whf"><small>PAN</small><b id="panVal">—</b></div>
+          <div class="whf"><small>SOLO BUS</small><b id="mainSoloState">—</b></div>
+          <span class="sp"></span>
+          <button id="mainSolo" class="wob">SOLO</button>
+          <button id="mainMute" class="wob">MUTE</button>
+        </div>
+        <div class="wpgb">
+      <div class="dpanel"><h3>MAIN</h3>
+        <div class="ctl"><label><span>Pan</span></label>
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
-        <div class="ctl"><label><span>Send reverb</span><span><b id="revSendVal">0</b> <button id="revTapBtn" class="tapbtn">POST</button></span></label>
-          <input type="range" id="revSendRange" min="0" max="100" step="1" value="0"></div>
-        <div class="ctl"><label><span>Send delay</span><span><b id="dlySendVal">0</b> <button id="dlyTapBtn" class="tapbtn">POST</button></span></label>
-          <input type="range" id="dlySendRange" min="0" max="100" step="1" value="0"></div>
         <div class="ctl"><label><span>DCA</span></label>
           <select id="dcaSel" style="width:100%">
             <option value="">— fără DCA</option>
@@ -593,24 +603,32 @@
             <option value="DCA8">DCA8 · BAND</option>
             <option value="DCA9">DCA9 · ORCHESTRA</option>
           </select></div>
+      </div>
+      <div class="dpanel"><h3>SENDS</h3>
+        <div class="ctl"><label><span>Send reverb</span><span><b id="revSendVal">0</b> <button id="revTapBtn" class="tapbtn">POST</button></span></label>
+          <input type="range" id="revSendRange" min="0" max="100" step="1" value="0"></div>
+        <div class="ctl"><label><span>Send delay</span><span><b id="dlySendVal">0</b> <button id="dlyTapBtn" class="tapbtn">POST</button></span></label>
+          <input type="range" id="dlySendRange" min="0" max="100" step="1" value="0"></div>
         <div class="ctl"><label><span>Trimite la</span></label>
           <select id="sendSel" style="width:100%"></select></div>
         <div class="ctl"><label><span>Nivel send</span><span><b id="sendLvlVal">—</b> <button id="sendTapBtn" class="tapbtn">PRE</button></span></label>
           <input type="range" id="sendLvlRange" min="-60" max="10" step="0.1" value="-60"></div>
-        <div class="row2"><span>Solo bus</span><b id="mainSoloState">—</b></div>
-        <button id="mainSolo">SOLO</button>
-        <button id="mainMute">MUTE</button>
       </div>
         </div>
-      </section>
+      </div></section>
     </div>
-      <div class="fadercol">
-        <div class="cap">FADER</div>
-        <input type="range" id="faderRange" min="-60" max="10" step="0.1" value="-2.4">
-        <b id="faderVal">—</b>
-      </div>
+    <div class="fadercol">
+      <div class="cap">LEVEL</div>
+      <button class="wsolo" id="chSoloBtn">SOLO</button>
+      <div class="wfad" id="chFader" tabindex="0" title="fader-ul canalului (trage, rotiță, săgeți; dublu-clic = 0 dB)">
+        <div class="wfsc"></div><div class="wftr"><i class="fill"></i><i class="zero"></i><div class="wfcap"></div></div>
+        <div class="wfmt"><i id="chFadMeter"></i></div></div>
+      <b id="faderVal">—</b>
+      <input type="range" id="faderRange" min="-60" max="10" step="0.1" value="-2.4" aria-label="fader">
+      <button class="wmute" id="chMuteBtn">MUTE</button>
     </div>
   </div>
+</div>
 <div class="card" id="routeDetailCard" style="display:none">
     <h2 id="routeDetailTitle">Detalii — BUS1 Monitor 1</h2>
     <div class="detailgrid" id="routeDetailGrid"></div>
@@ -892,6 +910,8 @@
 <script>var sampleRate = 48000;</script>
 <script src="worklet.js"></script>
 <script src="wing-models.js"></script>
+<script src="wing-pages.js"></script>
+<script src="wing-faces.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -1368,12 +1388,7 @@ function loadChannel(id){
   insParams = cur.insertParams || defaultInsertParams(insModel);
   cur.insertModel = insModel; cur.insertParams = insParams;
   if (cur.dca === undefined){ cur.dca = defaultDcaFor(cur.id); setChField(cur, "dca", cur.dca); }
-  $("stripTitle").textContent = cur.id + " " + (cur.name||"");
-  $("chColor").style.background = CH_COLOR(cur);
-  $("chSub").textContent = "scena " + sceneName + " · preset " + preset;
-  $("topChBadge").textContent = cur.name || cur.id;
-  $("topChBadge").style.background = CH_COLOR(cur); $("topChBadge").style.color = inkOn(CH_COLOR(cur));
-  $("topChNum").textContent = cur.id.replace(/\D/g, "");
+  chHeaderUI();
   $("topScene").textContent = sceneName;
   $("inSrc").textContent = cur.source || "—";
   $("inGain").textContent = (cur.input_gain_db == null) ? "—" : ("+" + cur.input_gain_db + " dB");
@@ -1398,8 +1413,12 @@ function loadChannel(id){
 }
 function updateLabels(){
   const f = +$("faderRange").value;
-  $("faderVal").textContent = (f<=-60?"−inf":f.toFixed(1)+" dB");
-  $("panVal").textContent = ($("panRange").value|0);
+  $("faderVal").textContent = (f<=-60?"−oo":(f>0?"+":"")+f.toFixed(1));
+  const pn = +$("panRange").value|0;
+  $("panVal").textContent = pn === 0 ? "C" : (pn < 0 ? "L " : "R ") + Math.abs(pn);
+  if (typeof chFader !== "undefined") chFader.show();
+  if (homePar.pan) homePar.pan.setValue(pn);
+  if (homePar.fdr) homePar.fdr.setValue(f);
   $("revSendVal").textContent = ($("revSendRange").value|0);
   $("dlySendVal").textContent = ($("dlySendRange").value|0);
 }
@@ -1447,6 +1466,9 @@ function syncMuteSoloUI(){
   $("inMute").classList.toggle("on", !!cur.muted);
   $("mainMute").classList.toggle("on", !!cur.muted);
   $("mainSolo").classList.toggle("on", !!cur.solo);
+  $("chSoloBtn").classList.toggle("on", !!cur.solo);
+  $("chMuteBtn").classList.toggle("on", !!cur.muted);
+  refreshChain(); refreshFlow();
   $("mainSoloState").textContent = cur.solo ? "SOLO" : (cur.muted ? "mut" : "normal");
   document.querySelectorAll(".ministrip").forEach(m=>{
     const c = strips.find(x=>x.id===m.dataset.id); if (!c) return;
@@ -1866,15 +1888,19 @@ function sliderRow(label, min, max, step, val, oninput){
   show(); d.appendChild(inp); return d;
 }
 /* ---------- paginile canalului, ca in WING Edit -------------------------- */
-/* HOME (blocurile canalului in ordinea procesarii), INPUT, FILTER, GATE, EQ,
-   DYNAMICS, INSERT, MAIN. Butoanele si domeniile lor sunt in wing-models.js;
-   orice miscare ajunge in scena (setWing) si in sunet (pushWing). */
-let chTab = "home";
-let chPages = {}; // flt / eq / gate / dyn -> {redraw, meter}
+/* In stanga: coloana cu blocurile canalului (HOME, INPUT, FILTER, apoi GATE /
+   EQ / DYNAMICS / INSERT in ordinea procesarii, MAIN). In mijloc: pagina
+   blocului ales (wing-pages.js), in dreapta: fader-ul. Orice miscare ajunge in
+   scena (setWing) si in sunet (pushWing). */
+let chTab = "home", chPrevTab = "home", homeSub = "ov";
+let chPages = {}; // flt / eq / gate / dyn -> {redraw, meter, ...}
+const homePar = {};
 function wingOf(c){ if (!c.wing){ c.wing = wingFromLegacy(c); legacyFromWing(c); } return c.wing; }
 function showChTab(t){
+  if (t !== chTab && soloFn.cid && soloFn.slot === ({gate:"gate", dyn:"dyn", eq:"eq"})[chTab]) stopSoloFn();
+  if (t !== chTab) chPrevTab = chTab;
   chTab = t;
-  document.querySelectorAll("#chTabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("#chTabs [data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll("#stripCard .chpage").forEach(p=>p.classList.toggle("on", p.dataset.page === t));
   redrawChannelPages();
 }
@@ -1883,11 +1909,42 @@ function chEdit(node, key, v){
   setWing(cur, node, key, v);
   if (node === "proc"){ if (actx && nodes && chRun[cur.id]) buildChannelChain(cur); }
   else pushWing(cur, node === "gatesc" ? "gate" : (node === "dynsc" || node === "dynxo") ? "dyn" : node);
+  if (soloFn.cid === cur.id && soloFn.slot === "eq" && node === "eq") postSoloFn();
   updateSummary();
+}
+/* KEY SOLO / XOVER SOLO / BAND SOLO: blocul scoate semnalul de ascultat si
+   canalul trece pe solo (daca nu era), ca sa-l auzi in monitor */
+const soloFn = {cid:null, slot:null, kind:null, auto:false};
+function isSoloFn(slot, kind){ return !!cur && soloFn.cid === cur.id && soloFn.slot === slot && (kind === undefined || soloFn.kind === kind); }
+function setSoloFn(slot, kind, on){
+  if (!cur) return;
+  if (!on){ if (isSoloFn(slot)) stopSoloFn(); return; }
+  if (soloFn.cid && (soloFn.cid !== cur.id || soloFn.slot !== slot)) stopSoloFn();
+  if (!soloFn.cid){ soloFn.cid = cur.id; soloFn.auto = !cur.solo; if (soloFn.auto) setSolo(cur, true); }
+  soloFn.slot = slot; soloFn.kind = kind;
+  postSoloFn();
+}
+function postSoloFn(){
+  const run = chRun[soloFn.cid]; if (!run || !run.chain || !run.chain.flt) return;
+  const c = strips.find(x=>x.id === soloFn.cid), s = run.chain;
+  if (soloFn.slot === "eq"){
+    const b = WM.EQB[soloFn.kind] || WM.EQB[0], eq = wingOf(workFor(c)).eq;
+    s.eqNode.port.postMessage({solo:{f:numv(eq[b.k + "f"], b.f.def), q:numv(eq[b.k + "q"], 1)}});
+  } else s[soloFn.slot].port.postMessage({solo:soloFn.kind});
+}
+function stopSoloFn(){
+  if (!soloFn.cid) return;
+  const cid = soloFn.cid, slot = soloFn.slot, run = chRun[cid], c = strips.find(x=>x.id === cid);
+  if (run && run.chain && run.chain.flt){
+    if (slot === "eq") run.chain.eqNode.port.postMessage({solo:null}); else run.chain[slot].port.postMessage({solo:""});
+  }
+  soloFn.cid = null; soloFn.slot = null; soloFn.kind = null;
+  if (soloFn.auto && c){ soloFn.auto = false; setSolo(c, false); }
+  const pg = chPages[slot]; if (pg && pg.syncSolo) pg.syncSolo();
 }
 function buildSlotPage(slot){
   const sc = slot === "gate" ? "gatesc" : "dynsc";
-  chPages[slot] = WM.renderSlot($(slot === "gate" ? "gateBox" : "dynBox"), {
+  chPages[slot] = WP.renderSlot($(slot === "gate" ? "gateBox" : "dynBox"), {
     slot,
     data:()=>wingOf(cur)[slot],
     setParam:(k, v)=>chEdit(slot, k, v),
@@ -1897,24 +1954,45 @@ function buildSlotPage(slot){
       chEdit(slot, null, Object.assign({on}, WM.defaults(slot, id), {mdl:id}));
       buildSlotPage(slot); redrawChannelPages();
     },
-    sc:()=>wingOf(cur)[sc], setSc:(k, v)=>chEdit(sc, k, v),
-    xo:()=>wingOf(cur).dynxo, setXo:(k, v)=>chEdit("dynxo", k, v)
+    sc:()=>wingOf(cur)[sc] || {}, setSc:(k, v)=>chEdit(sc, k, v),
+    xo:slot === "dyn" ? ()=>wingOf(cur).dynxo || {} : null, setXo:(k, v)=>chEdit("dynxo", k, v),
+    keySolo:(v)=> v === undefined ? isSoloFn(slot, "key") : setSoloFn(slot, "key", v),
+    xoSolo:(v)=> v === undefined ? isSoloFn(slot, "xo") : setSoloFn(slot, "xo", v)
   });
 }
+let eqFftBuf = null;
+function eqFft(){
+  const run = cur && chRun[cur.id];
+  if (!playing || !run || !run.chain || !run.chain.eqAn) return null;
+  const an = run.chain.eqAn;
+  if (!eqFftBuf || eqFftBuf.length !== an.frequencyBinCount) eqFftBuf = new Float32Array(an.frequencyBinCount);
+  an.getFloatFrequencyData(eqFftBuf);
+  return {db:eqFftBuf, binHz:actx.sampleRate / an.fftSize};
+}
+function buildEqPage(){
+  chPages.eq = WP.renderEq($("eqBox"), {data:()=>wingOf(cur).eq, flt:()=>wingOf(cur).flt, set:(k, v)=>chEdit("eq", k, v),
+    fft:eqFft, bandSolo:(i)=>setSoloFn("eq", i, i >= 0), bandSoloOn:()=>isSoloFn("eq"), goFilter:()=>showChTab("filter")});
+}
+function buildFltPage(){
+  chPages.flt = WP.renderFilter($("fltBox"), {data:()=>wingOf(cur).flt, set:(k, v)=>chEdit("flt", k, v),
+    done:()=>showChTab(chPrevTab && chPrevTab !== "filter" ? chPrevTab : "eq")});
+}
 function buildChannelPages(){
+  stopSoloFn();
   const W = wingOf(cur);
-  chPages.flt = WM.renderFilter($("fltBox"), {data:()=>wingOf(cur).flt, set:(k, v)=>chEdit("flt", k, v)});
-  chPages.eq = WM.renderEq($("eqBox"), {data:()=>wingOf(cur).eq, flt:()=>wingOf(cur).flt, set:(k, v)=>chEdit("eq", k, v)});
+  buildFltPage(); buildEqPage();
   buildSlotPage("gate"); buildSlotPage("dyn");
   const ps = $("procSel");
   if (!ps.options.length) for (const o of WM.PROC_ORDERS){
     const op = document.createElement("option"); op.value = o; op.textContent = o.split("").join(" → "); ps.appendChild(op); }
   ps.value = WM.PROC_ORDERS.includes(W.proc) ? W.proc : "GEDI";
-  buildFlow(); updateLeds();
+  $("procTxt").textContent = ps.value.split("").join(" ");
+  buildChain(); buildFlow(); buildHomeExtras();
   showChTab(chTab);
 }
 function redrawChannelPages(){
   if (!cur) return;
+  refreshChain();
   if (chTab === "home") refreshFlow();
   else if (chTab === "filter" && chPages.flt) chPages.flt.redraw();
   else if (chTab === "eq" && chPages.eq) chPages.eq.redraw();
@@ -1928,6 +2006,8 @@ function onProcMeter(cid, slot, msg){
     $("grBar").style.width = clamp(Math.abs(msg.gr)/30*100, 0, 100) + "%";
   }
   if ($("stripCard").offsetParent === null) return; // ecranul canalului nu se vede
+  const gi = document.querySelector('#chChain [data-k="' + (slot === "gate" ? "G" : "D") + '"] .cgr i');
+  if (gi) gi.style.height = (msg.on ? clamp(Math.abs(msg.gr) / 24 * 100, 0, 100) : 0) + "%";
   if (chTab === slot && chPages[slot]) chPages[slot].meter(msg);
   if (chTab === "home"){
     const g = document.querySelector('#chFlow [data-gr="' + slot + '"]');
@@ -1944,35 +2024,92 @@ function fltText(f, short){
 function paramText(slot, n, max){
   const mo = WM.modelOf(slot, n.mdl); if (!mo) return "";
   return mo.params.filter(p=>!["mix", "gain"].includes(p.key) || numv(n[p.key], p.key === "mix" ? 100 : 0) !== (p.key === "mix" ? 100 : 0))
-    .slice(0, max || 3).map(p=>{
-      const v = n[p.key] ?? p.def;
-      let t = WM.fmt(p, v);
-      if (p.unit === "Hz") t = t.endsWith("k") ? t.slice(0, -1) + " kHz" : t + " Hz";
-      else if (p.unit && p.t !== "enum" && !(p.unit === "ms" && t.endsWith("s"))) t += " " + p.unit;
-      return p.label.split(" ")[0] + " " + t;
-    }).join(" · ");
+    .slice(0, max || 3).map(p=>p.label.split(" ")[0] + " " + WP.vtxt(p, n[p.key] ?? p.def)).join(" · ");
 }
-function updateLeds(){
+function updateLeds(){ refreshChain(); }
+const FLOW_INFO = {input:["INPUT", "input"], flt:["FILTER", "filter"], G:["GATE", "gate"], E:["EQ", "eq"],
+  D:["DYNAMICS", "dyn"], I:["INSERT", "insert"], main:["MAIN", "main"], sends:["SENDS", "main"]};
+const slotShort = (slot, n)=>{ const mo = WM.modelOf(slot, n.mdl); return mo ? ({GATE:"GATE", DUCK:"DUCKER", COMP:"COMP", EXP:"EXP"})[mo.id] || mo.name.replace(/^(WING|Even|Soul|Draw More|BDX)\s+/i, "").toUpperCase() : (n.mdl || "—"); };
+/* coloana din stanga: blocurile canalului in ordinea procesarii */
+function buildChain(){
+  const box = $("chChain"); box.innerHTML = "";
+  for (const k of ["input", "flt", ...procOrder(cur), "main"]){
+    const [t, tab] = FLOW_INFO[k], d = document.createElement("button");
+    d.className = "cb"; d.dataset.tab = tab; d.dataset.k = k; d.title = t;
+    let body = "";
+    if (k === "input") body = '<div class="ci"><span class="y" data-i="48">48V</span></div><div class="cv"></div><div class="cmt"><i></i></div>';
+    else if (k === "flt") body = '<div class="ci"><span data-i="lc">LC</span><span data-i="hc">HC</span><span data-i="tf">TILT</span></div><canvas></canvas>';
+    else if (k === "G" || k === "D") body = '<canvas></canvas><div class="cgr"><i></i></div>';
+    else if (k === "E") body = "<canvas></canvas>";
+    else if (k === "I") body = '<div class="cv"></div>';
+    else if (k === "main") body = '<div class="ci"><span class="r" data-i="mute">MUTE</span><span class="y" data-i="solo">SOLO</span><span data-i="dca"></span></div><div class="cv"></div><div class="cmt"><i></i></div>';
+    d.innerHTML = '<div class="ct"><span class="cl"></span><span class="cm"></span></div>' + body;
+    d.querySelector(".cl").textContent = k === "D" ? "DYN" : k === "I" ? "INS" : t;
+    d.addEventListener("click", ()=>showChTab(tab));
+    box.appendChild(d);
+  }
+  document.querySelectorAll("#chTabs [data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab === chTab));
+  refreshChain();
+}
+function refreshChain(){
   if (!cur) return;
   const W = wingOf(cur);
-  $("ledFlt").classList.toggle("on", !!(W.flt.lc || W.flt.hc || W.flt.tf));
-  $("ledGate").classList.toggle("on", !!W.gate.on);
-  $("ledEq").classList.toggle("on", WM.eqActive(W.eq));
-  $("ledDyn").classList.toggle("on", !!W.dyn.on);
-  $("ledIns").classList.toggle("on", chainInsertModel(cur) !== "off");
+  for (const d of document.querySelectorAll("#chChain .cb")){
+    const k = d.dataset.k, cv = d.querySelector("canvas"), cm = d.querySelector(".cm"), cvx = d.querySelector(".cv");
+    let on = true;
+    const tag = (i, v, txt)=>{ const s = d.querySelector('[data-i="' + i + '"]'); if (s){ s.classList.toggle("on", !!v); if (txt !== undefined) s.textContent = txt; } };
+    if (k === "input"){ cm.textContent = cur.input_gain_db == null ? "" : "+" + cur.input_gain_db + " dB"; tag("48", cur.phantom_48v); cvx.textContent = cur.source || takeLabel(cur); }
+    else if (k === "flt"){ on = !!(W.flt.lc || W.flt.hc || W.flt.tf); cm.textContent = "";
+      tag("lc", W.flt.lc); tag("hc", W.flt.hc); tag("tf", W.flt.tf, (W.flt.mdl || "TILT") === "TILT" ? "TILT" : W.flt.mdl);
+      if (cv) WP.drawEqW(cv, {flt:W.flt, eq:{}}, {mini:true, what:"flt", range:24, color:"#4a90e2", on, dots:false}); }
+    else if (k === "G" || k === "D"){
+      const slot = k === "G" ? "gate" : "dyn", n = W[slot];
+      on = !!n.on; cm.textContent = slotShort(slot, n);
+      if (cv) WM.drawSlotMini(cv, slot, n.mdl, n, on);
+    }
+    else if (k === "E"){ on = WM.eqActive(W.eq); cm.textContent = (W.eq.mdl && W.eq.mdl !== "STD") ? W.eq.mdl : "STD";
+      if (cv) WP.drawEqW(cv, {flt:{}, eq:W.eq}, {mini:true, on}); }
+    else if (k === "I"){ const im = chainInsertModel(cur); on = im !== "off"; cm.textContent = ""; cvx.textContent = on ? INSERT_MODELS[im] : "—"; }
+    else if (k === "main"){ const f = (cur.fader_db === "-inf") ? -60 : (cur.fader_db ?? 0), pn = cur.pan ?? 0;
+      cm.textContent = f <= -60 ? "−oo" : (f > 0 ? "+" : "") + (+f).toFixed(1);
+      cvx.textContent = "PAN " + (pn === 0 ? "C" : (pn < 0 ? "L" : "R") + Math.abs(pn));
+      tag("mute", cur.muted); tag("solo", cur.solo); tag("dca", !!cur.dca, cur.dca || "");
+      const dt = d.querySelector('[data-i="dca"]'); if (dt) dt.style.display = cur.dca ? "" : "none"; }
+    d.classList.toggle("act", on); d.classList.toggle("off", !on);
+  }
+  $("chColor").style.background = CH_COLOR(cur);
 }
-const FLOW_INFO = {input:["INPUT", "input"], flt:["FILTER", "filter"], G:["GATE", "gate"], E:["EQ", "eq"],
-  D:["DYNAMICS", "dyn"], I:["INSERT", "insert"], main:["MAIN", "main"]};
+/* HOME / OVERVIEW: blocurile mari, cu mini-grafice, in ordinea procesarii */
 function buildFlow(){
   const box = $("chFlow"); box.innerHTML = "";
-  for (const k of ["input", "flt", ...procOrder(cur), "main"]){
+  for (const k of ["input", "flt", ...procOrder(cur), "main", "sends"]){
     const [t, tab] = FLOW_INFO[k], d = document.createElement("div");
     d.className = "blk"; d.dataset.k = k; d.title = "deschide " + t;
-    d.innerHTML = '<div class="bh"><span></span><i class="led"></i></div><div class="bm"></div>'
-      + (["flt", "G", "E", "D"].includes(k) ? "<canvas></canvas>" : "") + '<div class="bs"></div>'
+    const tog = ["G", "E", "D"].includes(k);
+    d.innerHTML = '<div class="bh"><span></span><i class="led"' + (tog ? ' title="pornește / oprește"' : "") + '></i></div>'
+      + (k === "flt" ? '<div class="bk"><span data-b="lc">LO CUT</span><span data-b="hc">HI CUT</span><span data-b="tf">TOOL</span></div>' : "")
+      + (k === "input" ? '<div class="bk"><span class="y" data-i="48">48V</span><span class="r" data-b="mute">MUTE</span></div>' : "")
+      + (k === "main" ? '<div class="bk"><span class="y" data-b="solo">SOLO</span><span class="r" data-b="mute">MUTE</span></div>' : "")
+      + (["flt", "G", "E", "D"].includes(k) ? "<canvas></canvas>" : "") + '<div class="bm"></div><div class="bs"></div>'
       + (k === "G" ? '<div class="bs" data-gr="gate"></div>' : k === "D" ? '<div class="bs" data-gr="dyn"></div>' : "");
     d.querySelector(".bh span").textContent = t;
-    d.addEventListener("click", ()=>showChTab(tab));
+    d.addEventListener("click", (e)=>{
+      const b = e.target.closest("[data-b]");
+      if (e.target.classList.contains("led") && tog){
+        const slot = {G:"gate", E:"eq", D:"dyn"}[k], W = wingOf(cur);
+        const on = k === "E" ? WM.eqActive(W.eq) : !!W[slot].on;
+        chEdit(slot, "on", !on); if (k === "E") buildEqPage(); else buildSlotPage(slot);
+        refreshFlow(); refreshChain(); return;
+      }
+      if (b){
+        const w = b.dataset.b;
+        if (w === "mute") setMute(cur, !cur.muted);
+        else if (w === "solo") setSolo(cur, !cur.solo);
+        else { chEdit("flt", w, !wingOf(cur).flt[w]); buildFltPage(); }
+        refreshFlow(); refreshChain(); return;
+      }
+      showChTab(tab);
+    });
     box.appendChild(d);
   }
   refreshFlow();
@@ -1982,28 +2119,90 @@ function refreshFlow(){
   const W = wingOf(cur);
   for (const d of document.querySelectorAll("#chFlow .blk")){
     const k = d.dataset.k, cv = d.querySelector("canvas");
+    const tag = (sel, v)=>{ const s = d.querySelector(sel); if (s) s.classList.toggle("on", !!v); };
     let on = true, m = "", sub = "";
-    if (k === "input"){ m = cur.source || "—";
-      sub = (cur.input_gain_db == null ? "" : "gain +" + cur.input_gain_db + " dB") + (cur.phantom_48v ? " · 48V" : "") + " · " + takeLabel(cur); }
+    if (k === "input"){ m = cur.source || "—"; tag('[data-i="48"]', cur.phantom_48v); tag('[data-b="mute"]', cur.muted);
+      sub = (cur.input_gain_db == null ? "" : "GAIN +" + cur.input_gain_db + " dB · ") + takeLabel(cur); }
     else if (k === "flt"){ on = !!(W.flt.lc || W.flt.hc || W.flt.tf); m = fltText(W.flt, true);
-      sub = [W.flt.lc ? "LC " + (W.flt.lcs || "24") + " dB/oct" : "", W.flt.hc ? "HC " + (W.flt.hcs || "12") + " dB/oct" : ""].filter(Boolean).join(" · ");
-      if (cv) WM.drawResp(cv, {flt:W.flt}, {what:"flt", mini:true, range:24, color:"#5fb3ff", on}); }
+      tag('[data-b="lc"]', W.flt.lc); tag('[data-b="hc"]', W.flt.hc); tag('[data-b="tf"]', W.flt.tf);
+      if (cv) WP.drawEqW(cv, {flt:W.flt, eq:{}}, {mini:true, what:"flt", range:24, color:"#4a90e2", on, dots:false}); }
     else if (k === "G" || k === "D"){
       const slot = k === "G" ? "gate" : "dyn", n = W[slot], mo = WM.modelOf(slot, n.mdl);
       on = !!n.on; m = mo ? mo.name : (n.mdl || "—"); sub = paramText(slot, n, 3);
       if (cv) WM.drawSlotMini(cv, slot, n.mdl, n, on);
     }
     else if (k === "E"){ on = WM.eqActive(W.eq);
-      m = (W.eq.mdl && W.eq.mdl !== "STD") ? "model " + W.eq.mdl + " (nesimulat)" : "STD · MIX " + Math.round(numv(W.eq.mix, 100)) + " %";
-      if (cv) WM.drawResp(cv, {flt:{}, eq:W.eq}, {what:"eq", mini:true, on}); }
+      m = (W.eq.mdl && W.eq.mdl !== "STD") ? "model " + W.eq.mdl + " (nesimulat)" : "WING EQ · MIX " + Math.round(numv(W.eq.mix, 100)) + " %";
+      if (cv) WP.drawEqW(cv, {flt:{}, eq:W.eq}, {mini:true, on}); }
     else if (k === "I"){ const im = chainInsertModel(cur); on = im !== "off"; m = on ? INSERT_MODELS[im] : "—"; }
     else if (k === "main"){ const f = (cur.fader_db === "-inf") ? -60 : (cur.fader_db ?? 0);
-      m = (f <= -60 ? "−inf" : (f > 0 ? "+" : "") + (+f).toFixed(1) + " dB") + " · pan " + (cur.pan ?? 0);
-      sub = (cur.dca ? cur.dca : "fără DCA") + (cur.muted ? " · MUTE" : ""); on = !cur.muted; }
-    d.querySelector(".led").classList.toggle("on", on); d.classList.toggle("off", !on);
+      m = (f <= -60 ? "−oo" : (f > 0 ? "+" : "") + (+f).toFixed(1) + " dB") + " · PAN " + (cur.pan ?? 0);
+      sub = (cur.dca ? cur.dca : "fără DCA"); on = !cur.muted; tag('[data-b="solo"]', cur.solo); tag('[data-b="mute"]', cur.muted); }
+    else if (k === "sends"){
+      const es = effChSends(cur), sl = [];
+      for (const kind of ["bus", "mtx"]) for (const t of Object.keys(es[kind])){
+        const s = es[kind][t]; if (s.lvl === "-inf" || s.lvl <= -60) continue;
+        sl.push(t + " " + (s.lvl >= 0 ? "+" : "") + (+s.lvl).toFixed(1));
+      }
+      m = sl.length ? sl.length + " senduri active" : "fără senduri"; sub = sl.slice(0, 6).join(" · ") + (sl.length > 6 ? " …" : "");
+      on = sl.length > 0;
+    }
+    d.classList.toggle("act", on); d.classList.toggle("off", !on);
     d.querySelector(".bm").textContent = m; d.querySelector(".bs").textContent = sub;
   }
+  if (homePar.pan) homePar.pan.setValue(cur.pan ?? 0);
+  if (homePar.fdr) homePar.fdr.setValue(cur.fader_db === "-inf" ? -60 : +(cur.fader_db ?? 0));
 }
+/* HOME: randul PAN / FADER, culorile, numele */
+const PAN_P = WM.L("pan", "PAN", -100, 100, 201, "", 0), FDR_P = WM.L("fdr", "FADER", -60, 10, 701, "dB", 0);
+function buildHomeExtras(){
+  const row = $("homePars"); row.innerHTML = "";
+  homePar.pan = WP.wpar(PAN_P, cur.pan ?? 0, (v)=>{ $("panRange").value = v; $("panRange").dispatchEvent(new Event("input")); }, {color:"#e8e8e8"});
+  homePar.fdr = WP.wpar(FDR_P, cur.fader_db === "-inf" ? -60 : +(cur.fader_db ?? 0), (v)=>{ $("faderRange").value = v; $("faderRange").dispatchEvent(new Event("input")); });
+  row.append(homePar.pan, homePar.fdr);
+  const cp = $("colPick"); cp.innerHTML = "";
+  WING_COLORS.forEach((hex, i)=>{
+    const b = document.createElement("button"); b.textContent = String(i + 1);
+    b.style.background = hex; b.style.color = inkOn(hex); b.classList.toggle("on", (cur.col || 1) === i + 1);
+    b.addEventListener("click", ()=>{
+      setChField(cur, "col", i + 1);
+      cp.querySelectorAll("button").forEach((x, k)=>x.classList.toggle("on", k === i));
+      chHeaderUI(); buildSurface(); buildSendsSurface(); updateSurfaceSel(); syncMuteSoloUI();
+    });
+    cp.appendChild(b);
+  });
+  $("chNameIn").value = cur.name || "";
+}
+$("chNameIn").addEventListener("input", ()=>{
+  if (!cur) return;
+  setChField(cur, "name", $("chNameIn").value);
+  chHeaderUI(); updateSummary();
+});
+$("chNameIn").addEventListener("change", ()=>{ buildSurface(); buildSendsSurface(); updateSurfaceSel(); syncMuteSoloUI(); buildChannelSelect(); $("chSel").value = cur.id; });
+document.querySelectorAll("#homeTabs button").forEach(b=>b.addEventListener("click", ()=>{
+  homeSub = b.dataset.h;
+  document.querySelectorAll("#homeTabs button").forEach(x=>x.classList.toggle("on", x === b));
+  document.querySelectorAll("#stripCard .whsec").forEach(x=>x.classList.toggle("on", x.dataset.h === homeSub));
+  if (homeSub === "ov") refreshFlow();
+}));
+/* numele / culoarea canalului: coloana din stanga, bara de sus */
+function chHeaderUI(){
+  if (!cur) return;
+  $("stripTitle").textContent = cur.id + " " + (cur.name || "");
+  $("chColor").style.background = CH_COLOR(cur);
+  $("chColor").style.color = inkOn(CH_COLOR(cur));
+  $("chSub").textContent = sceneName + " · " + preset;
+  $("topChBadge").textContent = cur.name || cur.id;
+  $("topChBadge").style.background = CH_COLOR(cur); $("topChBadge").style.color = inkOn(CH_COLOR(cur));
+  $("topChNum").textContent = cur.id.replace(/\D/g, "");
+}
+/* fader-ul canalului (dreapta), cu legea fader-ului WING */
+const chFader = WP.fader($("chFader"), ()=>+$("faderRange").value, (db)=>{
+  $("faderRange").value = db; $("faderRange").dispatchEvent(new Event("input"));
+});
+document.querySelector("#chTabs .cb.home").addEventListener("click", ()=>showChTab("home"));
+$("chSoloBtn").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); });
+$("chMuteBtn").addEventListener("click", ()=>{ if (cur) setMute(cur, !cur.muted); });
 /* rezumatul "Ce ai acum pe canal" */
 function wingSummary(c){
   const W = wingOf(c), L = [];
@@ -2026,11 +2225,13 @@ function wingSummary(c){
     if (k === "D") L.push(slotLine("dyn", "DYNAMICS"));
   }
   L.push("ordine: FILTER → " + procOrder(c).map(x=>({G:"GATE", E:"EQ", D:"DYN", I:"INSERT"})[x]).join(" → "));
-  updateLeds(); refreshFlow();
+  refreshChain(); refreshFlow();
   return L;
 }
-document.querySelectorAll("#chTabs button").forEach(b=>b.addEventListener("click", ()=>showChTab(b.dataset.tab)));
-$("procSel").addEventListener("change", ()=>{ chEdit("proc", null, $("procSel").value); buildFlow(); });
+$("procSel").addEventListener("change", ()=>{
+  chEdit("proc", null, $("procSel").value); $("procTxt").textContent = $("procSel").value.split("").join(" ");
+  buildChain(); buildFlow();
+});
 
 /* ---------- UI: insert ---------- */
 const INSERT_FIELDS = {
@@ -2043,6 +2244,7 @@ const INSERT_FIELDS = {
 };
 function buildInsertUI(){
   $("insSel").value = insModel;
+  $("insTxt").textContent = insModel === "off" ? "OFF" : (INSERT_MODELS[insModel] || insModel).toUpperCase();
   const box = $("insBox"); box.innerHTML = "";
   $("insNote").textContent = INSERT_NOTES[insModel] || "";
   if (insModel === "off") return;
@@ -2688,6 +2890,8 @@ function buildChannelChain(c){
   const sendDlyPre = actx.createGain(); sendDlyPre.gain.value = 0;
   const sendDlyPost = actx.createGain(); sendDlyPost.gain.value = 0;
   const an = actx.createAnalyser(); an.fftSize = 1024;
+  const inAn = actx.createAnalyser(); inAn.fftSize = 512;       // INPUT (coloana din stanga)
+  const eqAn = actx.createAnalyser(); eqAn.fftSize = 4096; eqAn.smoothingTimeConstant = 0.75; // FFT pe pagina EQ
   // senduri spre busuri/matrice: PRE (dupa dinamica+insert) si POST (dupa fader)
   const busPre = {}, busPost = {}, mtxPre = {}, mtxPost = {}, mainSend = {};
   for (const b of BUS_DEFS){ // ("pre" de aici e sendul; nodul pre-fader e "muteG")
@@ -2720,14 +2924,15 @@ function buildChannelChain(c){
   fader.connect(sendRevPost); sendRevPost.connect(fx.revIn);
   fader.connect(sendDlyPost); sendDlyPost.connect(fx.dlyIn);
   fader.connect(an);
+  wetIn.connect(inAn); eqNode.connect(eqAn);
   const all = [flt, gate, eqNode, dyn, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
-    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an,
+    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an, inAn, eqAn,
     ...Object.values(busPre), ...Object.values(busPost),
     ...Object.values(mtxPre), ...Object.values(mtxPost),
     ...Object.values(mainSend)];
   if (ins) all.push(...ins.nodes);
   run.chain = {flt, gate, eqNode, dyn, meters, ins, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
-    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an,
+    sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an, inAn, eqAn,
     busPre, busPost, mtxPre, mtxPost, mainSend, all};
   if (run.src){ run.src.connect(wetIn); run.src.connect(dryIn); }
   if (REC.mode === "card" && REC.player){
@@ -2735,6 +2940,7 @@ function buildChannelChain(c){
     if (k >= 0){ REC.player.connect(wetIn, k); REC.player.connect(dryIn, k); }
   }
   pushWing(c);
+  if (soloFn.cid === c.id) postSoloFn();
   applyChannel(c);
 }
 /* trimite procesarea WING a canalului catre blocurile audio; what = "flt" /
@@ -2815,6 +3021,7 @@ function routeAn(kind, id){
   const n = kind==="bus" ? nodes.busNodes[id] : kind==="mtx" ? nodes.mtxNodes[id] : nodes.mainNodes[id];
   return n ? n.an : null;
 }
+let eqTick = 0;
 function meterLoop(){
   if (!playing) return;
   const calc = (an)=>{
@@ -2838,6 +3045,14 @@ function meterLoop(){
     fill.style.height = pct + "%";
     fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
   });
+  if (cur && chRun[cur.id] && chRun[cur.id].chain && $("stripCard").offsetParent !== null){
+    const ch = chRun[cur.id].chain, dbc = calc(ch.an), pc = clamp((dbc+60)/60*100, 0, 100) + "%";
+    $("chFadMeter").style.height = pc;
+    const mm = document.querySelector('#chChain [data-k="main"] .cmt i'); if (mm) mm.style.height = pc;
+    const im = document.querySelector('#chChain [data-k="input"] .cmt i');
+    if (im && ch.inAn) im.style.height = clamp((calc(ch.inAn)+60)/60*100, 0, 100) + "%";
+    if (chTab === "eq" && chPages.eq && (++eqTick % 3 === 0)) chPages.eq.tick();
+  }
   const monPct = clamp((dbo+60)/60*100, 0, 100) + "%";
   $("monFillL").style.height = monPct; $("monFillR").style.height = monPct;
   document.querySelectorAll(".mbcell").forEach(m=>{
@@ -3376,7 +3591,7 @@ $("insSel").addEventListener("change", ()=>{
   cur.insertModel = insModel; cur.insertParams = insParams;
   setChField(cur, "insertModel", insModel);
   setChField(cur, "insertParams", insParams);
-  buildInsertUI(); updateSummary();
+  buildInsertUI(); updateSummary(); refreshChain();
   if (actx && chRun[cur.id]) buildChannelChain(cur);
 });
 function toggleTap(which){
@@ -3500,7 +3715,7 @@ $("saveBtn").addEventListener("click", ()=>{
       muted:!!b.muted, solo:!!b.solo, eq:b.eq, dyn:b.dyn||null})),
     geq: geqState, spkman: spkState,
     strips: strips.map(c=>{ const w = workFor(c);
-      return {id:c.id, name:c.name, fader_db:w.fader_db, pan:w.pan,
+      return {id:c.id, name:c.name, col:c.col || 1, fader_db:w.fader_db, pan:w.pan,
         low_cut_hz:w.low_cut_hz, eq:w.eq, dynamics:w.dynamics, wing:w.wing,
         muted:!!w.muted, solo:!!w.solo, sendRev:w.sendRev??0, sendDly:w.sendDly??0,
         sendRevTap:w.sendRevTap||"POST", sendDlyTap:w.sendDlyTap||"POST",
@@ -3545,6 +3760,7 @@ document.querySelectorAll(".wlayers [data-bank]").forEach(b=>{
   b.addEventListener("click", ()=>setBank(b.dataset.bank));
 });
 $("clrSolo").addEventListener("click", ()=>{
+  soloFn.auto = false; stopSoloFn();
   for (const c of strips) if (workFor(c).solo || c.solo){ setChField(c, "solo", false); if (cur && cur.id === c.id) cur.solo = false; }
   for (const r of [...busState, ...mtxState, ...mainState]) r.solo = false;
   syncMuteSoloUI(); syncRouteUI(); applyRoutingAll(); updateSoloState();

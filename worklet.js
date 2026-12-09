@@ -345,8 +345,10 @@ class WingProc extends AWP_BASE {
     super();
     this.on = false; this.mdl = ""; this.m = prepModel("", {});
     this.sc = null; this.xo = null; this.n = 0; this.pkIn = 0; this.pkOut = 0; this.grMin = 0; this.grMax = 0;
+    this.solo = ""; // KEY SOLO ("key": asculti semnalul care comanda) / XOVER SOLO ("xo": banda procesata)
     this.port.onmessage = (e)=>{
       const d = e.data || {};
+      if ("solo" in d) this.solo = d.solo || "";
       if ("on" in d) this.on = !!d.on;
       if (d.mdl !== undefined || d.p){
         const keep = d.mdl === this.mdl ? this.m : null;
@@ -447,7 +449,9 @@ class WingProc extends AWP_BASE {
     if (!inp || !inp.length){ return true; }
     const x = inp[0], y = out[0], m = this.m;
     if (!this.on || m.kind === "none"){
-      y.set(x);
+      if (this.solo === "key" && this.sc) for (let i = 0; i < x.length; i++) y[i] = this.sc.run(x[i]);
+      else if (this.solo === "xo" && this.xo) for (let i = 0; i < x.length; i++) y[i] = this.xo.f.run(x[i]);
+      else y.set(x);
       if (++this.n % 16 === 0) this.port.postMessage({gr:0, inp:dbOf(this.peak(x)), out:dbOf(this.peak(x)), on:false});
       return true;
     }
@@ -516,7 +520,7 @@ class WingProc extends AWP_BASE {
       }
       wet *= m.postL * m.mkL;
       const o = m.mix >= 0.999 ? wet : dry * (1 - m.mix) + wet * m.mix;
-      y[i] = o;
+      y[i] = !this.solo ? o : this.solo === "key" ? d : this.xo ? band : o;
       const ad = Math.abs(dry), ao = Math.abs(o);
       if (ad > pkI) pkI = ad; if (ao > pkO) pkO = ao;
       if (g < grMin) grMin = g; if (g > grMax) grMax = g;
@@ -594,9 +598,11 @@ REGISTER("wing-filter", WingFilter);
    Mesaj: {on, mix, bands:[[tip, f, q, g] x 6]} cu tip "peak" / "ls" / "hs". */
 class WingEq extends AWP_BASE {
   constructor(){
-    super(); this.on = false; this.mix = 1; this.b = []; this.sig = "";
+    super(); this.on = false; this.mix = 1; this.b = []; this.sig = ""; this.solo = null;
     this.port.onmessage = (e)=>{
       const d = e.data || {};
+      // BAND SOLO: asculti doar zona benzii alese (trece-banda la f / Q ei)
+      if ("solo" in d) this.solo = d.solo ? new BQ().set("bp", numv(d.solo.f, 1000), Math.max(numv(d.solo.q, 1), 0.7)) : null;
       if ("on" in d) this.on = !!d.on;
       if ("mix" in d) this.mix = numv(d.mix, 100) / 100;
       if (d.bands){
@@ -612,6 +618,7 @@ class WingEq extends AWP_BASE {
     const inp = inputs[0], out = outputs[0];
     if (!inp || !inp.length) return true;
     const x = inp[0], y = out[0], b = this.act || this.b, n = b.length, mix = this.mix;
+    if (this.solo){ const q = this.solo; for (let i = 0; i < x.length; i++) y[i] = q.run(x[i]); return true; }
     if (!this.on || !n){ y.set(x); return true; }
     for (let i = 0; i < x.length; i++){
       const s = x[i]; let v = s;

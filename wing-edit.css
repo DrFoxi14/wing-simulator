@@ -1,0 +1,432 @@
+/* wing-edit.css — ecranul canalului ca in WING Edit / pe ecranul consolei WING:
+   coloana cu blocurile canalului in stanga, antetul paginii (OFF / MODEL / MIX /
+   KEY SOURCE / XOVER), graficul negru, randul de parametri de jos, fader albastru
+   in dreapta, fetele aparatelor din sloturile GATE si DYNAMICS. */
+
+:root{ --wy:#f5c400; --wbl:#2f6fde; --wfont:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; }
+
+/* ---------- cadrul ecranului canalului ---------- */
+/* ecranul HOME umple inaltimea dintre bara de sus si bancile de fadere, ca in WING Edit */
+@media (min-width:901px){
+  .wscreen{display:flex;flex-direction:column}
+  .wscreen > .view[data-view="home"].on{display:flex;flex-direction:column;flex:1;min-height:0}
+  #stripCard.wch{flex:1;min-height:330px;display:flex;flex-direction:column;margin:0}
+  #stripCard .chbody{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #stripCard .chpages{overflow:hidden}
+  #stripCard .wbody{flex:1;height:auto;min-height:150px}
+  #stripCard .chflow{flex:1;height:auto;min-height:0}
+  #stripCard .whsec.on{min-height:0}
+}
+#stripCard.wch{padding:0;background:#000;border:1px solid #262626;border-radius:3px;overflow:hidden;font-family:var(--wfont)}
+#stripCard .chbody{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:0;min-height:0}
+#stripCard .chpages{min-width:0;border-left:1px solid #222;border-right:1px solid #222;background:#0a0a0a}
+#stripCard .chpage{display:none;min-width:0;height:100%}
+#stripCard .chpage.on{display:flex;flex-direction:column}
+#stripCard .chpage > .wpgx, #stripCard .chpage > div[id$="Box"]{flex:1;min-height:0;display:flex;flex-direction:column}
+#stripCard button{font-family:var(--wfont)}
+
+/* ---------- coloana cu blocurile canalului (stanga) ---------- */
+#stripCard .chchain{display:flex;flex-direction:column;gap:3px;padding:4px;background:#000;min-width:0}
+#chChain{display:flex;flex-direction:column;gap:3px;flex:1;min-height:0}
+#stripCard .cb{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:1px;width:100%;flex:1 1 0;min-height:34px;
+  background:#171717;border:1px solid #2a2a2a;border-radius:3px;padding:3px 5px 3px 6px;text-align:left;color:#ddd;cursor:pointer;overflow:hidden}
+#stripCard .cb:hover{border-color:#555}
+#stripCard .cb.on{border-color:var(--wy);box-shadow:inset 0 0 0 1px var(--wy);background:#1d1d1d}
+#stripCard .cb .ct{display:flex;align-items:center;gap:4px;min-width:0}
+#stripCard .cb .cl{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:#8f8f8f}
+#stripCard .cb.act .cl{color:var(--wy)}
+#stripCard .cb .cm{margin-left:auto;font-size:10.5px;font-weight:700;color:#f0f0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}
+#stripCard .cb .ci{display:flex;gap:3px;flex-wrap:wrap}
+#stripCard .cb .ci span{font-size:9px;font-weight:800;letter-spacing:.03em;padding:0 3px;border-radius:2px;background:#262626;color:#6f6f6f;line-height:13px}
+#stripCard .cb .ci span.on{background:#3a3a3a;color:#fff}
+#stripCard .cb .ci span.y.on{background:var(--wy);color:#111}
+#stripCard .cb .ci span.r.on{background:#d7372f;color:#fff}
+#stripCard .cb canvas{display:block;width:calc(100% - 9px);height:100%;min-height:14px;flex:1;border-radius:2px;background:#000}
+#stripCard .cb .cgr{position:absolute;right:3px;top:17px;bottom:4px;width:4px;background:#050505;border-radius:1px;overflow:hidden}
+#stripCard .cb .cgr i{position:absolute;left:0;right:0;top:0;height:0;background:#f5a623}
+#stripCard .cb .cmt{position:absolute;right:3px;top:17px;bottom:4px;width:4px;background:#050505;border-radius:1px;overflow:hidden}
+#stripCard .cb .cmt i{position:absolute;left:0;right:0;bottom:0;height:0;background:#3fbf55}
+#stripCard .cb .cv{font-size:10px;color:#bdbdbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+#stripCard .cb.home{flex:0 0 auto;min-height:44px;flex-direction:row;align-items:center;gap:6px;padding:4px}
+#stripCard .cb.home .sw{width:30px;height:30px;border-radius:3px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff}
+#stripCard .cb.home .hn{display:flex;flex-direction:column;min-width:0}
+#stripCard .cb.home b{font-size:13px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stripCard .cb.home small{font-size:9.5px;color:#8a8a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stripCard .cb.off canvas{opacity:.35}
+
+/* ---------- fader-ul canalului (dreapta): SOLO, metru, fader albastru, MUTE ---------- */
+#stripCard .fadercol{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 8px;background:#000;min-height:0}
+#stripCard .fadercol .cap{font-size:10px;font-weight:800;letter-spacing:.12em;color:#8a8a8a}
+#stripCard .fadercol b#faderVal{font-size:12px;font-weight:700;color:#fff;background:#151515;border:1px solid #333;border-radius:2px;
+  padding:2px 0;width:100%;text-align:center;font-variant-numeric:tabular-nums}
+#stripCard .fadercol #faderRange{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#stripCard .wsolo,#stripCard .wmute{width:100%;padding:5px 0;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:3px;
+  background:#1e1e1e;border:1px solid #3a3a3a;color:#ddd}
+#stripCard .wsolo.on{background:var(--wy);border-color:var(--wy);color:#111}
+#stripCard .wmute.on{background:#d7372f;border-color:#d7372f;color:#fff}
+.wfad{position:relative;flex:1;min-height:150px;width:100%;display:grid;grid-template-columns:1fr 22px 8px;gap:3px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.wfad .wfsc{position:relative}
+.wfad .wfsc span{position:absolute;right:0;transform:translateY(-50%);font-size:9px;color:#9a9a9a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wfad .wftr{position:relative;background:#0c0c0c;border:1px solid #2a2a2a;border-radius:2px}
+.wfad .wftr .fill{position:absolute;left:5px;right:5px;bottom:0;background:linear-gradient(#4b8cff,#1f55c4);border-radius:1px}
+.wfad .wftr .zero{position:absolute;left:-2px;right:-2px;height:1px;background:#888}
+.wfad .wfcap{position:absolute;left:-4px;right:-4px;height:14px;transform:translateY(50%);border-radius:2px;
+  background:linear-gradient(#e9e9e9,#9a9a9a);border:1px solid #111;box-shadow:0 2px 3px rgba(0,0,0,.7)}
+.wfad .wfcap::after{content:"";position:absolute;left:2px;right:2px;top:6px;height:1px;background:#111}
+.wfad:focus{outline:none}
+.wfad:focus .wfcap{box-shadow:0 0 0 2px var(--wy)}
+.wfad .wfmt{position:relative;background:#050505;border:1px solid #222;border-radius:1px;overflow:hidden}
+.wfad .wfmt i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,#2fbf4a 0,#2fbf4a 62%,#f5c400 80%,#e5484d 96%);
+  background-size:100% var(--mh,150px);background-position:bottom}
+
+/* ---------- pagina: antet, corp, rand de parametri ---------- */
+#stripCard .wpg{display:flex;flex-direction:column;flex:1;min-height:0;background:#0a0a0a}
+#stripCard .whdr{display:flex;align-items:stretch;gap:3px;padding:4px;background:#000;border-bottom:1px solid #222;min-height:46px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#stripCard .whdr::-webkit-scrollbar{display:none}
+#stripCard .whdr .sp{flex:1 1 4px}
+#stripCard .whdr.wtitle{justify-content:center;align-items:center}
+#stripCard .wttl{font-size:15px;font-weight:800;letter-spacing:.06em;color:#fff}
+#stripCard .wdone{background:#1c1c1c;border:1px solid #3a3a3a;color:#fff;font-weight:800;padding:0 18px;border-radius:3px}
+/* comutatorul OFF / ON (patratul din stanga antetului) */
+#stripCard .wtog{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;flex:0 0 52px;padding:3px 0;
+  background:#1c1c1c;border:1px solid #3a3a3a;border-radius:3px;color:#8a8a8a}
+#stripCard .wtog i{width:14px;height:14px;border:2px solid currentColor;border-radius:50%;position:relative}
+#stripCard .wtog i::after{content:"";position:absolute;left:50%;top:-5px;width:2px;height:8px;margin-left:-1px;background:currentColor;box-shadow:0 0 0 2px #1c1c1c}
+#stripCard .wtog span{font-size:10px;font-weight:800;letter-spacing:.08em}
+#stripCard .wtog.on{background:var(--wy);border-color:var(--wy);color:#111}
+#stripCard .wtog.on i::after{box-shadow:0 0 0 2px var(--wy)}
+/* campurile din antet */
+#stripCard .whf{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:92px;padding:2px 10px;background:#1a1a1a;
+  border:1px solid #2e2e2e;border-radius:3px;cursor:default;flex:0 0 auto}
+#stripCard .whf small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f;white-space:nowrap}
+#stripCard .whf b{font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:.02em}
+#stripCard .whf.model{min-width:190px}
+#stripCard .whf.dd{padding-right:24px;cursor:pointer}
+#stripCard .whf.dd select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:13px}
+#stripCard .whf .ddarr{position:absolute;right:8px;top:50%;margin-top:-3px;border:5px solid transparent;border-top-color:#cfcfcf;border-bottom:0;pointer-events:none}
+#stripCard .whf.arr{padding-right:30px;cursor:pointer}
+#stripCard .whf .next{position:absolute;right:2px;top:2px;bottom:2px;width:22px;padding:0;background:#262626;border:0;border-radius:2px;color:#ddd;font-size:18px;line-height:1}
+#stripCard .whf.arr:hover,#stripCard .whf.dd:hover{border-color:#555}
+#stripCard .whr{display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:3px;
+  cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;flex:0 0 auto}
+#stripCard .whr svg{width:32px;height:32px}
+#stripCard .whr .t{fill:none;stroke:#3a3a3a;stroke-width:3;stroke-linecap:round}
+#stripCard .whr .a{fill:none;stroke:var(--wy);stroke-width:3;stroke-linecap:round}
+#stripCard .whr div{display:flex;flex-direction:column}
+#stripCard .whr small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f}
+#stripCard .whr b{font-size:13px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#stripCard .whr:focus,#stripCard .whr.drag{border-color:var(--wy)}
+#stripCard .wob{flex:0 0 auto;min-width:74px;padding:0 10px;background:transparent;border:1px solid #5a5a5a;border-radius:3px;color:#ddd;
+  font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+#stripCard .wob.on{background:var(--wy);border-color:var(--wy);color:#111}
+#stripCard .whsub{display:none;align-items:stretch;gap:0;background:#121212;border-bottom:1px solid #2a2a2a}
+#stripCard .whsub.on{display:flex}
+#stripCard .whst{display:flex;align-items:center;padding:0 12px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--wy);border-right:1px solid #262626}
+#stripCard .whsub .wpar{flex:0 1 190px}
+
+#stripCard .wbody{position:relative;flex:1;min-height:220px;display:flex;gap:4px;padding:4px;background:#0a0a0a}
+#stripCard .wpg.off .wbody{filter:saturate(.25) brightness(.62)}
+#stripCard .wbody.native .wxf{flex:1.35;min-width:0;display:flex}
+#stripCard .wbody.native .wenv{flex:1;min-width:0;display:flex;flex-direction:column;background:#000;border:1px solid #1f1f1f;border-radius:2px}
+#stripCard .wbody canvas{display:block;width:100%;height:100%;touch-action:none}
+#stripCard .wxf canvas{border:1px solid #1f1f1f;border-radius:2px;background:#000}
+#stripCard .wenvh{font-size:10px;font-weight:800;letter-spacing:.1em;color:#8f8f8f;padding:4px 8px}
+#stripCard .wenv canvas{flex:1;min-height:80px}
+#stripCard .wenvb{display:flex;flex-wrap:wrap;gap:6px 10px;padding:6px 8px 8px;border-top:1px solid #1f1f1f}
+#stripCard .wsg{display:flex;flex-direction:column;gap:3px}
+#stripCard .wsgt{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f}
+#stripCard .wsgb{display:flex}
+#stripCard .wsgb button{padding:4px 9px;font-size:11px;font-weight:700;background:#1c1c1c;border:1px solid #3a3a3a;border-radius:0;color:#cfcfcf;margin-left:-1px}
+#stripCard .wsgb button:first-child{border-radius:3px 0 0 3px;margin-left:0}
+#stripCard .wsgb button:last-child{border-radius:0 3px 3px 0}
+#stripCard .wsgb button.on{background:#f5a623;border-color:#f5a623;color:#111;position:relative}
+
+/* randul de parametri de jos (ca encoderele consolei) */
+#stripCard .wparams{display:flex;align-items:stretch;background:#000;border-top:1px solid #222;min-height:54px}
+#stripCard .wpar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:6px 10px 7px;
+  border-right:1px solid #1d1d1d;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;--pc:#e8e8e8}
+#stripCard .wpar:last-child{border-right:0}
+#stripCard .wpar .t{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+#stripCard .wpar .t span{font-size:10px;font-weight:700;letter-spacing:.05em;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stripCard .wpar .t b{font-size:13px;font-weight:700;color:var(--pc);font-variant-numeric:tabular-nums;white-space:nowrap}
+#stripCard .wpar .ln{position:relative;height:3px;background:#3a3a3a;border-radius:2px}
+#stripCard .wpar .ln s{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--pc);opacity:.6}
+#stripCard .wpar .ln i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px #000}
+#stripCard .wpar:hover{background:#111}
+#stripCard .wpar:focus,#stripCard .wpar.drag{background:#161616;box-shadow:inset 0 -2px 0 var(--wy)}
+#stripCard .wparams.many .wpar{padding:6px 6px 7px}
+#stripCard .wparams.many .wpar .t{flex-direction:column;align-items:flex-start;gap:0}
+
+/* ---------- EQ / FILTER SETUP ---------- */
+#stripCard .eqbody{gap:0}
+#stripCard .weqg{flex:1;min-width:0;display:flex;background:#000;border:1px solid #1f1f1f;border-radius:2px}
+#stripCard .weqg canvas{cursor:crosshair}
+#stripCard .weqc{width:96px;flex:0 0 96px;display:flex;flex-direction:column;gap:3px;padding:0 0 0 4px}
+#stripCard .wbandb{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-height:26px;max-height:46px;padding:0 4px;
+  background:#1a1a1a;border:1px solid #2e2e2e;border-radius:3px;color:#e8e8e8;font-size:11px;font-weight:700}
+#stripCard .wbandb em{font-style:normal;font-size:14px;font-weight:800}
+#stripCard .wbandb span{font-size:10px;color:#bdbdbd}
+#stripCard .wbandb svg{width:22px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
+#stripCard .wbandb.on{background:#2659b8;border-color:#4a86e8;color:#fff}
+#stripCard .wbandb.on span{color:#fff}
+#stripCard .weqc .sp{flex:0 0 2px}
+#stripCard .weqc .wob{min-width:0;width:100%;padding:8px 2px}
+#stripCard .fltc{width:150px;flex:0 0 150px}
+#stripCard .fltc .whf{min-width:0}
+#stripCard .fltc .sp{flex:1}
+#stripCard .fltc hr{border:0;border-top:1px solid #2a2a2a;margin:3px 0;width:100%}
+#stripCard .wfb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:3px;color:#9a9a9a;font-size:10.5px;font-weight:800;letter-spacing:.05em}
+#stripCard .wfb i svg{width:30px;height:22px;fill:none;stroke:currentColor;stroke-width:2;display:block}
+#stripCard .wfb.on{color:#fff;border-color:#4a86e8;background:#173a7a}
+
+/* bula cu valoarea */
+.kbub{position:fixed;z-index:50;display:none;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;
+  background:#000;color:#fff;border:1px solid var(--wy);border-radius:3px;padding:3px 7px;font:700 12px var(--wfont);box-shadow:0 2px 8px rgba(0,0,0,.6)}
+
+/* ---------- HOME: privirea de ansamblu ---------- */
+#stripCard .whome{flex:1;min-height:0;display:flex;flex-direction:column}
+#stripCard .whtabs{display:flex;gap:0}
+#stripCard .whtabs button{background:#151515;border:1px solid #2e2e2e;border-radius:0;margin-left:-1px;padding:0 14px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#bdbdbd}
+#stripCard .whtabs button:first-child{border-radius:3px 0 0 3px;margin-left:0}
+#stripCard .whtabs button:last-child{border-radius:0 3px 3px 0}
+#stripCard .whtabs button.on{background:#2a2a2a;color:#fff;box-shadow:inset 0 -2px 0 var(--wy)}
+#stripCard .whf select#procSel{opacity:0}
+#stripCard #resetStrip{flex:0 0 auto;background:transparent;border:1px solid #5a5a5a;color:#ddd;font-size:11px;font-weight:800;padding:0 12px}
+#stripCard .whsec{display:none;flex:1;min-height:0;overflow:auto}
+#stripCard .whsec.on{display:flex;flex-direction:column}
+#stripCard .chflow{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;padding:4px;min-height:240px}
+#stripCard .blk{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:0;background:#141414;border:1px solid #262626;border-radius:3px;padding:0;cursor:pointer;overflow:hidden}
+#stripCard .blk:hover{border-color:#555}
+#stripCard .blk .bh{display:flex;align-items:center;gap:6px;padding:3px 6px;background:#1f1f1f;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#9a9a9a}
+#stripCard .blk.act .bh{color:var(--wy)}
+#stripCard .blk .bh .led{margin-left:auto;width:16px;height:9px;border-radius:2px;background:#333;border:1px solid #444}
+#stripCard .blk.act .bh .led{background:var(--wy);border-color:var(--wy);box-shadow:none}
+#stripCard .blk canvas{flex:1;min-height:30px;width:100%;height:auto;border-radius:0;background:#000}
+#stripCard .blk .bm{padding:0 6px;font-size:11.5px;font-weight:700;color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stripCard .blk .bs{padding:0 6px 4px;font-size:10.5px;color:#9f9f9f;line-height:1.3}
+#stripCard .blk.off canvas{opacity:.4}
+#stripCard .blk.wide{grid-column:span 2}
+#stripCard .blk .bk{display:flex;gap:4px;flex-wrap:wrap;padding:2px 6px}
+#stripCard .blk .bk span{font-size:10px;font-weight:800;padding:1px 6px;border-radius:2px;background:#262626;color:#6f6f6f;border:1px solid #333}
+#stripCard .blk .bk span.on{background:#3a3a3a;color:#fff;border-color:#5a5a5a}
+#stripCard .blk .bk span.y.on{background:var(--wy);color:#111;border-color:var(--wy)}
+#stripCard .blk .bk span.r.on{background:#d7372f;color:#fff;border-color:#d7372f}
+#stripCard .wcols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px;max-width:640px}
+#stripCard .wcols button{height:54px;border-radius:3px;border:2px solid transparent;padding:0;font-size:12px;font-weight:800}
+#stripCard .wcols button.on{border-color:#fff;box-shadow:0 0 0 2px var(--wy)}
+#stripCard .wname{display:flex;flex-direction:column;gap:8px;padding:12px;max-width:520px}
+#stripCard .wname label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#9a9a9a}
+#stripCard .wname input{background:#111;border:1px solid #3a3a3a;border-radius:3px;color:#fff;font:700 22px var(--wfont);padding:8px 10px}
+#stripCard #stripSummary{white-space:pre-wrap;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;padding:10px 12px;margin:0}
+#stripCard .whsec .note{padding:0 12px 10px;margin:0}
+
+/* INPUT / INSERT / MAIN: panourile vechi, in culorile WING */
+#stripCard .wpgx{display:flex;flex-direction:column;flex:1;min-height:0}
+#stripCard .wpgx .wpgb{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+#stripCard .wpgx .dpanel{flex:1 1 260px;max-width:420px;background:#141414;border:1px solid #262626;border-radius:3px;padding:8px 10px}
+#stripCard .wpgx .dpanel h3{margin:0 0 6px;color:var(--wy)}
+#stripCard .wpgx .row2{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #1d1d1d;font-size:12px}
+#stripCard .wpgx .row2 span{color:#9a9a9a}
+#stripCard .wpgx .ctl{margin:6px 0}
+#stripCard .wpgx .ctl label{display:flex;justify-content:space-between;font-size:11px;color:#9a9a9a;margin-bottom:2px}
+#stripCard .wpgx input[type=range]{width:100%}
+#stripCard .wpgx .dpanel > button{margin:6px 4px 0 0}
+#stripCard .wpgx #inMute.on,#stripCard .wpgx #mainMute.on{background:#d7372f;border-color:#d7372f;color:#fff}
+#stripCard .wpgx #mainSolo.on{background:var(--wy);border-color:var(--wy);color:#111}
+
+/* ====================================================================
+   FETELE APARATELOR (GATE / DYNAMICS) — ca in WING Edit
+   ==================================================================== */
+#stripCard .facewrap{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px;overflow:auto;background:#050505}
+#stripCard .facewrap.combo{justify-content:flex-start}
+#stripCard .face.hw{position:relative;max-width:100%;padding:16px 26px 14px;border-radius:4px;border:1px solid #000;
+  box-shadow:0 0 0 1px #2a2a2a,0 6px 18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12);color:#eee;font-family:var(--wfont)}
+#stripCard .face.hw .scr{position:absolute;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#f2f2f2,#8a8a8a 55%,#3a3a3a);box-shadow:0 1px 1px rgba(0,0,0,.6)}
+#stripCard .face.hw .scr::after{content:"";position:absolute;left:1px;right:1px;top:4px;height:1px;background:#444;transform:rotate(35deg)}
+#stripCard .scr.tl{left:7px;top:7px}#stripCard .scr.tr{right:7px;top:7px}#stripCard .scr.bl{left:7px;bottom:7px}#stripCard .scr.br{right:7px;bottom:7px}
+#stripCard .finner{display:flex;flex-direction:column;gap:10px}
+#stripCard .frow{display:flex;align-items:center;justify-content:center;gap:16px}
+#stripCard .fcol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#stripCard .ftitle{font-size:16px;font-weight:800;letter-spacing:.14em;margin:0 0 8px}
+#stripCard .ffoot{font-size:12px;font-style:italic;margin-top:8px;text-align:right;opacity:.85}
+#stripCard .fhdr{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;padding:0 6px}
+
+/* buton rotativ */
+#stripCard .hk{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#stripCard .hk svg{width:var(--ks);height:var(--ks);display:block;overflow:visible}
+#stripCard .hk .tk line{stroke:currentColor;stroke-width:2;opacity:.75}
+#stripCard .hkl{font-size:10px;font-weight:800;letter-spacing:.07em;text-align:center;white-space:nowrap;line-height:1.15}
+#stripCard .hks{font-size:9px;opacity:.75}
+#stripCard .hkv{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;background:#0a0a0a;color:#7fd0ff;border:1px solid #333;border-radius:2px;padding:0 4px;min-width:42px;text-align:center}
+#stripCard .hk:focus svg,#stripCard .hk.drag svg{filter:drop-shadow(0 0 3px rgba(245,196,0,.9))}
+/* comutator cu maner */
+#stripCard .hsw{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;user-select:none}
+#stripCard .hsw.deco{cursor:default}
+#stripCard .hsw b{position:relative;display:block;width:16px;height:34px;border-radius:8px;background:linear-gradient(90deg,#1a1a1a,#3a3a3a,#1a1a1a);box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.25)}
+#stripCard .hsw b i{position:absolute;left:3px;right:3px;height:16px;bottom:2px;border-radius:5px;background:linear-gradient(90deg,#9a9a9a,#f4f4f4 45%,#8a8a8a);box-shadow:0 2px 2px rgba(0,0,0,.6);transition:bottom .12s}
+#stripCard .hsw.up b i{bottom:16px}
+#stripCard .hsw span{font-size:9.5px;font-weight:800;letter-spacing:.06em}
+/* buton cu LED */
+#stripCard .hpb{display:flex;flex-direction:column;align-items:center;gap:3px}
+#stripCard .hpb button{width:30px;height:22px;padding:0;border-radius:3px;background:linear-gradient(#5a5a5a,#2a2a2a);border:1px solid #111;box-shadow:0 2px 2px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+#stripCard .hpb button i{width:9px;height:9px;border-radius:50%;background:#3a1010;box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+#stripCard .hpb.on button i{background:#ff3b30;box-shadow:0 0 6px #ff3b30,inset 0 -1px 1px rgba(0,0,0,.3)}
+#stripCard .hpb.round button{width:24px;height:24px;border-radius:50%}
+#stripCard .hpl{font-size:9.5px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+#stripCard .hpb.deco button{cursor:default}
+/* butoane de selectie (RATIO) */
+#stripCard .hbt{display:flex;flex-direction:column;align-items:center;gap:3px}
+#stripCard .hbb{display:flex;gap:3px}
+#stripCard .hbt.col .hbb{flex-direction:column}
+#stripCard .hbt .hbb{display:grid;grid-auto-flow:row}
+#stripCard .hbt.row .hbb{grid-auto-flow:column}
+#stripCard .hbt button{padding:3px 8px;font-size:10px;font-weight:800;border-radius:2px;background:linear-gradient(#4a4a4a,#262626);border:1px solid #111;color:#ddd;box-shadow:0 1px 1px rgba(0,0,0,.5)}
+#stripCard .hbt button.on{background:linear-gradient(#ffe36a,#d9a700);color:#111}
+/* LED-uri */
+#stripCard .hled{display:flex;flex-direction:column;align-items:center;gap:2px;--lc:#ff3b30}
+#stripCard .hlb{display:flex;gap:3px;padding:3px;background:#0a0a0a;border-radius:2px;box-shadow:inset 0 1px 2px #000}
+#stripCard .hled.col .hlb{flex-direction:column}
+#stripCard .hlb i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--lc) 18%,#111)}
+#stripCard .hlb i.on{background:var(--lc);box-shadow:0 0 5px var(--lc)}
+#stripCard .hln{display:flex;gap:3px}
+#stripCard .hln span{width:9px;font-size:7px;text-align:center;opacity:.8}
+#stripCard .hled.col{flex-direction:row}
+#stripCard .hled.col .hln{flex-direction:column;justify-content:space-between;padding:3px 0}
+#stripCard .hled.col .hln span{height:9px;line-height:9px;width:auto}
+/* VU */
+#stripCard .fvu{position:relative;padding:5px;border-radius:4px;background:linear-gradient(#2a2a2a,#0a0a0a);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 4px rgba(0,0,0,.6)}
+#stripCard .fvu canvas.vu{width:100%;height:100%;border:0;border-radius:2px;display:block}
+#stripCard .fvu.round{border-radius:50%;padding:7px;background:radial-gradient(circle,#3a3a3a,#0a0a0a)}
+#stripCard .fvu.round canvas.vu{border-radius:50%}
+#stripCard .flogo{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+#stripCard .flogo b{font-size:18px;font-weight:900;letter-spacing:.04em}
+#stripCard .flogo span{font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.85}
+#stripCard .flamp{display:flex;flex-direction:column;align-items:center;gap:3px}
+#stripCard .flamp i{width:12px;height:12px;border-radius:50%;background:#2b1508;box-shadow:inset 0 1px 2px #000}
+#stripCard .flamp.on i{background:#ffb02e;box-shadow:0 0 8px #ffb02e}
+#stripCard .flamp.blue.on i{background:#3d9bff;box-shadow:0 0 8px #3d9bff}
+#stripCard .flamp.red.on i,#stripCard .flamp.byp.on i{background:#ff3b30;box-shadow:0 0 8px #ff3b30}
+#stripCard .flamp span{font-size:9.5px;font-weight:800;letter-spacing:.06em}
+#stripCard .fpanel{border:1px solid rgba(255,255,255,.22);border-radius:4px;padding:6px 10px 8px;display:flex;flex-direction:column;gap:6px}
+#stripCard .fpt{font-size:10px;font-weight:800;letter-spacing:.14em;text-align:center}
+#stripCard .fba{display:flex;gap:8px}
+#stripCard .fba span{display:flex;align-items:center;gap:3px;font-size:9px;font-weight:800}
+#stripCard .fba i{width:9px;height:9px;border-radius:50%;background:#2a1010}
+#stripCard .fba i.bl.on{background:#3ad15a;box-shadow:0 0 5px #3ad15a}
+#stripCard .fba i.ab.on{background:#ff3b30;box-shadow:0 0 5px #ff3b30}
+#stripCard .fpwr{display:flex;flex-direction:column;align-items:center;gap:3px}
+#stripCard .fpwr button{width:20px;height:34px;padding:0;border-radius:3px;background:linear-gradient(#e8e8e8,#9a9a9a);border:1px solid #111}
+#stripCard .fpwr span{font-size:9px;font-weight:800;letter-spacing:.08em}
+#stripCard .fdeq{width:300px;height:170px;border:3px solid #2a2c18;border-radius:3px;background:#0c0c0c}
+#stripCard .fride{position:relative;display:flex;gap:4px;height:180px}
+#stripCard .fride .sc{display:flex;flex-direction:column;justify-content:space-between;font-size:9px;color:#333}
+#stripCard .fride b{position:relative;width:12px;background:#1a1a1a;border-radius:6px;box-shadow:inset 0 1px 3px #000}
+#stripCard .fride b i{position:absolute;left:-11px;right:-11px;height:18px;top:50%;margin-top:-9px;border-radius:3px;background:linear-gradient(#f2f2f2,#8a8a8a);border:1px solid #333;transition:top .08s}
+#stripCard .fridem{display:flex;gap:8px;height:180px}
+#stripCard .fridem div{display:flex;flex-direction:column;align-items:center;gap:3px}
+#stripCard .fridem span{font-size:9px;font-weight:800;color:#333}
+#stripCard .fridem b{position:relative;flex:1;width:10px;background:#111;border-radius:2px;overflow:hidden}
+#stripCard .fridem b i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,#2fbf4a 70%,#f5c400 88%,#e5484d)}
+#stripCard .fapis{width:14px;align-self:stretch;background:linear-gradient(90deg,#9aa0a8,#e5e8ec,#8d939b);border-radius:2px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+
+/* ---- pielea fiecarui aparat ---- */
+/* LA-2A: argintiu periat, negru pe argintiu */
+#stripCard .face.sk-la2a{background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.03) 1px 3px),linear-gradient(#e7e7e2,#b7b7b1);color:#151515;min-width:620px}
+#stripCard .face.sk-la2a .la-t{font:700 15px Georgia,"Times New Roman",serif;letter-spacing:.18em}
+#stripCard .face.sk-la2a .la-m{font:700 13px Georgia,"Times New Roman",serif;letter-spacing:.1em}
+#stripCard .face.sk-la2a .hsw b{background:linear-gradient(90deg,#1a1a1a,#444,#1a1a1a)}
+#stripCard .face.sk-la2a .fvu{background:linear-gradient(#1a1a1a,#000)}
+/* 1176: negru periat, butoane argintii, ratio-urile albe */
+#stripCard .face.sk-u1176{background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(#1f1f1f,#0b0b0b);color:#f2f2f2;min-width:600px}
+#stripCard .face.sk-u1176 .flogo.u76 b{font-size:11px;letter-spacing:.22em;font-weight:700}
+#stripCard .hbt.u76 button{width:44px;padding:5px 0;background:linear-gradient(#f2f2f2,#bdbdbd);color:#111;border-color:#000}
+#stripCard .hbt.u76 button.on{background:linear-gradient(#ffffff,#e5e5e5);box-shadow:inset 0 0 0 2px #ff3b30;color:#000}
+/* dbx 160: negru cu lemn pe laterale, VU portocaliu */
+#stripCard .face.sk-dbx160{background:linear-gradient(#1c1c1c,#0c0c0c);color:#eee;min-width:620px;border-left:22px solid #6b3a1d;border-right:22px solid #6b3a1d;
+  border-image:repeating-linear-gradient(170deg,#7a4423 0 6px,#5c2f15 6px 9px,#8a5130 9px 14px) 0 22 / 0 22px}
+/* dbx 902 / 560: negru, LED-uri rosii */
+#stripCard .face.sk-dbx{background:linear-gradient(#202022,#101012);color:#e8e8e8}
+#stripCard .flogo.dbx b{font-style:italic;font-size:22px;letter-spacing:-.02em}
+/* Drawmer: gri inchis, galben */
+#stripCard .face.sk-drawmer{background:linear-gradient(#2a2a2a,#151515);color:#e9e9e9}
+#stripCard .face.sk-drawmer .fpanel{border-color:#5a5a5a}
+#stripCard .flogo.dm b{font-size:17px;letter-spacing:.12em;color:#f2d14a}
+/* SSL 9000: gri, butoane negre */
+#stripCard .face.sk-ssl{background:linear-gradient(#a9abad,#86888b);color:#141414}
+#stripCard .face.sk-ssl .ftitle{font-size:20px;letter-spacing:.06em}
+/* SSL G: negru, VU in stanga, butoane albastre */
+#stripCard .face.sk-sslg{background:linear-gradient(#1b1b1d,#0b0b0c);color:#e8e8e8}
+#stripCard .flogo.sslg b{font-size:20px}
+#stripCard .hpb.sslin.on button i{background:#ffcf33;box-shadow:0 0 6px #ffcf33}
+/* Red 3: rosu, butoane argintii */
+#stripCard .face.sk-red{background:linear-gradient(#c2271e,#86140e);color:#fff3f0}
+#stripCard .flogo.red b{font-size:30px;letter-spacing:.02em}
+/* Neve 33609 (EVEN COMP/LIM): gri-albastru inchis, butoane albastre */
+#stripCard .face.sk-neve33{background:linear-gradient(#3a414b,#262b33);color:#eef2f7}
+#stripCard .flogo.even b{font:italic 900 22px Georgia,serif;letter-spacing:.02em}
+/* Neve 88 gate: negru */
+#stripCard .face.sk-neve88{background:linear-gradient(#1d1d1d,#0b0b0b);color:#eee}
+/* Fairchild: negru, VU mare */
+#stripCard .face.sk-fair{background:linear-gradient(#232323,#0e0e0e);color:#e9e1cf;min-width:640px}
+#stripCard .flogo.fair b{font-size:15px;letter-spacing:.2em}
+/* Elysia (ETERNAL BLISS): bleumarin cu rama argintie */
+#stripCard .face.sk-bliss{background:linear-gradient(#1a2a52,#0f1a38);color:#dfe8ff;border:6px solid #b8bec8;border-radius:10px}
+#stripCard .flogo.bliss b{font:italic 700 20px Georgia,serif}
+/* Distressor (NO-STRESSOR): negru, butoane argintii */
+#stripCard .face.sk-nstr{background:linear-gradient(#161616,#060606);color:#eee;min-width:640px}
+#stripCard .flogo.ns b{font-size:22px;font-weight:800;letter-spacing:-.01em}
+#stripCard .hbt.nsr button{padding:3px 6px}
+/* API 2250: rack bleumarin 500 */
+#stripCard .face.sk-api{background:linear-gradient(#21345e,#14223f);color:#e8eefc}
+#stripCard .flogo.api b{font-size:16px;letter-spacing:.08em}
+/* LTA100: gri-albastru, inele albastre */
+#stripCard .face.sk-lta{background:linear-gradient(#7b8ea6,#56677d);color:#0f1520;min-width:640px}
+#stripCard .flogo.lta b{font-size:18px}
+/* SPL (WAVE DESIGNER): rama argintie rotunjita */
+#stripCard .face.sk-spl{background:linear-gradient(#3c4456,#262c3a);color:#eef2ff;border:8px solid #c9cdd3;border-radius:18px}
+#stripCard .flogo.spl b{font-size:16px;letter-spacing:.12em}
+/* AUTO RIDER: gri deschis */
+#stripCard .face.sk-rider{background:linear-gradient(#d9d9d6,#b4b4b0);color:#161616}
+#stripCard .face.sk-rider .hkv{background:#111;color:#7fd0ff}
+#stripCard .flogo.ride b{font-size:16px;letter-spacing:.1em}
+/* PSE-545: metal bleu deschis */
+#stripCard .face.sk-pse{background:linear-gradient(#b5cede,#86a6bb);color:#0f1a24}
+#stripCard .flogo.pse b{font-size:22px}
+/* SOUL WARMTH: negru, DRIVE rosu */
+#stripCard .face.sk-warm{background:linear-gradient(#1c1c1c,#0b0b0b);color:#eee}
+#stripCard .face.sk-warm .ftitle{font:italic 700 20px Georgia,serif;letter-spacing:.02em}
+/* DYNAMIC EQ: rama oliv cu grafic */
+#stripCard .face.sk-deq{background:linear-gradient(#5d6034,#43462a);color:#f1f1e2}
+#stripCard .face.sk-deq .ftitle{font-size:14px;letter-spacing:.08em}
+#stripCard .hbt.deqb .hbb{gap:2px}
+#stripCard .hbt.deqb button{font-size:9px;padding:3px 5px}
+#stripCard .face.sk-generic{background:linear-gradient(#262626,#141414);color:#eee}
+
+/* ---------- telefon ---------- */
+@media (max-width:900px){
+  #stripCard .chbody{grid-template-columns:1fr}
+  #stripCard .chchain{flex-direction:row;overflow-x:auto;padding:4px}
+  #chChain{flex-direction:row;flex:0 0 auto}
+  #stripCard .cb{flex:0 0 96px;min-height:56px}
+  #stripCard .cb.home{flex:0 0 150px}
+  #stripCard .chpages{border:0}
+  #stripCard .fadercol{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:6px}
+  #stripCard .fadercol .wfad{display:none}
+  #stripCard .fadercol #faderRange{position:static;width:100%;height:24px;opacity:1;pointer-events:auto;writing-mode:horizontal-tb;direction:ltr;accent-color:#2f6fde}
+  #stripCard .fadercol .wsolo,#stripCard .fadercol .wmute{width:auto;flex:1}
+  #stripCard .wbody{height:auto;min-height:220px;flex-direction:column}
+  #stripCard .wbody.native .wxf{min-height:220px}
+  #stripCard .wbody.native .wenv{min-height:200px}
+  #stripCard .eqbody{flex-direction:column}
+  #stripCard .weqg{min-height:220px}
+  #stripCard .weqc,#stripCard .fltc{width:auto;flex:0 0 auto;flex-direction:row;flex-wrap:wrap;padding:4px 0 0}
+  #stripCard .wbandb{flex:1 1 40px;min-height:34px}
+  #stripCard .weqc .wob{width:auto;flex:1 1 100%}
+  #stripCard .wparams{flex-wrap:wrap}
+  #stripCard .wpar{flex:1 1 33%;border-bottom:1px solid #1d1d1d}
+  #stripCard .chflow{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:150px}
+  #stripCard .facewrap{justify-content:flex-start;align-items:flex-start}
+  #stripCard .whdr{flex-wrap:nowrap}
+}

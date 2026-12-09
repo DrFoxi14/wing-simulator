@@ -6,6 +6,42 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5.1 — ecranul canalului ca în WING Edit)
+
+- **Ecranul canalului arată ca în WING Edit**: în stânga, coloana cu
+  blocurile canalului (INPUT, FILTER, GATE, EQ, DYN, INSERT, MAIN), fiecare
+  cu mini-graficul lui, metrul și etichetele 48V / LC / HC / TILT / MUTE /
+  SOLO / DCA. Pe blocul activ e chenarul galben, ca pe WING. În dreapta,
+  fader-ul albastru WING cu scala +10 … −oo, SOLO și MUTE.
+- **Rândul de sus al fiecărei pagini, ca în WING Edit**: ON, MODEL, MIX,
+  GAIN, KEY SOURCE, XOVER SOLO, XOVER MODE ›, KEY SOLO, KEY FILTER ›.
+  Dedesubt e rândul de parametri cu glisoare, iar valorile au culorile din
+  WING: nivel alb, frecvență albastră, timp verde, ratio / knee / Q portocaliu.
+- **KEY SOLO, XOVER SOLO și BAND SOLO se aud**: auzi doar semnalul cheii
+  (după KEY FILTER), doar banda din crossover sau doar banda de EQ aleasă.
+  Canalul trece singur pe solo și iese de pe solo când oprești sau schimbi
+  pagina.
+- **Panourile modelelor desenate ca aparatele**, toate cele 33: LA Leveler
+  argintiu, 76 Limiter Amp negru cu butoanele de ratio, BDX 160 cu lemn,
+  BDX 560 cu șirul de LED-uri, Red3 roșu cu VU rotund, Soul 9000 / Soul G,
+  Even, Draw More, Fair Kid, Eternal Bliss, No-Stressor, Auto Rider, PSE,
+  Wave Designer, Dynamic EQ cu grafic și celelalte. Butoanele se rotesc cu
+  mouse-ul și arată valoarea.
+- **WING Gate / Compressor / Expander / Ducker** au graficul de transfer
+  (tragi pragul direct pe grafic) și graficul ENVELOPE (tragi ATTACK, HOLD
+  și RELEASE), plus DETECTOR, ENVELOPE LIN/LOG, AUTO ENV și RATIO.
+- **EQ ca în WING Edit**: grafic negru cu claviatură, punctele benzilor
+  L 1 2 3 4 H, analizorul semnalului care cântă, coloana benzilor în
+  dreapta, BAND SOLO, iar dedesubt TYPE / GAIN / FREQ / Q pentru banda aleasă.
+  FILTER › deschide FILTER SETUP (LOW CUT, HIGH CUT, TOOL FILTER, DONE).
+- **HOME**: OVERVIEW cu toate blocurile canalului (le pornești / oprești
+  direct de acolo), PROCESS ORDER, PAN și FADER, ICON / COLOR (12 culori,
+  se văd pe fader și în banda de sus), NAME și INFO. Culoarea și numele
+  intră în scena salvată.
+- **Fader-ul are legea WING**: 0 dB la trei sferturi din cursă, −10 la
+  jumătate, −30 la un sfert, −oo jos. Merge cu tragere, rotiță, săgeți,
+  iar dublu-clic îl pune pe 0 dB.
+
 ## Ce face (v5 — canalul ca în WING Edit: FILTER, GATE, EQ, DYNAMICS)
 
 - **Pagini de canal ca în WING Edit**: HOME / INPUT / FILTER / GATE / EQ /
@@ -285,7 +321,13 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   (`wing-player`). Pagina îl încarcă și ca script obișnuit, ca graficele să
   folosească exact aceleași formule ca sunetul.
 - `wing-models.js` — modelele WING (nume, parametri, domenii, valori
-  implicite) și paginile canalului: butoane rotative, panouri, grafice.
+  implicite), curbele (EQ, filtru, transfer) și desenul VU-ului.
+- `wing-pages.js` — paginile canalului ca în WING Edit: rândul de sus,
+  rândul de parametri, graficul de transfer, ENVELOPE, EQ, FILTER SETUP și
+  fader-ul WING.
+- `wing-faces.js` — panourile aparatelor (LA-2A, 1176, dbx, SSL, Neve, API,
+  Fairchild etc.) pentru toate modelele GATE și DYNAMICS.
+- `wing-edit.css` — aspectul WING Edit (coloana canalului, pagini, panouri).
 - `gen-route-data.js` — regenerează datele scenei incorporate (`BUS_DEFS`,
   `MTX_DEFS`, `MAIN_DEFS`, `FX_DEFS`, `CH_SENDS`, `CH_WING`) direct din
   `.snap`, cu parserul din `index.html`:
@@ -301,6 +343,10 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit și scrie asta.
 - Sidechain din alt canal (SOURCE CH.x) și tap-ul sidechain-ului nu sunt
   simulate; MAXER, AP 90 și AP 180 din TOOL FILTER sunt aproximări.
+- Banca de fadere de jos, straturile (CH 1-16 / 17-32 / … / DCA), bara de
+  sus și monitorul au încă aspectul vechi — urmează să arate ca în WING Edit.
+- Panourile aparatelor sunt desenate după aparatele reale, dar nu sunt
+  copiile pixel cu pixel din WING Edit.
 - Inserturile FX1/FX5 de pe MTX7/8 nu se aplică de două ori — efectul e
   deja modelat ca send FX pe canale.
 - Trimiteile main → matrice nu sunt construite (există pe WING, dar nu
