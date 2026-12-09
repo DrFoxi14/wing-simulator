@@ -673,3 +673,25 @@
 #chInBox .wfxrow .whst{flex:0 0 112px}
 #chInBox .wdlyrow .wsg{flex:0 0 auto}
 @media (max-width:1100px){ .rtwrap{grid-template-columns:1fr} .rtgroups{flex-direction:row;flex-wrap:wrap} .rtgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .rtrow{grid-template-columns:110px 1fr 1fr 48px 30px 60px} }
+
+/* ---------- v5.8: pagina MAIN a canalului (PAN / WIDTH / MAIN / senduri) ---------- */
+#stripCard .legacy{display:none!important}
+#chMainBox .wfxrow .whst{flex:0 0 112px}
+#chMainBox .wsndh{padding:8px 10px 4px;border-bottom:1px solid #1d1d1d;background:#0a0a0a}
+.wsndgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px 6px 8px;background:#0a0a0a}
+.wsnd{display:flex;flex-direction:column;gap:3px;padding:5px 6px;background:#131313;border:1px solid #242424;border-radius:3px;min-width:0}
+.wfxrow .wsnd{flex:1 1 140px}
+.wsnd.live{border-color:#34502a}
+.wsndt{display:flex;align-items:baseline;gap:6px;cursor:pointer;min-width:0}
+.wsndt b{font:800 12px var(--wfont);color:#fff}
+.wsndt small{font:600 10px var(--wfont);color:#8f8f8f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsndb{display:flex;gap:3px}
+.wsnd .wob{height:24px;min-width:0;flex:1;font-size:11px}
+.wsnd .wob.wtap:not(.on){background:#1d2b3d;color:#8fc0ff}
+.wsndp{display:flex;gap:3px;align-items:stretch}
+.wsndp .wpar{flex:1}
+.wsndp .wob{flex:0 0 48px}
+.wsnd .wpar{min-height:34px;padding:3px 4px}
+.sendstrip.sendoff .wfad{opacity:.45}
+.sendstrip .sendon.on{background:#36c46b;color:#06140b}
+@media (max-width:1100px){ .wsndgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }

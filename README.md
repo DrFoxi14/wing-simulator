@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5.8 — pagina MAIN a canalului și sendurile, ca în WING Edit)
+
+- Tabul **MAIN** al canalului arată ca în WING Edit: **PAN** (BAL pe stereo) și
+  **WIDTH** (0–150 %, doar pe canale stereo), **MAIN 1–4** cu ON + nivel, apoi
+  toate cele **16 busuri și 8 matrice**, fiecare cu **ON**, nivel, **PRE/POST**
+  și, spre busurile / matricele stereo, **PAN** pe send cu **LINK** la pan-ul
+  canalului. Clic pe numele busului îl deschide.
+- **ON e separat de nivel**, ca pe WING: un send oprit își păstrează nivelul
+  (în scene sunt multe senduri oprite cu nivel setat — acum se văd și se aud
+  exact așa). Pe SENDS ON FADERS fiecare canal are și butonul ON.
+- Pan-urile de pe senduri din scenă (ex. spre IEM-urile stereo) se aud.
+- WIDTH se aplică și pe busurile / matricele / mainurile stereo.
+- EXPORT .snap scrie și ON / PAN / LINK pe senduri, WIDTH și **straturile**
+  (LAYERS) editate, în `wedit_layer`, ca WING Edit.
+
 ## Ce face (v5.7 — EXPORT .snap: mixul de acasă înapoi pe consolă)
 
 - **SAVE** (sus) sau **EXPORT .snap** (LIBRARY) face un **fișier nou**

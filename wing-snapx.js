@@ -16,7 +16,33 @@ function snapKeep(text, parsed, routes){
   sceneRaw = JSON.parse(text);
   const ae = sceneRaw.ae_data || {};
   sceneBase = {strips:JSON.parse(JSON.stringify(parsed)), routes:JSON.parse(JSON.stringify(routes)),
-    io:parseIo(ae), dcas:parseDcas(sceneRaw)};
+    io:parseIo(ae), dcas:parseDcas(sceneRaw), layers:parseLayers(sceneRaw) || defaultLayers()};
+}
+/* straturile WING Edit (wedit_layer): 96 locuri pe strat; AUX n = CH 40+n,
+   MAIN n = BUS 16+n, MTX n = BUS 20+n; locurile goale sunt OFF */
+function sxLayerEntry(id){
+  const m = /^(CH|AUX|BUS|MAIN|MTX|DCA)(\d+)$/.exec(id || ""); if (!m) return {type:"OFF", i:0, dst:1};
+  const n = +m[2];
+  if (m[1] === "AUX") return {type:"CH", i:40 + n, dst:1};
+  if (m[1] === "MAIN") return {type:"BUS", i:16 + n, dst:1};
+  if (m[1] === "MTX") return {type:"BUS", i:20 + n, dst:1};
+  return {type:m[1], i:n, dst:1};
+}
+function sxLayers(d){
+  if (sxEq(layers, sceneBase.layers)) return;
+  const old = (d.wedit_layer && typeof d.wedit_layer === "object") ? d.wedit_layer : {sel:1};
+  const w = {};
+  for (const k of Object.keys(old)) if (!/^\d+$/.test(k)) w[k] = old[k];
+  layers.forEach((L, i)=>{
+    const prev = old[String(i + 1)] || {}, o = {};
+    for (const k of Object.keys(prev)) if (!/^\d+$/.test(k)) o[k] = prev[k];
+    if (!("ofs" in o)) o.ofs = 0;
+    o.name = L.name;
+    for (let j = 1; j <= 96; j++) o[String(j)] = sxLayerEntry(L.items[j - 1]);
+    w[String(i + 1)] = o;
+  });
+  if (+w.sel > layers.length) w.sel = 1;
+  d.wedit_layer = w;
 }
 function snapForget(){ sceneRaw = null; sceneBase = null; }
 
@@ -61,31 +87,37 @@ function sxTags(tags, dcaIds){
   return [...(dcaIds || []).map(id=>"#D" + id.replace(/\D/g, "")), ...rest].join(",");
 }
 function sxSends(o, eff, base){
-  // eff / base: {bus:{BUS1:{lvl,tap}}, mtx:{MTX1:{lvl,tap}}, main:{MAIN1:{lvl}}}
+  /* eff / base: {bus:{BUS1:{lvl, tap, on, pan, plink}}, mtx:{MTX1:...}, main:{MAIN1:{lvl, on}}}
+     se scrie fiecare camp doar daca s-a schimbat (ON, nivel, PRE / POST, PAN, LINK) */
+  const lvN = (x)=> (x === "-inf" || x == null || +x <= -60) ? -144 : +x;
+  const norm = (x)=> x ? {on:x.on !== false && lvN(x.lvl) > -144, lvl:lvN(x.lvl), tap:x.tap || "PRE", pan:+(x.pan || 0), plink:!!x.plink}
+    : {on:false, lvl:-144, tap:"PRE", pan:0, plink:false};
+  const put = (s, k, a, b, v)=>{ if (!sxEq(a, b)) s[k] = sxTyped(s[k], v); };
   if (!o.send) o.send = {};
   for (const [kind, pre, key] of [["bus", "BUS", (n)=>n], ["mtx", "MTX", (n)=>"MX" + n]]){
     const ids = new Set([...Object.keys(eff[kind] || {}), ...Object.keys((base || {})[kind] || {})]);
     for (const id of ids){
-      const a = (eff[kind] || {})[id], b = ((base || {})[kind] || {})[id];
-      const norm = (x)=> x ? {lvl:(x.lvl === "-inf" || x.lvl == null) ? -144 : +x.lvl, tap:x.tap || "PRE"} : null;
-      if (sxEq(norm(a), norm(b))) continue;
+      const a = norm((eff[kind] || {})[id]), b = norm(((base || {})[kind] || {})[id]);
+      if (sxEq(a, b)) continue;
       const k = key(id.slice(pre.length)), s = o.send[k] || (o.send[k] = {});
-      const na = norm(a);
-      if (!na || na.lvl <= -144){ s.on = false; continue; }
-      s.on = true; s.lvl = na.lvl; s.mode = na.tap;
+      put(s, "on", a.on, b.on, a.on);
+      if (a.lvl > -144) put(s, "lvl", a.lvl, b.lvl, a.lvl);
+      put(s, "mode", a.tap, b.tap, a.tap);
+      put(s, "pan", a.pan, b.pan, a.pan);
+      put(s, "plink", a.plink, b.plink, a.plink);
     }
   }
   if (!o.main) o.main = {};
   const ids = new Set([...Object.keys(eff.main || {}), ...Object.keys((base || {}).main || {})]);
   for (const id of ids){
-    const a = (eff.main || {})[id], b = ((base || {}).main || {})[id];
-    const la = a ? ((a.lvl === "-inf" || a.lvl == null) ? -144 : +a.lvl) : null, lb = b ? +b.lvl : null;
-    if (la === lb) continue;
-    const s = o.main[id.replace(/\D/g, "")] || (o.main[id.replace(/\D/g, "")] = {});
-    if (la == null || la <= -144) s.on = false; else { s.on = true; s.lvl = la; }
+    const nm = (x)=> x ? {on:x.on !== false && lvN(x.lvl) > -144, lvl:lvN(x.lvl)} : {on:false, lvl:-144};
+    const a = nm((eff.main || {})[id]), b = nm(((base || {}).main || {})[id]);
+    if (sxEq(a, b)) continue;
+    const k = id.replace(/\D/g, ""), s = o.main[k] || (o.main[k] = {});
+    put(s, "on", a.on, b.on, a.on);
+    if (a.lvl > -144) put(s, "lvl", a.lvl, b.lvl, a.lvl);
   }
 }
-
 function buildSnapExport(){
   if (!sceneRaw || !sceneBase) return null;
   const d = JSON.parse(JSON.stringify(sceneRaw)), ae = d.ae_data || (d.ae_data = {});
@@ -100,6 +132,7 @@ function buildSnapExport(){
     sxSet(o, "mute", !!w.muted, !!b.muted);
     sxSet(o, "col", c.col || 1, b.col || 1);
     if (c.name !== b.name) o.name = c.name || "";
+    if ("wid" in o) sxSet(o, "wid", +(W.wid ?? 100), +(BW.wid ?? 100));
     if (!isAux){
       for (const k of ["flt", "gate", "gatesc", "eq", "dyn", "dynsc", "dynxo"]) sxNode(o, k, W[k], BW[k]);
       sxSet(o, "proc", W.proc || "GEDI", BW.proc || "GEDI");
@@ -137,6 +170,7 @@ function buildSnapExport(){
       sxSet(o, "col", r.col || 1, b.col || 1);
       if ((r.name || r.id) !== (b.name || b.id)) o.name = r.name || "";
       for (const k of ["eq", "dyn", "dynsc", "dynxo"]) sxNode(o, k, (r.wing || {})[k], (b.wing || {})[k]);
+      if ("wid" in o) sxSet(o, "wid", +((r.wing || {}).wid ?? 100), +((b.wing || {}).wid ?? 100));
       for (const [n2, key] of [["1", "preins"], ["2", "postins"]]){
         const x = ((r.wing || {}).ins || {})[n2], y = ((b.wing || {}).ins || {})[n2]; if (!x || sxEq(x, y)) continue;
         if (!o[key]) o[key] = {}; o[key].ins = x.fx || "NONE"; o[key].on = !!x.on;
@@ -217,6 +251,8 @@ function buildSnapExport(){
       const x = sxConn(cur[n]); o.grp = x.grp; o.in = x.in;
     }
   }
+  /* ---- LAYERS (straturile de fadere din WING Edit) */
+  sxLayers(d);
   return d;
 }
 function exportSnap(){
