@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.8 — TALKBACK, ca pe WING)
+
+- **TALK A / TALK B** sunt în dreapta, sub PHONES / SPEAKERS. Trimit canalul de
+  talkback (CH40 sau AUX8, din scenă) pe busurile, matricele și mainurile
+  alese.
+  - Semnalul pleacă după procesare, chiar dacă canalul e pe mute.
+  - Moduri: **PUSH** (cât ții apăsat), **LATCH** (apeși o dată = pornit, încă o
+    dată = oprit), **AUTO** (apăsare scurtă = rămâne pornit, apăsare lungă =
+    cât ții).
+- **MON DIM** coboară monitorul cât e pornit TALK. **BUS DIM** coboară restul
+  semnalului de pe busurile pe care merge talkback-ul.
+- **SETUP → Talkback** are canalul, modul, cele două DIM-uri și cele 28 de
+  destinații (B1–16, MX1–8, M1–4).
+- Setările se citesc din scenă (Multumirii: TALK A → MX6) și se scriu la
+  EXPORT.
+
 ## Ce face (v6.7 — LIBRARY și COPY / PASTE, ca pe WING)
 
 - **COPY / PASTE** sunt în HOME-ul canalului, lângă RESET, și merg și pe

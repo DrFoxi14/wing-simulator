@@ -752,6 +752,7 @@
   <a href="https://github.com/DrFoxi14/wing-simulator">DrFoxi14/wing-simulator</a>.</p>
       </div>
       <div class="card moncard" id="monCard"><h2>Monitor / Solo</h2><div id="monSetup" class="monsetup"></div></div>
+      <div class="card moncard" id="talkCard"><h2>Talkback</h2><div id="talkSetup" class="monsetup"></div></div>
     </section>
   </main>
 
@@ -764,6 +765,8 @@
       <button id="monFlip">FLIP</button>
       <button id="monPhones" class="on">PHONES</button>
       <button id="monSpk">SPEAKERS</button>
+      <button id="talkA" class="talk">TALK A</button>
+      <button id="talkB" class="talk">TALK B</button>
     </div>
     <div class="ctl monlvl"><label><span id="monLvlName">PHONES</span><b id="monLvlTxt">0.0 dB</b></label>
       <input type="range" id="monLvl" min="-60" max="10" step="0.5" value="0"></div>
@@ -1243,6 +1246,31 @@ function parseMonCfg(ae){
 const MON_BUILTIN = {cfg:{mon:{"1":{lvl:-144, dly:{on:true, m:8}}, "2":{lvl:-144, pfldim:12}}}}; // ca in scenele Tabor
 let monCfg = parseMonCfg(MON_BUILTIN);
 const dbG = (v)=> (v == null || +v <= -144) ? 0 : Math.pow(10, +v / 20);
+/* TALKBACK (cfg/talk), ca pe WING: canalul de talkback (CH40 / AUX8) merge, cat
+   e aprins TALK A / B, pe busurile / matricele / mainurile alese (dupa procesare,
+   chiar daca e pe mute); monitorul coboara cu MON DIM, iar restul semnalului de
+   pe acele busuri cu BUS DIM. Modurile: PUSH (cat tii), LATCH (apasare = on /
+   off), AUTO (apasare scurta = ramane, lunga = cat tii). */
+const TALK_DESTS = [...Array.from({length:16}, (_, i)=>"B" + (i + 1)), ...Array.from({length:8}, (_, i)=>"MX" + (i + 1)), ...Array.from({length:4}, (_, i)=>"M" + (i + 1))];
+function parseTalk(ae){
+  const t = (ae && ae.cfg && ae.cfg.talk) || {}, out = {assign:t.assign || "CH40"};
+  for (const k of ["A", "B"]){
+    const x = t[k] || {}, o = {mode:x.mode || (k === "A" ? "AUTO" : "PUSH"), mondim:+x.mondim || 0, busdim:+x.busdim || 0, indiv:!!x.indiv, dest:{}};
+    for (const d of TALK_DESTS) o.dest[d] = !!x[d];
+    out[k] = o;
+  }
+  return out;
+}
+const TALK_BUILTIN = {cfg:{talk:{assign:"CH40", A:{mode:"AUTO", MX6:true}, B:{mode:"PUSH"}}}}; // ca in Multumirii
+let talkCfg = parseTalk(TALK_BUILTIN), talkOn = {A:false, B:false}, talkLinks = [];
+const talkRouteOf = (d)=>{ const m = /^(B|MX|M)(\d+)$/.exec(d); return m ? {kind:{B:"bus", MX:"mtx", M:"main"}[m[1]], id:{B:"BUS", MX:"MTX", M:"MAIN"}[m[1]] + m[2]} : null; };
+function talkActiveDests(){ const s = new Set(); for (const k of ["A", "B"]) if (talkOn[k]) for (const [d, v] of Object.entries(talkCfg[k].dest)) if (v) s.add(d); return s; }
+function talkBusDim(id){
+  let db = 0;
+  for (const k of ["A", "B"]) if (talkOn[k]) for (const [d, v] of Object.entries(talkCfg[k].dest)){ const r = v && talkRouteOf(d); if (r && r.id === id) db = Math.max(db, +talkCfg[k].busdim || 0); }
+  return db ? dbG(-db) : 1;
+}
+function talkMonDim(){ let db = 0; for (const k of ["A", "B"]) if (talkOn[k]) db = Math.max(db, +talkCfg[k].mondim || 0); return db ? dbG(-db) : 1; }
 let actx = null, nodes = null;
 let playing = false, bypassed = false;
 let mediaRec = null, recChunks = [], recUrl = null;
@@ -2920,7 +2948,7 @@ function applyRoute(kind, r){
   n.fader.gain.setTargetAtTime((!r.muted && !dcaMutedOf(rdl) && !mgMutedOf(r) && f > -60) ? Math.pow(10, f/20) * dcaGainOf(rdl) : 0, t, 0.02);
   if (n.pan) n.pan.pan.setTargetAtTime(n.nch === 2 ? clamp((r.pan || 0) / 100, -1, 1) : 0, t, 0.02);
   if (n.wd) setWidth(n.wd, ((r.wing && r.wing.wid) ?? 100) / 100, t);
-  if (n.inG) n.inG.gain.setTargetAtTime((r.pol ? -1 : 1) * Math.pow(10, (+r.trim_db || 0) / 20), t, 0.01);
+  if (n.inG) n.inG.gain.setTargetAtTime((r.pol ? -1 : 1) * Math.pow(10, (+r.trim_db || 0) / 20) * talkBusDim(r.id), t, 0.01); // BUS DIM cat e TALK
   const tap = soloTapOf(kind);
   n.soloPre.gain.setTargetAtTime((r.solo && tap === "PFL") ? 1 : 0, t, 0.02);
   n.soloPost.gain.setTargetAtTime((r.solo && tap === "AFL") ? 1 : 0, t, 0.02);
@@ -4093,7 +4121,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     setSceneLayers(parseLayers(JSON.parse(text)));
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
-    monCfg = parseMonCfg(JSON.parse(text).ae_data || {});
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {});
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -4128,7 +4156,7 @@ $("snapReset").addEventListener("click", ()=>{
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
-  monCfg = parseMonCfg(MON_BUILTIN); afterMonCfg();
+  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
@@ -4282,8 +4310,83 @@ function applyMonitor(){
     S(n.pan.pan, clamp((+m.pan || 0) / 100, -1, 1));
     if (n.limV !== +m.lim){ n.limV = +m.lim; n.lim.port.postMessage({lim:+m.lim || 0}); }
     S(n.dl.delayTime, m.dly && m.dly.on ? clamp(+m.dly.m || 0, 0, 100) / 343 : 0);
-    S(n.lvl.gain, (+m.lvl <= -60 ? 0 : dbG(m.lvl)) * (monState.dim ? dbG(-(+m.dim || 0)) : 1));
+    S(n.lvl.gain, (+m.lvl <= -60 ? 0 : dbG(m.lvl)) * (monState.dim ? dbG(-(+m.dim || 0)) : 1) * talkMonDim()); // MON DIM cat e TALK
     S(n.sel.gain, k === lst ? 1 : 0);
+  }
+}
+function wireTalk(){
+  for (const l of talkLinks){ try{ l.from.disconnect(l.g); }catch(_){} try{ l.g.disconnect(); }catch(_){} }
+  talkLinks = [];
+  if (actx && nodes){
+    const run = chRun[talkCfg.assign], src = run && run.chain && run.chain.pre; // dupa procesare, inainte de mute / fader
+    if (src) for (const d of talkActiveDests()){
+      const r = talkRouteOf(d), n = r && routeNode(r.kind, r.id); if (!n || !n.sum) continue;
+      const g = actx.createGain(); src.connect(g); g.connect(n.sum); talkLinks.push({from:src, g, d});
+    }
+    for (const [k, list] of [["bus", busState], ["mtx", mtxState], ["main", mainState]]) for (const r of list) applyRoute(k, r);
+    applyMonitor();
+  }
+  syncTalkUI();
+}
+function setTalk(k, v){ talkOn[k] = !!v; wireTalk(); }
+function syncTalkUI(){
+  for (const k of ["A", "B"]){
+    const b = $("talk" + k); if (!b) continue;
+    const ds = Object.entries(talkCfg[k].dest).filter(([, v])=>v).map(([d])=>d);
+    b.classList.toggle("on", !!talkOn[k]);
+    b.title = "TALK " + k + " · " + talkCfg[k].mode + " · " + talkCfg.assign + " → " + (ds.join(" ") || "nicio destinație");
+  }
+}
+function talkButton(k){
+  const b = $("talk" + k); if (!b) return;
+  let t0 = 0, was = false;
+  b.addEventListener("pointerdown", (e)=>{
+    e.preventDefault(); const m = talkCfg[k].mode; t0 = performance.now(); was = talkOn[k];
+    if (m === "LATCH") setTalk(k, !was); else if (!was) setTalk(k, true);
+  });
+  const up = ()=>{
+    if (!t0) return; const m = talkCfg[k].mode, held = performance.now() - t0 > 400; t0 = 0;
+    if (m === "PUSH") setTalk(k, false);
+    else if (m === "AUTO" && (was || held)) setTalk(k, false); // AUTO: scurt = ramane aprins, lung = cat tii; inca o apasare il stinge
+  };
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, up);
+}
+talkButton("A"); talkButton("B");
+function buildTalkSetup(){
+  const box = $("talkSetup"); if (!box) return;
+  box.innerHTML = "";
+  const el = (tag, cls, txt)=>{ const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const sel = (label, opts, val, fn)=>{
+    const d = el("label", "msel"); d.appendChild(el("span", "", label));
+    const sl = document.createElement("select");
+    for (const o of opts){ const op = document.createElement("option"); op.value = o; op.textContent = o; sl.appendChild(op); }
+    sl.value = val; sl.addEventListener("change", ()=>fn(sl.value)); d.appendChild(sl); return d;
+  };
+  const rng = (label, val, fn)=>{
+    const d = el("div", "ctl"); d.innerHTML = "<label><span></span><b></b></label><input type=range min=0 max=40 step=1>";
+    const i = d.querySelector("input"), b = d.querySelector("b"); d.querySelector("span").textContent = label;
+    i.value = val; b.textContent = val ? "−" + val + " dB" : "0 dB";
+    i.addEventListener("input", ()=>{ b.textContent = +i.value ? "−" + i.value + " dB" : "0 dB"; fn(+i.value); }); return d;
+  };
+  const a = el("div", "moncol"); a.appendChild(el("h3", "", "TALKBACK"));
+  a.appendChild(sel("CANAL", ["OFF", "CH40", "AUX8"], talkCfg.assign || "CH40", (v)=>{ talkCfg.assign = v; wireTalk(); }));
+  a.appendChild(el("p", "note", "Canalul pe care e microfonul de talkback. TALK A / B (în dreapta) îl trimit pe destinațiile alese, după procesare, chiar dacă e pe mute."));
+  box.appendChild(a);
+  for (const k of ["A", "B"]){
+    const t = talkCfg[k], c = el("div", "moncol"); c.appendChild(el("h3", "", "TALK " + k));
+    c.append(sel("MODE", ["AUTO", "PUSH", "LATCH"], t.mode, (v)=>{ t.mode = v; syncTalkUI(); }),
+      rng("MON DIM", t.mondim, (v)=>{ t.mondim = v; applyMonitor(); }),
+      rng("BUS DIM", t.busdim, (v)=>{ t.busdim = v; wireTalk(); }));
+    const iv = el("button", "mchk" + (t.indiv ? " on" : ""), "INDIV"); iv.title = "sendurile de talkback individuale pe bus / main (se păstrează în scenă)";
+    iv.addEventListener("click", ()=>{ t.indiv = !t.indiv; iv.classList.toggle("on", t.indiv); }); c.appendChild(iv);
+    const g = el("div", "talkgrid");
+    for (const d of TALK_DESTS){
+      const r = talkRouteOf(d), nm = r && routeEntry(r.kind, r.id), b = el("button", "talkd" + (t.dest[d] ? " on" : ""), d);
+      b.title = r.id + (nm && nm.name ? " · " + nm.name : "");
+      b.addEventListener("click", ()=>{ t.dest[d] = !t.dest[d]; b.classList.toggle("on", t.dest[d]); wireTalk(); });
+      g.appendChild(b);
+    }
+    c.appendChild(g); box.appendChild(c);
   }
 }
 const MON_NAMES = {"1":"PHONES", "2":"SPEAKERS"};
@@ -4295,7 +4398,8 @@ function syncMonUI(){
   $("monLvlName").textContent = MON_NAMES[k]; $("monLvl").value = v <= -60 ? -60 : v;
   $("monLvlTxt").textContent = v <= -60 ? "−oo" : (v > 0 ? "+" : "") + v.toFixed(1) + " dB";
 }
-function afterMonCfg(){ applySoloRouting(); applyMonitor(); syncMonUI(); buildMonSetup(); for (const n of Object.keys(oscNodes)) applyOsc(n); }
+function afterMonCfg(){ applySoloRouting(); applyMonitor(); syncMonUI(); buildMonSetup(); for (const n of Object.keys(oscNodes)) applyOsc(n);
+  talkOn = {A:false, B:false}; wireTalk(); buildTalkSetup(); }
 for (const [id, key] of [["monDim", "dim"], ["monMute", "mute"], ["monMono", "mono"], ["monFlip", "flip"]])
   $(id).addEventListener("click", ()=>{ monState[key] = !monState[key]; syncMonUI(); applyMonitor(); });
 $("monPhones").addEventListener("click", ()=>{ monState.phones = true; syncMonUI(); applyMonitor(); $("status").textContent = "asculți MONITOR 1 · PHONES."; });
@@ -4482,6 +4586,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); libInit();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit();</script>
 </body>
 </html>

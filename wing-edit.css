@@ -772,3 +772,8 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .libitem b{font-size:12px;color:#eee}
 .libitem small{font-size:10px;color:#777}
 .libdel{padding:3px 8px;background:#1b1b1b;border:1px solid #3a3a3a;color:#d55}
+/* TALKBACK */
+.grid2 .talk.on{background:#f5a623;border-color:#f5a623;color:#000}
+.talkgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:8px}
+.talkd{padding:4px 0;background:#1b1b1b;border:1px solid #333;color:#999;font:700 9px var(--wfont)}
+.talkd.on{background:#f5a623;border-color:#f5a623;color:#000}
