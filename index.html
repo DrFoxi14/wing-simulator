@@ -46,7 +46,22 @@
   .bar i{display:block;height:100%;width:0%;background:var(--grn);transition:width .06s linear}
   .bar.out i{background:var(--blu)}
   .bar.gr i{background:var(--acc2)}
-  .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .strip{display:grid;grid-template-columns:220px minmax(280px,1fr) 250px 64px;gap:14px}
+  .chhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .chhead .sw{width:10px;align-self:stretch;border-radius:6px;background:var(--acc)}
+  .chhead .nm{font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .chhead .sb{font-size:12px;color:var(--mut)}
+  #eqGraph{width:100%;height:150px;background:#0a0d11;border:1px solid var(--line);
+    border-radius:12px;display:block;margin-bottom:4px}
+  .fadercol{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .fadercol .cap{font-size:11px;letter-spacing:.12em;color:var(--mut)}
+  .fadercol b{font-variant-numeric:tabular-nums;font-size:13px}
+  #faderRange{writing-mode:vertical-lr;direction:rtl;width:26px;height:230px;accent-color:var(--acc)}
+  @media (max-width:900px){
+    .strip{grid-template-columns:1fr}
+    .fadercol{flex-direction:row;justify-content:space-between;align-items:center}
+    #faderRange{writing-mode:horizontal-tb;direction:ltr;width:100%;height:22px}
+  }
   .ctl{margin:10px 0}
   .ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
   .ctl label b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -119,13 +134,13 @@
   </div>
 
   <div class="card">
-    <h2>Strip — <span id="stripTitle">CH1 Cor</span></h2>
+    <div class="chhead"><span class="sw" id="chColor"></span>
+      <div><div class="nm" id="stripTitle">CH1 Cor</div>
+      <div class="sb" id="chSub"></div></div></div>
     <div class="strip">
       <div>
         <div class="ctl"><label><span>Low-cut</span><b id="lcVal">—</b></label>
           <input type="range" id="lcRange" min="20" max="500" step="1" value="120"></div>
-        <div class="ctl"><label><span>Fader</span><b id="faderVal">—</b></label>
-          <input type="range" id="faderRange" min="-60" max="10" step="0.1" value="-2.4"></div>
         <div class="ctl"><label><span>Pan</span><b id="panVal">—</b></label>
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
         <button id="resetStrip" class="ghost" style="margin-top:6px">Resetează strip-ul</button>
@@ -136,6 +151,7 @@
       </div>
       <div>
         <h2 style="margin:0 0 4px">EQ</h2>
+        <canvas id="eqGraph"></canvas>
         <div id="eqBox"></div>
       </div>
       <div>
@@ -151,6 +167,11 @@
         </div>
         <div id="dynBox"></div>
         <p class="note" id="dynNote"></p>
+      </div>
+      <div class="fadercol">
+        <div class="cap">FADER</div>
+        <input type="range" id="faderRange" min="-60" max="10" step="0.1" value="-2.4">
+        <b id="faderVal">—</b>
       </div>
     </div>
     <h2 style="margin-top:16px">Ce ai acum pe canal</h2>
@@ -299,11 +320,13 @@ function loadChannel(id){
   dynModel = (preset==="bypass") ? "off" : modelFromDynamics(cur.dynamics);
   dynParams = defaultDynParams(dynModel, cur);
   $("stripTitle").textContent = cur.id + " " + (cur.name||"");
+  $("chColor").style.background = CH_COLOR(cur.name);
+  $("chSub").textContent = "scena " + sceneName + " · preset " + preset;
   $("chSel").value = cur.id;
   $("lcRange").value = cur.low_cut_hz ?? 20;
   $("faderRange").value = (cur.fader_db==="-inf") ? -60 : (cur.fader_db ?? 0);
   $("panRange").value = cur.pan ?? 0;
-  buildEqUI(); buildDynUI(); updateLabels(); updateSummary();
+  buildEqUI(); buildDynUI(); updateLabels(); updateSummary(); drawEqGraph();
   if (nodes) applyStripToGraph();
 }
 function updateLabels(){
@@ -324,6 +347,75 @@ function updateSummary(){
   L.push("fader "+$("faderRange").value+" dB · pan "+$("panRange").value);
   $("stripSummary").textContent = L.join("\n");
 }
+
+/* ---------- grafic EQ (curba reala a strip-ului, ca pe WING) ------------- */
+function rbj(type, f, q, gain, fs){
+  const A = Math.pow(10, gain/40), w = 2*Math.PI*f/fs,
+        c = Math.cos(w), s = Math.sin(w), a = s/(2*q);
+  let b0,b1,b2,a0,a1,a2;
+  if (type === "highpass"){
+    b0=(1+c)/2; b1=-(1+c); b2=(1+c)/2; a0=1+a; a1=-2*c; a2=1-a;
+  } else if (type === "highshelf"){
+    const rt = 2*Math.sqrt(A)*a;
+    b0=A*((A+1)+(A-1)*c+rt); b1=-2*A*((A-1)+(A+1)*c);
+    b2=A*((A+1)+(A-1)*c-rt); a0=(A+1)-(A-1)*c+rt;
+    a1=2*((A-1)-(A+1)*c); a2=(A+1)-(A-1)*c-rt;
+  } else { /* peaking */
+    b0=1+a*A; b1=-2*c; b2=1-a*A; a0=1+a/A; a1=-2*c; a2=1-a/A;
+  }
+  return {b0:b0/a0, b1:b1/a0, b2:b2/a0, a1:a1/a0, a2:a2/a0};
+}
+function magAt(cf, f, fs){
+  const w = 2*Math.PI*f/fs, cw = Math.cos(w), sw = Math.sin(w),
+        cw2 = Math.cos(2*w), sw2 = Math.sin(2*w);
+  const br = cf.b0 + cf.b1*cw + cf.b2*cw2, bi = -(cf.b1*sw + cf.b2*sw2);
+  const ar = 1 + cf.a1*cw + cf.a2*cw2, ai = -(cf.a1*sw + cf.a2*sw2);
+  return Math.sqrt((br*br+bi*bi)/(ar*ar+ai*ai));
+}
+function drawEqGraph(){
+  const cv = $("eqGraph"); if (!cv || !cur) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = 150;
+  if (!W) return;
+  if (cv.width !== Math.round(W*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  const g = cv.getContext("2d");
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+  const fs = actx ? actx.sampleRate : 48000;
+  const fx = (f)=> Math.log10(f/20)/3 * W;
+  g.strokeStyle = "#1d2530"; g.lineWidth = 1;
+  [100,1000,10000].forEach(f=>{ const x = fx(f);
+    g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); });
+  [-12,-6,0,6,12].forEach(db=>{ const y = H/2 - db/18*(H/2);
+    g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); });
+  const cfs = [];
+  if (cur.low_cut_hz) cfs.push(rbj("highpass", cur.low_cut_hz, 0.7071, 0, fs));
+  for (const b of (cur.eq || []))
+    cfs.push(rbj(b.type==="SHV" ? "highshelf" : "peaking", b.freq_hz, b.q, b.gain_db, fs));
+  g.strokeStyle = "#f5b83d"; g.lineWidth = 2; g.beginPath();
+  for (let x=0; x<=W; x++){
+    const f = 20*Math.pow(1000, x/W);
+    let m = 1; for (const cf of cfs) m *= magAt(cf, f, fs);
+    const db = Math.max(-18, Math.min(18, 20*Math.log10(Math.max(m, 1e-6))));
+    const y = H/2 - db/18*(H/2);
+    x === 0 ? g.moveTo(x,y) : g.lineTo(x,y);
+  }
+  g.stroke();
+  for (const b of (cur.eq || [])){
+    const x = fx(b.freq_hz);
+    const y = H/2 - Math.max(-18,Math.min(18,b.gain_db))/18*(H/2);
+    g.fillStyle = "#e5484d"; g.beginPath(); g.arc(x,y,4,0,7); g.fill();
+  }
+  g.fillStyle = "#93a1b3"; g.font = "10px sans-serif";
+  g.fillText("20 Hz", 4, H-6); g.fillText("20 kHz", W-38, H-6);
+}
+const CH_COLOR = (name)=>{
+  if (/^cor/i.test(name||"")) return "#e5484d";
+  if (/amvon/i.test(name||"")) return "#6ea8ff";
+  if (/vioara|rode/i.test(name||"")) return "#3fb96b";
+  return "#8b98a9";
+};
+window.addEventListener("resize", drawEqGraph);
 
 /* ---------- UI: EQ ---------- */
 function sliderRow(label, min, max, step, val, oninput){
@@ -346,7 +438,7 @@ function buildEqUI(){
     t.innerHTML = fmtHz(b.freq_hz) + ' <span>Q ' + b.q + (b.type==="SHV" ? " · shelf" : "") + "</span>";
     wrap.appendChild(t);
     wrap.appendChild(sliderRow("Gain", -15, 15, 0.1, b.gain_db, (v)=>{
-      b.gain_db = v; updateSummary();
+      b.gain_db = v; updateSummary(); drawEqGraph();
       if (nodes && nodes.eq[i]) nodes.eq[i].gain.setTargetAtTime(v, actx.currentTime, 0.02);
     }));
     box.appendChild(wrap);
@@ -597,7 +689,7 @@ $("dynSel").addEventListener("change", ()=>{
 });
 $("lcRange").addEventListener("input", ()=>{
   cur.low_cut_hz = +$("lcRange").value;
-  updateLabels(); updateSummary();
+  updateLabels(); updateSummary(); drawEqGraph();
   if (nodes) applyStripToGraph();
 });
 $("faderRange").addEventListener("input", ()=>{ updateLabels(); updateSummary(); if (nodes) applyStripToGraph(); });
@@ -614,6 +706,7 @@ function buildChannelSelect(){
 }
 buildChannelSelect();
 loadChannel("CH1");
+setTimeout(drawEqGraph, 100);
 </script>
 </body>
 </html>
