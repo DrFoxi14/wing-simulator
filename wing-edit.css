@@ -13,9 +13,9 @@
   #stripCard.wch{flex:1;min-height:330px;display:flex;flex-direction:column;margin:0}
   #stripCard .chbody{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
   #stripCard .chpages{overflow:hidden}
-  :is(#stripCard,#fxView) .wbody{flex:1;height:auto;min-height:150px}
+  :is(#stripCard,#fxView,#routingCard) .wbody{flex:1;height:auto;min-height:150px}
   #stripCard .chflow{flex:1;height:auto;min-height:0}
-  :is(#stripCard,#fxView) .whsec.on{min-height:0}
+  :is(#stripCard,#fxView,#routingCard) .whsec.on{min-height:0}
 }
 #stripCard.wch{padding:0;background:#000;border:1px solid #262626;border-radius:3px;overflow:hidden;font-family:var(--wfont)}
 #stripCard .chbody{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:0;min-height:0}
@@ -60,10 +60,10 @@
 #stripCard .fadercol b#faderVal{font-size:12px;font-weight:700;color:#fff;background:#151515;border:1px solid #333;border-radius:2px;
   padding:2px 0;width:100%;text-align:center;font-variant-numeric:tabular-nums}
 #stripCard .fadercol #faderRange{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-:is(#stripCard,#fxView) .wsolo,:is(#stripCard,#fxView) .wmute{width:100%;padding:5px 0;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:3px;
+:is(#stripCard,#fxView,#routingCard) .wsolo,:is(#stripCard,#fxView,#routingCard) .wmute{width:100%;padding:5px 0;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:3px;
   background:#1e1e1e;border:1px solid #3a3a3a;color:#ddd}
-:is(#stripCard,#fxView) .wsolo.on{background:var(--wy);border-color:var(--wy);color:#111}
-:is(#stripCard,#fxView) .wmute.on{background:#d7372f;border-color:#d7372f;color:#fff}
+:is(#stripCard,#fxView,#routingCard) .wsolo.on{background:var(--wy);border-color:var(--wy);color:#111}
+:is(#stripCard,#fxView,#routingCard) .wmute.on{background:#d7372f;border-color:#d7372f;color:#fff}
 .wfad{position:relative;flex:1;min-height:150px;width:100%;display:grid;grid-template-columns:1fr 22px 8px;gap:3px;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none}
 .wfad .wfsc{position:relative}
 .wfad .wfsc span{position:absolute;right:0;transform:translateY(-50%);font-size:9px;color:#9a9a9a;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -80,120 +80,120 @@
   background-size:100% var(--mh,150px);background-position:bottom}
 
 /* ---------- pagina: antet, corp, rand de parametri ---------- */
-:is(#stripCard,#fxView) .wpg{display:flex;flex-direction:column;flex:1;min-height:0;background:#0a0a0a}
-:is(#stripCard,#fxView) .whdr{display:flex;align-items:stretch;gap:3px;padding:4px;background:#000;border-bottom:1px solid #222;min-height:46px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-:is(#stripCard,#fxView) .whdr::-webkit-scrollbar{display:none}
-:is(#stripCard,#fxView) .whdr .sp{flex:1 1 4px}
-:is(#stripCard,#fxView) .whdr.wtitle{justify-content:center;align-items:center}
-:is(#stripCard,#fxView) .wttl{font-size:15px;font-weight:800;letter-spacing:.06em;color:#fff}
-:is(#stripCard,#fxView) .wdone{background:#1c1c1c;border:1px solid #3a3a3a;color:#fff;font-weight:800;padding:0 18px;border-radius:3px}
+:is(#stripCard,#fxView,#routingCard) .wpg{display:flex;flex-direction:column;flex:1;min-height:0;background:#0a0a0a}
+:is(#stripCard,#fxView,#routingCard) .whdr{display:flex;align-items:stretch;gap:3px;padding:4px;background:#000;border-bottom:1px solid #222;min-height:46px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+:is(#stripCard,#fxView,#routingCard) .whdr::-webkit-scrollbar{display:none}
+:is(#stripCard,#fxView,#routingCard) .whdr .sp{flex:1 1 4px}
+:is(#stripCard,#fxView,#routingCard) .whdr.wtitle{justify-content:center;align-items:center}
+:is(#stripCard,#fxView,#routingCard) .wttl{font-size:15px;font-weight:800;letter-spacing:.06em;color:#fff}
+:is(#stripCard,#fxView,#routingCard) .wdone{background:#1c1c1c;border:1px solid #3a3a3a;color:#fff;font-weight:800;padding:0 18px;border-radius:3px}
 /* comutatorul OFF / ON (patratul din stanga antetului) */
-:is(#stripCard,#fxView) .wtog{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;flex:0 0 52px;padding:3px 0;
+:is(#stripCard,#fxView,#routingCard) .wtog{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:52px;flex:0 0 52px;padding:3px 0;
   background:#1c1c1c;border:1px solid #3a3a3a;border-radius:3px;color:#8a8a8a}
-:is(#stripCard,#fxView) .wtog i{width:14px;height:14px;border:2px solid currentColor;border-radius:50%;position:relative}
-:is(#stripCard,#fxView) .wtog i::after{content:"";position:absolute;left:50%;top:-5px;width:2px;height:8px;margin-left:-1px;background:currentColor;box-shadow:0 0 0 2px #1c1c1c}
-:is(#stripCard,#fxView) .wtog span{font-size:10px;font-weight:800;letter-spacing:.08em}
-:is(#stripCard,#fxView) .wtog.on{background:var(--wy);border-color:var(--wy);color:#111}
-:is(#stripCard,#fxView) .wtog.on i::after{box-shadow:0 0 0 2px var(--wy)}
+:is(#stripCard,#fxView,#routingCard) .wtog i{width:14px;height:14px;border:2px solid currentColor;border-radius:50%;position:relative}
+:is(#stripCard,#fxView,#routingCard) .wtog i::after{content:"";position:absolute;left:50%;top:-5px;width:2px;height:8px;margin-left:-1px;background:currentColor;box-shadow:0 0 0 2px #1c1c1c}
+:is(#stripCard,#fxView,#routingCard) .wtog span{font-size:10px;font-weight:800;letter-spacing:.08em}
+:is(#stripCard,#fxView,#routingCard) .wtog.on{background:var(--wy);border-color:var(--wy);color:#111}
+:is(#stripCard,#fxView,#routingCard) .wtog.on i::after{box-shadow:0 0 0 2px var(--wy)}
 /* campurile din antet */
-:is(#stripCard,#fxView) .whf{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:92px;padding:2px 10px;background:#1a1a1a;
+:is(#stripCard,#fxView,#routingCard) .whf{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:92px;padding:2px 10px;background:#1a1a1a;
   border:1px solid #2e2e2e;border-radius:3px;cursor:default;flex:0 0 auto}
-:is(#stripCard,#fxView) .whf small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f;white-space:nowrap}
-:is(#stripCard,#fxView) .whf b{font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:.02em}
-:is(#stripCard,#fxView) .whf.model{min-width:190px}
-:is(#stripCard,#fxView) .whf.dd{padding-right:24px;cursor:pointer}
-:is(#stripCard,#fxView) .whf.dd select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:13px}
-:is(#stripCard,#fxView) .whf .ddarr{position:absolute;right:8px;top:50%;margin-top:-3px;border:5px solid transparent;border-top-color:#cfcfcf;border-bottom:0;pointer-events:none}
-:is(#stripCard,#fxView) .whf.arr{padding-right:30px;cursor:pointer}
-:is(#stripCard,#fxView) .whf .next{position:absolute;right:2px;top:2px;bottom:2px;width:22px;padding:0;background:#262626;border:0;border-radius:2px;color:#ddd;font-size:18px;line-height:1}
-:is(#stripCard,#fxView) .whf.arr:hover,:is(#stripCard,#fxView) .whf.dd:hover{border-color:#555}
-:is(#stripCard,#fxView) .whr{display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:3px;
+:is(#stripCard,#fxView,#routingCard) .whf small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f;white-space:nowrap}
+:is(#stripCard,#fxView,#routingCard) .whf b{font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:.02em}
+:is(#stripCard,#fxView,#routingCard) .whf.model{min-width:190px}
+:is(#stripCard,#fxView,#routingCard) .whf.dd{padding-right:24px;cursor:pointer}
+:is(#stripCard,#fxView,#routingCard) .whf.dd select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:13px}
+:is(#stripCard,#fxView,#routingCard) .whf .ddarr{position:absolute;right:8px;top:50%;margin-top:-3px;border:5px solid transparent;border-top-color:#cfcfcf;border-bottom:0;pointer-events:none}
+:is(#stripCard,#fxView,#routingCard) .whf.arr{padding-right:30px;cursor:pointer}
+:is(#stripCard,#fxView,#routingCard) .whf .next{position:absolute;right:2px;top:2px;bottom:2px;width:22px;padding:0;background:#262626;border:0;border-radius:2px;color:#ddd;font-size:18px;line-height:1}
+:is(#stripCard,#fxView,#routingCard) .whf.arr:hover,:is(#stripCard,#fxView,#routingCard) .whf.dd:hover{border-color:#555}
+:is(#stripCard,#fxView,#routingCard) .whr{display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:3px;
   cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;flex:0 0 auto}
-:is(#stripCard,#fxView) .whr svg{width:32px;height:32px}
-:is(#stripCard,#fxView) .whr .t{fill:none;stroke:#3a3a3a;stroke-width:3;stroke-linecap:round}
-:is(#stripCard,#fxView) .whr .a{fill:none;stroke:var(--wy);stroke-width:3;stroke-linecap:round}
-:is(#stripCard,#fxView) .whr div{display:flex;flex-direction:column}
-:is(#stripCard,#fxView) .whr small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f}
-:is(#stripCard,#fxView) .whr b{font-size:13px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
-:is(#stripCard,#fxView) .whr:focus,:is(#stripCard,#fxView) .whr.drag{border-color:var(--wy)}
-:is(#stripCard,#fxView) .wob{flex:0 0 auto;min-width:74px;padding:0 10px;background:transparent;border:1px solid #5a5a5a;border-radius:3px;color:#ddd;
+:is(#stripCard,#fxView,#routingCard) .whr svg{width:32px;height:32px}
+:is(#stripCard,#fxView,#routingCard) .whr .t{fill:none;stroke:#3a3a3a;stroke-width:3;stroke-linecap:round}
+:is(#stripCard,#fxView,#routingCard) .whr .a{fill:none;stroke:var(--wy);stroke-width:3;stroke-linecap:round}
+:is(#stripCard,#fxView,#routingCard) .whr div{display:flex;flex-direction:column}
+:is(#stripCard,#fxView,#routingCard) .whr small{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f}
+:is(#stripCard,#fxView,#routingCard) .whr b{font-size:13px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+:is(#stripCard,#fxView,#routingCard) .whr:focus,:is(#stripCard,#fxView,#routingCard) .whr.drag{border-color:var(--wy)}
+:is(#stripCard,#fxView,#routingCard) .wob{flex:0 0 auto;min-width:74px;padding:0 10px;background:transparent;border:1px solid #5a5a5a;border-radius:3px;color:#ddd;
   font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
-:is(#stripCard,#fxView) .wob.on{background:var(--wy);border-color:var(--wy);color:#111}
-:is(#stripCard,#fxView) .whsub{display:none;align-items:stretch;gap:0;background:#121212;border-bottom:1px solid #2a2a2a}
-:is(#stripCard,#fxView) .whsub.on{display:flex}
-:is(#stripCard,#fxView) .whst{display:flex;align-items:center;padding:0 12px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--wy);border-right:1px solid #262626}
-:is(#stripCard,#fxView) .whsub .wpar{flex:0 1 190px}
+:is(#stripCard,#fxView,#routingCard) .wob.on{background:var(--wy);border-color:var(--wy);color:#111}
+:is(#stripCard,#fxView,#routingCard) .whsub{display:none;align-items:stretch;gap:0;background:#121212;border-bottom:1px solid #2a2a2a}
+:is(#stripCard,#fxView,#routingCard) .whsub.on{display:flex}
+:is(#stripCard,#fxView,#routingCard) .whst{display:flex;align-items:center;padding:0 12px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--wy);border-right:1px solid #262626}
+:is(#stripCard,#fxView,#routingCard) .whsub .wpar{flex:0 1 190px}
 
-:is(#stripCard,#fxView) .wbody{position:relative;flex:1;min-height:220px;display:flex;gap:4px;padding:4px;background:#0a0a0a}
-:is(#stripCard,#fxView) .wpg.off .wbody{filter:saturate(.25) brightness(.62)}
-:is(#stripCard,#fxView) .wbody.native .wxf{flex:1.35;min-width:0;display:flex}
-:is(#stripCard,#fxView) .wbody.native .wenv{flex:1;min-width:0;display:flex;flex-direction:column;background:#000;border:1px solid #1f1f1f;border-radius:2px}
-:is(#stripCard,#fxView) .wbody canvas{display:block;width:100%;height:100%;touch-action:none}
-:is(#stripCard,#fxView) .wxf canvas{border:1px solid #1f1f1f;border-radius:2px;background:#000}
-:is(#stripCard,#fxView) .wenvh{font-size:10px;font-weight:800;letter-spacing:.1em;color:#8f8f8f;padding:4px 8px}
-:is(#stripCard,#fxView) .wenv canvas{flex:1;min-height:80px}
-:is(#stripCard,#fxView) .wenvb{display:flex;flex-wrap:wrap;gap:6px 10px;padding:6px 8px 8px;border-top:1px solid #1f1f1f}
-:is(#stripCard,#fxView) .wsg{display:flex;flex-direction:column;gap:3px}
-:is(#stripCard,#fxView) .wsgt{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f}
-:is(#stripCard,#fxView) .wsgb{display:flex}
-:is(#stripCard,#fxView) .wsgb button{padding:4px 9px;font-size:11px;font-weight:700;background:#1c1c1c;border:1px solid #3a3a3a;border-radius:0;color:#cfcfcf;margin-left:-1px}
-:is(#stripCard,#fxView) .wsgb button:first-child{border-radius:3px 0 0 3px;margin-left:0}
-:is(#stripCard,#fxView) .wsgb button:last-child{border-radius:0 3px 3px 0}
-:is(#stripCard,#fxView) .wsgb button.on{background:#f5a623;border-color:#f5a623;color:#111;position:relative}
+:is(#stripCard,#fxView,#routingCard) .wbody{position:relative;flex:1;min-height:220px;display:flex;gap:4px;padding:4px;background:#0a0a0a}
+:is(#stripCard,#fxView,#routingCard) .wpg.off .wbody{filter:saturate(.25) brightness(.62)}
+:is(#stripCard,#fxView,#routingCard) .wbody.native .wxf{flex:1.35;min-width:0;display:flex}
+:is(#stripCard,#fxView,#routingCard) .wbody.native .wenv{flex:1;min-width:0;display:flex;flex-direction:column;background:#000;border:1px solid #1f1f1f;border-radius:2px}
+:is(#stripCard,#fxView,#routingCard) .wbody canvas{display:block;width:100%;height:100%;touch-action:none}
+:is(#stripCard,#fxView,#routingCard) .wxf canvas{border:1px solid #1f1f1f;border-radius:2px;background:#000}
+:is(#stripCard,#fxView,#routingCard) .wenvh{font-size:10px;font-weight:800;letter-spacing:.1em;color:#8f8f8f;padding:4px 8px}
+:is(#stripCard,#fxView,#routingCard) .wenv canvas{flex:1;min-height:80px}
+:is(#stripCard,#fxView,#routingCard) .wenvb{display:flex;flex-wrap:wrap;gap:6px 10px;padding:6px 8px 8px;border-top:1px solid #1f1f1f}
+:is(#stripCard,#fxView,#routingCard) .wsg{display:flex;flex-direction:column;gap:3px}
+:is(#stripCard,#fxView,#routingCard) .wsgt{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#8f8f8f}
+:is(#stripCard,#fxView,#routingCard) .wsgb{display:flex}
+:is(#stripCard,#fxView,#routingCard) .wsgb button{padding:4px 9px;font-size:11px;font-weight:700;background:#1c1c1c;border:1px solid #3a3a3a;border-radius:0;color:#cfcfcf;margin-left:-1px}
+:is(#stripCard,#fxView,#routingCard) .wsgb button:first-child{border-radius:3px 0 0 3px;margin-left:0}
+:is(#stripCard,#fxView,#routingCard) .wsgb button:last-child{border-radius:0 3px 3px 0}
+:is(#stripCard,#fxView,#routingCard) .wsgb button.on{background:#f5a623;border-color:#f5a623;color:#111;position:relative}
 
 /* randul de parametri de jos (ca encoderele consolei) */
-:is(#stripCard,#fxView) .wparams{display:flex;align-items:stretch;background:#000;border-top:1px solid #222;min-height:54px}
-:is(#stripCard,#fxView) .wpar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:6px 10px 7px;
+:is(#stripCard,#fxView,#routingCard) .wparams{display:flex;align-items:stretch;background:#000;border-top:1px solid #222;min-height:54px}
+:is(#stripCard,#fxView,#routingCard) .wpar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:6px 10px 7px;
   border-right:1px solid #1d1d1d;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;--pc:#e8e8e8}
-:is(#stripCard,#fxView) .wpar:last-child{border-right:0}
-:is(#stripCard,#fxView) .wpar .t{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
-:is(#stripCard,#fxView) .wpar .t span{font-size:10px;font-weight:700;letter-spacing:.05em;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#stripCard,#fxView) .wpar .t b{font-size:13px;font-weight:700;color:var(--pc);font-variant-numeric:tabular-nums;white-space:nowrap}
-:is(#stripCard,#fxView) .wpar .ln{position:relative;height:3px;background:#3a3a3a;border-radius:2px}
-:is(#stripCard,#fxView) .wpar .ln s{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--pc);opacity:.6}
-:is(#stripCard,#fxView) .wpar .ln i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px #000}
-:is(#stripCard,#fxView) .wpar:hover{background:#111}
-:is(#stripCard,#fxView) .wpar:focus,:is(#stripCard,#fxView) .wpar.drag{background:#161616;box-shadow:inset 0 -2px 0 var(--wy)}
-:is(#stripCard,#fxView) .wparams.many .wpar{padding:6px 6px 7px}
-:is(#stripCard,#fxView) .wparams.many .wpar .t{flex-direction:column;align-items:flex-start;gap:0}
+:is(#stripCard,#fxView,#routingCard) .wpar:last-child{border-right:0}
+:is(#stripCard,#fxView,#routingCard) .wpar .t{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+:is(#stripCard,#fxView,#routingCard) .wpar .t span{font-size:10px;font-weight:700;letter-spacing:.05em;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#stripCard,#fxView,#routingCard) .wpar .t b{font-size:13px;font-weight:700;color:var(--pc);font-variant-numeric:tabular-nums;white-space:nowrap}
+:is(#stripCard,#fxView,#routingCard) .wpar .ln{position:relative;height:3px;background:#3a3a3a;border-radius:2px}
+:is(#stripCard,#fxView,#routingCard) .wpar .ln s{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--pc);opacity:.6}
+:is(#stripCard,#fxView,#routingCard) .wpar .ln i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px #000}
+:is(#stripCard,#fxView,#routingCard) .wpar:hover{background:#111}
+:is(#stripCard,#fxView,#routingCard) .wpar:focus,:is(#stripCard,#fxView,#routingCard) .wpar.drag{background:#161616;box-shadow:inset 0 -2px 0 var(--wy)}
+:is(#stripCard,#fxView,#routingCard) .wparams.many .wpar{padding:6px 6px 7px}
+:is(#stripCard,#fxView,#routingCard) .wparams.many .wpar .t{flex-direction:column;align-items:flex-start;gap:0}
 
 /* ---------- EQ / FILTER SETUP ---------- */
 #stripCard .eqbody{gap:0}
-:is(#stripCard,#fxView) .weqg{flex:1;min-width:0;display:flex;background:#000;border:1px solid #1f1f1f;border-radius:2px}
-:is(#stripCard,#fxView) .weqg canvas{cursor:crosshair}
-:is(#stripCard,#fxView) .weqc{width:96px;flex:0 0 96px;display:flex;flex-direction:column;gap:3px;padding:0 0 0 4px}
-:is(#stripCard,#fxView) .wbandb{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-height:26px;max-height:46px;padding:0 4px;
+:is(#stripCard,#fxView,#routingCard) .weqg{flex:1;min-width:0;display:flex;background:#000;border:1px solid #1f1f1f;border-radius:2px}
+:is(#stripCard,#fxView,#routingCard) .weqg canvas{cursor:crosshair}
+:is(#stripCard,#fxView,#routingCard) .weqc{width:96px;flex:0 0 96px;display:flex;flex-direction:column;gap:3px;padding:0 0 0 4px}
+:is(#stripCard,#fxView,#routingCard) .wbandb{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-height:26px;max-height:46px;padding:0 4px;
   background:#1a1a1a;border:1px solid #2e2e2e;border-radius:3px;color:#e8e8e8;font-size:11px;font-weight:700}
-:is(#stripCard,#fxView) .wbandb em{font-style:normal;font-size:14px;font-weight:800}
-:is(#stripCard,#fxView) .wbandb span{font-size:10px;color:#bdbdbd}
-:is(#stripCard,#fxView) .wbandb svg{width:22px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
-:is(#stripCard,#fxView) .wbandb.on{background:#2659b8;border-color:#4a86e8;color:#fff}
-:is(#stripCard,#fxView) .wbandb.on span{color:#fff}
-:is(#stripCard,#fxView) .weqc .sp{flex:0 0 2px}
-:is(#stripCard,#fxView) .weqc .wob{min-width:0;width:100%;padding:8px 2px}
+:is(#stripCard,#fxView,#routingCard) .wbandb em{font-style:normal;font-size:14px;font-weight:800}
+:is(#stripCard,#fxView,#routingCard) .wbandb span{font-size:10px;color:#bdbdbd}
+:is(#stripCard,#fxView,#routingCard) .wbandb svg{width:22px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
+:is(#stripCard,#fxView,#routingCard) .wbandb.on{background:#2659b8;border-color:#4a86e8;color:#fff}
+:is(#stripCard,#fxView,#routingCard) .wbandb.on span{color:#fff}
+:is(#stripCard,#fxView,#routingCard) .weqc .sp{flex:0 0 2px}
+:is(#stripCard,#fxView,#routingCard) .weqc .wob{min-width:0;width:100%;padding:8px 2px}
 #stripCard .fltc{width:150px;flex:0 0 150px}
 #stripCard .fltc .whf{min-width:0}
 #stripCard .fltc .sp{flex:1}
 #stripCard .fltc hr{border:0;border-top:1px solid #2a2a2a;margin:3px 0;width:100%}
-:is(#stripCard,#fxView) .wfb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:3px;color:#9a9a9a;font-size:10.5px;font-weight:800;letter-spacing:.05em}
-:is(#stripCard,#fxView) .wfb i svg{width:30px;height:22px;fill:none;stroke:currentColor;stroke-width:2;display:block}
-:is(#stripCard,#fxView) .wfb.on{color:#fff;border-color:#4a86e8;background:#173a7a}
+:is(#stripCard,#fxView,#routingCard) .wfb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:3px;color:#9a9a9a;font-size:10.5px;font-weight:800;letter-spacing:.05em}
+:is(#stripCard,#fxView,#routingCard) .wfb i svg{width:30px;height:22px;fill:none;stroke:currentColor;stroke-width:2;display:block}
+:is(#stripCard,#fxView,#routingCard) .wfb.on{color:#fff;border-color:#4a86e8;background:#173a7a}
 
 /* bula cu valoarea */
 .kbub{position:fixed;z-index:50;display:none;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;
   background:#000;color:#fff;border:1px solid var(--wy);border-radius:3px;padding:3px 7px;font:700 12px var(--wfont);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 
 /* ---------- HOME: privirea de ansamblu ---------- */
-:is(#stripCard,#fxView) .whome{flex:1;min-height:0;display:flex;flex-direction:column}
-:is(#stripCard,#fxView) .whtabs{display:flex;gap:0}
-:is(#stripCard,#fxView) .whtabs button{background:#151515;border:1px solid #2e2e2e;border-radius:0;margin-left:-1px;padding:0 14px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#bdbdbd}
-:is(#stripCard,#fxView) .whtabs button:first-child{border-radius:3px 0 0 3px;margin-left:0}
-:is(#stripCard,#fxView) .whtabs button:last-child{border-radius:0 3px 3px 0}
-:is(#stripCard,#fxView) .whtabs button.on{background:#2a2a2a;color:#fff;box-shadow:inset 0 -2px 0 var(--wy)}
-:is(#stripCard,#fxView) .whf select#procSel{opacity:0}
+:is(#stripCard,#fxView,#routingCard) .whome{flex:1;min-height:0;display:flex;flex-direction:column}
+:is(#stripCard,#fxView,#routingCard) .whtabs{display:flex;gap:0}
+:is(#stripCard,#fxView,#routingCard) .whtabs button{background:#151515;border:1px solid #2e2e2e;border-radius:0;margin-left:-1px;padding:0 14px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#bdbdbd}
+:is(#stripCard,#fxView,#routingCard) .whtabs button:first-child{border-radius:3px 0 0 3px;margin-left:0}
+:is(#stripCard,#fxView,#routingCard) .whtabs button:last-child{border-radius:0 3px 3px 0}
+:is(#stripCard,#fxView,#routingCard) .whtabs button.on{background:#2a2a2a;color:#fff;box-shadow:inset 0 -2px 0 var(--wy)}
+:is(#stripCard,#fxView,#routingCard) .whf select#procSel{opacity:0}
 #stripCard #resetStrip{flex:0 0 auto;background:transparent;border:1px solid #5a5a5a;color:#ddd;font-size:11px;font-weight:800;padding:0 12px}
-:is(#stripCard,#fxView) .whsec{display:none;flex:1;min-height:0;overflow:auto}
-:is(#stripCard,#fxView) .whsec.on{display:flex;flex-direction:column}
+:is(#stripCard,#fxView,#routingCard) .whsec{display:none;flex:1;min-height:0;overflow:auto}
+:is(#stripCard,#fxView,#routingCard) .whsec.on{display:flex;flex-direction:column}
 #stripCard .chflow{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;padding:4px;min-height:240px}
 #stripCard .blk{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:0;background:#141414;border:1px solid #262626;border-radius:3px;padding:0;cursor:pointer;overflow:hidden}
 #stripCard .blk:hover{border-color:#555}
@@ -211,28 +211,28 @@
 #stripCard .blk .bk span.on{background:#3a3a3a;color:#fff;border-color:#5a5a5a}
 #stripCard .blk .bk span.y.on{background:var(--wy);color:#111;border-color:var(--wy)}
 #stripCard .blk .bk span.r.on{background:#d7372f;color:#fff;border-color:#d7372f}
-:is(#stripCard,#fxView) .wcols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px;max-width:640px}
-:is(#stripCard,#fxView) .wcols button{height:54px;border-radius:3px;border:2px solid transparent;padding:0;font-size:12px;font-weight:800}
-:is(#stripCard,#fxView) .wcols button.on{border-color:#fff;box-shadow:0 0 0 2px var(--wy)}
-:is(#stripCard,#fxView) .wname{display:flex;flex-direction:column;gap:8px;padding:12px;max-width:520px}
-:is(#stripCard,#fxView) .wname label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#9a9a9a}
-:is(#stripCard,#fxView) .wname input{background:#111;border:1px solid #3a3a3a;border-radius:3px;color:#fff;font:700 22px var(--wfont);padding:8px 10px}
+:is(#stripCard,#fxView,#routingCard) .wcols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px;max-width:640px}
+:is(#stripCard,#fxView,#routingCard) .wcols button{height:54px;border-radius:3px;border:2px solid transparent;padding:0;font-size:12px;font-weight:800}
+:is(#stripCard,#fxView,#routingCard) .wcols button.on{border-color:#fff;box-shadow:0 0 0 2px var(--wy)}
+:is(#stripCard,#fxView,#routingCard) .wname{display:flex;flex-direction:column;gap:8px;padding:12px;max-width:520px}
+:is(#stripCard,#fxView,#routingCard) .wname label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#9a9a9a}
+:is(#stripCard,#fxView,#routingCard) .wname input{background:#111;border:1px solid #3a3a3a;border-radius:3px;color:#fff;font:700 22px var(--wfont);padding:8px 10px}
 #stripCard #stripSummary{white-space:pre-wrap;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;padding:10px 12px;margin:0}
-:is(#stripCard,#fxView) .whsec .note{padding:0 12px 10px;margin:0}
+:is(#stripCard,#fxView,#routingCard) .whsec .note{padding:0 12px 10px;margin:0}
 
 /* INPUT / INSERT / MAIN: panourile vechi, in culorile WING */
-:is(#stripCard,#fxView) .wpgx{display:flex;flex-direction:column;flex:1;min-height:0}
-:is(#stripCard,#fxView) .wpgx .wpgb{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
-:is(#stripCard,#fxView) .wpgx .dpanel{flex:1 1 260px;max-width:420px;background:#141414;border:1px solid #262626;border-radius:3px;padding:8px 10px}
-:is(#stripCard,#fxView) .wpgx .dpanel h3{margin:0 0 6px;color:var(--wy)}
-:is(#stripCard,#fxView) .wpgx .row2{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #1d1d1d;font-size:12px}
-:is(#stripCard,#fxView) .wpgx .row2 span{color:#9a9a9a}
-:is(#stripCard,#fxView) .wpgx .ctl{margin:6px 0}
-:is(#stripCard,#fxView) .wpgx .ctl label{display:flex;justify-content:space-between;font-size:11px;color:#9a9a9a;margin-bottom:2px}
-:is(#stripCard,#fxView) .wpgx input[type=range]{width:100%}
-:is(#stripCard,#fxView) .wpgx .dpanel > button{margin:6px 4px 0 0}
-:is(#stripCard,#fxView) .wpgx #inMute.on,:is(#stripCard,#fxView) .wpgx #mainMute.on{background:#d7372f;border-color:#d7372f;color:#fff}
-:is(#stripCard,#fxView) .wpgx #mainSolo.on{background:var(--wy);border-color:var(--wy);color:#111}
+:is(#stripCard,#fxView,#routingCard) .wpgx{display:flex;flex-direction:column;flex:1;min-height:0}
+:is(#stripCard,#fxView,#routingCard) .wpgx .wpgb{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+:is(#stripCard,#fxView,#routingCard) .wpgx .dpanel{flex:1 1 260px;max-width:420px;background:#141414;border:1px solid #262626;border-radius:3px;padding:8px 10px}
+:is(#stripCard,#fxView,#routingCard) .wpgx .dpanel h3{margin:0 0 6px;color:var(--wy)}
+:is(#stripCard,#fxView,#routingCard) .wpgx .row2{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #1d1d1d;font-size:12px}
+:is(#stripCard,#fxView,#routingCard) .wpgx .row2 span{color:#9a9a9a}
+:is(#stripCard,#fxView,#routingCard) .wpgx .ctl{margin:6px 0}
+:is(#stripCard,#fxView,#routingCard) .wpgx .ctl label{display:flex;justify-content:space-between;font-size:11px;color:#9a9a9a;margin-bottom:2px}
+:is(#stripCard,#fxView,#routingCard) .wpgx input[type=range]{width:100%}
+:is(#stripCard,#fxView,#routingCard) .wpgx .dpanel > button{margin:6px 4px 0 0}
+:is(#stripCard,#fxView,#routingCard) .wpgx #inMute.on,:is(#stripCard,#fxView,#routingCard) .wpgx #mainMute.on{background:#d7372f;border-color:#d7372f;color:#fff}
+:is(#stripCard,#fxView,#routingCard) .wpgx #mainSolo.on{background:var(--wy);border-color:var(--wy);color:#111}
 
 /* ====================================================================
    FETELE APARATELOR (GATE / DYNAMICS) — ca in WING Edit
@@ -416,19 +416,19 @@
   #stripCard .fadercol .wfad{display:none}
   #stripCard .fadercol #faderRange{position:static;width:100%;height:24px;opacity:1;pointer-events:auto;writing-mode:horizontal-tb;direction:ltr;accent-color:#2f6fde}
   #stripCard .fadercol .wsolo,#stripCard .fadercol .wmute{width:auto;flex:1}
-  :is(#stripCard,#fxView) .wbody{height:auto;min-height:220px;flex-direction:column}
-  :is(#stripCard,#fxView) .wbody.native .wxf{min-height:220px}
-  :is(#stripCard,#fxView) .wbody.native .wenv{min-height:200px}
+  :is(#stripCard,#fxView,#routingCard) .wbody{height:auto;min-height:220px;flex-direction:column}
+  :is(#stripCard,#fxView,#routingCard) .wbody.native .wxf{min-height:220px}
+  :is(#stripCard,#fxView,#routingCard) .wbody.native .wenv{min-height:200px}
   #stripCard .eqbody{flex-direction:column}
-  :is(#stripCard,#fxView) .weqg{min-height:220px}
-  :is(#stripCard,#fxView) .weqc,#stripCard .fltc{width:auto;flex:0 0 auto;flex-direction:row;flex-wrap:wrap;padding:4px 0 0}
-  :is(#stripCard,#fxView) .wbandb{flex:1 1 40px;min-height:34px}
-  :is(#stripCard,#fxView) .weqc .wob{width:auto;flex:1 1 100%}
-  :is(#stripCard,#fxView) .wparams{flex-wrap:wrap}
-  :is(#stripCard,#fxView) .wpar{flex:1 1 33%;border-bottom:1px solid #1d1d1d}
+  :is(#stripCard,#fxView,#routingCard) .weqg{min-height:220px}
+  :is(#stripCard,#fxView,#routingCard) .weqc,#stripCard .fltc{width:auto;flex:0 0 auto;flex-direction:row;flex-wrap:wrap;padding:4px 0 0}
+  :is(#stripCard,#fxView,#routingCard) .wbandb{flex:1 1 40px;min-height:34px}
+  :is(#stripCard,#fxView,#routingCard) .weqc .wob{width:auto;flex:1 1 100%}
+  :is(#stripCard,#fxView,#routingCard) .wparams{flex-wrap:wrap}
+  :is(#stripCard,#fxView,#routingCard) .wpar{flex:1 1 33%;border-bottom:1px solid #1d1d1d}
   #stripCard .chflow{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:150px}
   #stripCard .facewrap{justify-content:flex-start;align-items:flex-start}
-  :is(#stripCard,#fxView) .whdr{flex-wrap:nowrap}
+  :is(#stripCard,#fxView,#routingCard) .whdr{flex-wrap:nowrap}
 }
 
 /* =====================================================================
@@ -602,18 +602,18 @@
 .fxtile .fxm s{position:absolute;left:0;top:0;bottom:0;width:0;background:#36c46b}
 .wfxhost{display:flex;flex-direction:column;min-height:0}
 #stripCard .chpage[data-page="insert"]{overflow:auto}
-:is(#stripCard,#fxView) .wfxb,:is(#stripCard,#fxView) .wfxwrap{display:flex;flex-direction:column;gap:0;background:#0a0a0a}
-:is(#stripCard,#fxView) .wfxg{display:block;width:100%;height:170px;background:#050505;border-bottom:1px solid #1f1f1f}
-:is(#stripCard,#fxView) .wfxrow{flex-wrap:wrap;min-height:46px}
-:is(#stripCard,#fxView) .wfxrow .whst{flex:0 0 112px;border-bottom:1px solid #1d1d1d}
-:is(#stripCard,#fxView) .wfxrow .wpar{flex:1 1 120px;border-bottom:1px solid #1d1d1d}
-:is(#stripCard,#fxView) .wpar.ns{opacity:.55}
-:is(#stripCard,#fxView) .wfxnote{margin:8px 10px;color:#9a9a9a}
-:is(#stripCard,#fxView) .note.warn{margin:8px 10px;color:#f5a623}
-:is(#stripCard,#fxView) .wfxused b{color:#7fd45b}
-:is(#stripCard,#fxView) .whdr.wins{flex-wrap:wrap}
-:is(#stripCard,#fxView) .winsg{display:flex;gap:3px;padding:2px;border:1px solid transparent;border-radius:3px}
-:is(#stripCard,#fxView) .winsg.sel{border-color:#4a4a4a;background:#111}
+:is(#stripCard,#fxView,#routingCard) .wfxb,:is(#stripCard,#fxView,#routingCard) .wfxwrap{display:flex;flex-direction:column;gap:0;background:#0a0a0a}
+:is(#stripCard,#fxView,#routingCard) .wfxg{display:block;width:100%;height:170px;background:#050505;border-bottom:1px solid #1f1f1f}
+:is(#stripCard,#fxView,#routingCard) .wfxrow{flex-wrap:wrap;min-height:46px}
+:is(#stripCard,#fxView,#routingCard) .wfxrow .whst{flex:0 0 112px;border-bottom:1px solid #1d1d1d}
+:is(#stripCard,#fxView,#routingCard) .wfxrow .wpar{flex:1 1 120px;border-bottom:1px solid #1d1d1d}
+:is(#stripCard,#fxView,#routingCard) .wpar.ns{opacity:.55}
+:is(#stripCard,#fxView,#routingCard) .wfxnote{margin:8px 10px;color:#9a9a9a}
+:is(#stripCard,#fxView,#routingCard) .note.warn{margin:8px 10px;color:#f5a623}
+:is(#stripCard,#fxView,#routingCard) .wfxused b{color:#7fd45b}
+:is(#stripCard,#fxView,#routingCard) .whdr.wins{flex-wrap:wrap}
+:is(#stripCard,#fxView,#routingCard) .winsg{display:flex;gap:3px;padding:2px;border:1px solid transparent;border-radius:3px}
+:is(#stripCard,#fxView,#routingCard) .winsg.sel{border-color:#4a4a4a;background:#111}
 .wgeq{display:flex;gap:2px;padding:6px 6px 4px;background:#000;border-bottom:1px solid #1f1f1f;overflow-x:auto}
 .wgeqb{flex:1 0 22px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:ns-resize;outline:none}
 .wgeqb b{font-size:9px;color:#f5a623;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -628,3 +628,48 @@
 .wnotes .wob.blk{background:#151515}
 .wnotes .wob.blk.on{background:var(--wy)}
 @media (max-width:900px){ .fxrack{grid-template-columns:repeat(4,minmax(0,1fr))} }
+
+/* ---------- v5.6: ROUTING (INPUTS / OUTPUTS / CANALE / CARD) si INPUT pe canal ---------- */
+#routingCard{background:#0a0a0a;border-color:#262626;display:flex;flex-direction:column;gap:8px}
+.rttabs{display:flex;gap:4px;align-items:center}
+.rttabs .sp{flex:1}
+.rttab{min-width:96px;height:34px;background:#1a1a1a;border:1px solid #333;border-radius:3px;color:#cfcfcf;font:800 12px var(--wfont);letter-spacing:.08em;cursor:pointer}
+.rttab.on{background:var(--wy);border-color:var(--wy);color:#000}
+.rttab.rtalt.on{background:#f5a623;border-color:#f5a623}
+.rtwrap{display:grid;grid-template-columns:132px minmax(0,1fr) 260px;gap:8px;min-height:420px}
+.rtgroups{display:flex;flex-direction:column;gap:3px}
+.rtg{display:flex;flex-direction:column;align-items:flex-start;padding:6px 8px;background:#151515;border:1px solid #2a2a2a;border-radius:3px;color:#ddd;cursor:pointer;font-family:var(--wfont);text-align:left}
+.rtg b{font-size:12px;font-weight:800;letter-spacing:.05em}
+.rtg small{font-size:10px;color:#888}
+.rtg.on{border-color:var(--wy);box-shadow:inset 3px 0 0 var(--wy)}
+.rtgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;align-content:start;max-height:560px;overflow:auto}
+.rtp{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:54px;padding:5px 6px 5px 9px;background:#141414;border:1px solid #262626;border-radius:3px;color:#ccc;cursor:pointer;text-align:left;font-family:var(--wfont);overflow:hidden}
+.rtp small{font-size:10px;font-weight:800;color:#8f8f8f;letter-spacing:.04em}
+.rtp small em{font-style:normal;color:#5fb3ff;margin-left:2px}
+.rtp small em.p48{color:#e5484d}
+.rtp b{font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rtp span{font-size:10px;color:#7fd45b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rtp .rtcol{position:absolute;left:0;top:0;bottom:0;width:4px;background:#333}
+.rtp.used{border-color:#34502a}
+.rtp.muted b{color:#e5484d}
+.rtp.sel{border-color:var(--wy);box-shadow:inset 0 0 0 1px var(--wy)}
+.rtedit{display:flex;flex-direction:column;gap:8px;padding:8px;background:#111;border:1px solid #262626;border-radius:3px;min-width:0}
+.rtedit h3{margin:0;color:#fff;font:800 14px var(--wfont);letter-spacing:.06em}
+.rtedit .note{margin:0;color:#9a9a9a;font-size:12px}
+.rtlab{display:flex;flex-direction:column;gap:3px;font:800 10px var(--wfont);color:#8f8f8f;letter-spacing:.08em}
+.rtname{background:#000;border:1px solid #333;border-radius:3px;color:#fff;padding:6px 8px;font:600 13px var(--wfont)}
+.rtbtns{display:flex;gap:4px}
+.rtgo{background:#1b1b1b;border:1px solid #333;border-radius:3px;color:#ddd;padding:4px 8px;font:700 11px var(--wfont);cursor:pointer;text-align:left}
+.rtgo:hover{border-color:var(--wy)}
+.rtgrid.rtchs{display:flex;flex-direction:column;gap:2px;grid-column:1 / -1}
+.rtrow{display:grid;grid-template-columns:170px minmax(0,1fr) minmax(0,1fr) 56px 40px 80px;gap:6px;align-items:center;padding:2px 4px;background:#121212;border-radius:2px}
+.rtrow.alt{box-shadow:inset 3px 0 0 #f5a623}
+.rtrow.rthead{background:none;font:800 10px var(--wfont);color:#888;letter-spacing:.08em}
+.rtrow select{background:#000;color:#eee;border:1px solid #333;border-radius:3px;padding:4px;font:600 12px var(--wfont);min-width:0}
+.rtrow .wob{height:26px;min-width:0}
+.rtmode,.rtcard{font:700 11px var(--wfont);color:#bbb}
+#routingCard .wsg{min-width:0}
+#chInHdr{flex-wrap:wrap}
+#chInBox .wfxrow .whst{flex:0 0 112px}
+#chInBox .wdlyrow .wsg{flex:0 0 auto}
+@media (max-width:1100px){ .rtwrap{grid-template-columns:1fr} .rtgroups{flex-direction:row;flex-wrap:wrap} .rtgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .rtrow{grid-template-columns:110px 1fr 1fr 48px 30px 60px} }

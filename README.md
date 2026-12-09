@@ -6,6 +6,31 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5.6 — ROUTING și INPUT, ca în WING Edit)
+
+- **ROUTING cu patru pagini**, din scenă (`io.in` / `io.out`) și editabil:
+  - **INPUTS**: toate sursele consolei pe grupuri (LOCAL, AUX IN, AES50 A /
+    B / C, STAGECON, USB, CARD, MODULE, PLAYER, AES/EBU, USER, OSC), cu nume,
+    mod **M / ST**, gain, 48V, culoare și ce canal le folosește. MUTE și Ø pe
+    sursă se aud pe toate canalele de pe ea; ST face din sursă și următoarea o
+    pereche stereo, iar canalul devine stereo pe loc.
+  - **OUTPUTS**: fiecare port de ieșire (LOCAL, AES50, CARD, USB, REC...) și
+    ce semnal pleacă pe el (BUS1 L, MAIN3, MTX6 R, A26...). **OUTPUTS → CARD**
+    hotărăște ce sursă e pe fiecare pistă de card — și deci ce pistă cântă
+    fiecare canal la redare. Dacă la repetiție cardul a fost legat altfel
+    decât în scena încărcată, îl potrivești de aici.
+  - **CANALE**: sursa MAIN și ALT pentru toate canalele și AUX-urile, cu
+    butonul ALT pe fiecare canal și **ALT SW** global, ca pe consolă. Sursa
+    ALT poate fi o pistă de card (CRD1–64) — virtual soundcheck.
+  - **CARD**: cardurile încărcate și decalajul cardului 2.
+- **Pagina INPUT a canalului ca în WING Edit**: SOURCE și ALT SOURCE (orice
+  sursă, inclusiv busuri / matrice / mainuri), ALT, GAIN / 48V / MODE ale
+  sursei, **TRIM**, **Ø** (polaritate), **BAL** pe canale stereo și **DELAY**
+  de intrare (metri / feet / ms / sample). Toate se aud: de exemplu CH11
+  Amvon are în scenă DELAY 3,8 m = 11,08 ms, acum aplicat; TRIM-ul din scenă
+  (ex. CH25 +6,6 dB) la fel. GAIN și 48V se văd, dar nu schimbă sunetul —
+  pista de pe card e înregistrată deja după preamp.
+
 ## Ce face (v5.5 — rack-ul FX și inserturile, ca pe WING)
 
 - **Rack FX1…FX16 adevărat**: fiecare slot are modelul și **toți parametrii
@@ -447,7 +472,9 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   modele de EQ ale WING (SOUL, E88, E84, F110, PULSAR, MACH4) și PRE-SEND EQ
   nu sunt încă simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit
   și scrie asta.
-- Balansul (BAL) de la intrarea mainurilor nu e aplicat.
+- Balansul (BAL) de la intrarea mainurilor nu e aplicat (pe canale, da).
+- Ieșirile fizice (LOCAL, AES50...) se editează și se salvează, dar nu se
+  aud separat; busul / matricea de pe ele se ascultă cu SOLO.
 - Sidechain din alt canal (SOURCE CH.x) și tap-ul sidechain-ului nu sunt
   simulate; MAXER, AP 90 și AP 180 din TOOL FILTER sunt aproximări.
 - Straturile consolei (secțiunile L / C / R ale WING-ului fizic) nu sunt

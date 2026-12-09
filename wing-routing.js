@@ -1,0 +1,294 @@
+/* wing-routing.js — ROUTING ca in WING Edit + pagina INPUT a canalului.
+
+   ROUTING are trei pagini:
+   - INPUTS: sursele consolei pe grupuri (LOCAL, AES50 A / B / C, CARD, USB...)
+     cu nume, mod M / ST, gain, 48V, mute, polaritate si cine le foloseste;
+   - OUTPUTS: fiecare port de iesire si ce semnal pleaca pe el (BUS1 L,
+     MAIN3, A26...). OUTPUTS -> CARD decide ce se inregistreaza pe fiecare
+     pista de card, deci si ce pista canta fiecare canal la redare;
+   - CANALE: sursa MAIN si ALT a fiecarui canal / AUX, ca pe pagina INPUT.
+   Pagina INPUT a canalului: SOURCE / ALT SOURCE / ALT, GAIN / 48V / MODE ale
+   sursei, TRIM, polaritate (Ø), BAL (stereo) si DELAY de intrare.
+
+   Foloseste globalele paginii (ioState, strips, cardMap, setWing...). */
+
+const RT_IN_GROUPS = [["LCL", "LOCAL"], ["AUX", "AUX IN"], ["A", "AES50 A"], ["B", "AES50 B"], ["C", "AES50 C"],
+  ["SC", "STAGECON"], ["USB", "USB"], ["CRD", "CARD"], ["MOD", "MODULE"], ["PLAY", "PLAYER"], ["AES", "AES/EBU"],
+  ["USR", "USER"], ["OSC", "OSC"]];
+const RT_OUT_GROUPS = [["LCL", "LOCAL"], ["AUX", "AUX OUT"], ["A", "AES50 A"], ["B", "AES50 B"], ["C", "AES50 C"],
+  ["SC", "STAGECON"], ["USB", "USB"], ["CRD", "CARD"], ["MOD", "MODULE"], ["REC", "REC"], ["AES", "AES/EBU"]];
+/* semnalele interne care pot pleca pe o iesire (perechi L / R) */
+const RT_INT_GROUPS = [["BUS", "BUS", 32], ["MAIN", "MAIN", 8], ["MTX", "MATRIX", 16], ["MON", "MONITOR", 4]];
+const RT_PRE = ["LCL", "A", "B", "C"]; // grupurile cu preamp (GAIN, 48V)
+const RT_DEF_IN = {LCL:24, AUX:8, A:48, B:48, C:48, SC:32, USB:48, CRD:64, MOD:64, PLAY:4, AES:2, USR:48, OSC:2};
+const RT_DEF_OUT = {LCL:8, AUX:8, A:48, B:48, C:48, SC:32, USB:48, CRD:64, MOD:64, REC:4, AES:2};
+
+let rtTab = "in", rtGrp = {in:"A", out:"CRD"}, rtSel = {in:0, out:0};
+
+const rtEsc = (t)=> String(t ?? "").replace(/[&<>"]/g, (c)=>({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
+const rtGrpName = (g)=> (RT_IN_GROUPS.find(x=>x[0] === g) || RT_OUT_GROUPS.find(x=>x[0] === g) || RT_INT_GROUPS.find(x=>x[0] === g) || [g, g])[1];
+function rtNin(g){ return (ioState.nin && ioState.nin[g]) || RT_DEF_IN[g] || 0; }
+function rtNout(g){ return (ioState.nout && ioState.nout[g]) || RT_DEF_OUT[g] || 0; }
+function rtInEntry(g, n, make){
+  if (!ioState.in) ioState.in = {};
+  if (!ioState.in[g]) ioState.in[g] = {};
+  if (make && !ioState.in[g][n]) ioState.in[g][n] = {};
+  return ioState.in[g][n] || {};
+}
+/* eticheta unei surse: "A11 · Amvon", "BUS1 L · Monitor COR", "MTX7 L · Reverb" */
+function rtSrcLabel(src, short){
+  const p = srcParts(src); if (!p) return "OFF";
+  const kind = {MTX:"mtx", BUS:"bus", MAIN:"main"}[p.grp];
+  if (kind){
+    const id = p.grp + Math.ceil(p.n / 2), r = routeEntry(kind, id), side = (p.n % 2) ? "L" : "R";
+    return id + " " + side + (!short && r && r.name ? " · " + r.name : "");
+  }
+  if (p.grp === "MON") return "MON" + Math.ceil(p.n / 2) + " " + ((p.n % 2) ? "L" : "R");
+  const e = ioIn(src), nm = (e.tags || e.name || "").trim();
+  return p.grp + p.n + (!short && nm ? " · " + nm : "");
+}
+/* canalele care asculta o sursa (si a doua jumatate a unei perechi ST) */
+function rtUsers(src){
+  const p = srcParts(src); if (!p) return [];
+  return strips.filter(c=>{
+    const s = srcParts(srcOf(c)); if (!s || s.grp !== p.grp) return false;
+    return s.n === p.n || (isStereoCh(c) && s.n + 1 === p.n);
+  }).map(c=>c.id);
+}
+/* lista de surse pentru un dropdown: grupuri de intrare (+ interne la iesiri) */
+function rtSrcOptions(withInternal, withOff){
+  const opts = [];
+  if (withOff) opts.push(["OFF", "OFF"]);
+  for (const [g, name] of RT_IN_GROUPS){
+    const n = rtNin(g); if (!n) continue;
+    const items = [];
+    for (let i = 1; i <= n; i++) items.push([g + i, rtSrcLabel(g + i)]);
+    opts.push({group:name, items});
+  }
+  if (withInternal) for (const [g, name, n] of RT_INT_GROUPS){
+    const items = [];
+    for (let i = 1; i <= n; i++) items.push([g + i, rtSrcLabel(g + i)]);
+    opts.push({group:name, items});
+  }
+  return opts;
+}
+
+/* ---------- schimbari (se aud pe loc) ------------------------------------ */
+/* canalele isi refac legaturile: pe card se reface player-ul (alte piste) */
+function rtRewire(ids){
+  if (!actx || !nodes) return;
+  if (REC.mode === "card"){ setupPlayer(); return; }
+  for (const c of strips) if (!ids || ids.includes(c.id)) buildChannelChain(c);
+  // un canal mutat de pe o sursa interna pe o intrare n-are take pornit: mixul reporneste
+  if (playing && strips.some(c=>(!ids || ids.includes(c.id)) && !internalSrc(c) && chRun[c.id] && !chRun[c.id].src)){ stopMix(); startMix(); }
+}
+function rtAfter(){
+  if (typeof refreshChain === "function" && cur) refreshChain();
+  if (typeof refreshFlow === "function" && cur) refreshFlow();
+  if (typeof updateSummary === "function" && cur) updateSummary();
+  if (typeof updateCardInfo === "function") updateCardInfo();
+  if ($("routingCard") && $("routingCard").offsetParent !== null) buildRouting();
+}
+/* sursa MAIN sau ALT a unui canal */
+function setChSource(c, which, src){
+  src = (!src || src === "OFF") ? null : src;
+  if (which === "alt") setWing(c, "inp", "alt", src);
+  else setChField(c, "source", src);
+  if (cur && cur.id === c.id && which !== "alt") cur.source = src;
+  rtRewire([c.id]); applyChannel(c); rtAfter();
+  if (cur && cur.id === c.id) buildChInput();
+}
+function setChAlt(c, on){ setWing(c, "inp", "altsrc", !!on); rtRewire([c.id]); applyChannel(c); rtAfter(); if (cur && cur.id === c.id) buildChInput(); }
+function setAltSw(on){ ioState.altsw = !!on; rtRewire(); for (const c of strips) applyChannel(c); rtAfter(); if (cur && !isRoute(cur)) buildChInput(); }
+function setChInp(c, key, v){
+  setWing(c, "inp", key, v); applyChannel(c);
+  if (typeof refreshChain === "function") refreshChain();
+  if (typeof refreshFlow === "function") refreshFlow();
+  if (typeof updateSummary === "function") updateSummary();
+}
+/* modul sursei (M / ST): canalele pe ea devin mono / stereo */
+function setSrcField(src, key, v){
+  const p = srcParts(src); if (!p) return;
+  const e = rtInEntry(p.grp, p.n, true);
+  if (v === "" || v === false || v == null || (key === "mode" && v === "M")) delete e[key]; else e[key] = v;
+  const users = strips.filter(c=>{ const s = srcParts(srcOf(c)); return s && s.grp === p.grp && Math.abs(s.n - p.n) <= 1; }).map(c=>c.id);
+  if (key === "mode") rtRewire(users);
+  for (const id of users){ const c = strips.find(x=>x.id === id); if (c) applyChannel(c); }
+  rtAfter();
+}
+/* ce pleaca pe un port de iesire; pe CARD asta muta pistele */
+function setOutSrc(g, n, src){
+  if (!ioState.out) ioState.out = {};
+  if (!ioState.out[g]) ioState.out[g] = {};
+  if (!src || src === "OFF") delete ioState.out[g][n]; else ioState.out[g][n] = src;
+  if (g === "CRD"){ cardMap = cardMapFromIo(ioState); if (REC.mode === "card") setupPlayer(); }
+  rtAfter();
+}
+
+/* ---------- pagina INPUT a canalului (si AUX) ------------------------------ */
+function buildChInput(){
+  const hdr = $("chInHdr"), box = $("chInBox");
+  if (!hdr || !box || !cur || isRoute(cur)) return;
+  hdr.innerHTML = ""; box.innerHTML = "";
+  const W = wingOf(cur);
+  if (!W.inp) W.inp = {trim:0, inv:false, bal:0, dlyon:false, dly:0, dlymode:"M", altsrc:false, alt:null};
+  const ip = W.inp, src = srcOf(cur), se = ioIn(src), stereo = isStereoCh(cur);
+  const fSrc = WP.hfield("SOURCE", rtSrcLabel(cur.source, true), {options:rtSrcOptions(true, true), value:cur.source || "OFF",
+    onSelect:(v)=>setChSource(cur, "main", v), cls:"model"});
+  const fAlt = WP.hfield("ALT SOURCE", ip.alt ? rtSrcLabel(ip.alt, true) : "OFF", {options:rtSrcOptions(true, true), value:ip.alt || "OFF",
+    onSelect:(v)=>setChSource(cur, "alt", v)});
+  const bAlt = WP.obtn("ALT", !!ip.altsrc, (v)=>setChAlt(cur, v));
+  bAlt.title = "Canalul ascultă sursa ALT (ex. pista de pe card, pentru virtual soundcheck)";
+  const hasPre = RT_PRE.includes((srcParts(src) || {}).grp);
+  const fG = WP.hfield("GAIN", hasPre && se.g != null ? (se.g > 0 ? "+" : "") + (+se.g).toFixed(1) + " dB" : "—");
+  const f48 = WP.hfield("48V", hasPre ? (se.vph ? "ON" : "OFF") : "—");
+  const fMode = WP.hfield("MODE", stereo ? "ST" : "M", {options:[["M", "M · mono"], ["ST", "ST · stereo (perechea " + rtSrcLabel(src, true) + " + următoarea)"]],
+    value:se.mode === "ST" ? "ST" : "M", onSelect:(v)=>{ setSrcField(src, "mode", v); buildChInput(); }});
+  if (!srcParts(src) || /^(BUS|MTX|MAIN|MON)$/.test(srcParts(src).grp)) fMode.querySelector("select") && (fMode.querySelector("select").disabled = true);
+  const P_TRIM = WM.L("trim", "TRIM", -18, 18, 73, "dB", 0);
+  const rTrim = WP.hring(P_TRIM, +ip.trim || 0, (v)=>setChInp(cur, "trim", v), {label:"TRIM"});
+  const bPol = WP.obtn("Ø", !!ip.inv, (v)=>setChInp(cur, "inv", v)); bPol.title = "polaritate inversată";
+  const bMute = WP.obtn("MUTE", !!cur.muted, (v)=>setMute(cur, v));
+  hdr.append(fSrc, fAlt, bAlt, fG, f48, fMode, rTrim, WP.el("span", "sp"), bPol, bMute);
+  if (ioState.altsw){ const n = WP.el("div", "whf"); n.innerHTML = "<small>ALT SW</small><b style=\"color:#f5a623\">GLOBAL ON</b>"; hdr.insertBefore(n, rTrim); }
+  // randurile de parametri
+  const row = (title, items)=>{ const r = WP.el("div", "wparams wfxrow"); r.appendChild(WP.el("div", "whst", title)); for (const x of items) r.appendChild(x); box.appendChild(r); return r; };
+  const pTrim = WP.wpar(P_TRIM, +ip.trim || 0, (v)=>{ setChInp(cur, "trim", v); rTrim.setValue(v); });
+  const P_BAL = WM.L("bal", "BAL", -9, 9, 37, "dB", 0);
+  const pBal = WP.wpar(P_BAL, +ip.bal || 0, (v)=>setChInp(cur, "bal", v));
+  if (!stereo){ pBal.classList.add("ns"); pBal.title = "BAL e doar pe canale stereo"; }
+  row("INPUT", [pTrim, pBal]);
+  const dmode = ip.dlymode || "M";
+  const DLP = {M:WM.L("dly", "DELAY", 0, 170, 1701, "m", 0), FT:WM.L("dly", "DELAY", 0, 560, 561, "ft", 0),
+    MS:WM.L("dly", "DELAY", 0, 500, 1001, "ms", 0), SMP:WM.L("dly", "DELAY", 0, 24000, 24001, "smp", 0)}[dmode] || WM.L("dly", "DELAY", 0, 170, 1701, "m", 0);
+  const bDly = WP.obtn(ip.dlyon ? "DELAY ON" : "DELAY OFF", !!ip.dlyon, (v)=>{ setChInp(cur, "dlyon", v); bDly.textContent = v ? "DELAY ON" : "DELAY OFF"; showMs(); });
+  const pDly = WP.wpar(DLP, +ip.dly || 0, (v)=>{ setChInp(cur, "dly", v); showMs(); });
+  const sMode = WP.wseg("MOD", ["M", "FT", "MS", "SMP"], dmode, (v)=>{ setChInp(cur, "dlymode", v); buildChInput(); }, ["METRI", "FEET", "MS", "SAMPLE"]);
+  const ms = WP.el("div", "whf"); ms.innerHTML = "<small>ÎNTÂRZIERE</small><b></b>";
+  const showMs = ()=>{ const v = wingDelayMs({on:W.inp.dlyon, dly:W.inp.dly, mode:W.inp.dlymode}); ms.querySelector("b").textContent = v ? v.toFixed(2) + " ms" : "—"; };
+  showMs();
+  const r2 = row("DELAY", [bDly, pDly, sMode, ms]); r2.classList.add("wdlyrow");
+  const info = WP.el("p", "note wfxnote");
+  const users = rtUsers(src).filter(id=>id !== cur.id);
+  const card = cardMap[src];
+  info.textContent = "Sursa ascultată: " + rtSrcLabel(src) + (src !== cur.source ? " (ALT)" : "")
+    + (stereo ? " — stereo (L + R)" : "")
+    + (card ? " · pe card: cardul " + card.card + ", pista " + card.track : (internalSrc(cur) ? " · semnal intern" : " · nu e pe card"))
+    + (users.length ? " · o mai folosesc: " + users.join(", ") : "")
+    + ". Sursa și cardul se schimbă și din ROUTING.";
+  box.appendChild(info);
+}
+
+/* ---------- ecranul ROUTING ------------------------------------------------ */
+function buildRouting(){
+  const tabs = $("rtTabs"); if (!tabs) return;
+  tabs.innerHTML = "";
+  for (const [k, t] of [["in", "INPUTS"], ["out", "OUTPUTS"], ["ch", "CANALE"], ["card", "CARD"]]){
+    const b = WP.el("button", "rttab" + (rtTab === k ? " on" : ""), t);
+    b.addEventListener("click", ()=>{ rtTab = k; buildRouting(); });
+    tabs.appendChild(b);
+  }
+  const sw = WP.el("button", "rttab rtalt" + (ioState.altsw ? " on" : ""), "ALT SW " + (ioState.altsw ? "ON" : "OFF"));
+  sw.title = "Comutatorul global: canalele cu sursă ALT trec pe ea";
+  sw.addEventListener("click", ()=>setAltSw(!ioState.altsw));
+  tabs.appendChild(WP.el("span", "sp")); tabs.appendChild(sw);
+  const wrap = $("rtWrap"), cardBox = $("rtCardBox");
+  wrap.style.display = rtTab === "card" ? "none" : "";
+  cardBox.style.display = rtTab === "card" ? "" : "none";
+  if (rtTab === "card"){ updateCardInfo(); return; }
+  if (rtTab === "ch") return rtChannels();
+  rtGroupsCol(); rtGridBuild(); rtEditBuild();
+}
+function rtGroupsCol(){
+  const box = $("rtGroups"); box.innerHTML = ""; box.style.display = "";
+  const list = rtTab === "in" ? RT_IN_GROUPS : RT_OUT_GROUPS;
+  for (const [g, name] of list){
+    const n = rtTab === "in" ? rtNin(g) : rtNout(g); if (!n) continue;
+    const used = rtTab === "in" ? strips.filter(c=>(srcParts(srcOf(c)) || {}).grp === g).length : Object.keys((ioState.out || {})[g] || {}).length;
+    const b = WP.el("button", "rtg" + (rtGrp[rtTab] === g ? " on" : ""));
+    b.innerHTML = "<b>" + rtEsc(name) + "</b><small>" + n + (used ? " · " + used + (rtTab === "in" ? " canale" : " legate") : "") + "</small>";
+    b.addEventListener("click", ()=>{ rtGrp[rtTab] = g; rtSel[rtTab] = 0; buildRouting(); });
+    box.appendChild(b);
+  }
+}
+function rtGridBuild(){
+  const box = $("rtGrid"); box.innerHTML = ""; box.className = "rtgrid";
+  const g = rtGrp[rtTab], n = rtTab === "in" ? rtNin(g) : rtNout(g);
+  for (let i = 1; i <= n; i++){
+    const t = WP.el("button", "rtp" + (rtSel[rtTab] === i ? " sel" : ""));
+    if (rtTab === "in"){
+      const e = rtInEntry(g, i), users = rtUsers(g + i), nm = (e.tags || e.name || "").trim();
+      t.classList.toggle("used", users.length > 0);
+      t.innerHTML = "<i class=\"rtcol\"></i><small>" + g + i + (e.mode === "ST" ? " <em>ST</em>" : "") + (e.vph ? " <em class=\"p48\">48V</em>" : "") + "</small>"
+        + "<b>" + rtEsc(nm || "—") + "</b><span>" + rtEsc(users.join(" ") || (RT_PRE.includes(g) && e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "")) + "</span>";
+      if (e.col) t.querySelector(".rtcol").style.background = wingColor(e.col);
+      if (e.mute) t.classList.add("muted");
+    } else {
+      const src = ((ioState.out || {})[g] || {})[i] || null;
+      t.classList.toggle("used", !!src);
+      t.innerHTML = "<small>" + g + i + (g === "CRD" ? " · card " + (i <= 32 ? 1 : 2) + " p" + (i <= 32 ? i : i - 32) : "") + "</small><b>" + rtEsc(src ? rtSrcLabel(src, true) : "OFF") + "</b><span>" + rtEsc(src ? (rtSrcLabel(src).split(" · ")[1] || "") : "") + "</span>";
+    }
+    t.addEventListener("click", ()=>{ rtSel[rtTab] = i; buildRouting(); });
+    box.appendChild(t);
+  }
+}
+function rtEditBuild(){
+  const box = $("rtEdit"); box.innerHTML = "";
+  const g = rtGrp[rtTab], i = rtSel[rtTab];
+  if (!i){ box.appendChild(WP.el("p", "note", rtTab === "in"
+      ? "Alege o sursă: vezi numele, modul (M / ST), gain-ul și cine o folosește. ST face din ea și următoarea o pereche stereo."
+      : "Alege un port: alegi ce semnal pleacă pe el. Pe CARD asta hotărăște ce sursă e pe fiecare pistă — și ce pistă cântă fiecare canal la redare.")); return; }
+  const h = WP.el("h3", "", rtGrpName(g) + " " + i); box.appendChild(h);
+  if (rtTab === "in"){
+    const src = g + i, e = rtInEntry(g, i);
+    const name = document.createElement("input"); name.type = "text"; name.value = e.name || ""; name.placeholder = "nume"; name.className = "rtname";
+    name.addEventListener("change", ()=>setSrcField(src, "name", name.value.trim()));
+    const lab = WP.el("label", "rtlab", "NUME"); lab.appendChild(name); box.appendChild(lab);
+    if (e.tags) box.appendChild(WP.el("p", "note", "Tag: " + e.tags));
+    box.appendChild(WP.wseg("MODE", ["M", "ST"], e.mode === "ST" ? "ST" : "M", (v)=>{ setSrcField(src, "mode", v); setSrcField(g + (i % 2 ? i + 1 : i - 1), "mode", v); }, ["MONO", "STEREO"]));
+    const r = WP.el("div", "rtbtns");
+    r.append(WP.obtn("MUTE", !!e.mute, (v)=>setSrcField(src, "mute", v ? 1 : 0)), WP.obtn("Ø", !!e.pol, (v)=>setSrcField(src, "pol", v ? 1 : 0)));
+    box.appendChild(r);
+    if (RT_PRE.includes(g)) box.appendChild(WP.el("p", "note", "GAIN " + (e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "—") + " · 48V " + (e.vph ? "ON" : "OFF")
+      + " — preamp-ul consolei; pista de pe card e înregistrată după el, deci aici nu schimbă sunetul."));
+    const users = rtUsers(src), card = cardMap[src];
+    box.appendChild(WP.el("p", "note", (users.length ? "Folosită de: " + users.join(", ") : "Niciun canal pe ea.")
+      + (card ? " · Se înregistrează pe cardul " + card.card + ", pista " + card.track + "." : (g === "CRD" ? " · Redarea pistei " + i + " de pe card." : " · Nu e pe card."))));
+    for (const id of users){ const b = WP.el("button", "rtgo", "→ " + id); b.addEventListener("click", ()=>{ loadChannel(id); showHome(); showChTab("input"); }); box.appendChild(b); }
+  } else {
+    const src = ((ioState.out || {})[g] || {})[i] || "OFF";
+    const f = WP.hfield("SURSĂ", rtSrcLabel(src), {options:rtSrcOptions(true, true), value:src, onSelect:(v)=>setOutSrc(g, i, v), cls:"model"});
+    box.appendChild(f);
+    if (g === "CRD"){
+      const card = i <= 32 ? 1 : 2, tr = i <= 32 ? i : i - 32;
+      const users = src !== "OFF" ? strips.filter(c=>{ const m = cardMap[srcOf(c)]; return m && m.card === card && m.track === tr; }).map(c=>c.id) : [];
+      box.appendChild(WP.el("p", "note", "Cardul " + card + ", pista " + tr + ". " + (users.length ? "O cântă: " + users.join(", ") + "." : "Niciun canal nu cântă pista asta.")
+        + ((ioState.rectracks || [32, 32])[card - 1] < tr ? " Cardul înregistrează doar " + ioState.rectracks[card - 1] + " piste." : "")));
+    } else box.appendChild(WP.el("p", "note", "Ieșirile fizice nu se aud în simulator (ascultă busul / matricea cu SOLO); routing-ul se păstrează la SAVE."));
+  }
+}
+/* CANALE: sursa MAIN / ALT pentru toate canalele si AUX-urile */
+function rtChannels(){
+  $("rtGroups").style.display = "none"; $("rtEdit").innerHTML = "";
+  const box = $("rtGrid"); box.innerHTML = ""; box.className = "rtgrid rtchs";
+  const head = WP.el("div", "rtrow rthead");
+  head.innerHTML = "<span>CANAL</span><span>SOURCE</span><span>ALT SOURCE</span><span>ALT</span><span>MOD</span><span>CARD</span>";
+  box.appendChild(head);
+  const opts = rtSrcOptions(true, true);
+  for (const c of strips){
+    const w = workFor(c), ip = (w.wing && w.wing.inp) || {}, src = srcOf(c), card = cardMap[src];
+    const r = WP.el("div", "rtrow" + (src !== c.source ? " alt" : ""));
+    const nm = WP.el("button", "rtgo", c.id + (c.name ? " " + c.name : ""));
+    nm.addEventListener("click", ()=>{ loadChannel(c.id); showHome(); showChTab("input"); });
+    const mk = (val, fn)=>{ const s = document.createElement("select");
+      for (const o of opts){ if (o.group){ const og = document.createElement("optgroup"); og.label = o.group; for (const x of o.items){ const op = document.createElement("option"); op.value = x[0]; op.textContent = x[1]; og.appendChild(op); } s.appendChild(og); }
+        else { const op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; s.appendChild(op); } }
+      s.value = val || "OFF"; s.addEventListener("change", ()=>fn(s.value)); return s; };
+    const sm = mk(c.source, (v)=>setChSource(c, "main", v)), sa = mk(ip.alt, (v)=>setChSource(c, "alt", v));
+    const ab = WP.obtn("ALT", !!ip.altsrc, (v)=>setChAlt(c, v));
+    const md = WP.el("span", "rtmode", isStereoCh(c) ? "ST" : "M");
+    const cd = WP.el("span", "rtcard", card ? "c" + card.card + " p" + card.track + (isStereoCh(c) ? "+" + (card.track + 1) : "") : (internalSrc(c) ? "intern" : "—"));
+    r.append(nm, sm, sa, ab, md, cd);
+    box.appendChild(r);
+  }
+}
