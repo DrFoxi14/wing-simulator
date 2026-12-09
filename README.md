@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.5 — SOURCE SOLO și BAND SOLO TRIM)
+
+- **SOURCE SOLO** (cfg/solo/srcsolo, pe CH39 sau AUX7): în ROUTING → INPUTS,
+  SOLO pe o sursă te lasă să asculți pista brută, înainte de canal (fără
+  TRIM, EQ sau dinamică).
+  - Când e OFF în scenă, butonul e oprit, ca pe consolă. Se pornește din
+    SETUP → MONITOR / SOLO.
+  - CLR SOLO îl oprește.
+- **BAND SOLO TRIM** (cfg/mon/n/eqbdtrim): cât timp asculți o bandă de EQ cu
+  BAND SOLO, monitorul o ridică cu atâția dB.
+- Take-urile demo trec acum și ele prin INPUT (TRIM, polaritate, DELAY de
+  intrare, BAL), la fel ca pistele de pe card.
+
 ## Ce face (v6.4 — MONITOR 1 / 2 și SOLO, ca pe WING)
 
 - **MONITOR 1 · PHONES și MONITOR 2 · SPEAKERS** sunt două lanțuri separate,

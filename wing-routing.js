@@ -255,6 +255,16 @@ function rtEditBuild(){
     box.appendChild(WP.el("p", "note", (users.length ? "Folosită de: " + users.join(", ") : "Niciun canal pe ea.")
       + (card ? " · Se înregistrează pe cardul " + card.card + ", pista " + card.track + "." : (g === "CRD" ? " · Redarea pistei " + i + " de pe card." : " · Nu e pe card."))));
     for (const id of users){ const b = WP.el("button", "rtgo", "→ " + id); b.addEventListener("click", ()=>{ loadChannel(id); showHome(); showChTab("input"); }); box.appendChild(b); }
+    // SOURCE SOLO (cfg/solo/srcsolo): asculti sursa bruta, inainte de canal
+    const en = (SOLO_CFG.srcsolo || "OFF") !== "OFF", on = !!(outListen && outListen.src && outListen.g === g && outListen.i === i);
+    const sb = WP.obtn(on ? "SOLO · ON" : "SOLO", on, (v)=>{
+      if (v && !startSrcListen(src)) $("status").textContent = "sursa " + src + " nu cântă acum (niciun canal sau mixul e oprit).";
+      if (!v) stopOutListen(); buildRouting(); });
+    sb.classList.add("rtlisten");
+    if (!en){ sb.disabled = true; sb.title = "SOURCE SOLO e OFF: pornește-l în SETUP → MONITOR / SOLO (CH39 sau AUX7), ca pe WING."; }
+    box.appendChild(sb);
+    box.appendChild(WP.el("p", "note", en ? "SOLO pe sursă: auzi pista brută în monitor (fără TRIM, EQ, dinamică), prin " + SOLO_CFG.srcsolo + ". CLR SOLO îl oprește."
+      : "SOURCE SOLO e OFF în scenă (SETUP → MONITOR / SOLO)."));
   } else {
     const src = ((ioState.out || {})[g] || {})[i] || "OFF";
     const f = WP.hfield("SURSĂ", rtSrcLabel(src), {options:rtSrcOptions(true, true), value:src, onSelect:(v)=>setOutSrc(g, i, v), cls:"model"});

@@ -1104,7 +1104,7 @@ function parseRoutes(ae){
   return {bus:sec("bus", "BUS", 16), mtx:sec("mtx", "MTX", 8), main:sec("main", "MAIN", 4),
     fx:parseFx(ae),
     solo:{chtap:s.chtap || "PFL", bustap:s.bustap || "AFL", mtxtap:s.mtxtap || "PFL", maintap:s.maintap || "PFL",
-      mode:s.mode || "LIVE", mon:s.mon || "PH", mute:!!s.mute},
+      mode:s.mode || "LIVE", mon:s.mon || "PH", mute:!!s.mute, srcsolo:s.srcsolo || "OFF"},
     amix:{x:!ae.cfg || !ae.cfg.amix || ae.cfg.amix.x !== false, y:!ae.cfg || !ae.cfg.amix || ae.cfg.amix.y !== false}};
 }
 /* @parse-routes-end */
@@ -1365,7 +1365,7 @@ const BUILTIN_ROUTES = {bus:BUS_DEFS, mtx:MTX_DEFS, main:MAIN_DEFS, sends:CH_SEN
 /* de unde se ia semnalul de SOLO (cfg.solo din scena): PFL = inainte de
    fader, AFL = dupa fader. In Multumirii: canale PFL, busuri AFL, matrice si
    mainuri PFL. */
-let SOLO_CFG = {chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false};
+let SOLO_CFG = {chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"};
 let amixCfg = {x:true, y:true}; // cfg/amix: grupurile AUTOMIX X / Y pornite
 function loadRoutes(R){
   BUS_DEFS = R.bus; MTX_DEFS = R.mtx; MAIN_DEFS = R.main;
@@ -1812,7 +1812,7 @@ function updateSoloState(){
   const n = strips.filter(c=>workFor(c).solo).length
     + [...busState, ...mtxState, ...mainState].filter(r=>r.solo).length;
   const el = $("soloState"); if (!el) return;
-  el.textContent = outListen ? "LISTEN · " + outListen.g + outListen.i + (outListen.pair ? "+" + (outListen.i + 1) : "") + (n ? " · SOLO " + n : "") : n ? "SOLO · " + n : "SOLO —";
+  el.textContent = outListen ? (outListen.src ? "SRC SOLO · " : "LISTEN · ") + outListen.g + outListen.i + (outListen.pair ? "+" + (outListen.i + 1) : "") + (n ? " · SOLO " + n : "") : n ? "SOLO · " + n : "SOLO —";
   el.classList.toggle("on", n > 0 || !!outListen);
 }
 function setChField(ch, key, v){
@@ -2336,6 +2336,7 @@ function postSoloFn(){
     const m = {solo:{f:numv(eq[b.f.key], b.f.def), q:b.pia ? 2 : numv(eq[b.k + "q"], 1)}};
     pn.eq.forEach(x=>x.port.postMessage(m));
   } else pn[soloFn.slot].forEach(x=>x.port.postMessage({solo:soloFn.kind}));
+  applyMonitor();
 }
 function stopSoloFn(){
   if (!soloFn.cid) return;
@@ -2345,6 +2346,7 @@ function stopSoloFn(){
   }
   soloFn.cid = null; soloFn.slot = null; soloFn.kind = null;
   if (soloFn.auto && c){ soloFn.auto = false; setSolo(c, false); }
+  applyMonitor();
   const pg = chPages[slot]; if (pg && pg.syncSolo) pg.syncSolo();
 }
 /* sursele de cheie, ca in protocol: canalele asculta CH.1..CH.40; busurile,
@@ -2938,6 +2940,22 @@ function soloExclusive(keep){
   for (const r of [...busState, ...mtxState, ...mainState]) if (r.id !== keep) r.solo = false;
   if (keep !== "__listen") stopOutListenQuiet();
 }
+/* SOURCE SOLO: sursa bruta (pista de pe card / take-ul), inainte de canal —
+   pe WING sursa e pusa pe canalul ales in srcsolo (CH39 / AUX7) si ascultata */
+function srcListenCh(src){
+  const ids = (typeof rtUsers === "function") ? rtUsers(src) : [];
+  for (const id of ids){ const r = chRun[id]; if (r && r.chain && r.chain.rawIn) return {id, chain:r.chain}; }
+  return null;
+}
+function startSrcListen(src){
+  stopOutListen(); if (!actx || !nodes) return false;
+  const p = srcParts(src), hit = srcListenCh(src); if (!p || !hit) return false;
+  if (SOLO_CFG.mode === "STUDIO"){ soloExclusive("__listen"); syncMuteSoloUI(); syncRouteUI(); applyRoutingAll(); }
+  const gl = actx.createGain(); gl.channelCount = 2; gl.channelCountMode = "explicit";
+  hit.chain.rawIn.connect(gl); gl.connect(nodes.soloBus);
+  outListen = {g:p.grp, i:p.n, pair:hit.chain.nch === 2, src:true, ch:hit.id, from:hit.chain.rawIn, all:[gl]};
+  applySoloRouting(); updateSoloState(); return true;
+}
 function applySoloRouting(){
   if (!actx || !nodes) return;
   const t = actx.currentTime, any = soloActive();
@@ -3165,6 +3183,7 @@ function buildChannelChain(c){
     if (REC.player){
       try{ REC.player.disconnect(run.chain.wetIn); }catch(e){}
       if (run.chain.inHead){ try{ REC.player.disconnect(run.chain.inHead); }catch(e){} }
+      if (run.chain.rawIn){ try{ REC.player.disconnect(run.chain.rawIn); }catch(e){} }
       try{ REC.player.disconnect(run.chain.dryIn); }catch(e){}
       if (run.chain.recMg){ try{ REC.player.disconnect(run.chain.recMg); }catch(e){} }
     }
@@ -3201,10 +3220,11 @@ function buildChannelChain(c){
      ROUTING), DELAY de intrare, BAL pe stereo; apoi procesarea. A/B "brut"
      (dryIn) ramane semnalul de pe pista, neatins. */
   const inHead = actx.createGain(), inDl = actx.createDelay(1);
-  const inNodes = [inHead, inDl];
+  const rawIn = actx.createGain(); // sursa bruta (pista / take-ul): de aici pleaca INPUT-ul, A/B "brut" si SOURCE SOLO
+  const inNodes = [rawIn, inHead, inDl];
   let balL = null, balR = null, inTail = inDl;
-  for (const x of [wetIn, dryIn, inHead, inDl]){ x.channelCount = nch; x.channelCountMode = "explicit"; }
-  inHead.connect(inDl);
+  for (const x of [wetIn, dryIn, rawIn, inHead, inDl]){ x.channelCount = nch; x.channelCountMode = "explicit"; }
+  rawIn.connect(inHead); rawIn.connect(dryIn); inHead.connect(inDl);
   if (nch === 2){
     const sp = actx.createChannelSplitter(2), mg = actx.createChannelMerger(2);
     balL = actx.createGain(); balR = actx.createGain();
@@ -3279,20 +3299,20 @@ function buildChannelChain(c){
   if (ir){
     let to = wetIn;
     if (nch === 1 && ir.node.nch === 2){ // canal mono pe o sursa stereo: doar latura ei (L sau R)
-      const sp = actx.createChannelSplitter(2), one = actx.createGain(); sp.connect(one, ir.side); all.push(sp, one); to = sp; one.connect(inHead); one.connect(dryIn);
-    } else { const g = actx.createGain(); all.push(g); to = g; g.connect(inHead); g.connect(dryIn); }
+      const sp = actx.createChannelSplitter(2), one = actx.createGain(); sp.connect(one, ir.side); all.push(sp, one); to = sp; one.connect(rawIn);
+    } else { const g = actx.createGain(); all.push(g); to = g; g.connect(rawIn); }
     ir.node.out.connect(to); isrc = {from:ir.node.out, to};
   }
-  run.chain = {inHead, inDl, balL, balR, flt, gate, eqNode, dyn, meters, ins1, ins2, procTaps, ptap, ptHead, ptMute, peqB, tw, mainPre, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
+  run.chain = {rawIn, inHead, inDl, balL, balR, flt, gate, eqNode, dyn, meters, ins1, ins2, procTaps, ptap, ptHead, ptMute, peqB, tw, mainPre, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
     an, inAn, eqAn, busPre, busPost, mtxPre, mtxPost, mainSend, busPan, mtxPan, wd, isrc, recMg:null, nch, all};
-  if (!ir && run.src){ run.src.connect(inHead); run.src.connect(dryIn); }
+  if (!ir && run.src) run.src.connect(rawIn);
   if (!ir && REC.mode === "card" && REC.player){
     const ks = REC.outs.map((o, k)=>o.id === c.id ? k : -1).filter(k=>k >= 0);
     if (nch === 2 && ks.length === 2){ // stereo: doua piste (ex. A9 + A10)
       recMg = actx.createChannelMerger(2); all.push(recMg);
       REC.player.connect(recMg, ks[0], 0); REC.player.connect(recMg, ks[1], 1);
-      recMg.connect(inHead); recMg.connect(dryIn); run.chain.recMg = recMg;
-    } else if (ks.length){ REC.player.connect(inHead, ks[0]); REC.player.connect(dryIn, ks[0]); }
+      recMg.connect(rawIn); run.chain.recMg = recMg;
+    } else if (ks.length) REC.player.connect(rawIn, ks[0]);
   }
   pushWing(c);
   resolveInserts();
@@ -3436,6 +3456,8 @@ function mkWidth(){
   return {in:inN, out:mg, g, all:[inN, sp, mg, g.ll, g.lr, g.rl, g.rr]};
 }
 /* lantul unui monitor (cfg/mon/n) */
+/* sursa unui canal (take / pista) intra pe rawIn: INPUT (TRIM, polaritate, DELAY, BAL) + A/B "brut" */
+function feedCh(chain, src){ if (chain.rawIn) src.connect(chain.rawIn); else { src.connect(chain.wetIn); src.connect(chain.dryIn); } }
 function mkMonChain(afl, pfl, dest){
   const st = (n)=>{ n.channelCount = 2; n.channelCountMode = "explicit"; return n; };
   const src = st(actx.createGain()), srcG = actx.createGain(), aflG = actx.createGain(), pflG = actx.createGain(), sum = st(actx.createGain());
@@ -3553,7 +3575,7 @@ function startMix(){
     if (internalSrc(c)) continue; // AUX7 / AUX8 iau semnalul din matrice, nu un take
     const src = actx.createBufferSource();
     src.buffer = takeBufferFor(workFor(c)); src.loop = true;
-    src.connect(run.chain.wetIn); src.connect(run.chain.dryIn);
+    feedCh(run.chain, src);
     src.start();
     run.src = src;
   }
@@ -3968,7 +3990,7 @@ $("srcSeg").addEventListener("click", (e)=>{
       if (run.src){ try{ run.src.stop(); }catch(err){} run.src.disconnect(); }
       const src = actx.createBufferSource();
       src.buffer = takeBufferFor(cur); src.loop = true;
-      src.connect(run.chain.wetIn); src.connect(run.chain.dryIn); src.start();
+      feedCh(run.chain, src); src.start();
       run.src = src;
     }
     $("chTakeName").textContent = "demo · " + takeKindFor(cur);
@@ -3998,7 +4020,7 @@ $("wavFile").addEventListener("change", async (e)=>{
     if (run.src){ try{ run.src.stop(); }catch(err){} run.src.disconnect(); }
     const src = actx.createBufferSource();
     src.buffer = buf; src.loop = true;
-    src.connect(run.chain.wetIn); src.connect(run.chain.dryIn); src.start();
+    feedCh(run.chain, src); src.start();
     run.src = src;
   }
   $("chTakeName").textContent = f.name;
@@ -4055,7 +4077,7 @@ $("snapReset").addEventListener("click", ()=>{
   sceneSends = CH_SENDS;
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
-    solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false}, amix:{x:true, y:true}});
+    solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
   monCfg = parseMonCfg(MON_BUILTIN); afterMonCfg();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
@@ -4192,7 +4214,8 @@ function applyMonitor(){
     if (from !== n.from){ if (n.from) try{ n.from.disconnect(n.src); }catch(_){} if (from) from.connect(n.src); n.from = from; }
     const toMe = any && monGetsSolo(k);
     S(n.srcG.gain, toMe ? dbG(m.srcmix) : (any && SOLO_CFG.mute ? 0 : dbG(m.srclvl)));
-    S(n.aflG.gain, toMe ? 1 : 0); S(n.pflG.gain, toMe ? dbG(-(+m.pfldim || 0)) : 0);
+    const bt = (soloFn.cid && soloFn.slot === "eq") ? dbG(+m.eqbdtrim || 0) : 1; // BAND SOLO TRIM
+    S(n.aflG.gain, toMe ? bt : 0); S(n.pflG.gain, toMe ? bt * dbG(-(+m.pfldim || 0)) : 0);
     S(n.inv.gain, m.inv ? -1 : 1);
     const e = m.eq || {}, on = !!e.on;
     n.eq.forEach((b, i)=>{
@@ -4261,12 +4284,13 @@ function buildMonSetup(){
     sel("CH TAP", ["PFL", "AFL"], S.chtap || "PFL", (v)=>{ S.chtap = v; re(); }),
     sel("BUS TAP", ["PFL", "AFL"], S.bustap || "AFL", (v)=>{ S.bustap = v; re(); }),
     sel("MAIN TAP", ["PFL", "AFL"], S.maintap || "PFL", (v)=>{ S.maintap = v; re(); }),
-    sel("MTX TAP", ["PFL", "AFL"], S.mtxtap || "PFL", (v)=>{ S.mtxtap = v; re(); }));
+    sel("MTX TAP", ["PFL", "AFL"], S.mtxtap || "PFL", (v)=>{ S.mtxtap = v; re(); }),
+    sel("SOURCE SOLO", [["OFF", "OFF"], ["CH39", "pe CH39"], ["AUX7", "pe AUX7"]], S.srcsolo || "OFF", (v)=>{ S.srcsolo = v; if (v === "OFF" && outListen && outListen.src) stopOutListen(); }));
   so.appendChild(el("p", "note", S.mode === "SIP"
     ? "SIP: canalele fără SOLO tac în mix (mainuri și busuri), cât timp e un canal pe SOLO. Doar pentru mixat acasă — niciodată în slujbă."
     : S.mode === "STUDIO" ? "STUDIO: un singur SOLO odată; noul SOLO îl stinge pe cel vechi."
     : "LIVE: SOLO-urile se adună în monitor (PFL / AFL), mixurile nu se schimbă."));
-  so.appendChild(el("p", "note", "SOLO MUTE: cât e un SOLO, monitorul care nu primește solo tace."));
+  so.appendChild(el("p", "note", "SOLO MUTE: cât e un SOLO, monitorul care nu primește solo tace. SOURCE SOLO: în ROUTING → INPUTS asculți sursa brută (pista), înainte de canal."));
   box.appendChild(so);
   const srcOpts = [["OFF", "OFF"], ...MAIN_DEFS.map((d, i)=>["MAIN." + (i + 1), "MAIN " + (i + 1) + (routeEntry("main", d.id) && routeEntry("main", d.id).name ? " · " + routeEntry("main", d.id).name : "")]),
     ...MTX_DEFS.map((d, i)=>["MTX." + (i + 1), "MTX " + (i + 1)]), ...BUS_DEFS.map((d, i)=>["BUS." + (i + 1), "BUS " + (i + 1)]),
@@ -4281,6 +4305,7 @@ function buildMonSetup(){
       rng("LEVEL" + (m.lvlScene <= -60 && k ? " (în scenă −oo)" : ""), -60, 10, 0.5, lvlv(m.lvl), dbf, (v)=>{ m.lvl = lvls(v); A(); }),
       rng("DIM", 0, 40, 1, +m.dim || 0, attf, (v)=>{ m.dim = v; A(); }),
       rng("PFL DIM", 0, 40, 1, +m.pfldim || 0, attf, (v)=>{ m.pfldim = v; A(); }),
+      rng("BAND SOLO TRIM", 0, 24, 1, +m.eqbdtrim || 0, (v)=>"+" + v + " dB", (v)=>{ m.eqbdtrim = v; A(); }),
       rng("LIMITER", -40, 0, 1, +m.lim || 0, (v)=>v + " dB", (v)=>{ m.lim = v; A(); }),
       rng("PAN", -100, 100, 1, +m.pan || 0, (v)=>(v ? (v < 0 ? "L" : "R") + Math.abs(v) : "C"), (v)=>{ m.pan = v; A(); }),
       rng("WIDTH", -150, 150, 5, +m.wid || 0, (v)=>v + " %", (v)=>{ m.wid = v; A(); }));

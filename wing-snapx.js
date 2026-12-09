@@ -247,11 +247,11 @@ function buildSnapExport(){
     for (const k of ["1", "2"]){
       const c = monCfg[k], b = sceneBase.mon[k]; if (!c || !b) continue;
       if (!ae.cfg.mon) ae.cfg.mon = {}; const o = ae.cfg.mon[k] || (ae.cfg.mon[k] = {});
-      for (const key of ["lvl", "inv", "pan", "wid", "lim", "dim", "pfldim", "srclvl", "srcmix", "src"]) sxSet(o, key, c[key], b[key]);
+      for (const key of ["lvl", "inv", "pan", "wid", "lim", "dim", "pfldim", "eqbdtrim", "srclvl", "srcmix", "src"]) sxSet(o, key, c[key], b[key]);
       for (const g of ["eq", "dly"]){ const oc = o[g] || (o[g] = {}); for (const key of Object.keys(c[g])) sxSet(oc, key, c[g][key], b[g][key]); }
     }
     const so = ae.cfg.solo || (ae.cfg.solo = {}), sb = (sceneBase.routes && sceneBase.routes.solo) || {};
-    for (const key of ["mode", "mon", "mute", "chtap", "bustap", "maintap", "mtxtap"]) sxSet(so, key, SOLO_CFG[key], sb[key]);
+    for (const key of ["mode", "mon", "mute", "chtap", "bustap", "maintap", "mtxtap", "srcsolo"]) sxSet(so, key, SOLO_CFG[key], sb[key]);
   }
   /* ---- rack-ul FX */
   const fb = (sceneBase.routes.fx || {});
