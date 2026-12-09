@@ -110,6 +110,12 @@
   #transportCard{order:1}
   #stripCard{order:2}
   #surfaceCard{order:3}
+  #fxCard{order:4}
+  .fxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .mrow{display:flex;gap:6px;justify-content:center;align-items:stretch;margin:6px 0}
+  .mbar{width:5px;background:#0a0d11;border-radius:3px;position:relative;overflow:hidden}
+  .mfill{position:absolute;left:0;right:0;bottom:0;height:0%;background:var(--grn)}
+  .ministrip input[type=range]{margin:0}
   .rightpanel{background:var(--panel);border:1px solid var(--line);
     border-radius:var(--r);padding:12px;position:sticky;top:12px}
   .rightpanel h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;
@@ -193,16 +199,16 @@
       <button id="snapReset" class="ghost">Înapoi la Multumirii</button>
     </div>
     <div class="row" style="margin-top:10px">
-      <label style="color:var(--mut);font-size:13px">Audio</label>
+      <label style="color:var(--mut);font-size:13px">Sunet pe canal</label>
       <span class="seg" id="srcSeg">
         <button data-s="demo" class="ghost on">Take demo</button>
         <button data-s="file" class="ghost">WAV-ul meu</button>
       </span>
       <input type="file" id="wavFile" accept=".wav,audio/wav" style="display:none">
-      <span id="srcName" class="note">take demo: 3 fraze + zgomot de sală între ele</span>
+      <span id="srcName" class="note">fiecare canal are take-ul lui demo (cor, vioară, pian, tobe…). Atingi un canal și îi pui WAV-ul lui aici.</span>
     </div>
     <div class="row" style="margin-top:14px">
-      <button id="playBtn">▶ Ascultă</button>
+      <button id="playBtn">▶ Ascultă mixul</button>
       <button id="abBtn" class="ghost">A/B: procesat</button>
       <button id="recBtn" class="ghost">● Înregistrează</button>
       <button id="dlBtn" class="ghost" disabled>Descarcă take-ul</button>
@@ -225,6 +231,32 @@
     mișcă direct faderul canalului. Ca pe WING: toate faderele unul lângă altul.</p>
   </div>
 
+  <div class="card" id="fxCard">
+    <h2>Effects — FX1 V-REV &amp; FX5 ST-DL</h2>
+    <div class="fxgrid">
+      <div class="dpanel"><h3>FX1 · V-REV (reverb)</h3>
+        <div class="row2"><span>Stare</span><b id="revState">pornit</b></div>
+        <button id="revToggle" class="on">Oprit / Pornit</button>
+        <div class="ctl"><label><span>Return</span><b id="revRetVal">-6 dB</b></label>
+          <input type="range" id="revRetRange" min="-60" max="0" step="0.5" value="-6"></div>
+        <div class="ctl"><label><span>Decay</span><b id="revDecayVal">mediu · 2.5 s</b></label>
+          <input type="range" id="revDecayRange" min="1" max="3" step="1" value="2"></div>
+        <p class="note">Trimiterile sunt pe canal, în panoul MAIN (Send reverb).</p>
+      </div>
+      <div class="dpanel"><h3>FX5 · ST-DL (delay)</h3>
+        <div class="row2"><span>Stare</span><b id="dlyState">pornit</b></div>
+        <button id="dlyToggle" class="on">Oprit / Pornit</button>
+        <div class="ctl"><label><span>Return</span><b id="dlyRetVal">-9 dB</b></label>
+          <input type="range" id="dlyRetRange" min="-60" max="0" step="0.5" value="-9"></div>
+        <div class="ctl"><label><span>Timp</span><b id="dlyTimeVal">375 ms</b></label>
+          <input type="range" id="dlyTimeRange" min="100" max="800" step="25" value="375"></div>
+        <div class="ctl"><label><span>Feedback</span><b id="dlyFbVal">35%</b></label>
+          <input type="range" id="dlyFbRange" min="0" max="70" step="5" value="35"></div>
+        <p class="note">Trimiterile sunt pe canal, în panoul MAIN (Send delay).</p>
+      </div>
+    </div>
+  </div>
+
   <div class="card" id="stripCard">
     <div class="chhead"><span class="sw" id="chColor"></span>
       <div><div class="nm" id="stripTitle">CH1 Cor</div>
@@ -237,7 +269,10 @@
         <div class="row2"><span>Gain</span><b id="inGain">—</b></div>
         <div class="row2"><span>48V</span><b id="inPhantom">—</b></div>
         <div class="row2"><span>Mod</span><b id="inMode">—</b></div>
+        <div class="row2"><span>Take</span><b id="chTakeName">demo</b></div>
         <button id="inMute" style="margin-top:6px">MUTE</button>
+        <button id="chWavBtn" style="margin-top:6px">WAV pentru canal</button>
+        <button id="chDemoBtn" style="margin-top:6px">Take demo</button>
       </div>
       <div class="dpanel"><h3>Filter</h3>
         <div class="ctl"><label><span>LO CUT</span><b id="lcVal">—</b></label>
@@ -248,6 +283,10 @@
       <div class="dpanel"><h3>Main</h3>
         <div class="ctl"><label><span>Pan</span><b id="panVal">—</b></label>
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
+        <div class="ctl"><label><span>Send reverb</span><b id="revSendVal">0</b></label>
+          <input type="range" id="revSendRange" min="0" max="100" step="1" value="0"></div>
+        <div class="ctl"><label><span>Send delay</span><b id="dlySendVal">0</b></label>
+          <input type="range" id="dlySendRange" min="0" max="100" step="1" value="0"></div>
         <div class="row2"><span>Solo bus</span><b id="mainSoloState">—</b></div>
         <button id="mainSolo">SOLO</button>
         <button id="mainMute">MUTE</button>
@@ -296,8 +335,9 @@
         <button id="monPhones" class="on">PHONES</button>
       </div>
       <p class="note" style="margin-top:12px">DIM −12 dB, MUTE și MONO
-      chiar lucrează pe ieșire. PHONES e doar indicator în v1.3.
-      Trimiteile pe busuri (M1–M8, MX1–MX8) vin în v2, cu mixerul întreg.</p>
+      chiar lucrează pe ieșire. PHONES e doar indicator în v2.
+      Trimiteile pe busuri (M1–M8, MX1–MX8) vin mai târziu, cu busurile
+      și matricele.</p>
     </aside>
   </div>
 
@@ -406,11 +446,14 @@ let strips = BUILTIN_STRIPS, sceneName = "Multumirii";
 let cur = null, preset = "reteta", dynModel = "off", dynParams = {};
 let bank = "1-16";
 let monState = {dim:false, mute:false, mono:false, phones:true};
-let actx = null, nodes = null, srcNode = null;
-let srcBuffer = null, srcKind = "demo", srcFileName = "";
+let actx = null, nodes = null;
 let playing = false, bypassed = false;
 let mediaRec = null, recChunks = [], recUrl = null;
 let meterRaf = null;
+let chRun = {}; // id -> {src, chain}
+let fx = null; // {rev, revIn, revRet, revOn, dly, dlyIn, dlyFb, dlyRet, dlyOn}
+let workStrips = {}; // id -> copia de lucru a strip-ului (cu preset + editari)
+function workFor(c){ return workStrips[c.id] || c; }
 
 const $ = (id)=>document.getElementById(id);
 const fmtHz = (f)=> f>=1000 ? (f/1000).toFixed(2).replace(/0$/,"")+" kHz" : Math.round(f)+" Hz";
@@ -446,9 +489,11 @@ const DYN_NOTES = {
 
 function loadChannel(id){
   const base = stripById(id || ($("chSel").value || "CH1"));
-  cur = applyPreset(base, preset);
-  dynModel = (preset==="bypass") ? "off" : modelFromDynamics(cur.dynamics);
-  dynParams = defaultDynParams(dynModel, cur);
+  if (!workStrips[base.id]) workStrips[base.id] = applyPreset(base, preset);
+  cur = workStrips[base.id];
+  dynModel = cur.dynModel || ((preset==="bypass") ? "off" : modelFromDynamics(cur.dynamics));
+  dynParams = cur.dynParams || defaultDynParams(dynModel, cur);
+  cur.dynModel = dynModel; cur.dynParams = dynParams;
   $("stripTitle").textContent = cur.id + " " + (cur.name||"");
   $("chColor").style.background = CH_COLOR(cur.name);
   $("chSub").textContent = "scena " + sceneName + " · preset " + preset;
@@ -457,19 +502,24 @@ function loadChannel(id){
   $("inGain").textContent = (cur.input_gain_db == null) ? "—" : ("+" + cur.input_gain_db + " dB");
   $("inPhantom").textContent = cur.phantom_48v ? "ON" : "off";
   $("inMode").textContent = cur.input_mode || "—";
+  $("chTakeName").textContent = cur.fileBuf ? (cur.takeName || "WAV") : ("demo · " + takeKindFor(cur));
+  $("revSendRange").value = cur.sendRev ?? 0;
+  $("dlySendRange").value = cur.sendDly ?? 0;
   updateSurfaceSel(); syncMuteSoloUI();
   $("chSel").value = cur.id;
   $("lcRange").value = cur.low_cut_hz ?? 20;
   $("faderRange").value = (cur.fader_db==="-inf") ? -60 : (cur.fader_db ?? 0);
   $("panRange").value = cur.pan ?? 0;
   buildEqUI(); buildDynUI(); updateLabels(); updateSummary(); drawEqGraph();
-  if (nodes) applyStripToGraph();
+  if (nodes) applyChannel(cur);
 }
 function updateLabels(){
   $("lcVal").textContent = cur.low_cut_hz ? fmtHz(cur.low_cut_hz) : "oprit";
   const f = +$("faderRange").value;
   $("faderVal").textContent = (f<=-60?"−inf":f.toFixed(1)+" dB");
   $("panVal").textContent = ($("panRange").value|0);
+  $("revSendVal").textContent = ($("revSendRange").value|0);
+  $("dlySendVal").textContent = ($("dlySendRange").value|0);
 }
 function updateSummary(){
   const L = [];
@@ -481,6 +531,8 @@ function updateSummary(){
   } else L.push("EQ: plat");
   L.push("dinamică: " + (dynModel==="off" ? "oprită" : dynModel.toUpperCase()+" "+JSON.stringify(dynParams)));
   L.push("fader "+$("faderRange").value+" dB · pan "+$("panRange").value);
+  L.push("send reverb "+(cur.sendRev??0)+" · send delay "+(cur.sendDly??0));
+  L.push("take: " + (cur.fileBuf ? (cur.takeName||"WAV") : ("demo · "+takeKindFor(cur))));
   $("stripSummary").textContent = L.join("\n");
 }
 
@@ -567,17 +619,24 @@ function syncMuteSoloUI(){
     if (mu) mu.classList.toggle("on", !!c.muted);
   });
 }
+function setChField(ch, key, v){
+  ch[key] = v;
+  const base = strips.find(x=>x.id===ch.id);
+  if (base) base[key] = v;
+  const w = workStrips[ch.id];
+  if (w) w[key] = v;
+}
 function setMute(ch, v){
-  ch.muted = v;
+  setChField(ch, "muted", v);
   if (cur && cur.id === ch.id) cur.muted = v;
   syncMuteSoloUI();
-  if (nodes) applyStripToGraph();
+  applyChannel(ch);
 }
 function setSolo(ch, v){
-  ch.solo = v;
+  setChField(ch, "solo", v);
   if (cur && cur.id === ch.id) cur.solo = v;
   syncMuteSoloUI();
-  if (nodes) applyStripToGraph();
+  applyChannel(ch);
 }
 
 /* ---------- suprafata mixerului: toate canalele unul langa altul -------- */
@@ -606,15 +665,19 @@ function buildSurface(){
     const inp = document.createElement("input");
     inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = f;
     inp.addEventListener("input", ()=>{
-      c.fader_db = (+inp.value <= -60) ? "-inf" : +inp.value;
+      setChField(c, "fader_db", (+inp.value <= -60) ? "-inf" : +inp.value);
       d.querySelector(".db").textContent = (+inp.value <= -60) ? "−inf" : (+inp.value).toFixed(1) + " dB";
       if (cur && cur.id === c.id){
         $("faderRange").value = inp.value;
         updateLabels(); updateSummary();
-        if (nodes) applyStripToGraph();
-      }
+        applyChannel(c);
+      } else applyChannel(c);
     });
-    d.appendChild(inp);
+    const mrow = document.createElement("div"); mrow.className = "mrow";
+    const mbar = document.createElement("div"); mbar.className = "mbar";
+    const mfill = document.createElement("div"); mfill.className = "mfill";
+    mbar.appendChild(mfill); mrow.appendChild(mbar); mrow.appendChild(inp);
+    d.appendChild(mrow);
     const db = document.createElement("div"); db.className = "db";
     db.textContent = (f <= -60) ? "−inf" : f.toFixed(1) + " dB";
     d.appendChild(db);
@@ -656,7 +719,9 @@ function buildEqUI(){
     wrap.appendChild(t);
     wrap.appendChild(sliderRow("Gain", -15, 15, 0.1, b.gain_db, (v)=>{
       b.gain_db = v; updateSummary(); drawEqGraph();
-      if (nodes && nodes.eq[i]) nodes.eq[i].gain.setTargetAtTime(v, actx.currentTime, 0.02);
+      const run = chRun[cur.id];
+      if (run && run.chain && run.chain.eq[i])
+        run.chain.eq[i].gain.setTargetAtTime(v, actx.currentTime, 0.02);
     }));
     box.appendChild(wrap);
   });
@@ -691,87 +756,242 @@ function buildDynUI(){
   }
 }
 function pushDynParams(){
-  if (nodes && nodes.dyn) nodes.dyn.port.postMessage({mode:dynModel, params:dynParams});
+  if (!cur) return;
+  cur.dynParams = dynParams;
+  const run = chRun[cur.id];
+  if (run && run.chain && run.chain.dyn)
+    run.chain.dyn.port.postMessage({mode:dynModel, params:dynParams});
 }
 
-/* ---------- audio ---------- */
+/* ---------- audio: mixer intreg ---------- */
 async function ensureAudio(){
   if (actx) return;
   actx = new (window.AudioContext || window.webkitAudioContext)();
   await loadWorklet(actx);
+  const mixBus = actx.createGain();
   const master = actx.createGain();
   const monitor = actx.createGain();
   const anIn = actx.createAnalyser(); anIn.fftSize = 2048;
   const anOut = actx.createAnalyser(); anOut.fftSize = 2048;
-  const dry = actx.createGain(); dry.gain.value = 0;
   const mediaDest = actx.createMediaStreamDestination();
+  mixBus.connect(anIn); mixBus.connect(master);
   master.connect(monitor); monitor.connect(actx.destination);
   master.connect(anOut); master.connect(mediaDest);
-  nodes = {master, monitor, anIn, anOut, dry, mediaDest, inSplit:actx.createGain()};
-  window.__wingNodes = nodes; window.__wingCtx = actx;
-  nodes.inSplit.connect(anIn); nodes.inSplit.connect(dry); dry.connect(master);
-  buildStripChain();
-  applyMonitor();
+  // FX: reverb (convolver, impuls sintetizat) + delay (DelayNode cu feedback)
+  const rev = actx.createConvolver(); rev.buffer = makeImpulse(2.5);
+  const revIn = actx.createGain(); const revRet = actx.createGain();
+  revRet.gain.value = Math.pow(10, -6/20);
+  revIn.connect(rev); rev.connect(revRet); revRet.connect(mixBus);
+  const dly = actx.createDelay(1.5); dly.delayTime.value = 0.375;
+  const dlyFb = actx.createGain(); dlyFb.gain.value = 0.35;
+  const dlyIn = actx.createGain(); const dlyRet = actx.createGain();
+  dlyRet.gain.value = Math.pow(10, -9/20);
+  dlyIn.connect(dly); dly.connect(dlyFb); dlyFb.connect(dly);
+  dly.connect(dlyRet); dlyRet.connect(mixBus);
+  fx = {rev, revIn, revRet, revOn:true, revDecay:2.5,
+        dly, dlyIn, dlyFb, dlyRet, dlyOn:true};
+  nodes = {mixBus, master, monitor, anIn, anOut, mediaDest};
+  window.__wingNodes = nodes; window.__wingCtx = actx; window.__wingCh = chRun;
+  applyMonitor(); applyFx();
 }
-function buildStripChain(){
-  if (!actx || !nodes) return;
-  if (nodes.strip) { try{ nodes.strip.hp.disconnect(); }catch(e){} }
+function makeImpulse(seconds){
+  const rate = actx.sampleRate, len = Math.floor(rate*seconds);
+  const buf = actx.createBuffer(2, len, rate);
+  for (let c=0;c<2;c++){
+    const d = buf.getChannelData(c);
+    for (let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.5);
+  }
+  return buf;
+}
+/* take-uri demo pe instrument */
+function takeKindFor(c){
+  const n = (c.name||"").toLowerCase(), id = c.id||"";
+  if (/vioar/.test(n)) return "vioara";
+  if (/rode/.test(n)) return "rode";
+  if (/pian/.test(n)) return "pian";
+  if (/tobe/.test(n)) return "tobe";
+  if (/bass/.test(n)) return "bass";
+  if (/gtr/.test(n)) return "chitara";
+  return "voce";
+}
+function synthTake(kind){
+  const rate = actx.sampleRate, dur = 8, buf = actx.createBuffer(1, rate*dur, rate);
+  const d = buf.getChannelData(0);
+  const add = (t0, fn, len)=>{ for (let i=0;i<len && t0+i<d.length;i++) d[t0+i] += fn(i/rate, i); };
+  if (kind === "vioara"){
+    const notes = [440, 523.25, 659.25, 587.33, 440, 392, 493.88, 523.25];
+    notes.forEach((f, k)=>{
+      const t0 = k*rate;
+      add(t0, (t)=>{
+        const vib = 1 + 0.006*Math.sin(2*Math.PI*5.5*t);
+        const env = Math.min(1, t/0.08) * Math.min(1, (1-t)/0.15);
+        let s = 0;
+        for (let h=1;h<=6;h++) s += Math.sin(2*Math.PI*f*vib*h*t)/h;
+        return env * 0.22 * s;
+      }, rate);
+    });
+  } else if (kind === "pian"){
+    const notes = [261.63, 329.63, 392, 523.25, 392, 329.63, 261.63, 196];
+    notes.forEach((f, k)=>{
+      const t0 = k*rate;
+      add(t0, (t)=>{
+        const env = Math.exp(-t*2.2);
+        let s = 0;
+        for (let h=1;h<=5;h++) s += Math.sin(2*Math.PI*f*h*t)/(h*h);
+        return env * 0.5 * s;
+      }, Math.floor(rate*1.2));
+    });
+  } else if (kind === "tobe"){
+    for (let k=0;k<8;k++){
+      const t0 = k*rate;
+      add(t0, (t)=>{
+        if (t > 0.25) return 0;
+        const f = 120 - 70*(t/0.25);
+        return Math.sin(2*Math.PI*f*t) * Math.exp(-t*12) * 0.9;
+      }, Math.floor(rate*0.3));
+      if (k % 2 === 1){
+        const s0 = Math.floor(rate*0.5) + t0;
+        add(s0, (t)=>{
+          if (t > 0.2) return 0;
+          return (Math.random()*2-1)*Math.exp(-t*25)*0.5 + Math.sin(2*Math.PI*180*t)*Math.exp(-t*30)*0.3;
+        }, Math.floor(rate*0.25));
+      }
+    }
+  } else if (kind === "bass"){
+    const notes = [55, 55, 65.41, 49, 55, 55, 73.42, 65.41];
+    notes.forEach((f, k)=>{
+      const t0 = k*rate;
+      add(t0, (t)=>{
+        const env = Math.min(1, t/0.01) * Math.exp(-t*1.5);
+        return env * (0.5*Math.sin(2*Math.PI*f*t) + 0.2*Math.sin(2*Math.PI*2*f*t));
+      }, rate);
+    });
+  } else if (kind === "chitara"){
+    const notes = [329.63, 392, 493.88, 392, 329.63, 261.63, 293.66, 329.63];
+    notes.forEach((f, k)=>{
+      const t0 = Math.floor(k*rate*0.5);
+      add(t0, (t)=>{
+        const env = Math.exp(-t*3);
+        let s = 0;
+        for (let h=1;h<=4;h++) s += Math.sin(2*Math.PI*f*h*t)/h;
+        return env * 0.35 * s;
+      }, Math.floor(rate*1.5));
+    });
+  } else if (kind === "rode"){
+    for (let k=0;k<4;k++){
+      const t0 = k*2*rate, f = 220 + k*55;
+      add(t0, (t)=> 0.05*Math.sin(2*Math.PI*f*t)*Math.min(1, t/0.5)*Math.min(1,(2-t)/0.5), 2*rate);
+    }
+    for (let i=0;i<d.length;i++) d[i] += (Math.random()*2-1)*0.002;
+  } else { // voce: fraze + pauze (ca take-ul demo vechi)
+    const phrase = (t0, len)=>{
+      for (let i=0;i<len;i++){
+        const t = i/rate, env = Math.min(1, i/(0.05*rate)) * Math.min(1, (len-i)/(0.1*rate));
+        d[t0+i] += env * (0.4*Math.sin(2*Math.PI*220*t) + 0.2*Math.sin(2*Math.PI*277.18*t) + 0.15*Math.sin(2*Math.PI*329.63*t));
+      }
+    };
+    const noise = (t0, len)=>{ for (let i=0;i<len;i++) d[t0+i] += (Math.random()*2-1)*0.004; };
+    phrase(0, rate); noise(rate, rate); phrase(2*rate, rate);
+    noise(3*rate, rate); phrase(4*rate, rate); noise(5*rate, rate);
+    phrase(6*rate, rate); noise(7*rate, rate);
+  }
+  return buf;
+}
+function takeBufferFor(c){
+  if (c.fileBuf) return c.fileBuf;
+  if (!c.demoBuf) c.demoBuf = synthTake(takeKindFor(c));
+  return c.demoBuf;
+}
+function chainDynModel(c){
+  const w = workFor(c);
+  return w.dynModel || modelFromDynamics(w.dynamics);
+}
+function chainDynParams(c){
+  const w = workFor(c);
+  return w.dynParams || defaultDynParams(chainDynModel(c), w);
+}
+function buildChannelChain(c){
+  const w = workFor(c);
+  const run = chRun[c.id] || (chRun[c.id] = {});
+  if (run.chain){
+    const old = run.chain;
+    [old.hp, old.dryIn, old.fader, old.sendRev, old.sendDly, old.an]
+      .concat(old.eq).concat(old.dyn ? [old.dyn] : [])
+      .forEach(n=>{ if (n) { try{ n.disconnect(); }catch(e){} } });
+    if (run.src){ try{ run.src.disconnect(); }catch(e){} }
+  }
   const hp = actx.createBiquadFilter(); hp.type = "highpass";
-  hp.frequency.value = cur.low_cut_hz || 20;
+  hp.frequency.value = w.low_cut_hz || 20;
   let prev = hp;
   const eqNodes = [];
-  for (const b of (cur.eq || [])){
+  for (const b of (w.eq || [])){
     const n = actx.createBiquadFilter();
     n.type = (b.type === "SHV") ? "highshelf" : "peaking";
     n.frequency.value = b.freq_hz; n.gain.value = b.gain_db; n.Q.value = b.q;
     prev.connect(n); prev = n; eqNodes.push(n);
   }
-  const dyn = new AudioWorkletNode(actx, "wing-dynamics", {outputChannelCount:[1]});
-  dyn.port.onmessage = (e)=>{ if (e.data && typeof e.data.gr === "number"){
-    const gr = e.data.gr;
-    $("grDb").textContent = gr.toFixed(1) + " dB";
-    $("grBar").style.width = clamp(Math.abs(gr)/30*100, 0, 100) + "%";
-  }};
+  let dyn = null;
+  const model = chainDynModel(c);
+  if (model !== "off"){
+    dyn = new AudioWorkletNode(actx, "wing-dynamics", {outputChannelCount:[1]});
+    const cid = c.id;
+    dyn.port.onmessage = (e)=>{
+      if (e.data && typeof e.data.gr === "number" && cur && cur.id === cid){
+        const gr = e.data.gr;
+        $("grDb").textContent = gr.toFixed(1) + " dB";
+        $("grBar").style.width = clamp(Math.abs(gr)/30*100, 0, 100) + "%";
+      }
+    };
+    prev.connect(dyn); prev = dyn;
+  }
   const fader = actx.createGain();
   const panner = actx.createStereoPanner();
-  const wet = actx.createGain(); wet.gain.value = bypassed ? 0 : 1;
-  prev.connect(dyn); dyn.connect(fader); fader.connect(panner);
-  panner.connect(wet); wet.connect(nodes.master);
-  nodes.inSplit.connect(hp);
-  nodes.strip = {hp, eq:eqNodes, dyn, fader, panner, wet};
-  applyStripToGraph();
+  const wetIn = actx.createGain(); wetIn.gain.value = bypassed ? 0 : 1;
+  const dryIn = actx.createGain(); dryIn.gain.value = bypassed ? 1 : 0;
+  const sendRev = actx.createGain(); sendRev.gain.value = 0;
+  const sendDly = actx.createGain(); sendDly.gain.value = 0;
+  const an = actx.createAnalyser(); an.fftSize = 1024;
+  wetIn.connect(hp);
+  dryIn.connect(fader);
+  prev.connect(fader); fader.connect(panner); panner.connect(nodes.mixBus);
+  fader.connect(sendRev); sendRev.connect(fx.revIn);
+  fader.connect(sendDly); sendDly.connect(fx.dlyIn);
+  fader.connect(an);
+  run.chain = {hp, eq:eqNodes, dyn, fader, panner, wetIn, dryIn, sendRev, sendDly, an};
+  if (run.src){ run.src.connect(wetIn); run.src.connect(dryIn); }
+  applyChannel(c);
 }
-function applyStripToGraph(){
-  if (!actx || !nodes || !nodes.strip) return;
-  const s = nodes.strip, t = actx.currentTime;
-  s.hp.frequency.setTargetAtTime(cur.low_cut_hz || 20, t, 0.02);
-  (cur.eq || []).forEach((b, i)=>{
-    if (s.eq[i]){ s.eq[i].gain.setTargetAtTime(b.gain_db, t, 0.02); }
+function applyChannel(c){
+  const run = chRun[c.id];
+  if (!actx || !nodes || !run || !run.chain) return;
+  const w = workFor(c);
+  const s = run.chain, t = actx.currentTime;
+  s.hp.frequency.setTargetAtTime(w.low_cut_hz || 20, t, 0.02);
+  (w.eq || []).forEach((b, i)=>{
+    if (s.eq[i]) s.eq[i].gain.setTargetAtTime(b.gain_db, t, 0.02);
   });
-  const f = +$("faderRange").value;
-  const anySolo = strips.some(c=>c.solo);
-  const audible = !cur.muted && (!anySolo || cur.solo);
+  const f = (w.fader_db === "-inf") ? -60 : (w.fader_db ?? 0);
+  const anySolo = strips.some(x=>workFor(x).solo);
+  const audible = !w.muted && (!anySolo || w.solo);
   s.fader.gain.setTargetAtTime(audible ? (f <= -60 ? 0 : Math.pow(10, f/20)) : 0, t, 0.02);
-  s.panner.pan.setTargetAtTime((+$("panRange").value)/100, t, 0.02);
-  s.wet.gain.setTargetAtTime(bypassed ? 0 : 1, t, 0.02);
-  nodes.dry.gain.setTargetAtTime(bypassed ? 1 : 0, t, 0.02);
-  s.dyn.port.postMessage({mode:dynModel, params:dynParams});
+  s.panner.pan.setTargetAtTime((w.pan ?? 0)/100, t, 0.02);
+  s.wetIn.gain.setTargetAtTime(bypassed ? 0 : 1, t, 0.02);
+  s.dryIn.gain.setTargetAtTime(bypassed ? 1 : 0, t, 0.02);
+  s.sendRev.gain.setTargetAtTime(((w.sendRev ?? 0)/100) * (fx.revOn ? 1 : 0), t, 0.02);
+  s.sendDly.gain.setTargetAtTime(((w.sendDly ?? 0)/100) * (fx.dlyOn ? 1 : 0), t, 0.02);
+  if (s.dyn) s.dyn.port.postMessage({mode:chainDynModel(c), params:chainDynParams(c)});
 }
-function makeDemoBuffer(){
-  const rate = actx.sampleRate, dur = 6, buf = actx.createBuffer(1, rate*dur, rate);
-  const d = buf.getChannelData(0);
-  const phrase = (t0, len)=>{
-    for (let i=0;i<len;i++){
-      const t = i/rate, env = Math.min(1, i/(0.05*rate)) * Math.min(1, (len-i)/(0.1*rate));
-      d[t0+i] = env * (0.5*Math.sin(2*Math.PI*220*t) + 0.25*Math.sin(2*Math.PI*440*t));
-    }
-  };
-  const noise = (t0, len)=>{
-    for (let i=0;i<len;i++) d[t0+i] = (Math.random()*2-1) * 0.004;
-  };
-  phrase(0, rate); noise(rate, rate); phrase(2*rate, rate);
-  noise(3*rate, rate); phrase(4*rate, rate); noise(5*rate, rate);
-  return buf;
+function applyAllChannels(){ for (const c of strips) applyChannel(c); }
+function applyFx(){
+  if (!actx || !fx) return;
+  const t = actx.currentTime;
+  fx.revRet.gain.setTargetAtTime(fx.revOn ? Math.pow(10, (+$("revRetRange").value)/20) : 0, t, 0.02);
+  fx.dlyRet.gain.setTargetAtTime(fx.dlyOn ? Math.pow(10, (+$("dlyRetRange").value)/20) : 0, t, 0.02);
+  fx.dly.delayTime.setTargetAtTime((+$("dlyTimeRange").value)/1000, t, 0.02);
+  fx.dlyFb.gain.setTargetAtTime((+$("dlyFbRange").value)/100, t, 0.02);
+  $("revState").textContent = fx.revOn ? "pornit" : "oprit";
+  $("dlyState").textContent = fx.dlyOn ? "pornit" : "oprit";
+  applyAllChannels();
 }
 function meterLoop(){
   if (!playing) return;
@@ -787,10 +1007,19 @@ function meterLoop(){
   $("outDb").textContent = dbo.toFixed(1)+" dB";
   $("inBar").style.width = clamp((dbi+60)/60*100,0,100)+"%";
   $("outBar").style.width = clamp((dbo+60)/60*100,0,100)+"%";
+  document.querySelectorAll(".ministrip").forEach(m=>{
+    const run = chRun[m.dataset.id];
+    const fill = m.querySelector(".mfill");
+    if (!run || !run.chain || !fill) return;
+    const db = calc(run.chain.an);
+    const pct = clamp((db+60)/60*100, 0, 100);
+    fill.style.height = pct + "%";
+    fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
+  });
   meterRaf = requestAnimationFrame(meterLoop);
 }
 async function togglePlay(){
-  if (playing){ stopSrc(); return; }
+  if (playing){ stopMix(); return; }
   $("status").textContent = "pornesc audio…";
   try { await ensureAudio(); }
   catch(err){
@@ -799,25 +1028,31 @@ async function togglePlay(){
     return;
   }
   if (actx.state === "suspended") await actx.resume();
-  if (!srcBuffer || srcKind === "demo") srcBuffer = makeDemoBuffer();
-  startSrc();
+  for (const c of strips) buildChannelChain(c);
+  startMix();
 }
-function startSrc(){
-  stopSrc();
-  srcNode = actx.createBufferSource();
-  srcNode.buffer = srcBuffer; srcNode.loop = true;
-  srcNode.connect(nodes.inSplit);
-  srcNode.start();
+function startMix(){
+  stopMix();
+  for (const c of strips){
+    const run = chRun[c.id]; if (!run || !run.chain) continue;
+    const src = actx.createBufferSource();
+    src.buffer = takeBufferFor(workFor(c)); src.loop = true;
+    src.connect(run.chain.wetIn); src.connect(run.chain.dryIn);
+    src.start();
+    run.src = src;
+  }
   playing = true;
-  $("playBtn").textContent = "■ Stop";
-  $("status").textContent = srcKind === "demo"
-    ? "cântă take-ul demo (loop)" : "cântă: " + srcFileName + " (loop)";
+  $("playBtn").textContent = "■ Stop mix";
+  $("status").textContent = "cântă mixul: " + strips.length + " canale (loop). Mute/Solo pe fiecare canal.";
   meterLoop();
 }
-function stopSrc(){
-  if (srcNode){ try{ srcNode.stop(); }catch(e){} srcNode.disconnect(); srcNode = null; }
+function stopMix(){
+  for (const id in chRun){
+    const run = chRun[id];
+    if (run && run.src){ try{ run.src.stop(); }catch(e){} try{ run.src.disconnect(); }catch(e){} run.src = null; }
+  }
   playing = false;
-  $("playBtn").textContent = "▶ Ascultă";
+  $("playBtn").textContent = "▶ Ascultă mixul";
   if (meterRaf) cancelAnimationFrame(meterRaf);
   $("status").textContent = "";
 }
@@ -828,10 +1063,10 @@ $("abBtn").addEventListener("click", ()=>{
   bypassed = !bypassed;
   $("abBtn").textContent = bypassed ? "A/B: original (bypass)" : "A/B: procesat";
   $("abBtn").classList.toggle("on", bypassed);
-  applyStripToGraph();
+  applyAllChannels();
 });
 $("recBtn").addEventListener("click", ()=>{
-  if (!nodes){ $("status").textContent = "apasă mai întâi Ascultă."; return; }
+  if (!actx){ $("status").textContent = "apasă mai întâi Ascultă mixul."; return; }
   if (!mediaRec || mediaRec.state === "inactive"){
     recChunks = [];
     mediaRec = new MediaRecorder(nodes.mediaDest.stream);
@@ -861,21 +1096,35 @@ $("presetSeg").addEventListener("click", (e)=>{
   const b = e.target.closest("button"); if (!b) return;
   preset = b.dataset.p;
   document.querySelectorAll("#presetSeg button").forEach(x=>x.classList.toggle("on", x===b));
+  workStrips = {};
   loadChannel();
 });
 $("srcSeg").addEventListener("click", (e)=>{
   const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#srcSeg button").forEach(x=>x.classList.toggle("on", x===b));
   if (b.dataset.s === "file"){ $("wavFile").click(); }
-  else { srcKind = "demo"; srcBuffer = null;
-    $("srcName").textContent = "take demo: 3 fraze + zgomot de sală între ele"; }
+  else if (cur){
+    cur.fileBuf = null; cur.takeName = null;
+    if (playing && chRun[cur.id]){ // reporneste doar canalul asta cu take demo
+      const run = chRun[cur.id];
+      if (run.src){ try{ run.src.stop(); }catch(err){} run.src.disconnect(); }
+      const src = actx.createBufferSource();
+      src.buffer = takeBufferFor(cur); src.loop = true;
+      src.connect(run.chain.wetIn); src.connect(run.chain.dryIn); src.start();
+      run.src = src;
+    }
+    $("chTakeName").textContent = "demo · " + takeKindFor(cur);
+    $("srcName").textContent = "take demo pentru " + cur.id + " " + (cur.name||"") + ".";
+    updateSummary();
+  }
 });
 $("wavFile").addEventListener("change", async (e)=>{
-  const f = e.target.files[0]; if (!f) return;
+  const f = e.target.files[0]; if (!f || !cur) return;
   $("status").textContent = "decodific " + f.name + "…";
   await ensureAudio();
   const ab = await f.arrayBuffer();
   const decoded = await actx.decodeAudioData(ab);
+  let buf = decoded;
   if (decoded.numberOfChannels > 1){
     const len = decoded.length, mix = actx.createBuffer(1, len, decoded.sampleRate);
     const out = mix.getChannelData(0);
@@ -883,23 +1132,39 @@ $("wavFile").addEventListener("change", async (e)=>{
       const ch = decoded.getChannelData(c);
       for (let i=0;i<len;i++) out[i] += ch[i]/decoded.numberOfChannels;
     }
-    srcBuffer = mix;
-  } else srcBuffer = decoded;
-  srcKind = "file"; srcFileName = f.name;
-  $("srcName").textContent = f.name + " (" + (srcBuffer.duration).toFixed(1) + " s, mono)";
+    buf = mix;
+  }
+  cur.fileBuf = buf; cur.takeName = f.name;
+  if (playing && chRun[cur.id]){
+    const run = chRun[cur.id];
+    if (run.src){ try{ run.src.stop(); }catch(err){} run.src.disconnect(); }
+    const src = actx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    src.connect(run.chain.wetIn); src.connect(run.chain.dryIn); src.start();
+    run.src = src;
+  }
+  $("chTakeName").textContent = f.name;
+  $("srcName").textContent = f.name + " (" + buf.duration.toFixed(1) + " s, mono) pe " + cur.id + " " + (cur.name||"") + ".";
   $("status").textContent = "";
+  updateSummary();
+});
+$("chWavBtn").addEventListener("click", ()=>{ $("wavFile").click(); });
+$("chDemoBtn").addEventListener("click", ()=>{
+  document.querySelector('#srcSeg [data-s="demo"]').click();
 });
 $("snapFile").addEventListener("change", async (e)=>{
   const f = e.target.files[0]; if (!f) return;
   try{
     const parsed = parseSnap(await f.text());
     if (!parsed.length) throw new Error("n-am găsit canale în fișier");
+    stopMix(); chRun = {}; workStrips = {};
     strips = parsed; sceneName = f.name.replace(/\.snap$/i,"");
     buildChannelSelect(); buildSurface(); loadChannel("CH1");
     $("status").textContent = "scena " + sceneName + ": " + parsed.length + " canale.";
   }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; }
 });
 $("snapReset").addEventListener("click", ()=>{
+  stopMix(); chRun = {}; workStrips = {};
   strips = BUILTIN_STRIPS; sceneName = "Multumirii";
   buildChannelSelect(); buildSurface(); loadChannel("CH1");
   $("status").textContent = "înapoi la scena Multumirii.";
@@ -907,16 +1172,35 @@ $("snapReset").addEventListener("click", ()=>{
 $("dynSel").addEventListener("change", ()=>{
   dynModel = $("dynSel").value;
   dynParams = defaultDynParams(dynModel, cur);
+  cur.dynModel = dynModel; cur.dynParams = dynParams;
   buildDynUI(); updateSummary(); pushDynParams();
+  if (actx && chRun[cur.id]) buildChannelChain(cur);
 });
 $("lcRange").addEventListener("input", ()=>{
-  cur.low_cut_hz = +$("lcRange").value;
+  setChField(cur, "low_cut_hz", +$("lcRange").value);
   updateLabels(); updateSummary(); drawEqGraph();
-  if (nodes) applyStripToGraph();
+  applyChannel(cur);
 });
-$("faderRange").addEventListener("input", ()=>{ updateLabels(); updateSummary(); if (nodes) applyStripToGraph(); });
-$("panRange").addEventListener("input", ()=>{ updateLabels(); updateSummary(); if (nodes) applyStripToGraph(); });
-$("resetStrip").addEventListener("click", ()=>{ loadChannel(cur.id); });
+$("faderRange").addEventListener("input", ()=>{
+  setChField(cur, "fader_db", (+$("faderRange").value <= -60) ? "-inf" : +$("faderRange").value);
+  updateLabels(); updateSummary(); applyChannel(cur);
+});
+$("panRange").addEventListener("input", ()=>{
+  setChField(cur, "pan", +$("panRange").value);
+  updateLabels(); updateSummary(); applyChannel(cur);
+});
+$("revSendRange").addEventListener("input", ()=>{
+  setChField(cur, "sendRev", +$("revSendRange").value);
+  updateLabels(); updateSummary(); applyChannel(cur);
+});
+$("dlySendRange").addEventListener("input", ()=>{
+  setChField(cur, "sendDly", +$("dlySendRange").value);
+  updateLabels(); updateSummary(); applyChannel(cur);
+});
+$("resetStrip").addEventListener("click", ()=>{
+  delete workStrips[cur.id];
+  loadChannel(cur.id);
+});
 
 function buildChannelSelect(){
   const sel = $("chSel"); sel.innerHTML = "";
@@ -963,8 +1247,11 @@ $("mainSolo").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); 
 $("loadBtn").addEventListener("click", ()=>{ $("snapFile").click(); });
 $("saveBtn").addEventListener("click", ()=>{
   const data = {scene: sceneName, preset,
-    strips: strips.map(c=>({id:c.id, name:c.name, fader_db:c.fader_db, pan:c.pan,
-      low_cut_hz:c.low_cut_hz, eq:c.eq, dynamics:c.dynamics, muted:!!c.muted, solo:!!c.solo}))};
+    strips: strips.map(c=>{ const w = workFor(c);
+      return {id:c.id, name:c.name, fader_db:w.fader_db, pan:w.pan,
+        low_cut_hz:w.low_cut_hz, eq:w.eq, dynamics:w.dynamics,
+        muted:!!w.muted, solo:!!w.solo, sendRev:w.sendRev??0, sendDly:w.sendDly??0,
+        take: w.fileBuf ? (w.takeName||"WAV") : ("demo · "+takeKindFor(w))}; })};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -974,7 +1261,9 @@ $("saveBtn").addEventListener("click", ()=>{
 document.querySelectorAll(".leftnav [data-nav]").forEach(b=>{
   b.addEventListener("click", ()=>{
     if (b.dataset.nav === "mixview") return;
-    $("status").textContent = b.textContent + " nu e încă în simulator — v1.3 e MIXVIEW + canalul selectat.";
+    if (b.dataset.nav === "effects"){ $("fxCard").scrollIntoView({behavior:"smooth"}); return; }
+    if (b.dataset.nav === "meters"){ $("transportCard").scrollIntoView({behavior:"smooth"}); return; }
+    $("status").textContent = b.textContent + " nu e încă în simulator — v2 e MIXVIEW + EFFECTS + canalul selectat.";
   });
 });
 document.querySelectorAll(".leftnav [data-bank]").forEach(b=>{
@@ -983,6 +1272,42 @@ document.querySelectorAll(".leftnav [data-bank]").forEach(b=>{
     document.querySelectorAll(".leftnav [data-bank]").forEach(x=>x.classList.toggle("on", x===b));
     buildSurface();
   });
+});
+
+/* ---------- FX: reverb + delay -------------------------------------------- */
+$("revToggle").addEventListener("click", ()=>{
+  if (!fx) return;
+  fx.revOn = !fx.revOn;
+  $("revToggle").classList.toggle("on", fx.revOn);
+  applyFx();
+});
+$("dlyToggle").addEventListener("click", ()=>{
+  if (!fx) return;
+  fx.dlyOn = !fx.dlyOn;
+  $("dlyToggle").classList.toggle("on", fx.dlyOn);
+  applyFx();
+});
+$("revRetRange").addEventListener("input", ()=>{
+  $("revRetVal").textContent = (+$("revRetRange").value).toFixed(1) + " dB";
+  applyFx();
+});
+$("revDecayRange").addEventListener("input", ()=>{
+  const v = +$("revDecayRange").value;
+  const secs = [1.2, 2.5, 4.5][v-1], names = ["scurt", "mediu", "lung"];
+  $("revDecayVal").textContent = names[v-1] + " · " + secs + " s";
+  if (fx){ fx.rev.buffer = makeImpulse(secs); fx.revDecay = secs; }
+});
+$("dlyRetRange").addEventListener("input", ()=>{
+  $("dlyRetVal").textContent = (+$("dlyRetRange").value).toFixed(1) + " dB";
+  applyFx();
+});
+$("dlyTimeRange").addEventListener("input", ()=>{
+  $("dlyTimeVal").textContent = $("dlyTimeRange").value + " ms";
+  applyFx();
+});
+$("dlyFbRange").addEventListener("input", ()=>{
+  $("dlyFbVal").textContent = $("dlyFbRange").value + "%";
+  applyFx();
 });
 buildChannelSelect();
 buildSurface();

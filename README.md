@@ -6,19 +6,28 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
-## Ce face (v1.3)
+## Ce face (v2 — mixerul întreg, cu sunet)
 
+- **Mixer întreg, nu un canal**: toate cele 18 canale cântă deodată, fiecare
+  cu strip-ul lui (low-cut, EQ, dinamică, fader, pan, mute/solo), sumate pe
+  MAIN. Asta îi lipsește la WING-Edit: acolo e doar vizual, aici trece
+  sunet prin fiecare canal.
+- **Sunet pe fiecare instrument**: fiecare canal are take-ul lui demo —
+  cor (voce), vioară (cu vibrato), pian, tobe (kick + snare), bass, chitare,
+  Rode (ambianță). Sau îi pui WAV-ul lui, din panoul INPUT sau din
+  „Sunet pe canal": take-ul se schimbă pe loc, chiar și în timp ce cântă.
+- **FX**: FX1 V-REV (reverb cu convolver, decay scurt/mediu/lung, return)
+  și FX5 ST-DL (delay cu timp și feedback, return), cu send pe fiecare
+  canal, în panoul MAIN.
 - **Ca WING-Edit**: bara de sus cu logo WING + canalul selectat, LOAD/SAVE,
-  nav stânga (MIXVIEW + bănci de canale CH 1–16 / 17–32 / 33–40 / 1–40),
-  panou MONITOR / LR în dreapta (DIM, MUTE, MONO chiar lucrează pe ieșire).
-- **Suprafața mixerului (v1.2)**: toate canalele din bancă unul lângă altul,
-  ca pe WING — fiecare cu faderul lui vertical, SOLO / MUTE (chiar
-  funcționează pe canalul care cântă), culoare și nivel în dB. Atingi un canal
-  și ți se deschide strip-ul lui complet dedesubt.
+  nav stânga (MIXVIEW + EFFECTS + bănci de canale CH 1–16 / 17–32 / 33–40 /
+  1–40), panou MONITOR / LR în dreapta (DIM, MUTE, MONO chiar lucrează pe
+  ieșire), meter pe fiecare canal în bancă.
 - **Strip real din scenă**: INPUT (sursă, gain, 48V din scenă), FILTER
-  (LO CUT), MAIN (pan, SOLO / MUTE), grafic EQ cu curba reală a strip-ului
-  (v1.1), benzi EQ, fader vertical — pentru 18 canale din scena Multumirii
-  (Cor 1–7, Amvon, Vioara, Mic 1, Rode 1–2, chitare, Bass, Pian, Tobe).
+  (LO CUT), MAIN (pan, SOLO / MUTE, send reverb/delay), grafic EQ cu curba
+  reală a strip-ului, benzi EQ, fader vertical — pentru 18 canale din scena
+  Multumirii (Cor 1–7, Amvon, Vioara, Mic 1, Rode 1–2, chitare, Bass, Pian,
+  Tobe).
 - **Dinamică**: Gate, LA-2A, COMP standard WING, 1176 (FET) — cu slideri
   live pentru fiecare parametru (prag, range/ratio, attack, release, peak).
 - **Preseturi**: Actual (cum e în scenă), Rețeta (rețeta cinematică:
