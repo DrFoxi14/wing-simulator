@@ -16,7 +16,7 @@ function snapKeep(text, parsed, routes){
   sceneRaw = JSON.parse(text);
   const ae = sceneRaw.ae_data || {};
   sceneBase = {strips:JSON.parse(JSON.stringify(parsed)), routes:JSON.parse(JSON.stringify(routes)),
-    io:parseIo(ae), dcas:parseDcas(sceneRaw), layers:parseLayers(sceneRaw) || defaultLayers()};
+    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
 }
 /* straturile WING Edit (wedit_layer): 96 locuri pe strat; AUX n = CH 40+n,
    MAIN n = BUS 16+n, MTX n = BUS 20+n; locurile goale sunt OFF */
@@ -82,9 +82,17 @@ const sxFdr = (v)=> (v === "-inf" || v == null || !Number.isFinite(+v) || +v <= 
 function sxSet(o, k, cur, base){ if (!sxEq(cur, base)) o[k] = sxTyped(o[k], cur); }
 function sxConn(src){ const p = srcParts(src); return p ? {grp:p.grp, in:p.n} : {grp:"OFF", in:1}; }
 /* tag-urile cu DCA-uri: "#D1,Cor" -> scoate #Dn si pune DCA-urile curente */
-function sxTags(tags, dcaIds){
-  const rest = String(tags || "").split(",").map(t=>t.trim()).filter(t=>t && !/^#D\d+$/.test(t));
-  return [...(dcaIds || []).map(id=>"#D" + id.replace(/\D/g, "")), ...rest].join(",");
+function sxTags(tags, dcaIds, mgIds){
+  const rest = String(tags || "").split(",").map(t=>t.trim()).filter(t=>t && !/^#D\d+$/.test(t) && !(mgIds && /^#M\d+$/.test(t)));
+  const mg = mgIds ? mgIds.map(id=>"#M" + id.replace(/\D/g, "")) : [];
+  return [...(dcaIds || []).map(id=>"#D" + id.replace(/\D/g, "")), ...mg, ...rest].join(",");
+}
+/* etichetele unei fasii: DCA-uri (#Dn) si MUTE GROUPS (#Mn), doar daca s-au schimbat */
+function sxTagsFor(o, id, dcC, mgC){
+  const dcB = sceneBase.dcas.filter(x=>(x.members || []).includes(id)).map(x=>x.id);
+  const mgB = (sceneBase.mgrps || []).filter(x=>(x.members || []).includes(id)).map(x=>x.id);
+  const dch = !sxEq([...dcC].sort(), [...dcB].sort()), mch = !sxEq([...mgC].sort(), [...mgB].sort());
+  if (dch || mch) o.tags = sxTags(o.tags, dcC, mch ? mgC : null);
 }
 function sxSends(o, eff, base){
   /* eff / base: {bus:{BUS1:{lvl, tap, on, pan, plink}}, mtx:{MTX1:...}, main:{MAIN1:{lvl, on}}}
@@ -165,9 +173,7 @@ function buildSnapExport(){
     if (altC !== altB){ const x = sxConn(altC); o.in.conn.altgrp = x.grp; o.in.conn.altin = x.in; }
     // sendurile si DCA-urile
     sxSends(o, effChSends(w), b.sends || {bus:{}, mtx:{}, main:{}});
-    const dcB = sceneBase.dcas.filter(x=>(x.members || []).includes(c.id)).map(x=>x.id);
-    const dcC = (w.dcaIds || []).slice();
-    if (!sxEq([...dcC].sort(), [...dcB].sort())) o.tags = sxTags(o.tags, dcC);
+    sxTagsFor(o, c.id, (w.dcaIds || []).slice(), mgIdsOf(w).slice());
   }
   /* ---- busuri, matrice, mainuri */
   for (const [kind, st] of [["bus", busState], ["mtx", mtxState], ["main", mainState]]){
@@ -216,9 +222,7 @@ function buildSnapExport(){
           }
         }
       }
-      const dcB = sceneBase.dcas.filter(x=>(x.members || []).includes(r.id)).map(x=>x.id);
-      const dcC = (r.dcaIds || []).slice();
-      if (!sxEq([...dcC].sort(), [...dcB].sort())) o.tags = sxTags(o.tags, dcC);
+      sxTagsFor(o, r.id, (r.dcaIds || []).slice(), mgIdsOf(r).slice());
     }
   }
   /* ---- DCA */
@@ -230,6 +234,14 @@ function buildSnapExport(){
     if ((x.name || "") !== (b.name || "")) o.name = x.name || "";
     sxSet(o, "col", x.col || 1, b.col || 1);
   }
+  /* ---- MUTE GROUPS + DCA MUTE GROUPS */
+  for (const x of mgrps){
+    const n = x.id.replace(/\D/g, ""), b = (sceneBase.mgrps || []).find(y=>y.id === x.id); if (!b) continue;
+    if (!ae.mgrp) ae.mgrp = {}; const o = ae.mgrp[n] || (ae.mgrp[n] = {});
+    sxSet(o, "mute", !!x.muted, !!b.muted);
+    if ((x.name || "") !== (b.name || "")) o.name = x.name || "";
+  }
+  if (ae.cfg && dcaMuteGroups !== sceneBase.dcamgrp) ae.cfg.dcamgrp = sxTyped(ae.cfg.dcamgrp, dcaMuteGroups);
   /* ---- rack-ul FX */
   const fb = (sceneBase.routes.fx || {});
   for (let k = 1; k <= 16; k++){

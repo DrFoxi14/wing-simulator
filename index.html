@@ -551,6 +551,8 @@
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
         <div class="ctl"><label><span>DCA</span><span id="dcaTxt">—</span></label>
           <div id="dcaGrid" class="dcagrid"></div></div>
+        <div class="ctl"><label><span>MUTE GROUP</span><span id="mgTxt">—</span></label>
+          <div id="mgGrid" class="dcagrid mggrid"></div></div>
       </div>
       <div class="dpanel rtonly"><h3>SENDS</h3><div id="routeSendsBox"></div></div>
       <div class="dpanel chonly legacy"><h3>SENDS</h3>
@@ -759,6 +761,8 @@
       <div class="mbar"><div class="mfill" id="monFillR"></div></div></div>
     <div class="solostate" id="soloState">SOLO —</div>
     <button id="clrSolo" class="clrsolo">CLR SOLO</button>
+    <div class="mgrps"><h4>MUTE GROUPS</h4><div id="mgrpBox" class="mgrpbox"></div>
+      <label class="dcamg" title="cfg/dcamgrp: mute-ul unui DCA taie canalele lui"><input type="checkbox" id="dcaMgrp" checked> DCA MUTE GROUPS</label></div>
     <p class="note">DIM −12 dB, MUTE și MONO lucrează pe ce auzi. SOLO schimbă doar
     monitorul (ca pe WING), nu și mixurile.</p>
   </aside>
@@ -1244,12 +1248,38 @@ function dcaGainOf(list){
   if (list.some(d=>d.gain_db <= -60)) return 0;
   return Math.pow(10, list.reduce((a, d)=>a + d.gain_db, 0) / 20);
 }
-const dcaMutedOf = (list)=> list.some(d=>d.muted);
+const dcaMutedOf = (list)=> (typeof dcaMuteGroups === "undefined" || dcaMuteGroups) && list.some(d=>d.muted);
 const dcaLabel = (w)=>{ const ids = (w && w.dcaIds) || []; return ids.length ? "DCA" + ids.map(x=>x.slice(3)).join("+") : ""; };
 function setScene_dcas(defs){ dcaDefs = defs && defs.length ? defs : DCA_DEFS; dcas = dcaState(dcaDefs); }
+/* MUTE GROUPS 1-8 (mgrp), ca pe WING: nume + mute; membrii vin din etichetele
+   #Mn ale canalelor, AUX-urilor, busurilor, mainurilor si matricelor. Un mute
+   group pe mute taie toti membrii lui. cfg/dcamgrp (DCA MUTE GROUPS): cand e
+   oprit, mute-ul unui DCA nu mai taie canalele lui. */
+function parseMgrps(d){
+  const ae = (d && d.ae_data) || {}, src = ae.mgrp || {}, mem = {};
+  for (const [grp, pre] of [["ch", "CH"], ["aux", "AUX"], ["bus", "BUS"], ["main", "MAIN"], ["mtx", "MTX"]])
+    for (const [n, o] of Object.entries(ae[grp] || {})){
+      if (!o || typeof o !== "object") continue;
+      for (const t of String(o.tags || "").split(",")){ const m = /^#M(\d+)$/.exec(t.trim()); if (m) (mem["MG" + m[1]] = mem["MG" + m[1]] || []).push(pre + n); }
+    }
+  const out = [];
+  for (let n = 1; n <= 8; n++){ const o = src[String(n)] || {};
+    out.push({id:"MG" + n, name:String(o.name || "").trim() || ("MGRP." + n), muted:!!o.mute, members:mem["MG" + n] || []}); }
+  return out;
+}
+const MGRP_DEFS = parseMgrps(null);
+let mgrpDefs = MGRP_DEFS, mgrps = clone(MGRP_DEFS), dcaMuteGroups = true;
+function setScene_mgrps(defs, cfg){ mgrpDefs = defs || MGRP_DEFS; mgrps = clone(mgrpDefs); dcaMuteGroups = !cfg || cfg.dcamgrp !== false; }
+function defaultMgsFor(id){ return mgrpDefs.filter(m=>m.members.includes(id)).map(m=>m.id); }
+const mgIdsOf = (w)=> (w && Array.isArray(w.mgIds)) ? w.mgIds : [];
+const mgMutedOf = (w)=> mgIdsOf(w).some(id=>{ const m = mgrps.find(x=>x.id === id); return !!(m && m.muted); });
+function setMgrpMute(id, v){
+  const m = mgrps.find(x=>x.id === id); if (!m) return;
+  m.muted = !!v; applyDcas(); buildMgrpPanel(); buildMgGrid(); syncMuteSoloUI(); syncRouteUI();
+}
 function initDcaAssignments(){
-  for (const c of strips){ if (!Array.isArray(c.dcaIds)) c.dcaIds = defaultDcasFor(c.id); }
-  for (const r of [...busState, ...mtxState, ...mainState]) r.dcaIds = defaultDcasFor(r.id);
+  for (const c of strips){ if (!Array.isArray(c.dcaIds)) c.dcaIds = defaultDcasFor(c.id); if (!Array.isArray(c.mgIds)) c.mgIds = defaultMgsFor(c.id); }
+  for (const r of [...busState, ...mtxState, ...mainState]){ r.dcaIds = defaultDcasFor(r.id); r.mgIds = defaultMgsFor(r.id); }
 }
 function dcaMembers(d){
   return [...strips.filter(c=>(workFor(c).dcaIds || []).includes(d.id)),
@@ -1259,7 +1289,19 @@ function dcaMembers(d){
 function applyDcas(){
   applyAllChannels();
   for (const [k, list] of [["bus", busState], ["mtx", mtxState], ["main", mainState]])
-    for (const r of list) if ((r.dcaIds || []).length) applyRoute(k, r);
+    for (const r of list) if ((r.dcaIds || []).length || mgIdsOf(r).length) applyRoute(k, r); // DCA-uri sau MUTE GROUPS
+  syncGroupMute();
+}
+/* MUTE clipeste pe fasiile taiate de un DCA sau de un MUTE GROUP */
+function syncGroupMute(){
+  document.querySelectorAll(".ministrip").forEach(m=>{
+    const c = strips.find(x=>x.id === m.dataset.id), mu = m.querySelector(".mute"); if (!c || !mu) return;
+    const w = workFor(c); mu.classList.toggle("gmute", !c.muted && (dcaMutedOf(dcasOf(w)) || mgMutedOf(w)));
+  });
+  document.querySelectorAll(".routestrip").forEach(m=>{
+    const r = routeEntry(m.dataset.kind, m.dataset.id), mu = m.querySelector(".mute"); if (!r || !mu) return;
+    mu.classList.toggle("gmute", !r.muted && (dcaMutedOf(dcasOf(r)) || mgMutedOf(r)));
+  });
 }
 
 let BUS_DEFS = [{"id":"BUS1","name":"Monitor 1","fader_db":-17.5,"col":1,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-14.5,"lf":132.7104,"lq":0.998,"leq":"CUT","1g":-11.8,"1f":257.2794,"1q":1.2075,"2g":-2.1,"2f":520.7809,"2q":2.1391,"3g":-1.7,"3f":1165.8829,"3q":6.0501,"4g":-1.1,"4f":1694.9427,"4q":1.8948,"5g":0,"5f":2992.4709,"5q":0.998,"6g":-1.9,"6f":4811.4946,"6q":1.2942,"hg":-2.4,"hf":9327.8145,"hq":4.6653,"heq":"PEQ","tilt":-1.5},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-19,"ratio":3,"knee":3,"det":"RMS","att":120,"hld":199,"rel":3791.4409,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":0},"mode":"PRE","mono":true,"pol":true},{"id":"BUS2","name":"Monitor 2","fader_db":-9.59,"col":1,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-0.6,"lf":127.1028,"lq":0.998,"leq":"CUT","1g":-2,"1f":183.4552,"1q":0.998,"2g":0,"2f":358.2243,"2q":3.3566,"3g":-2.8,"3f":1271.0277,"3q":1.6783,"4g":0,"4f":1694.9427,"4q":0.998,"5g":-2.7,"5f":2804.8196,"5q":4.3529,"6g":-1.9,"6f":6894.9321,"6q":1.8622,"hg":-3.1,"hf":13757.1963,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-20,"ratio":3,"knee":3,"det":"RMS","att":120,"hld":200,"rel":4000.0005,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS3","name":"Monitor 3","fader_db":-9.46,"col":1,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-3.7,"lf":128.0206,"lq":0.998,"leq":"CUT","1g":-5.2,"1f":161.1685,"1q":0.998,"2g":-5.1,"2f":431.9217,"2q":3.3566,"3g":-2.8,"3f":1271.0277,"3q":1.6783,"4g":0,"4f":1694.9427,"4q":0.998,"5g":-2.7,"5f":2804.8196,"5q":4.3529,"6g":0,"6f":6894.9321,"6q":1.8622,"hg":3.5,"hf":13658.5625,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-20,"ratio":3,"knee":3,"det":"RMS","att":120,"hld":200,"rel":4000.0005,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":0},"mode":"PRE","mono":true},{"id":"BUS4","name":"Monitor 4","fader_db":-13.8,"col":1,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":118.2783,"lq":0.998,"leq":"CUT","1g":0,"1f":163.5046,"1q":0.998,"2g":-5.1,"2f":431.9217,"2q":3.3566,"3g":-2.8,"3f":1271.0277,"3q":1.6783,"4g":0,"4f":1694.9427,"4q":0.998,"5g":-2.7,"5f":2804.8196,"5q":4.3529,"6g":-3.7,"6f":7303.4834,"6q":1.8622,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-20,"ratio":3,"knee":3,"det":"RMS","att":120,"hld":200,"rel":4000.0005,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS5","name":"IEM Alb","fader_db":-1.67,"col":2,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS6","name":"IEM Rosu","fader_db":-1.03,"col":9,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS7","name":"IEM Verde","fader_db":-1.98,"col":5,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS8","name":"IEM Albastru","fader_db":0.25,"col":3,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS9","name":"IEM 5 Wrls","fader_db":-27.66,"col":10,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS10","name":"IEM 6 Wrls","fader_db":-2.5,"col":10,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS11","name":"IEM 7 Wrls","fader_db":-2.67,"col":10,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS12","name":"IEM El Gtr 1","fader_db":-20.61,"col":10,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS13","name":"IEM El Gtr 2","fader_db":-0.7,"col":10,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS14","name":"IEM Acc Gtr","fader_db":-14.2,"col":10,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS15","name":"IEM Bass","fader_db":-8.12,"col":10,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-10.5,"lf":20,"lq":0.998,"leq":"SHV","1g":-3.2,"1f":22.93,"1q":6.2634,"2g":1.3,"2f":45.4234,"2q":1.1267,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"},{"id":"BUS16","name":"IEM Pian","fader_db":-10,"col":10,"pan":0,"wing":{"flt":{"lc":false,"lcf":100,"hc":false,"hcf":10000,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":200,"acc":0,"ratio":"1:3"},"gatesc":{},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":60.1388,"lq":0.998,"leq":"SHV","1g":0,"1f":129.8763,"1q":0.998,"2g":0,"2f":299.2472,"2q":0.998,"3g":0,"3f":699.4875,"3q":0.998,"4g":0,"4f":1499.7883,"4q":0.998,"5g":0,"5f":2992.4709,"5q":0.998,"6g":0,"6f":6013.8838,"6q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV","tilt":0},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-10,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"BUS"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI","ins":{"1":{"fx":"NONE","on":false},"2":{"fx":"NONE","on":false}},"wid":100},"mode":"PRE"}];
@@ -1591,7 +1633,7 @@ function loadChannel(id){
   $("inMode").textContent = cur.input_mode || "—";
   $("chTakeName").textContent = takeLabel(cur);
   $("grDb").textContent = "0 dB"; $("grBar").style.width = "0%";
-  buildDcaGrid();
+  buildDcaGrid(); buildMgGrid(); buildMgrpPanel();
   refreshSendCtl();
   updateSurfaceSel(); syncMuteSoloUI();
   $("chSel").value = cur.id;
@@ -1619,7 +1661,7 @@ function loadRoute(kind, id){
   $("inMode").textContent = kind === "main" ? "STEREO" : (r.mono ? "MONO" : "MONO (simulator)");
   buildRouteInput();
   $("grDb").textContent = "0 dB"; $("grBar").style.width = "0%";
-  buildDcaGrid(); routeSendsUI();
+  buildDcaGrid(); buildMgGrid(); buildMgrpPanel(); routeSendsUI();
   updateSurfaceSel(); syncRouteUI(); syncMuteSoloUI();
   $("faderRange").value = fdrNum(r.fader_db);
   $("panRange").value = r.pan ?? 0;
@@ -1730,6 +1772,8 @@ function syncMuteSoloUI(){
     const so = m.querySelector(".solo"), mu = m.querySelector(".mute");
     if (so) so.classList.toggle("on", !!c.solo);
     if (mu) mu.classList.toggle("on", !!c.muted);
+    // taiat de un DCA sau de un MUTE GROUP (nu de butonul lui): MUTE clipeste ca pe WING
+    if (mu){ const w = workFor(c); mu.classList.toggle("gmute", !c.muted && (dcaMutedOf(dcasOf(w)) || mgMutedOf(w))); }
   });
   updateSoloState();
 }
@@ -1737,8 +1781,8 @@ function updateSoloState(){
   const n = strips.filter(c=>workFor(c).solo).length
     + [...busState, ...mtxState, ...mainState].filter(r=>r.solo).length;
   const el = $("soloState"); if (!el) return;
-  el.textContent = n ? "SOLO · " + n : "SOLO —";
-  el.classList.toggle("on", n > 0);
+  el.textContent = outListen ? "LISTEN · " + outListen.g + outListen.i + (outListen.pair ? "+" + (outListen.i + 1) : "") + (n ? " · SOLO " + n : "") : n ? "SOLO · " + n : "SOLO —";
+  el.classList.toggle("on", n > 0 || !!outListen);
 }
 function setChField(ch, key, v){
   ch[key] = v;
@@ -2128,6 +2172,7 @@ function syncRouteUI(){
     const so = m.querySelector(".solo"), mu = m.querySelector(".mute");
     if (so) so.classList.toggle("on", !!r.solo);
     if (mu) mu.classList.toggle("on", !!r.muted);
+    if (mu) mu.classList.toggle("gmute", !r.muted && (dcaMutedOf(dcasOf(r)) || mgMutedOf(r)));
     m.classList.toggle("sel", !!cur && cur.id === m.dataset.id);
   });
 }
@@ -2788,7 +2833,7 @@ function applyRoute(kind, r){
   const t = actx.currentTime;
   const f = (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0);
   const rdl = dcasOf(r);
-  n.fader.gain.setTargetAtTime((!r.muted && !dcaMutedOf(rdl) && f > -60) ? Math.pow(10, f/20) * dcaGainOf(rdl) : 0, t, 0.02);
+  n.fader.gain.setTargetAtTime((!r.muted && !dcaMutedOf(rdl) && !mgMutedOf(r) && f > -60) ? Math.pow(10, f/20) * dcaGainOf(rdl) : 0, t, 0.02);
   if (n.pan) n.pan.pan.setTargetAtTime(n.nch === 2 ? clamp((r.pan || 0) / 100, -1, 1) : 0, t, 0.02);
   if (n.wd) setWidth(n.wd, ((r.wing && r.wing.wid) ?? 100) / 100, t);
   if (n.inG) n.inG.gain.setTargetAtTime((r.pol ? -1 : 1) * Math.pow(10, (+r.trim_db || 0) / 20), t, 0.01);
@@ -2814,9 +2859,38 @@ function applyAllRoutes(){
 /* SOLO ca pe WING: schimba doar ce auzi in monitor/casti (bus-ul de solo in
    locul lui MAIN1). Mixurile — MAIN, busurile de monitor, matricele,
    inregistrarea — nu se schimba. */
+/* LISTEN pe o iesire din ROUTING: auzi in monitor ce pleaca pe portul ales
+   (BUS / MAIN / MTX, latura L sau R, dupa delay-ul rutei). Daca portul urmator
+   duce cealalta latura a aceleiasi perechi, asculti perechea stereo. Merge ca
+   un SOLO: mixul principal tace in monitor cat timp asculti. */
+let outListen = null;
+function outListenSide(src){
+  const p = srcParts(src); if (!p) return null;
+  const kind = {MTX:"mtx", BUS:"bus", MAIN:"main"}[p.grp]; if (!kind) return null;
+  const key = p.grp + Math.ceil(p.n / 2), n = routeNode(kind, key);
+  return n ? {n, ch:(p.n % 2) ? 0 : 1, key} : null;
+}
+function stopOutListen(){
+  if (!outListen) return;
+  try{ outListen.from.disconnect(outListen.all[0]); }catch(_){}
+  outListen.all.forEach(n=>{ try{ n.disconnect(); }catch(_){} });
+  outListen = null; applySoloRouting(); updateSoloState();
+}
+function startOutListen(g, i){
+  stopOutListen(); if (!actx || !nodes) return false;
+  const get = (gg, ii)=> ((ioState.out || {})[gg] || {})[ii] || "OFF";
+  const a = outListenSide(get(g, i)); if (!a) return false;
+  const b = outListenSide(get(g, i + 1)), pair = !!(b && b.key === a.key && a.ch === 0 && b.ch === 1);
+  const sp = actx.createChannelSplitter(2), mg = actx.createChannelMerger(2), gl = actx.createGain();
+  a.n.out.connect(sp);
+  if (pair){ sp.connect(mg, 0, 0); sp.connect(mg, 1, 1); } else { sp.connect(mg, a.ch, 0); sp.connect(mg, a.ch, 1); }
+  mg.connect(gl); gl.connect(nodes.soloBus);
+  outListen = {g, i, pair, from:a.n.out, all:[sp, mg, gl]};
+  applySoloRouting(); updateSoloState(); return true;
+}
 function applySoloRouting(){
   if (!actx || !nodes) return;
-  const t = actx.currentTime, any = anyChSolo() || anyRouteSolo();
+  const t = actx.currentTime, any = anyChSolo() || anyRouteSolo() || !!outListen;
   nodes.masterToMon.gain.setTargetAtTime(any ? 0 : 1, t, 0.02);
   nodes.soloBus.gain.setTargetAtTime(any ? 1 : 0, t, 0.02);
 }
@@ -3255,7 +3329,7 @@ function applyChannel(c){
   const s = run.chain, t = actx.currentTime;
   const f = (w.fader_db === "-inf") ? -60 : (w.fader_db ?? 0);
   const dl = dcasOf(w);
-  const muted = !!w.muted || dcaMutedOf(dl); // mute pe DCA = mute pe canalele lui
+  const muted = !!w.muted || dcaMutedOf(dl) || mgMutedOf(w); // mute pe DCA / MUTE GROUP = mute pe canalele lui
   const chGain = f <= -60 ? 0 : Math.pow(10, f/20);
   const dcaGain = dcaGainOf(dl);
   s.muteG.gain.setTargetAtTime(muted ? 0 : 1, t, 0.02);
@@ -3869,6 +3943,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     sceneOrig = parsed; strips = clone(parsed); sceneName = f.name.replace(/\.snap$/i,"");
     setSceneLayers(parseLayers(JSON.parse(text)));
     setScene_dcas(parseDcas(JSON.parse(text)));
+    setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -3897,7 +3972,7 @@ $("snapReset").addEventListener("click", ()=>{
   snapForget(); $("snapExport").disabled = true;
   sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
   setSceneLayers(null);
-  setScene_dcas(DCA_DEFS);
+  setScene_dcas(DCA_DEFS); setScene_mgrps(MGRP_DEFS, null);
   ioState = clone(IO_DEFS); cardMap = cardMapFromIo(ioState);
   sceneSends = CH_SENDS;
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
@@ -3910,6 +3985,38 @@ $("snapReset").addEventListener("click", ()=>{
   if (REC.mode === "card") setupPlayer();
   $("status").textContent = "înapoi la scena Multumirii.";
 });
+function buildMgrpPanel(){
+  const box = $("mgrpBox"); if (!box) return;
+  box.innerHTML = "";
+  for (const m of mgrps){
+    const b = document.createElement("button"), n = (cur && !isRoute(cur) ? mgIdsOf(workFor(cur)) : mgIdsOf(cur)).includes(m.id);
+    b.className = "mgb" + (m.muted ? " on" : "") + (n ? " mine" : "");
+    b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = m.id.slice(2); b.querySelector("small").textContent = m.name;
+    const cnt = [...strips.filter(c=>mgIdsOf(workFor(c)).includes(m.id)), ...allRoutes().filter(r=>mgIdsOf(r).includes(m.id))].length;
+    b.title = m.name + " · " + cnt + " membri" + (m.muted ? " · MUTE" : "");
+    b.addEventListener("click", ()=>setMgrpMute(m.id, !m.muted));
+    box.appendChild(b);
+  }
+  const cb = $("dcaMgrp"); if (cb) cb.checked = dcaMuteGroups;
+}
+function buildMgGrid(){
+  const g = $("mgGrid"); if (!g || !cur) return;
+  g.innerHTML = "";
+  const mine = isRoute(cur) ? mgIdsOf(cur) : mgIdsOf(workFor(cur));
+  for (const m of mgrps){
+    const on = mine.includes(m.id), b = document.createElement("button");
+    b.textContent = m.id.slice(2); b.title = m.name + (m.muted ? " (mute)" : "");
+    b.className = (on ? "on mgon" : "") + (m.muted ? " dmute" : "");
+    b.addEventListener("click", ()=>{
+      const ids = mine.filter(x=>x !== m.id); if (!on) ids.push(m.id); ids.sort((a, c)=>a.slice(2) - c.slice(2));
+      if (isRoute(cur)) cur.mgIds = ids; else setChField(cur, "mgIds", ids);
+      updateSummary(); if (isRoute(cur)) applyRoute(cur.kind, cur); else applyChannel(cur); buildMgGrid(); buildMgrpPanel();
+    });
+    g.appendChild(b);
+  }
+  $("mgTxt").textContent = mgrps.filter(m=>mine.includes(m.id)).map(m=>m.name).join(" + ") || "—";
+}
+$("dcaMgrp") && $("dcaMgrp").addEventListener("change", ()=>{ dcaMuteGroups = $("dcaMgrp").checked; applyDcas(); });
 function buildDcaGrid(){
   const g = $("dcaGrid"); if (!g || !cur) return;
   g.innerHTML = "";
@@ -4085,7 +4192,7 @@ document.querySelectorAll(".wnav [data-nav]").forEach(b=>{
   });
 });
 $("clrSolo").addEventListener("click", ()=>{
-  soloFn.auto = false; stopSoloFn();
+  soloFn.auto = false; stopSoloFn(); stopOutListen(); if (typeof buildRouting === "function" && $("rtEdit") && $("rtEdit").offsetParent) buildRouting();
   for (const c of strips) if (workFor(c).solo || c.solo){ setChField(c, "solo", false); if (cur && cur.id === c.id) cur.solo = false; }
   for (const r of [...busState, ...mtxState, ...mainState]) r.solo = false;
   syncMuteSoloUI(); syncRouteUI(); applyRoutingAll(); updateSoloState();

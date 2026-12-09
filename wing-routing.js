@@ -264,7 +264,17 @@ function rtEditBuild(){
       const users = src !== "OFF" ? strips.filter(c=>{ const m = cardMap[srcOf(c)]; return m && m.card === card && m.track === tr; }).map(c=>c.id) : [];
       box.appendChild(WP.el("p", "note", "Cardul " + card + ", pista " + tr + ". " + (users.length ? "O cântă: " + users.join(", ") + "." : "Niciun canal nu cântă pista asta.")
         + ((ioState.rectracks || [32, 32])[card - 1] < tr ? " Cardul înregistrează doar " + ioState.rectracks[card - 1] + " piste." : "")));
-    } else box.appendChild(WP.el("p", "note", "Ieșirile fizice nu se aud în simulator (ascultă busul / matricea cu SOLO); routing-ul se păstrează la SAVE."));
+    } else {
+      // LISTEN: auzi in monitor ce pleaca pe port (ex. mixul de in-ear de pe A11 / A12)
+      const can = !!outListenSide(src), on = !!(outListen && outListen.g === g && outListen.i === i);
+      const lb = WP.obtn(on ? "LISTEN · ON" : "LISTEN", on, (v)=>{ if (v) startOutListen(g, i); else stopOutListen(); buildRouting(); });
+      lb.classList.add("rtlisten");
+      if (!can){ lb.disabled = true; lb.title = "Se poate asculta doar un BUS / MAIN / MATRIX (ieșirile din intrări merg direct, fără mix)."; }
+      box.appendChild(lb);
+      box.appendChild(WP.el("p", "note", can ? "LISTEN pune în monitor ce pleacă pe acest port (după delay-ul rutei)"
+        + (on && outListen.pair ? ", împreună cu portul următor (perechea stereo)" : "") + ". CLR SOLO îl oprește. Routing-ul se păstrează la SAVE."
+        : "Portul ia o intrare direct sau e OFF; routing-ul se păstrează la SAVE."));
+    }
   }
 }
 /* CANALE: sursa MAIN / ALT pentru toate canalele si AUX-urile */

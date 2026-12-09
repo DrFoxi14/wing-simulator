@@ -714,3 +714,21 @@
 /* AUTOMIX pe INSERT 2 */
 #insPage .amixcv{width:100%;height:190px;display:block;background:#050505;border:1px solid #222;margin:6px 0}
 #insPage .whf.insmode b{color:#58a6ff}
+/* MUTE GROUPS (panoul din dreapta) */
+.mgrps{margin-top:10px}
+.mgrps h4{margin:0 0 4px;font:700 10px var(--wfont);letter-spacing:.12em;color:#9a9a9a}
+.mgrpbox{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.mgrpbox .mgb{display:flex;flex-direction:column;align-items:center;padding:4px 0;background:#151515;border:1px solid #333;border-radius:2px;color:#bbb}
+.mgrpbox .mgb b{font:800 12px var(--wfont)}
+.mgrpbox .mgb small{font-size:8px;color:#777;max-width:100%;overflow:hidden;white-space:nowrap}
+.mgrpbox .mgb.on{background:#e5262b;border-color:#e5262b;color:#fff}
+.mgrpbox .mgb.on small{color:#fdd}
+.mgrpbox .mgb.mine{box-shadow:inset 0 -3px 0 #f5a623}
+.dcamg{display:block;margin-top:5px;font-size:10px;color:#888}
+.mggrid button.mgon{background:#e5262b;color:#fff}
+/* LISTEN pe iesirile din ROUTING */
+.rtlisten{margin:6px 0;padding:6px 14px;font:700 11px var(--wfont);letter-spacing:.08em}
+.rtlisten.on{background:#4cd964;color:#000;border-color:#4cd964}
+/* MUTE dat de un DCA / MUTE GROUP: butonul clipeste rosu */
+@keyframes gmuteBlink{50%{background:#5a0f11}}
+button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b;color:#ff6b6e}

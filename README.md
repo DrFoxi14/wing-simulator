@@ -6,6 +6,28 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.3 — MUTE GROUPS și LISTEN pe ieșiri)
+
+- **MUTE GROUPS 1–8:** panoul din dreapta are cele 8 grupuri de mute ale
+  WING-ului, cu numele lor.
+  - Un grup pe mute taie toate canalele, AUX-urile, busurile, mainurile și
+    matricele din el.
+  - Fâșiile tăiate de un grup sau de un DCA au butonul MUTE clipind, ca pe
+    consolă.
+  - Pe pagina canalului, grila **MUTE GROUP** (sub DCA) alege din ce grupuri
+    face parte canalul.
+  - Membrii se citesc din etichetele #M1…#M8 ale scenei, iar numele și
+    mute-ul din mgrp. La EXPORT se scriu înapoi.
+- **DCA MUTE GROUPS** (cfg/dcamgrp): când e oprit, mute-ul unui DCA nu mai
+  taie canalele lui. Se citește din scenă și se scrie la EXPORT.
+- **LISTEN pe ieșiri:** în ROUTING → OUTPUTS, un port care duce un BUS, un
+  MAIN sau o MATRICE se poate asculta în monitor (de exemplu in-ear-ul de pe
+  A11).
+  - Auzi semnalul după delay-ul rutei.
+  - Dacă portul următor duce cealaltă latură a perechii, asculți perechea
+    stereo.
+  - CLR SOLO îl oprește.
+
 ## Ce face (v6.2 — AUTOMIX, ca pe WING)
 
 - **AUTOMIX:** pe pagina INSERT a canalului, INSERT 2 are **MODE**: FX,
