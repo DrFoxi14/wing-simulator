@@ -333,6 +333,134 @@
     .wtrans,#recTransport{flex-wrap:wrap}
     #recSeekRange{width:100%;flex:1 1 140px}
   }
+  /* ===== paginile canalului, ca in WING Edit: HOME / INPUT / FILTER / GATE / EQ / DYNAMICS / INSERT / MAIN ===== */
+  .chtabs{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 10px;border-bottom:1px solid #2b2b2b}
+  .chtabs button{background:#151515;border:1px solid #2a2a2a;border-bottom:0;border-radius:3px 3px 0 0;
+    padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.06em;color:#bdbdbd}
+  .chtabs button.on{background:#262626;color:#fff;border-color:#3a3a3a;box-shadow:inset 0 2px 0 var(--gold)}
+  .chtabs button i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#333;margin-left:6px;vertical-align:1px}
+  .chtabs button i.on{background:var(--grn);box-shadow:0 0 4px var(--grn)}
+  .chbody{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:12px}
+  .chpage{display:none;min-width:0}
+  .chpage.on{display:block}
+  .homerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .homerow label{font-size:10px;font-weight:800;letter-spacing:.08em;color:#bdbdbd}
+  /* HOME: blocurile canalului in ordinea procesarii */
+  .chflow{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
+  .blk{flex:1 1 128px;min-width:118px;background:#191919;border:1px solid #2b2b2b;border-radius:4px;
+    padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+  .blk:hover{border-color:var(--gold)}
+  .blk .bh{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:.06em}
+  .blk .led{width:8px;height:8px;border-radius:50%;background:#333}
+  .blk .led.on{background:var(--grn);box-shadow:0 0 5px var(--grn)}
+  .blk canvas{width:100%;height:64px;display:block;border-radius:2px}
+  .blk .bm{font-size:11px;font-weight:700;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .blk .bs{font-size:10.5px;color:#a0a0a0;line-height:1.35}
+  .blk.off canvas{opacity:.45}
+  /* butoane rotative */
+  .wk{display:flex;flex-direction:column;align-items:center;width:64px;cursor:ns-resize;user-select:none;
+    -webkit-user-select:none;touch-action:none;outline:none;--kc:var(--gold)}
+  .wk svg{width:46px;height:46px;display:block}
+  .wk.big{width:96px}
+  .wk.big svg{width:76px;height:76px}
+  .wkb{fill:#2c2c2c;stroke:#0d0d0d;stroke-width:1.5}
+  .wkt{fill:none;stroke:#3a3a3a;stroke-width:3.5;stroke-linecap:round}
+  .wka{fill:none;stroke:var(--kc);stroke-width:3.5;stroke-linecap:round}
+  .wkp{stroke:#f2f2f2;stroke-width:2.2;stroke-linecap:round}
+  .wkl{font-size:9px;font-weight:800;letter-spacing:.05em;color:#a8a8a8;text-align:center;white-space:nowrap;line-height:1.2;margin-bottom:1px}
+  .wkv{font-size:11px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;background:#0a0a0a;
+    border:1px solid #2b2b2b;border-radius:2px;padding:1px 4px;min-width:46px;text-align:center;white-space:nowrap}
+  .wkv small{font-size:8px;color:#9a9a9a;margin-left:2px;font-weight:600}
+  .wk:focus .wkv,.wk.drag .wkv{border-color:var(--gold)}
+  .wenum,.wbool{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .wseg{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:230px}
+  .wenum.many .wseg{max-width:300px}
+  .wseg button,.wbool button{padding:4px 7px;font-size:10px;background:#1e1e1e;border-color:#333;color:#ddd}
+  .wseg button.on,.wbool button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .wbool{justify-content:center;align-self:center}
+  /* GATE / DYNAMICS */
+  .slothead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .sloton{min-width:96px;font-weight:800;letter-spacing:.06em;background:#1e1e1e}
+  .sloton.on{background:var(--grn);border-color:var(--grn);color:#fff}
+  .slotmodel{min-width:210px;font-weight:700}
+  .slothw{font-size:11px;color:#8a8a8a;flex:1;min-width:150px}
+  .slothead .wk{margin-left:auto}
+  .slotbody{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px}
+  .face{border-radius:6px;padding:10px 12px 12px;border:1px solid #3a3a3a;background:linear-gradient(#272727,#1a1a1a);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .face.off{filter:saturate(.2) brightness(.65)}
+  .facetitle{font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase;margin-bottom:10px;color:#ddd}
+  .facectl{display:flex;flex-wrap:wrap;gap:12px 8px;align-items:flex-start}
+  .facenote{font-size:11.5px;color:#a0a0a0;line-height:1.45;margin:10px 0 0}
+  .slotside{display:flex;flex-direction:column;gap:6px}
+  .xfer{width:100%;height:210px;display:block;border:1px solid #2b2b2b;border-radius:3px}
+  .vu{width:100%;height:112px;display:block;border-radius:5px;border:4px solid #0d0d0d}
+  .slotmeters{display:flex;gap:10px;justify-content:center}
+  .slotmeters div{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .slotmeters b{position:relative;display:block;width:10px;height:84px;background:#050505;border:1px solid #2b2b2b}
+  .slotmeters i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--grn)}
+  .slotmeters .gr i{top:0;bottom:auto;background:var(--gold)}
+  .slotmeters .gr i.up{background:var(--blu)}
+  .slotmeters span{font-size:9px;font-weight:800;color:#a0a0a0}
+  .grtxt{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;font-size:12px;color:var(--gold)}
+  .scrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#161616;border:1px solid #2b2b2b;
+    border-radius:4px;padding:6px 8px;margin-top:8px}
+  .sclab{font-size:10px;font-weight:800;letter-spacing:.08em;color:#bdbdbd;width:84px}
+  .scsrc{display:grid;grid-template-columns:auto auto;gap:2px 6px;align-items:center;font-size:11px}
+  /* fete de aparat (doar culori; numele sunt cele din WING) */
+  .face-la{background:linear-gradient(#d3d3cd,#a9a9a2);border-color:#7c7c76}
+  .face-la .facetitle,.face-la .wkl,.face-la .facenote{color:#1d1d1d}
+  .face-la .wkb{fill:#141414}
+  .face-la .wkv{background:#efefe9;color:#111;border-color:#7c7c76}
+  .face-la .wkv small{color:#444}
+  .face-fet{background:linear-gradient(#202020,#0e0e0e);border-color:#555}
+  .face-fet .wkb{fill:#c4c4c4;stroke:#666}
+  .face-fet .wkp{stroke:#111}
+  .face-fet .facetitle{color:#e8e8e8}
+  .face-fet .wseg button{background:#e6e6e6;color:#111;border-color:#999}
+  .face-fet .wseg button.on{background:#111;color:#fff;border-color:#e6e6e6}
+  .face-dbx{background:linear-gradient(#30363d,#22272d);border-color:#47505a}
+  .face-dbx .facetitle{color:#9fc4ff}
+  .face-ssl{background:linear-gradient(#d6d6d2,#b9b9b4);border-color:#8a8a85}
+  .face-ssl .facetitle,.face-ssl .wkl,.face-ssl .facenote{color:#1d1d1d}
+  .face-ssl .wkb{fill:#4a4a4a}
+  .face-ssl .wkv{background:#f3f3ef;color:#111}
+  .face-neve{background:linear-gradient(#56677d,#3e4c5e);border-color:#6f819a}
+  .face-neve .wkb{fill:#8b1d1d}
+  .face-drawmer{background:linear-gradient(#1e1e1e,#111);border-color:#444}
+  .face-drawmer .facetitle,.face-drawmer .wkl{color:#e8c95a}
+  .face-spl{background:linear-gradient(#3a4150,#2a303c);border-color:#545d70}
+  .face-red{background:linear-gradient(#9b1f1f,#6d1313);border-color:#c23a3a}
+  .face-red .wkl,.face-red .facenote{color:#f3d6d6}
+  .face-fair{background:linear-gradient(#45403a,#2f2b27);border-color:#6a6157}
+  .face-fair .wkb{fill:#151515}
+  .face-elysia{background:linear-gradient(#1f2738,#141a26);border-color:#36507a}
+  .face-elysia .wka{stroke:#5fb3ff}
+  .face-dist{background:linear-gradient(#161c2a,#0d111a);border-color:#2f3d5c}
+  .face-api{background:linear-gradient(#5e6a76,#46515c);border-color:#7d8a96}
+  .face-api .wkb{fill:#1b1b1b}
+  /* FILTER / EQ */
+  .respgraph{width:100%;height:190px;display:block;border:1px solid #2b2b2b;border-radius:3px;margin-bottom:8px;touch-action:none}
+  .eqgraph{height:200px;cursor:crosshair}
+  .eqbands{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .eqcol{background:#191919;border:1px solid #2b2b2b;border-top:3px solid var(--bc);border-radius:3px;
+    padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .eqtop{display:flex;align-items:center;gap:6px;min-height:22px}
+  .eqtop .wkl{display:none}
+  .eqname{font-weight:800;font-size:12px;color:var(--bc)}
+  .eqknobs{display:flex;gap:1px;justify-content:center}
+  .wk.sm{width:54px}
+  .wk.sm svg{width:36px;height:36px}
+  .wk.sm .wkv{min-width:0;padding:1px 2px;font-size:10px}
+  .fltrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .fltsec{background:#191919;border:1px solid #2b2b2b;border-radius:4px;padding:8px}
+  @media (max-width:900px){
+    .chbody{grid-template-columns:1fr}
+    .slotbody{grid-template-columns:1fr}
+    .eqbands{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fltrow{grid-template-columns:1fr}
+    .chtabs button{padding:6px 8px}
+  }
 </style>
 </head>
 <body>
@@ -382,7 +510,30 @@
       <div class="sb" id="chSub"></div></div>
       <span style="flex:1"></span>
       <button id="resetStrip" class="ghost">Resetează strip-ul</button></div>
-    <div class="detailgrid">
+    <nav class="chtabs" id="chTabs">
+      <button data-tab="home" class="on">HOME</button>
+      <button data-tab="input">INPUT</button>
+      <button data-tab="filter">FILTER<i id="ledFlt"></i></button>
+      <button data-tab="gate">GATE<i id="ledGate"></i></button>
+      <button data-tab="eq">EQ<i id="ledEq"></i></button>
+      <button data-tab="dyn">DYNAMICS<i id="ledDyn"></i></button>
+      <button data-tab="insert">INSERT<i id="ledIns"></i></button>
+      <button data-tab="main">MAIN</button>
+    </nav>
+    <div class="chbody">
+    <div class="chpages">
+      <section class="chpage on" data-page="home">
+        <div class="chflow" id="chFlow"></div>
+        <div class="homerow"><label for="procSel">ORDINE PROCESARE</label><select id="procSel"></select>
+          <span class="note">G = gate, E = EQ, D = dynamics, I = insert — ca pe WING. Filtrul e mereu primul.</span></div>
+        <h2 style="margin-top:12px">Ce ai acum pe canal</h2>
+        <div id="stripSummary"></div>
+        <p class="note">Tot ce e pe canal vine din scenă: filtru, gate, EQ, dinamică, ordinea.
+        Preset <b>Rețeta</b> aplică rețeta cinematică (low-cut 120 Hz pe cor, tăietura cea mai adâncă
+        înjumătățită, vioara scoasă din EQ); <b>Bypass</b> oprește filtrul, gate-ul, EQ-ul și dinamica.</p>
+      </section>
+      <section class="chpage" data-page="input">
+        <div class="detailgrid">
       <div class="dpanel"><h3>Input</h3>
         <div class="row2"><span>Sursă</span><b id="inSrc">—</b></div>
         <div class="row2"><span>Gain</span><b id="inGain">—</b></div>
@@ -393,12 +544,31 @@
         <button id="chWavBtn" style="margin-top:6px">WAV pentru canal</button>
         <button id="chDemoBtn" style="margin-top:6px">Take demo</button>
       </div>
-      <div class="dpanel"><h3>Filter</h3>
-        <div class="ctl"><label><span>LO CUT</span><b id="lcVal">—</b></label>
-          <input type="range" id="lcRange" min="20" max="500" step="1" value="120"></div>
-        <div class="row2"><span>HI CUT</span><b>oprit</b></div>
-        <div class="row2"><span>TILT EQ</span><b>oprit</b></div>
+        </div>
+      </section>
+      <section class="chpage" data-page="filter"><div id="fltBox"></div></section>
+      <section class="chpage" data-page="gate"><div id="gateBox"></div></section>
+      <section class="chpage" data-page="eq"><div id="eqBox"></div></section>
+      <section class="chpage" data-page="dyn"><div id="dynBox"></div></section>
+      <section class="chpage" data-page="insert">
+        <h2 style="margin:0 0 8px">Insert</h2>
+        <div class="row" style="margin-bottom:8px">
+        <select id="insSel">
+          <option value="off">Oprit</option>
+          <option value="cmb">C5-CMB (multiband)</option>
+          <option value="exciter">EXCITER</option>
+          <option value="sub">SUB (sub-synth)</option>
+          <option value="tape">Tape (*MASTER*)</option>
+          <option value="delay">ST-DL (delay)</option>
+          <option value="reverb">V-REV (reverb)</option>
+        </select>
+        <span class="note">Insertul stă unde zice ORDINEA PROCESĂRII (litera I), înainte de fader — ca pe WING.</span>
       </div>
+      <div id="insBox"></div>
+      <p class="note" id="insNote"></p>
+      </section>
+      <section class="chpage" data-page="main">
+        <div class="detailgrid">
       <div class="dpanel"><h3>Main</h3>
         <div class="ctl"><label><span>Pan</span><b id="panVal">—</b></label>
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
@@ -426,56 +596,15 @@
         <button id="mainSolo">SOLO</button>
         <button id="mainMute">MUTE</button>
       </div>
-    </div>
-    <p class="note">EQ-ul și low-cut-ul sunt din scenă. Frecvența și Q-ul
-    benzilor sunt fixe în v1; tragi doar de gain. Preset <b>Rețeta</b> aplică
-    rețeta cinematică (low-cut 120 Hz pe cor, tăietura cea mai adâncă
-    înjumătățită, vioara scoasă din EQ).</p>
-    <div class="strip">
-      <div>
-        <h2 style="margin:0 0 4px">EQ</h2>
-        <canvas id="eqGraph"></canvas>
-        <div id="eqBox"></div>
-      </div>
-      <div>
-        <h2 style="margin:0 0 4px">Dinamică</h2>
-        <div class="row" style="margin-bottom:8px">
-          <select id="dynSel">
-            <option value="off">Oprit</option>
-            <option value="gate">Gate</option>
-            <option value="la">LA-2A (Leveling Amplifier)</option>
-            <option value="comp">COMP (standard WING)</option>
-            <option value="fet">1176 (FET)</option>
-          </select>
         </div>
-        <div id="dynBox"></div>
-        <p class="note" id="dynNote"></p>
-      </div>
+      </section>
+    </div>
       <div class="fadercol">
         <div class="cap">FADER</div>
         <input type="range" id="faderRange" min="-60" max="10" step="0.1" value="-2.4">
         <b id="faderVal">—</b>
       </div>
     </div>
-    <div style="margin-top:16px">
-      <h2 style="margin:0 0 4px">Insert</h2>
-      <div class="row" style="margin-bottom:8px">
-        <select id="insSel">
-          <option value="off">Oprit</option>
-          <option value="cmb">C5-CMB (multiband)</option>
-          <option value="exciter">EXCITER</option>
-          <option value="sub">SUB (sub-synth)</option>
-          <option value="tape">Tape (*MASTER*)</option>
-          <option value="delay">ST-DL (delay)</option>
-          <option value="reverb">V-REV (reverb)</option>
-        </select>
-        <span class="note">Insertul e după dinamică, înainte de fader — ca pe WING.</span>
-      </div>
-      <div id="insBox"></div>
-      <p class="note" id="insNote"></p>
-    </div>
-    <h2 style="margin-top:16px">Ce ai acum pe canal</h2>
-    <div id="stripSummary"></div>
   </div>
 <div class="card" id="routeDetailCard" style="display:none">
     <h2 id="routeDetailTitle">Detalii — BUS1 Monitor 1</h2>
@@ -684,10 +813,18 @@
     <div class="wmains"><div class="surface" id="mainBank"></div></div>
   </footer>
 </div>
+<!-- worklet.js: aceleasi formule ca sunetul, aici doar pentru grafice (sampleRate = 48000 ca in AudioContext) -->
+<script>var sampleRate = 48000;</script>
+<script src="worklet.js"></script>
+<script src="wing-models.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
 const BUILTIN_STRIPS = [{"id": "CH1", "name": "Cor", "fader_db": -2.4, "pan": -14, "low_cut_hz": 188.81, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 262.89, "q": 1.96}, {"band": "band2", "gain_db": -10.3, "freq_hz": 660.36, "q": 3.42}, {"band": "band3", "gain_db": -11.6, "freq_hz": 1957.29, "q": 3.19}, {"band": "band4", "gain_db": -11.4, "freq_hz": 5476.84, "q": 1.93}, {"band": "high", "gain_db": -7.1, "freq_hz": 10541.56, "q": 7.71, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A1", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH2", "name": "Cor", "fader_db": 1.1, "pan": 22, "low_cut_hz": 197.14, "eq": [{"band": "band1", "gain_db": -13.3, "freq_hz": 294.97, "q": 1.96}, {"band": "band2", "gain_db": -10.1, "freq_hz": 694.47, "q": 2.33}, {"band": "band3", "gain_db": -9.4, "freq_hz": 1588.66, "q": 2.63}, {"band": "band4", "gain_db": -12.4, "freq_hz": 3713.47, "q": 3.99}, {"band": "high", "gain_db": -9.8, "freq_hz": 7571.03, "q": 3.13, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A2", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH3", "name": "Cor", "fader_db": -2.3, "pan": -17, "low_cut_hz": 187.46, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 262.89, "q": 1.96}, {"band": "band2", "gain_db": -10.3, "freq_hz": 660.36, "q": 3.42}, {"band": "band3", "gain_db": -11.6, "freq_hz": 1957.29, "q": 3.19}, {"band": "band4", "gain_db": -11.4, "freq_hz": 5476.84, "q": 1.93}, {"band": "high", "gain_db": -7.1, "freq_hz": 10541.56, "q": 7.71, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A3", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH4", "name": "Cor", "fader_db": -2.6, "pan": 19, "low_cut_hz": 183.46, "eq": [{"band": "low", "gain_db": -6.1, "freq_hz": 234.3, "q": 6.71, "type": "PEQ"}, {"band": "band1", "gain_db": -11.7, "freq_hz": 335.76, "q": 2.21}, {"band": "band2", "gain_db": -9.8, "freq_hz": 605.73, "q": 2.14}, {"band": "band3", "gain_db": -9.8, "freq_hz": 1821.4, "q": 2.07}, {"band": "band4", "gain_db": -11.8, "freq_hz": 5476.84, "q": 2.73}, {"band": "high", "gain_db": -7.6, "freq_hz": 10541.56, "q": 9.66, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -29.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A4", "input_gain_db": 27.5, "phantom_48v": true, "input_mode": "M"}, {"id": "CH5", "name": "Cor", "fader_db": 1.5, "pan": -16, "low_cut_hz": 195.73, "eq": [{"band": "low", "gain_db": -8.6, "freq_hz": 239.42, "q": 2.33, "type": "PEQ"}, {"band": "band1", "gain_db": -11, "freq_hz": 488.12, "q": 2.1}, {"band": "band2", "gain_db": -9.6, "freq_hz": 1132.8, "q": 2.5}, {"band": "band3", "gain_db": -11.7, "freq_hz": 2866.03, "q": 2.5}, {"band": "band4", "gain_db": -9.1, "freq_hz": 6145.11, "q": 2.68}, {"band": "high", "gain_db": -8.2, "freq_hz": 10617.69, "q": 10, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A5", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH6", "name": "Cor", "fader_db": -0.58, "pan": null, "low_cut_hz": 192.93, "eq": [{"band": "low", "gain_db": -14.1, "freq_hz": 222.79, "q": 2.41, "type": "PEQ"}, {"band": "band1", "gain_db": -10.4, "freq_hz": 524.54, "q": 2.63}, {"band": "band2", "gain_db": -9.2, "freq_hz": 932.78, "q": 3.13}, {"band": "band3", "gain_db": -10.9, "freq_hz": 1795.37, "q": 2.59}, {"band": "band4", "gain_db": -10.7, "freq_hz": 5207.81, "q": 2.25}, {"band": "high", "gain_db": -6.5, "freq_hz": 12173.21, "q": 1.51, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -28.5, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A6", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH7", "name": "Cor", "fader_db": 2.1, "pan": 19, "low_cut_hz": 197.14, "eq": [{"band": "band1", "gain_db": -12.4, "freq_hz": 276.47, "q": 1.89}, {"band": "band2", "gain_db": -10.1, "freq_hz": 669.93, "q": 2.33}, {"band": "band3", "gain_db": -7.2, "freq_hz": 1327.1, "q": 2.77}, {"band": "low", "gain_db": -7, "freq_hz": 2446.41, "q": 4.35, "type": "PEQ"}, {"band": "band4", "gain_db": -13.1, "freq_hz": 5437.57, "q": 2.68}, {"band": "high", "gain_db": -7.1, "freq_hz": 10617.69, "q": 2.73, "type": "PEQ"}], "dynamics": {"model": "COMP", "thr": -30, "ratio": 3, "knee": 1, "det": "RMS", "att": 30, "hld": 10, "rel": 19.94, "env": "LOG", "auto": true}, "source": "A7", "input_gain_db": 27.5, "phantom_48v": true, "input_mode": "M"}, {"id": "CH11", "name": "Amvon", "fader_db": -2.7, "pan": null, "low_cut_hz": 155.47, "eq": [{"band": "low", "gain_db": -10, "freq_hz": 198.57, "q": 2.59, "type": "PEQ"}, {"band": "band1", "gain_db": -8.8, "freq_hz": 399.05, "q": 2.59}, {"band": "band2", "gain_db": -7.9, "freq_hz": 893.37, "q": 2.41}, {"band": "band3", "gain_db": -8.8, "freq_hz": 1670.72, "q": 1.74}, {"band": "band4", "gain_db": -8.7, "freq_hz": 4350.41, "q": 1.86}, {"band": "high", "gain_db": -8.9, "freq_hz": 10694.37, "q": 2.25, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 51, "peak": 70, "mode": "COMP"}, "source": "A11", "input_gain_db": 27.5, "phantom_48v": true, "input_mode": "M"}, {"id": "CH12", "name": "Amvon", "fader_db": -0.1, "pan": null, "low_cut_hz": 130.81, "eq": [{"band": "band1", "gain_db": -9.4, "freq_hz": 175.7, "q": 3.3}, {"band": "band2", "gain_db": -6.1, "freq_hz": 524.54, "q": 1.57}, {"band": "band3", "gain_db": -3.7, "freq_hz": 1395.66, "q": 2.07}, {"band": "band4", "gain_db": -3.9, "freq_hz": 3608.11, "q": 1.09}, {"band": "high", "gain_db": -3, "freq_hz": 13658.56, "q": 2.5, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 61, "mode": "COMP"}, "source": "A12", "input_gain_db": 30, "phantom_48v": true, "input_mode": "M"}, {"id": "CH13", "name": "Vioara", "fader_db": -2.98, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 66, "mode": "COMP"}, "source": "A15", "input_gain_db": 25, "phantom_48v": true, "input_mode": "M"}, {"id": "CH14", "name": "Mic 1", "fader_db": -0.15, "pan": null, "low_cut_hz": 138.57, "eq": [{"band": "low", "gain_db": -12, "freq_hz": 191.55, "q": 2.68, "type": "PEQ"}, {"band": "band1", "gain_db": -9.4, "freq_hz": 410.7, "q": 1.89}, {"band": "band2", "gain_db": -7.1, "freq_hz": 906.32, "q": 2.5}, {"band": "band3", "gain_db": -7.8, "freq_hz": 2481.88, "q": 1.54}, {"band": "band4", "gain_db": -2.1, "freq_hz": 5801.36, "q": 2.82}, {"band": "high", "gain_db": -1.1, "freq_hz": 10242.48, "q": 3.72, "type": "PEQ"}], "dynamics": {"model": "LA", "ingain": 51, "peak": 64, "mode": "COMP"}, "source": "A16", "input_gain_db": 25, "phantom_48v": true, "input_mode": "M"}, {"id": "CH23", "name": "Rode 1", "fader_db": -2.17, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 70, "mode": "COMP"}, "source": "A25", "input_gain_db": 27.5, "phantom_48v": true, "input_mode": "M"}, {"id": "CH24", "name": "Rode 2", "fader_db": -2.95, "pan": -29, "low_cut_hz": 167.07, "eq": [{"band": "band1", "gain_db": -10.7, "freq_hz": 330.96, "q": 1.57}, {"band": "band2", "gain_db": -5.7, "freq_hz": 813.59, "q": 2.14}, {"band": "band3", "gain_db": -9.3, "freq_hz": 2359.96, "q": 2.87}, {"band": "high", "gain_db": 0.3, "freq_hz": 11913.24, "q": 1, "type": "SHV"}], "dynamics": {"model": "LA", "ingain": 50, "peak": 55, "mode": "COMP"}, "source": "A26", "input_gain_db": 20, "phantom_48v": true, "input_mode": "M"}, {"id": "CH25", "name": "El Gtr 1", "fader_db": -4.73, "pan": null, "low_cut_hz": null, "eq": null, "dynamics": null, "source": "B1", "input_gain_db": 20, "phantom_48v": null, "input_mode": "ST"}, {"id": "CH27", "name": "Ac Gtr", "fader_db": 0.55, "pan": -14, "low_cut_hz": 103.16, "eq": [{"band": "band3", "gain_db": -6.1, "freq_hz": 184.78, "q": 2.1}, {"band": "band1", "gain_db": -5.5, "freq_hz": 513.34, "q": 1.86}, {"band": "band2", "gain_db": -5.3, "freq_hz": 1124.68, "q": 3.99}, {"band": "band4", "gain_db": 2.9, "freq_hz": 4811.49, "q": 1}], "dynamics": {"model": "B560", "gain": 1, "thr": -7, "ratio": 3, "easy": true}, "source": "B5", "input_gain_db": 25, "phantom_48v": null, "input_mode": "M"}, {"id": "CH28", "name": "Bass", "fader_db": "-inf", "pan": null, "low_cut_hz": 30.14, "eq": [{"band": "band3", "gain_db": 4, "freq_hz": 37.4, "q": 3.19}, {"band": "band1", "gain_db": -5.8, "freq_hz": 59.71, "q": 4.67}, {"band": "band2", "gain_db": -3, "freq_hz": 102.42, "q": 6.83}], "dynamics": {"model": "LA", "ingain": 58, "peak": 57, "mode": "COMP"}, "source": "B6", "input_gain_db": 2.5, "phantom_48v": null, "input_mode": "M"}, {"id": "CH29", "name": "Pian", "fader_db": -1.74, "pan": -10, "low_cut_hz": 105.42, "eq": [{"band": "low", "gain_db": -6.5, "freq_hz": 138.57, "q": 4.75, "type": "PEQ"}, {"band": "band1", "gain_db": -6.5, "freq_hz": 294.97, "q": 1.96}, {"band": "band2", "gain_db": -6.3, "freq_hz": 725.11, "q": 2.68}, {"band": "band3", "gain_db": -4.3, "freq_hz": 1436.42, "q": 1.89}], "dynamics": {"model": "RED3", "thr": -12, "ratio": 3, "att": 19.99, "rel": 398.82, "auto": false}, "source": "B7", "input_gain_db": 30, "phantom_48v": null, "input_mode": "ST"}, {"id": "CH30", "name": "Tobe", "fader_db": -6.03, "pan": 15, "low_cut_hz": null, "eq": [{"band": "band1", "gain_db": 3.1, "freq_hz": 36.6, "q": 5.74}, {"band": "band2", "gain_db": -5.6, "freq_hz": 76.26, "q": 4.83}, {"band": "low", "gain_db": -0.4, "freq_hz": 97.39, "q": 1, "type": "SHV"}, {"band": "band3", "gain_db": 3.7, "freq_hz": 234.3, "q": 4.28}, {"band": "band4", "gain_db": 2.1, "freq_hz": 2845.48, "q": 1}], "dynamics": {"model": "76LA", "in": -32.5, "out": -21, "att": 2.4, "rel": 7, "ratio": "4"}, "source": "B9", "input_gain_db": 15, "phantom_48v": null, "input_mode": "ST"}];
+/* procesarea fiecarui canal exact cum e in .snap (FILTER, GATE, EQ, DYNAMICS, ordinea):
+   generat cu gen-route-data.js */
+const CH_WING = {"CH1":{"flt":{"lc":true,"lcf":188.8122,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":-12.4,"1f":262.8936,"1q":1.9616,"2g":-10.3,"2f":660.3588,"2q":3.4153,"3g":-11.6,"3f":1957.2889,"3q":3.1866,"4g":-11.4,"4f":5476.8398,"4q":1.9279,"hg":-7.1,"hf":10541.5625,"hq":7.7111,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH2":{"flt":{"lc":true,"lcf":197.1424,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":74.6285,"lq":0.998,"leq":"PEQ","1g":-13.3,"1f":294.9715,"1q":1.9616,"2g":-10.1,"2f":694.4725,"2q":2.3327,"3g":-9.4,"3f":1588.6566,"3q":2.6336,"4g":-12.4,"4f":3713.4707,"4q":3.9916,"hg":-9.8,"hf":7571.0308,"hq":3.1318,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH3":{"flt":{"lc":true,"lcf":187.4584,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":80.1964,"lq":0.998,"leq":"SHV","1g":-12.4,"1f":262.8936,"1q":1.9616,"2g":-10.3,"2f":660.3588,"2q":3.4153,"3g":-11.6,"3f":1957.2889,"3q":3.1866,"4g":-11.4,"4f":5476.8398,"4q":1.9279,"hg":-7.1,"hf":10541.5625,"hq":7.7111,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28.5,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH4":{"flt":{"lc":true,"lcf":183.4552,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-6.1,"lf":234.3042,"lq":6.713,"leq":"PEQ","1g":-11.7,"1f":335.7608,"1q":2.2146,"2g":-9.8,"2f":605.7313,"2q":2.1391,"3g":-9.8,"3f":1821.3987,"3q":2.0663,"4g":-11.8,"4f":5476.8398,"4q":2.7264,"hg":-7.6,"hf":10541.5625,"hq":9.6594,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-29.5,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH5":{"flt":{"lc":true,"lcf":195.7289,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-8.6,"lf":239.417,"lq":2.3327,"leq":"PEQ","1g":-11,"1f":488.1238,"1q":2.1024,"2g":-9.6,"2f":1132.8044,"2q":2.5001,"3g":-11.7,"3f":2866.0251,"3q":2.5001,"4g":-9.1,"4f":6145.1133,"4q":2.6796,"hg":-8.2,"hf":10617.6875,"hq":10,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28.5,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH6":{"flt":{"lc":true,"lcf":192.9323,"hc":false,"hcf":8992.4932,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-14.1,"lf":222.7948,"lq":2.415,"leq":"PEQ","1g":-10.4,"1f":524.5416,"1q":2.6336,"2g":-9.2,"2f":932.7817,"2q":3.1318,"3g":-10.9,"3f":1795.3746,"3q":2.5883,"4g":-10.7,"4f":5207.8076,"4q":2.2533,"hg":-6.5,"hf":12173.209,"hq":1.5126,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-28.5,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH7":{"flt":{"lc":true,"lcf":197.1424,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-7,"lf":2446.4141,"lq":4.3529,"leq":"PEQ","1g":-12.4,"1f":276.4745,"1q":1.8948,"2g":-10.1,"2f":669.9308,"2q":2.3327,"3g":-7.2,"3f":1327.104,"3q":2.7741,"4g":-13.1,"4f":5437.5728,"4q":2.6796,"hg":-7.1,"hf":10617.6875,"hq":2.7264,"heq":"PEQ"},"dyn":{"on":true,"mdl":"COMP","mix":100,"gain":0,"thr":-30,"ratio":3,"knee":1,"det":"RMS","att":30,"hld":10,"rel":19.9404,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH11":{"flt":{"lc":true,"lcf":155.473,"hc":true,"hcf":14257.3467,"tf":false,"mdl":"TILT","tilt":-0.5,"lcs":"24","hcs":"12"},"gate":{"on":true,"mdl":"DS902","f":5499.1973,"range":5,"mode":"FULL"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":118,"lg":-10,"lf":198.566,"lq":2.5883,"leq":"PEQ","1g":-8.8,"1f":399.0524,"1q":2.5883,"2g":-7.9,"2f":893.3672,"2q":2.415,"3g":-8.8,"3f":1670.7249,"3q":1.7375,"4g":-8.7,"4f":4350.4082,"4q":1.8622,"hg":-8.9,"hf":10694.3672,"hq":2.2533,"heq":"PEQ"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":51,"peak":70,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH12":{"flt":{"lc":true,"lcf":130.8142,"hc":false,"hcf":15544.2012,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":true,"mdl":"DS902","f":6457.5356,"range":5.5,"mode":"HF"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":71.4751,"lq":3.8557,"leq":"PEQ","1g":-9.4,"1f":175.7033,"1q":3.2989,"2g":-6.1,"2f":524.5416,"2q":1.566,"3g":-3.7,"3f":1395.6614,"3q":2.0663,"4g":-3.9,"4f":3608.1118,"4q":1.0883,"hg":-3,"hf":13658.5625,"hq":2.5001,"heq":"PEQ"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":50,"peak":61,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH13":{"flt":{"lc":true,"lcf":167.0725,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":75.1675,"lq":0.998,"leq":"SHV","1g":-10.7,"1f":330.9634,"1q":1.566,"2g":-5.7,"2f":813.5888,"2q":2.1391,"3g":-9.3,"3f":2359.9619,"3q":2.8719,"4g":0,"4f":6603.5894,"4q":0.9474,"hg":0.3,"hf":11913.2432,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":50,"peak":66,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH14":{"flt":{"lc":true,"lcf":138.5655,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":true,"mdl":"DS902","f":6012.5547,"range":4.5,"mode":"FULL"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-12,"lf":191.549,"lq":2.6796,"leq":"PEQ","1g":-9.4,"1f":410.705,"1q":1.8948,"2g":-7.1,"2f":906.3168,"2q":2.5001,"3g":-7.8,"3f":2481.876,"3q":1.5391,"4g":-2.1,"4f":5801.3633,"4q":2.8226,"hg":-1.1,"hf":10242.4756,"hq":3.7243,"heq":"PEQ"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":51,"peak":64,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH23":{"flt":{"lc":true,"lcf":167.0725,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"DS902","f":6012.5547,"range":5,"mode":"FULL"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":75.1675,"lq":0.998,"leq":"SHV","1g":-10.7,"1f":330.9634,"1q":1.566,"2g":-5.7,"2f":813.5888,"2q":2.1391,"3g":-9.3,"3f":2359.9619,"3q":2.8719,"4g":0,"4f":6603.5894,"4q":0.9474,"hg":0.3,"hf":11913.2432,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":50,"peak":70,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH24":{"flt":{"lc":true,"lcf":167.0725,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"DS902","f":5906.1855,"range":5,"mode":"FULL"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":75.1675,"lq":0.998,"leq":"SHV","1g":-10.7,"1f":330.9634,"1q":1.566,"2g":-5.7,"2f":813.5888,"2q":2.1391,"3g":-9.3,"3f":2359.9619,"3q":2.8719,"4g":0,"4f":6603.5894,"4q":0.9474,"hg":0.3,"hf":11913.2432,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":50,"peak":55,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH25":{"flt":{"lc":false,"lcf":100.2375,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":true,"mdl":"LA","ingain":45,"peak":41,"mode":"COMP"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":false,"mdl":"STD","mix":100,"lg":0,"lf":59.2796,"lq":0.998,"leq":"SHV","1g":0,"1f":186.1144,"1q":0.998,"2g":1.3,"2f":575.9768,"2q":0.998,"3g":1.3,"3f":1446.7883,"3q":0.998,"4g":0,"4f":3767.2974,"4q":0.998,"hg":0.4,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":false,"mdl":"COMP","mix":100,"gain":0,"thr":-22,"ratio":3,"knee":3,"det":"RMS","att":50,"hld":20,"rel":152.5652,"env":"LOG","auto":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH27":{"flt":{"lc":true,"lcf":103.1644,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":152.1528,"lq":0.998,"leq":"SHV","1g":-5.5,"1f":513.3399,"1q":1.8622,"2g":-5.3,"2f":1124.6826,"2q":3.9916,"3g":-6.1,"3f":184.78,"3q":2.1024,"4g":2.9,"4f":4811.4946,"4q":0.998,"hg":0,"hf":10465.9824,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"B560","mix":100,"gain":1,"thr":-7,"ratio":3,"easy":true},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH28":{"flt":{"lc":true,"lcf":30.1408,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"LA","ingain":0,"peak":2,"mode":"LIM"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":0,"lf":20,"lq":0.998,"leq":"SHV","1g":-5.8,"1f":59.7077,"1q":4.6653,"2g":-3,"2f":102.4248,"2q":6.8303,"3g":4,"3f":37.4029,"3q":3.1866,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"LA","mix":100,"gain":0,"ingain":58,"peak":57,"mode":"COMP"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH29":{"flt":{"lc":true,"lcf":105.4156,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"GATE","thr":-40,"range":40,"att":10,"hld":10,"rel":199.4043,"acc":0,"ratio":"1:3"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-6.5,"lf":138.5655,"lq":4.7469,"leq":"PEQ","1g":-6.5,"1f":294.9715,"1q":1.9616,"2g":-6.3,"2f":725.1118,"2q":2.6796,"3g":-4.3,"3f":1436.4154,"3q":1.8948,"4g":0,"4f":3990.5244,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"PEQ"},"dyn":{"on":true,"mdl":"RED3","mix":100,"gain":0,"thr":-12,"ratio":3,"att":19.9882,"rel":398.816,"auto":false},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"},"CH30":{"flt":{"lc":false,"lcf":100.2375,"hc":false,"hcf":10018.2607,"tf":false,"mdl":"TILT","tilt":0,"lcs":"24","hcs":"12"},"gate":{"on":false,"mdl":"DEQ","thr":-43.5,"ratio":2,"att":42,"rel":58.184,"filt":"BP","g":-0.1,"f":112.4683,"q":1.9959,"mode":"low"},"gatesc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"eq":{"on":true,"mdl":"STD","mix":100,"lg":-0.4,"lf":97.3935,"lq":0.998,"leq":"SHV","1g":3.1,"1f":36.6041,"1q":5.7436,"2g":-5.6,"2f":76.257,"2q":4.8298,"3g":3.7,"3f":234.3042,"3q":4.2781,"4g":2.1,"4f":2845.4766,"4q":0.998,"hg":0,"hf":11999.2754,"hq":0.998,"heq":"SHV"},"dyn":{"on":true,"mdl":"76LA","mix":100,"gain":0,"in":-32.5,"out":-21,"att":2.4,"rel":7,"ratio":"4"},"dynsc":{"type":"OFF","f":1002.3744,"q":1.9959,"src":"SELF","tap":"IN"},"dynxo":{"depth":6,"type":"OFF","f":1002.3744},"proc":"GEDI"}};
+for (const c of BUILTIN_STRIPS) c.wing = CH_WING[c.id] ? JSON.parse(JSON.stringify(CH_WING[c.id])) : null;
 
 /* ---------- citire .snap compacta (aceeasi structura ca snap_reader.py) --- */
 function parseSnap(text){
@@ -748,9 +885,21 @@ function parseSnap(text){
       source: conn.grp ? (conn.grp + conn.in) : null,
       input_gain_db: ioe ? ioe.g : null, phantom_48v: ioe ? !!ioe.vph : null,
       input_mode: ioe ? ioe.mode : null,
-      gate:(gate.on||gate.mdl==="GATE") ? {thr:gate.thr, range:gate.range, att:gate.att, hld:gate.hld, rel:gate.rel, ratio:gate.ratio} : null});
+      gate:(gate.on||gate.mdl==="GATE") ? {thr:gate.thr, range:gate.range, att:gate.att, hld:gate.hld, rel:gate.rel, ratio:gate.ratio} : null,
+      wing: wingFromRaw(c)});
   }
   return out;
+}
+/* procesarea canalului din .snap: nodurile flt / gate / gatesc / eq / dyn /
+   dynsc / dynxo si ordinea (proc), copiate ca atare. Scenele 3.1 n-au pantele
+   filtrelor (lcs / hcs): atunci 24 si 12 dB/oct, ca in WING Edit 3.3. */
+function wingFromRaw(c){
+  const r = (v)=> (typeof v === "number") ? +v.toFixed(4)
+    : (v && typeof v === "object") ? Object.fromEntries(Object.entries(v).map(([k, x])=>[k, r(x)])) : v;
+  const w = {flt:r(c.flt || {}), gate:r(c.gate || {}), gatesc:r(c.gatesc || {}), eq:r(c.eq || {}),
+    dyn:r(c.dyn || {}), dynsc:r(c.dynsc || {}), dynxo:r(c.dynxo || {}), proc:c.proc || "GEDI"};
+  w.flt.lcs = String(w.flt.lcs ?? "24"); w.flt.hcs = String(w.flt.hcs ?? "12");
+  return w;
 }
 
 /* @parse-routes */
@@ -822,16 +971,71 @@ const RECIPE = {
 };
 function applyPreset(ch, preset){
   const c = clone(ch);
-  if (preset === "actual") return c;
-  if (preset === "bypass"){ c.eq = []; c.low_cut_hz = null; c.dynamics = null; c.gate = null; return c; }
+  if (!c.wing) c.wing = wingFromLegacy(c);
+  const W = c.wing;
+  if (preset === "bypass"){ W.flt.lc = false; W.flt.hc = false; W.flt.tf = false;
+    W.gate.on = false; W.eq.on = false; W.dyn.on = false; }
   if (preset === "reteta"){
     for (const [k,v] of (RECIPE[c.id] || [])){
-      if (k === "lowcut"){ c.low_cut_hz = v; continue; }
-      for (const b of c.eq) if (Math.abs(b.freq_hz - k) < 1.0) b.gain_db = v;
+      if (k === "lowcut"){ W.flt.lc = true; W.flt.lcf = v; continue; }
+      for (const b of EQ_KEYS) if (Math.abs(numv(W.eq[b + "f"], 0) - k) < 1.0) W.eq[b + "g"] = v;
     }
-    return c;
   }
+  legacyFromWing(c);
   return c;
+}
+/* ---------- procesarea WING a canalului (c.wing) ---------- */
+const EQ_KEYS = ["l", "1", "2", "3", "4", "h"];
+/* un canal fara date WING (ex. scena veche): filtru + EQ din campurile vechi */
+function wingFromLegacy(c){
+  const eq = {on:true, mdl:"STD", mix:100, leq:"SHV", heq:"SHV"};
+  const def = {l:80, 1:250, 2:800, 3:2500, 4:6000, h:12000};
+  for (const k of EQ_KEYS){ eq[k + "f"] = def[k]; eq[k + "g"] = 0; eq[k + "q"] = 1; }
+  for (const b of (c.eq || [])){
+    const k = b.band === "low" ? "l" : b.band === "high" ? "h" : String(b.band).replace("b", "");
+    if (!EQ_KEYS.includes(k)) continue;
+    eq[k + "f"] = b.freq_hz; eq[k + "g"] = b.gain_db; eq[k + "q"] = b.q;
+    if (k === "l") eq.leq = b.type === "SHV" ? "SHV" : "PEQ";
+    if (k === "h") eq.heq = b.type === "SHV" ? "SHV" : "PEQ";
+  }
+  return {flt:{lc:!!c.low_cut_hz, lcf:c.low_cut_hz || 100, lcs:"24", hc:false, hcf:10000, hcs:"12", tf:false, mdl:"TILT", tilt:0},
+    gate:Object.assign({on:false}, WM.defaults("gate", "GATE"), {mdl:"GATE"}),
+    gatesc:{type:"OFF", f:1000, q:2, src:"SELF", tap:"IN"}, eq,
+    dyn:Object.assign({on:false}, WM.defaults("dyn", "COMP"), {mdl:"COMP"}),
+    dynsc:{type:"OFF", f:1000, q:2, src:"SELF", tap:"IN"}, dynxo:{depth:6, type:"OFF", f:1000}, proc:"GEDI"};
+}
+/* campurile vechi (low_cut_hz, eq, dynamics) din c.wing, pentru rezumat si SAVE */
+function legacyFromWing(c){
+  const W = c.wing; if (!W) return c;
+  c.low_cut_hz = W.flt.lc ? +numv(W.flt.lcf, 100).toFixed(1) : null;
+  const bands = [], names = {l:"low", h:"high"};
+  if (WM.eqActive(W.eq)) for (const k of EQ_KEYS){
+    const g = numv(W.eq[k + "g"], 0); if (Math.abs(g) < 0.001) continue;
+    bands.push({band:names[k] || ("b" + k), gain_db:+g.toFixed(2), freq_hz:numv(W.eq[k + "f"], 1000),
+      q:+numv(W.eq[k + "q"], 1).toFixed(2), type:k === "l" ? (W.eq.leq || "PEQ") : k === "h" ? (W.eq.heq || "PEQ") : "PEQ"});
+  }
+  c.eq = bands;
+  c.dynamics = (W.dyn.on && W.dyn.mdl && W.dyn.mdl !== "NONE") ? Object.assign({model:W.dyn.mdl}, W.dyn) : null;
+  c.gate = (W.gate.on && W.gate.mdl) ? Object.assign({model:W.gate.mdl}, W.gate) : null;
+  return c;
+}
+/* ordinea blocurilor dupa filtru: G gate, E EQ, D dynamics, I insert */
+function procOrder(w){
+  const p = String((w.wing && w.wing.proc) || "GEDI").toUpperCase().split("").filter(x=>"GEDI".includes(x));
+  for (const x of "GEDI") if (!p.includes(x)) p.push(x);
+  return [...new Set(p)];
+}
+/* o setare din FILTER / GATE / EQ / DYNAMICS: pe copia de lucru si pe strip
+   (ca setChField), ca sa ramana si cand schimbi preset-ul. key null = tot nodul. */
+function setWing(ch, node, key, v){
+  const targets = new Set([ch, strips.find(x=>x.id===ch.id), workStrips[ch.id]]);
+  for (const x of targets){
+    if (!x) continue;
+    if (!x.wing) x.wing = wingFromLegacy(x);
+    if (key === null) x.wing[node] = (v && typeof v === "object") ? clone(v) : v;
+    else { if (!x.wing[node] || typeof x.wing[node] !== "object") x.wing[node] = {}; x.wing[node][key] = v; }
+    legacyFromWing(x);
+  }
 }
 
 /* ---------- AudioWorklet: dinamica (port din wing_lab.py) ----------------- */
@@ -851,7 +1055,7 @@ let sceneOrig = clone(BUILTIN_STRIPS);
 let strips = clone(sceneOrig), sceneName = "Multumirii";
 let TAKES = {}; // id -> {fileBuf, takeName, demoBuf}
 function takeOf(c){ return TAKES[c.id] || (TAKES[c.id] = {}); }
-let cur = null, preset = "reteta", dynModel = "off", dynParams = {};
+let cur = null, preset = "reteta";
 let bank = "1-16";
 let monState = {dim:false, mute:false, mono:false, phones:true};
 let actx = null, nodes = null;
@@ -1034,48 +1238,16 @@ function takeLabel(c){
   if (REC.mode === "card") return cardTrackLabel(c);
   const t = takeOf(c); return t.fileBuf ? (t.takeName || "WAV") : ("demo · " + takeKindFor(c));
 }
-function eqType(b){
-  if (b.type === "SHV") return b.band === "low" ? "lowshelf" : "highshelf";
-  return "peaking";
-}
 const fmtHz = (f)=> f>=1000 ? (f/1000).toFixed(2).replace(/0$/,"")+" kHz" : Math.round(f)+" Hz";
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- preset + canal ---------- */
 function stripById(id){ return strips.find(c=>c.id===id) || strips[0]; }
-function modelFromDynamics(d){
-  if (!d) return "off";
-  if (d.model==="LA") return "la";
-  if (d.model==="COMP") return "comp";
-  if (d.model==="76LA") return "fet";
-  if (d.model==="GATE") return "gate";
-  if (d.model==="B560"||d.model==="RED3") return "comp";
-  return "off";
-}
-function defaultDynParams(model, ch){
-  const d = ch.dynamics || {};
-  if (model==="gate") return {thr:-45, ratio:2, range:12, att:2, rel:250};
-  if (model==="la") return {peak:(d.model==="LA" ? (d.peak ?? 50) : 50)};
-  if (model==="comp") return {thr:(d.thr ?? -28),
-    ratio:(d.ratio ?? 3), att:(d.att ?? 30), rel:(d.rel ?? 100)};
-  if (model==="fet") return {thr:-18, ratio:8, att:0.2, rel:100};
-  return {};
-}
-const DYN_NOTES = {
-  off:"Nicio dinamică. Auzi strip-ul gol: low-cut + EQ + fader.",
-  gate:"Gate / expander: sub prag închide canalul cu până la range dB. Curăță zgomotul dintre fraze fără să atingă vocea în timp ce cântă. Greșeala clasică: prag sub zgomotul de sală — atunci nu se închide niciodată.",
-  la:"LA-2A (Leveling Amplifier): optic, lent, muzical. Peak = cât de mult trage în jos (0–100 → prag 0…−40 dBFS). Attack lent (10 ms) lasă tranzientul să treacă, release dependent de program. Prea mult = plat, fără viață.",
-  comp:"COMP standard WING: thr, ratio, attack, release. Ține frazele sub control fără să se audă că lucrează — compresia din scena voastră pe cor (thr −28, ratio 3).",
-  fet:"1176 (FET): attack fulger (0,2 ms), knee tare, prinde tranzientul. Pe tobe și voci care trebuie să stea lipite de mix."
-};
-
 function loadChannel(id){
   const base = stripById(id || ($("chSel").value || "CH1"));
   if (!workStrips[base.id]) workStrips[base.id] = applyPreset(base, preset);
   cur = workStrips[base.id];
-  dynModel = cur.dynModel || ((preset==="bypass") ? "off" : modelFromDynamics(cur.dynamics));
-  dynParams = cur.dynParams || defaultDynParams(dynModel, cur);
-  cur.dynModel = dynModel; cur.dynParams = dynParams;
+  if (!cur.wing){ cur.wing = wingFromLegacy(cur); legacyFromWing(cur); }
   insModel = cur.insertModel || "off";
   insParams = cur.insertParams || defaultInsertParams(insModel);
   cur.insertModel = insModel; cur.insertParams = insParams;
@@ -1103,14 +1275,12 @@ function loadChannel(id){
   refreshSendCtl();
   updateSurfaceSel(); syncMuteSoloUI();
   $("chSel").value = cur.id;
-  $("lcRange").value = cur.low_cut_hz ?? 20;
   $("faderRange").value = (cur.fader_db==="-inf") ? -60 : (cur.fader_db ?? 0);
   $("panRange").value = cur.pan ?? 0;
-  buildEqUI(); buildDynUI(); buildInsertUI(); updateLabels(); updateSummary(); drawEqGraph();
+  buildChannelPages(); buildInsertUI(); updateLabels(); updateSummary();
   if (nodes) applyChannel(cur);
 }
 function updateLabels(){
-  $("lcVal").textContent = cur.low_cut_hz ? fmtHz(cur.low_cut_hz) : "oprit";
   const f = +$("faderRange").value;
   $("faderVal").textContent = (f<=-60?"−inf":f.toFixed(1)+" dB");
   $("panVal").textContent = ($("panRange").value|0);
@@ -1120,12 +1290,7 @@ function updateLabels(){
 function updateSummary(){
   const L = [];
   L.push(cur.id+" "+(cur.name||"")+" — scena "+sceneName+", preset "+preset);
-  L.push("low-cut: " + (cur.low_cut_hz ? fmtHz(cur.low_cut_hz) : "oprit"));
-  if (cur.eq && cur.eq.length){
-    for (const b of cur.eq)
-      L.push("EQ "+fmtHz(b.freq_hz)+" "+(b.gain_db>=0?"+":"")+b.gain_db.toFixed(1)+" dB Q "+b.q+(b.type==="SHV"?(b.band==="low"?" (low shelf)":" (high shelf)"):""));
-  } else L.push("EQ: plat");
-  L.push("dinamică: " + (dynModel==="off" ? "oprită" : dynModel.toUpperCase()+" "+JSON.stringify(dynParams)));
+  for (const l of wingSummary(cur)) L.push(l);
   L.push("insert: " + (insModel==="off" ? "oprit" : INSERT_MODELS[insModel]+" "+JSON.stringify(insParams)));
   L.push("fader "+$("faderRange").value+" dB · pan "+$("panRange").value);
   L.push("send reverb "+(cur.sendRev??0)+" ("+(cur.sendRevTap||"POST")+") · send delay "+(cur.sendDly??0)+" ("+(cur.sendDlyTap||"POST")+")");
@@ -1143,73 +1308,8 @@ function updateSummary(){
   $("stripSummary").textContent = L.join("\n");
 }
 
-/* ---------- grafic EQ (curba reala a strip-ului, ca pe WING) ------------- */
-function rbj(type, f, q, gain, fs){
-  const A = Math.pow(10, gain/40), w = 2*Math.PI*f/fs,
-        c = Math.cos(w), s = Math.sin(w), a = s/(2*q);
-  let b0,b1,b2,a0,a1,a2;
-  if (type === "highpass"){
-    b0=(1+c)/2; b1=-(1+c); b2=(1+c)/2; a0=1+a; a1=-2*c; a2=1-a;
-  } else if (type === "lowshelf"){
-    const rt = 2*Math.sqrt(A)*a;
-    b0=A*((A+1)-(A-1)*c+rt); b1=2*A*((A-1)-(A+1)*c);
-    b2=A*((A+1)-(A-1)*c-rt); a0=(A+1)+(A-1)*c+rt;
-    a1=-2*((A-1)+(A+1)*c); a2=(A+1)+(A-1)*c-rt;
-  } else if (type === "highshelf"){
-    const rt = 2*Math.sqrt(A)*a;
-    b0=A*((A+1)+(A-1)*c+rt); b1=-2*A*((A-1)+(A+1)*c);
-    b2=A*((A+1)+(A-1)*c-rt); a0=(A+1)-(A-1)*c+rt;
-    a1=2*((A-1)-(A+1)*c); a2=(A+1)-(A-1)*c-rt;
-  } else { /* peaking */
-    b0=1+a*A; b1=-2*c; b2=1-a*A; a0=1+a/A; a1=-2*c; a2=1-a/A;
-  }
-  return {b0:b0/a0, b1:b1/a0, b2:b2/a0, a1:a1/a0, a2:a2/a0};
-}
-function magAt(cf, f, fs){
-  const w = 2*Math.PI*f/fs, cw = Math.cos(w), sw = Math.sin(w),
-        cw2 = Math.cos(2*w), sw2 = Math.sin(2*w);
-  const br = cf.b0 + cf.b1*cw + cf.b2*cw2, bi = -(cf.b1*sw + cf.b2*sw2);
-  const ar = 1 + cf.a1*cw + cf.a2*cw2, ai = -(cf.a1*sw + cf.a2*sw2);
-  return Math.sqrt((br*br+bi*bi)/(ar*ar+ai*ai));
-}
-function drawEqGraph(){
-  const cv = $("eqGraph"); if (!cv || !cur) return;
-  const dpr = window.devicePixelRatio || 1;
-  const W = cv.clientWidth, H = 150;
-  if (!W) return;
-  if (cv.width !== Math.round(W*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
-  const g = cv.getContext("2d");
-  g.setTransform(dpr,0,0,dpr,0,0);
-  g.clearRect(0,0,W,H);
-  const fs = actx ? actx.sampleRate : 48000;
-  const fx = (f)=> Math.log10(f/20)/3 * W;
-  g.strokeStyle = "#1d2530"; g.lineWidth = 1;
-  [100,1000,10000].forEach(f=>{ const x = fx(f);
-    g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); });
-  [-12,-6,0,6,12].forEach(db=>{ const y = H/2 - db/18*(H/2);
-    g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); });
-  const cfs = [];
-  if (cur.low_cut_hz) cfs.push(rbj("highpass", cur.low_cut_hz, 0.7071, 0, fs));
-  for (const b of (cur.eq || []))
-  { const t = eqType(b);
-    cfs.push(rbj(t, b.freq_hz, t === "peaking" ? b.q : Math.SQRT1_2, b.gain_db, fs)); }
-  g.strokeStyle = "#f5b83d"; g.lineWidth = 2; g.beginPath();
-  for (let x=0; x<=W; x++){
-    const f = 20*Math.pow(1000, x/W);
-    let m = 1; for (const cf of cfs) m *= magAt(cf, f, fs);
-    const db = Math.max(-18, Math.min(18, 20*Math.log10(Math.max(m, 1e-6))));
-    const y = H/2 - db/18*(H/2);
-    x === 0 ? g.moveTo(x,y) : g.lineTo(x,y);
-  }
-  g.stroke();
-  for (const b of (cur.eq || [])){
-    const x = fx(b.freq_hz);
-    const y = H/2 - Math.max(-18,Math.min(18,b.gain_db))/18*(H/2);
-    g.fillStyle = "#e5484d"; g.beginPath(); g.arc(x,y,4,0,7); g.fill();
-  }
-  g.fillStyle = "#93a1b3"; g.font = "10px sans-serif";
-  g.fillText("20 Hz", 4, H-6); g.fillText("20 kHz", W-38, H-6);
-}
+/* ---------- graficele canalului (paginile FILTER / EQ / HOME) ---------- */
+function drawEqGraph(){ redrawChannelPages(); }
 /* cele 12 culori ale WING-ului (col 1–12 din .snap) */
 const WING_COLORS = ["#5f7d9c", "#3478d6", "#2e47a8", "#1fa7a7", "#36a64a", "#7f8f2a",
   "#e2bf1d", "#ea7f1c", "#d93a3a", "#ec6c62", "#d957a6", "#9466c8"];
@@ -1632,59 +1732,172 @@ function sliderRow(label, min, max, step, val, oninput){
   inp.addEventListener("input", ()=>{ show(); oninput(+inp.value); });
   show(); d.appendChild(inp); return d;
 }
-function buildEqUI(){
-  const box = $("eqBox"); box.innerHTML = "";
-  if (!cur.eq || !cur.eq.length){ box.innerHTML = '<p class="note">EQ plat pe canalul ăsta.</p>'; return; }
-  cur.eq.forEach((b, i)=>{
-    const wrap = document.createElement("div"); wrap.className = "eqband";
-    const t = document.createElement("div"); t.className = "t";
-    t.innerHTML = fmtHz(b.freq_hz) + ' <span>Q ' + b.q + (b.type==="SHV" ? (b.band==="low" ? " · low shelf" : " · high shelf") : "") + "</span>";
-    wrap.appendChild(t);
-    wrap.appendChild(sliderRow("Gain", -15, 15, 0.1, b.gain_db, (v)=>{
-      b.gain_db = v; updateSummary(); drawEqGraph();
-      const run = chRun[cur.id];
-      if (run && run.chain && run.chain.eq[i])
-        run.chain.eq[i].gain.setTargetAtTime(v, actx.currentTime, 0.02);
-    }));
-    box.appendChild(wrap);
+/* ---------- paginile canalului, ca in WING Edit -------------------------- */
+/* HOME (blocurile canalului in ordinea procesarii), INPUT, FILTER, GATE, EQ,
+   DYNAMICS, INSERT, MAIN. Butoanele si domeniile lor sunt in wing-models.js;
+   orice miscare ajunge in scena (setWing) si in sunet (pushWing). */
+let chTab = "home";
+let chPages = {}; // flt / eq / gate / dyn -> {redraw, meter}
+function wingOf(c){ if (!c.wing){ c.wing = wingFromLegacy(c); legacyFromWing(c); } return c.wing; }
+function showChTab(t){
+  chTab = t;
+  document.querySelectorAll("#chTabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("#stripCard .chpage").forEach(p=>p.classList.toggle("on", p.dataset.page === t));
+  redrawChannelPages();
+}
+function chEdit(node, key, v){
+  if (!cur) return;
+  setWing(cur, node, key, v);
+  if (node === "proc"){ if (actx && nodes && chRun[cur.id]) buildChannelChain(cur); }
+  else pushWing(cur, node === "gatesc" ? "gate" : (node === "dynsc" || node === "dynxo") ? "dyn" : node);
+  updateSummary();
+}
+function buildSlotPage(slot){
+  const sc = slot === "gate" ? "gatesc" : "dynsc";
+  chPages[slot] = WM.renderSlot($(slot === "gate" ? "gateBox" : "dynBox"), {
+    slot,
+    data:()=>wingOf(cur)[slot],
+    setParam:(k, v)=>chEdit(slot, k, v),
+    setOn:(v)=>chEdit(slot, "on", v),
+    setModel:(id)=>{
+      const on = !!wingOf(cur)[slot].on;
+      chEdit(slot, null, Object.assign({on}, WM.defaults(slot, id), {mdl:id}));
+      buildSlotPage(slot); redrawChannelPages();
+    },
+    sc:()=>wingOf(cur)[sc], setSc:(k, v)=>chEdit(sc, k, v),
+    xo:()=>wingOf(cur).dynxo, setXo:(k, v)=>chEdit("dynxo", k, v)
   });
 }
-
-/* ---------- UI: dinamica ---------- */
-const DYN_FIELDS = {
-  gate:[["thr","Prag",-80,0,0.5," dB"],["range","Range",0,40,0.5," dB"],
-        ["ratio","Ratio",1,10,0.5," :1"],["att","Attack",0.1,10,0.1," ms"],
-        ["rel","Release",10,2000,10," ms"]],
-  la:[["peak","Peak",0,100,1,""]],
-  comp:[["thr","Prag",-40,0,0.5," dB"],["ratio","Ratio",1,10,0.5," :1"],
-        ["att","Attack",1,200,1," ms"],["rel","Release",20,2000,10," ms"]],
-  fet:[["thr","Prag",-40,0,0.5," dB"],["ratio","Ratio",4,20,4," :1"],
-       ["att","Attack",0.02,0.8,0.01," ms"],["rel","Release",50,1100,10," ms"]]
-};
-function buildDynUI(){
-  $("dynSel").value = dynModel;
-  const box = $("dynBox"); box.innerHTML = "";
-  $("dynNote").textContent = DYN_NOTES[dynModel] || "";
-  if (dynModel === "off") return;
-  for (const [key, label, min, max, step, unit] of DYN_FIELDS[dynModel]){
-    const row = document.createElement("div"); row.className = "ctl";
-    row.innerHTML = "<label><span>"+label+"</span><b></b></label>";
-    const inp = document.createElement("input");
-    inp.type="range"; inp.min=min; inp.max=max; inp.step=step; inp.value=dynParams[key];
-    const b = row.querySelector("b");
-    const show = ()=>{ b.textContent = (+inp.value).toFixed(step<1?2:0) + unit; };
-    inp.addEventListener("input", ()=>{ show(); dynParams[key]=+inp.value;
-      updateSummary(); pushDynParams(); });
-    show(); row.appendChild(inp); box.appendChild(row);
+function buildChannelPages(){
+  const W = wingOf(cur);
+  chPages.flt = WM.renderFilter($("fltBox"), {data:()=>wingOf(cur).flt, set:(k, v)=>chEdit("flt", k, v)});
+  chPages.eq = WM.renderEq($("eqBox"), {data:()=>wingOf(cur).eq, flt:()=>wingOf(cur).flt, set:(k, v)=>chEdit("eq", k, v)});
+  buildSlotPage("gate"); buildSlotPage("dyn");
+  const ps = $("procSel");
+  if (!ps.options.length) for (const o of WM.PROC_ORDERS){
+    const op = document.createElement("option"); op.value = o; op.textContent = o.split("").join(" → "); ps.appendChild(op); }
+  ps.value = WM.PROC_ORDERS.includes(W.proc) ? W.proc : "GEDI";
+  buildFlow(); updateLeds();
+  showChTab(chTab);
+}
+function redrawChannelPages(){
+  if (!cur) return;
+  if (chTab === "home") refreshFlow();
+  else if (chTab === "filter" && chPages.flt) chPages.flt.redraw();
+  else if (chTab === "eq" && chPages.eq) chPages.eq.redraw();
+  else if ((chTab === "gate" || chTab === "dyn") && chPages[chTab]) chPages[chTab].redraw();
+}
+/* metrele gate / dynamics (IN, GR, OUT) vin din blocurile audio ~45x/s */
+function onProcMeter(cid, slot, msg){
+  if (!cur || cur.id !== cid || !msg) return;
+  if (slot === "dyn"){
+    $("grDb").textContent = msg.gr.toFixed(1) + " dB";
+    $("grBar").style.width = clamp(Math.abs(msg.gr)/30*100, 0, 100) + "%";
+  }
+  if ($("stripCard").offsetParent === null) return; // ecranul canalului nu se vede
+  if (chTab === slot && chPages[slot]) chPages[slot].meter(msg);
+  if (chTab === "home"){
+    const g = document.querySelector('#chFlow [data-gr="' + slot + '"]');
+    if (g) g.textContent = msg.on ? ("GR " + (msg.gr > 0 ? "+" : "") + msg.gr.toFixed(1) + " dB") : "";
   }
 }
-function pushDynParams(){
-  if (!cur) return;
-  cur.dynParams = dynParams;
-  const run = chRun[cur.id];
-  if (run && run.chain && run.chain.dyn)
-    run.chain.dyn.port.postMessage({mode:dynModel, params:dynParams});
+function fltText(f, short){
+  const p = [];
+  if (f.lc) p.push((short ? "LC " : "LO CUT ") + fmtHz(numv(f.lcf, 100)) + (short ? "" : " " + (f.lcs || "24") + " dB/oct"));
+  if (f.hc) p.push((short ? "HC " : "HI CUT ") + fmtHz(numv(f.hcf, 10000)) + (short ? "" : " " + (f.hcs || "12") + " dB/oct"));
+  if (f.tf){ const m = f.mdl || "TILT"; p.push(WM.TOOL_NAMES[m] + (m === "TILT" ? " " + (numv(f.tilt, 0) > 0 ? "+" : "") + numv(f.tilt, 0) + " dB" : "")); }
+  return p.length ? p.join(" · ") : "oprit";
 }
+function paramText(slot, n, max){
+  const mo = WM.modelOf(slot, n.mdl); if (!mo) return "";
+  return mo.params.filter(p=>!["mix", "gain"].includes(p.key) || numv(n[p.key], p.key === "mix" ? 100 : 0) !== (p.key === "mix" ? 100 : 0))
+    .slice(0, max || 3).map(p=>{
+      const v = n[p.key] ?? p.def;
+      let t = WM.fmt(p, v);
+      if (p.unit === "Hz") t = t.endsWith("k") ? t.slice(0, -1) + " kHz" : t + " Hz";
+      else if (p.unit && p.t !== "enum" && !(p.unit === "ms" && t.endsWith("s"))) t += " " + p.unit;
+      return p.label.split(" ")[0] + " " + t;
+    }).join(" · ");
+}
+function updateLeds(){
+  if (!cur) return;
+  const W = wingOf(cur);
+  $("ledFlt").classList.toggle("on", !!(W.flt.lc || W.flt.hc || W.flt.tf));
+  $("ledGate").classList.toggle("on", !!W.gate.on);
+  $("ledEq").classList.toggle("on", WM.eqActive(W.eq));
+  $("ledDyn").classList.toggle("on", !!W.dyn.on);
+  $("ledIns").classList.toggle("on", chainInsertModel(cur) !== "off");
+}
+const FLOW_INFO = {input:["INPUT", "input"], flt:["FILTER", "filter"], G:["GATE", "gate"], E:["EQ", "eq"],
+  D:["DYNAMICS", "dyn"], I:["INSERT", "insert"], main:["MAIN", "main"]};
+function buildFlow(){
+  const box = $("chFlow"); box.innerHTML = "";
+  for (const k of ["input", "flt", ...procOrder(cur), "main"]){
+    const [t, tab] = FLOW_INFO[k], d = document.createElement("div");
+    d.className = "blk"; d.dataset.k = k; d.title = "deschide " + t;
+    d.innerHTML = '<div class="bh"><span></span><i class="led"></i></div><div class="bm"></div>'
+      + (["flt", "G", "E", "D"].includes(k) ? "<canvas></canvas>" : "") + '<div class="bs"></div>'
+      + (k === "G" ? '<div class="bs" data-gr="gate"></div>' : k === "D" ? '<div class="bs" data-gr="dyn"></div>' : "");
+    d.querySelector(".bh span").textContent = t;
+    d.addEventListener("click", ()=>showChTab(tab));
+    box.appendChild(d);
+  }
+  refreshFlow();
+}
+function refreshFlow(){
+  if (!cur || chTab !== "home") return;
+  const W = wingOf(cur);
+  for (const d of document.querySelectorAll("#chFlow .blk")){
+    const k = d.dataset.k, cv = d.querySelector("canvas");
+    let on = true, m = "", sub = "";
+    if (k === "input"){ m = cur.source || "—";
+      sub = (cur.input_gain_db == null ? "" : "gain +" + cur.input_gain_db + " dB") + (cur.phantom_48v ? " · 48V" : "") + " · " + takeLabel(cur); }
+    else if (k === "flt"){ on = !!(W.flt.lc || W.flt.hc || W.flt.tf); m = fltText(W.flt, true);
+      sub = [W.flt.lc ? "LC " + (W.flt.lcs || "24") + " dB/oct" : "", W.flt.hc ? "HC " + (W.flt.hcs || "12") + " dB/oct" : ""].filter(Boolean).join(" · ");
+      if (cv) WM.drawResp(cv, {flt:W.flt}, {what:"flt", mini:true, range:24, color:"#5fb3ff", on}); }
+    else if (k === "G" || k === "D"){
+      const slot = k === "G" ? "gate" : "dyn", n = W[slot], mo = WM.modelOf(slot, n.mdl);
+      on = !!n.on; m = mo ? mo.name : (n.mdl || "—"); sub = paramText(slot, n, 3);
+      if (cv) WM.drawSlotMini(cv, slot, n.mdl, n, on);
+    }
+    else if (k === "E"){ on = WM.eqActive(W.eq);
+      m = (W.eq.mdl && W.eq.mdl !== "STD") ? "model " + W.eq.mdl + " (nesimulat)" : "STD · MIX " + Math.round(numv(W.eq.mix, 100)) + " %";
+      if (cv) WM.drawResp(cv, {flt:{}, eq:W.eq}, {what:"eq", mini:true, on}); }
+    else if (k === "I"){ const im = chainInsertModel(cur); on = im !== "off"; m = on ? INSERT_MODELS[im] : "—"; }
+    else if (k === "main"){ const f = (cur.fader_db === "-inf") ? -60 : (cur.fader_db ?? 0);
+      m = (f <= -60 ? "−inf" : (f > 0 ? "+" : "") + (+f).toFixed(1) + " dB") + " · pan " + (cur.pan ?? 0);
+      sub = (cur.dca ? cur.dca : "fără DCA") + (cur.muted ? " · MUTE" : ""); on = !cur.muted; }
+    d.querySelector(".led").classList.toggle("on", on); d.classList.toggle("off", !on);
+    d.querySelector(".bm").textContent = m; d.querySelector(".bs").textContent = sub;
+  }
+}
+/* rezumatul "Ce ai acum pe canal" */
+function wingSummary(c){
+  const W = wingOf(c), L = [];
+  L.push("FILTER: " + fltText(W.flt));
+  const slotLine = (slot, name)=>{ const n = W[slot], mo = WM.modelOf(slot, n.mdl);
+    return name + ": " + (mo ? mo.name : (n.mdl || "—")) + (n.on ? " — " + paramText(slot, n, 12) : " (oprit)"); };
+  const eqLines = ()=>{
+    const eq = W.eq, out = [];
+    if (!WM.eqActive(eq)) out.push("EQ: oprit" + (eq.mdl && eq.mdl !== "STD" ? " (model " + eq.mdl + ", încă nesimulat)" : ""));
+    else {
+      out.push("EQ: STD, MIX " + Math.round(numv(eq.mix, 100)) + " %" + ((c.eq || []).length ? "" : ", plat"));
+      for (const b of (c.eq || []))
+        out.push("   "+fmtHz(b.freq_hz)+" "+(b.gain_db>=0?"+":"")+b.gain_db.toFixed(1)+" dB Q "+b.q+(b.type==="SHV"?(b.band==="low"?" (low shelf)":" (high shelf)"):""));
+    }
+    return out;
+  };
+  for (const k of procOrder(c)){
+    if (k === "G") L.push(slotLine("gate", "GATE"));
+    if (k === "E") L.push(...eqLines());
+    if (k === "D") L.push(slotLine("dyn", "DYNAMICS"));
+  }
+  L.push("ordine: FILTER → " + procOrder(c).map(x=>({G:"GATE", E:"EQ", D:"DYN", I:"INSERT"})[x]).join(" → "));
+  updateLeds(); refreshFlow();
+  return L;
+}
+document.querySelectorAll("#chTabs button").forEach(b=>b.addEventListener("click", ()=>showChTab(b.dataset.tab)));
+$("procSel").addEventListener("change", ()=>{ chEdit("proc", null, $("procSel").value); buildFlow(); });
 
 /* ---------- UI: insert ---------- */
 const INSERT_FIELDS = {
@@ -2017,14 +2230,6 @@ function takeBufferFor(c){
   if (!t.demoBuf) t.demoBuf = synthTake(takeKindFor(c));
   return t.demoBuf;
 }
-function chainDynModel(c){
-  const w = workFor(c);
-  return w.dynModel || modelFromDynamics(w.dynamics);
-}
-function chainDynParams(c){
-  const w = workFor(c);
-  return w.dynParams || defaultDynParams(chainDynModel(c), w);
-}
 function shaperCurve(kind, amount){
   const n = 1024, curve = new Float32Array(n);
   if (kind === "tape"){
@@ -2158,38 +2363,20 @@ function buildChannelChain(c){
     run.chain.all.forEach(n=>{ if (n) { try{ n.disconnect(); }catch(e){} } });
     if (run.src){ try{ run.src.disconnect(); }catch(e){} }
   }
-  const hp = actx.createBiquadFilter(); hp.type = "highpass";
-  hp.frequency.value = w.low_cut_hz || 20;
-  hp.Q.value = -3.0103; // Butterworth (Web Audio: Q in dB) — ca pe graficul EQ
-  let prev = hp;
-  const eqNodes = [];
-  for (const b of (w.eq || [])){
-    const n = actx.createBiquadFilter();
-    n.type = eqType(b);
-    n.frequency.value = b.freq_hz; n.gain.value = b.gain_db; n.Q.value = b.q;
-    prev.connect(n); prev = n; eqNodes.push(n);
-  }
-  let dyn = null;
-  const model = chainDynModel(c);
-  if (model !== "off"){
-    dyn = new AudioWorkletNode(actx, "wing-dynamics", {outputChannelCount:[1]});
-    const cid = c.id;
-    dyn.port.onmessage = (e)=>{
-      if (e.data && typeof e.data.gr === "number" && cur && cur.id === cid){
-        const gr = e.data.gr;
-        $("grDb").textContent = gr.toFixed(1) + " dB";
-        $("grBar").style.width = clamp(Math.abs(gr)/30*100, 0, 100) + "%";
-      }
-    };
-    prev.connect(dyn); prev = dyn;
-  }
-  // insert: dupa dinamica, inainte de fader
+  /* ca pe WING: FILTER, apoi GATE / EQ / DYNAMICS / INSERT in ordinea din
+     scena (proc, ex. GEDI). Blocurile exista mereu; ON/OFF si parametrii vin
+     prin mesaje (pushWing), deci nu se reface lantul cand misti un buton. */
+  const mk = (name)=> new AudioWorkletNode(actx, name, {outputChannelCount:[1]});
+  const flt = mk("wing-filter"), gate = mk("wing-proc"), eqNode = mk("wing-eq"), dyn = mk("wing-proc");
+  const cid = c.id, meters = {gate:null, dyn:null};
+  gate.port.onmessage = (e)=>{ meters.gate = e.data; onProcMeter(cid, "gate", e.data); };
+  dyn.port.onmessage = (e)=>{ meters.dyn = e.data; onProcMeter(cid, "dyn", e.data); };
   let ins = null;
   const insModel = chainInsertModel(c);
-  if (insModel !== "off"){
-    ins = buildInsert(insModel, chainInsertParams(c));
-    prev.connect(ins.in); prev = ins.out;
-  }
+  if (insModel !== "off") ins = buildInsert(insModel, chainInsertParams(c));
+  const blocks = {G:[gate, gate], E:[eqNode, eqNode], D:[dyn, dyn], I:ins ? [ins.in, ins.out] : null};
+  let prev = flt;
+  for (const k of procOrder(w)){ const b = blocks[k]; if (!b) continue; prev.connect(b[0]); prev = b[1]; }
   const pre = actx.createGain();   // dupa dinamica+insert (si in Bypass), inainte de mute
   const muteG = actx.createGain(); // MUTE (canal sau DCA): opreste si sendurile PRE
   const fader = actx.createGain();
@@ -2225,7 +2412,7 @@ function buildChannelChain(c){
     panner.connect(g); g.connect(nodes.mainNodes[m.id].sum);
     mainSend[m.id] = g;
   }
-  wetIn.connect(hp);
+  wetIn.connect(flt);
   prev.connect(pre); dryIn.connect(pre);
   pre.connect(muteG); muteG.connect(fader);
   pre.connect(soloPfl); soloPfl.connect(nodes.soloBus);
@@ -2236,14 +2423,13 @@ function buildChannelChain(c){
   fader.connect(sendRevPost); sendRevPost.connect(fx.revIn);
   fader.connect(sendDlyPost); sendDlyPost.connect(fx.dlyIn);
   fader.connect(an);
-  const all = [hp, ...eqNodes, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
+  const all = [flt, gate, eqNode, dyn, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
     sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an,
     ...Object.values(busPre), ...Object.values(busPost),
     ...Object.values(mtxPre), ...Object.values(mtxPost),
     ...Object.values(mainSend)];
-  if (dyn) all.push(dyn);
   if (ins) all.push(...ins.nodes);
-  run.chain = {hp, eq:eqNodes, dyn, ins, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
+  run.chain = {flt, gate, eqNode, dyn, meters, ins, pre, muteG, soloPfl, soloAfl, fader, panner, wetIn, dryIn,
     sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an,
     busPre, busPost, mtxPre, mtxPost, mainSend, all};
   if (run.src){ run.src.connect(wetIn); run.src.connect(dryIn); }
@@ -2251,17 +2437,34 @@ function buildChannelChain(c){
     const k = REC.outs.findIndex(o=>o.id === c.id);
     if (k >= 0){ REC.player.connect(wetIn, k); REC.player.connect(dryIn, k); }
   }
+  pushWing(c);
   applyChannel(c);
+}
+/* trimite procesarea WING a canalului catre blocurile audio; what = "flt" /
+   "gate" / "eq" / "dyn" sau nimic (tot). Nu se cheama la fiecare fader:
+   un mesaj nou reface modelul (si ar sari anvelopa de-esser-ului, de ex.). */
+function pushWing(c, what){
+  const run = chRun[c.id];
+  if (!actx || !run || !run.chain || !run.chain.flt) return;
+  const s = run.chain, W = workFor(c).wing; if (!W) return;
+  const M = wingMessages(W);
+  if (!what || what === "flt") s.flt.port.postMessage(M.flt);
+  if (!what || what === "gate") s.gate.port.postMessage(M.gate);
+  if (!what || what === "eq") s.eqNode.port.postMessage(M.eq);
+  if (!what || what === "dyn") s.dyn.port.postMessage(M.dyn);
+}
+/* mesajele pentru wing-filter / wing-proc (gate) / wing-eq / wing-proc (dyn) */
+function wingMessages(W){
+  return {flt:W.flt,
+    gate:{on:!!W.gate.on, mdl:W.gate.mdl, p:W.gate, sc:W.gatesc || null, xo:null},
+    eq:{on:WM.eqActive(W.eq), mix:numv(W.eq.mix, 100), bands:eqStages(W.eq)},
+    dyn:{on:!!W.dyn.on, mdl:W.dyn.mdl, p:W.dyn, sc:W.dynsc || null, xo:W.dynxo || null}};
 }
 function applyChannel(c){
   const run = chRun[c.id];
   if (!actx || !nodes || !run || !run.chain) return;
   const w = workFor(c);
   const s = run.chain, t = actx.currentTime;
-  s.hp.frequency.setTargetAtTime(w.low_cut_hz || 20, t, 0.02);
-  (w.eq || []).forEach((b, i)=>{
-    if (s.eq[i]) s.eq[i].gain.setTargetAtTime(b.gain_db, t, 0.02);
-  });
   const f = (w.fader_db === "-inf") ? -60 : (w.fader_db ?? 0);
   const dca = dcaOf(w);
   const muted = !!w.muted || !!(dca && dca.muted); // mute pe DCA = mute pe canalele lui
@@ -2295,7 +2498,6 @@ function applyChannel(c){
     const sd = chSend(w, "main", m.id);
     s.mainSend[m.id].gain.setTargetAtTime(sendGainDb(sd.lvl), t, 0.02);
   }
-  if (s.dyn) s.dyn.port.postMessage({mode:chainDynModel(c), params:chainDynParams(c)});
   if (s.ins && s.ins.update) s.ins.update(chainInsertParams(c));
 }
 
@@ -2870,13 +3072,6 @@ $("snapReset").addEventListener("click", ()=>{
   if (REC.mode === "card") setupPlayer();
   $("status").textContent = "înapoi la scena Multumirii.";
 });
-$("dynSel").addEventListener("change", ()=>{
-  dynModel = $("dynSel").value;
-  dynParams = defaultDynParams(dynModel, cur);
-  cur.dynModel = dynModel; cur.dynParams = dynParams;
-  buildDynUI(); updateSummary(); pushDynParams();
-  if (actx && chRun[cur.id]) buildChannelChain(cur);
-});
 $("insSel").addEventListener("change", ()=>{
   insModel = $("insSel").value;
   insParams = defaultInsertParams(insModel);
@@ -2901,11 +3096,6 @@ $("dlyTapBtn").addEventListener("click", ()=>toggleTap("dly"));
 $("dcaSel").addEventListener("change", ()=>{
   setChField(cur, "dca", $("dcaSel").value || null);
   updateSummary(); applyChannel(cur); buildDcaBank();
-});
-$("lcRange").addEventListener("input", ()=>{
-  setChField(cur, "low_cut_hz", +$("lcRange").value);
-  updateLabels(); updateSummary(); drawEqGraph();
-  applyChannel(cur);
 });
 $("faderRange").addEventListener("input", ()=>{
   setChField(cur, "fader_db", (+$("faderRange").value <= -60) ? "-inf" : +$("faderRange").value);
@@ -3011,7 +3201,7 @@ $("saveBtn").addEventListener("click", ()=>{
       muted:!!b.muted, solo:!!b.solo, eq:b.eq})),
     strips: strips.map(c=>{ const w = workFor(c);
       return {id:c.id, name:c.name, fader_db:w.fader_db, pan:w.pan,
-        low_cut_hz:w.low_cut_hz, eq:w.eq, dynamics:w.dynamics,
+        low_cut_hz:w.low_cut_hz, eq:w.eq, dynamics:w.dynamics, wing:w.wing,
         muted:!!w.muted, solo:!!w.solo, sendRev:w.sendRev??0, sendDly:w.sendDly??0,
         sendRevTap:w.sendRevTap||"POST", sendDlyTap:w.sendDlyTap||"POST",
         sends:effChSends(w),

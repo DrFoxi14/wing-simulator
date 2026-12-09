@@ -6,6 +6,50 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5 — canalul ca în WING Edit: FILTER, GATE, EQ, DYNAMICS)
+
+- **Pagini de canal ca în WING Edit**: HOME / INPUT / FILTER / GATE / EQ /
+  DYNAMICS / INSERT / MAIN, cu butoane rotative (tragi sus-jos, Shift = fin,
+  rotița, săgețile, dublu-clic = valoarea implicită). Domeniile și pașii
+  fiecărui buton sunt cei din WING (ex. gain EQ −15…+15 în 301 pași).
+  HOME arată blocurile canalului în ordinea procesării, cu curbele lor și
+  reducerea de câștig, și le poți deschide cu un clic.
+- **Toate modelele WING din sloturile GATE și DYNAMICS**, cu parametrii
+  exact ca în `.snap`:
+  GATE: WING Gate/Expander, WING Ducker, Even 88 Gate, Soul 9000 Gate,
+  Draw More 241, BDX 902 De-Esser, Wave Designer, WING Dynamic EQ,
+  Soul Warmth Pre, 76 Limiter Amp, LA Leveler, Auto Rider, Source
+  Extractor, PSE/LA Combo.
+  DYNAMICS: WING Compressor, WING Expander, BDX 160, BDX 560 Easy, Draw More
+  Comp, Even Comp/Lim, Soul 9000, Soul G Bus, Red3 Compressor, 76 Limiter
+  Amp, LA Leveler, Fair Kid 670, Eternal Bliss, No-Stressor, Wave Designer,
+  Auto Rider, PIA2250 Rack, LTA100 Leveler, PSE/LA Combo.
+  Fiecare are panoul lui (LA Leveler argintiu cu VU pe gain reduction, 76
+  Limiter Amp negru cu butoanele de ratio și VU), curba de transfer cu
+  punctul semnalului care cântă, metre IN / GR / OUT, sidechain (filtru,
+  frecvență, Q) și, pe DYNAMICS, crossover (LO/HI 6/12, frecvență, depth).
+- **FILTER**: LOW CUT 6/12/18/24 dB/oct, HIGH CUT 6/12 dB/oct și TOOL
+  FILTER (TILT EQ, MAXER, AP 90, AP 180), cu graficul lor.
+- **EQ STD cu 6 benzi**: LOW și HIGH PEQ sau shelf (SHV, cu Q), benzile 1–4
+  PEQ, EQ ON și MIX 0–125 %. Graficul are punctele benzilor: le tragi cu
+  mouse-ul (stânga-dreapta = frecvență, sus-jos = gain, rotița = Q).
+  Curba din grafic e exact ce se aude: testat cu sinusoide, diferența e sub
+  0,1 dB.
+- **Ordinea procesării** (GEDI, DEGI și celelalte 22 de variante ale WING):
+  după filtru, gate / EQ / dinamică / insert în ordinea din scenă.
+- **Tot ce era în scenă și înainte lipsea acum se aude**: de-esser-ele de pe
+  Amvon (CH11, CH12) și Mic 1 (CH14), HIGH CUT 14,3 kHz și EQ MIX 118 %
+  pe CH11, B560 pe CH27, RED3 pe CH29, 76 Limiter Amp pe CH30 cu INPUT /
+  OUTPUT din scenă, release-ul real al compresorului de pe cor.
+- **Ce e aproximat**: modelele imită aparatele după care sunt făcute
+  (attack, release, knee, detector, culoare), dar **nu sunt DSP-ul
+  Behringer**. Presupuneri: 0 dBFS = +18 dBu (pentru pragurile în dBu și
+  volți ale dbx și PSE); 1176 cu prag fix la −18 dBFS, INPUT +30 dB și
+  OUTPUT +24 dB; LA-2A cu prag −40 dB × PEAK REDUCTION / 100 și GAIN ca
+  ±20 dB în jurul lui 50; TILT ± dB la capete, pivot pe la 1 kHz; scenele
+  3.1 fără pante de filtru primesc 24 / 12 dB/oct, ca WING Edit 3.3.
+  Sidechain-ul ascultă doar canalul însuși (SELF), nu alt canal.
+
 ## Ce face (v4 — înregistrarea de pe card + busuri, matrice, mainuri)
 
 - **Arată ca WING Edit**: aplicație pe tot ecranul, fără derulare. Sus bara
@@ -134,8 +178,8 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   grafic EQ cu curba reală a strip-ului, benzi EQ, fader vertical — pentru
   18 canale din scena Multumirii (Cor 1–7, Amvon, Vioara, Mic 1, Rode 1–2,
   chitare, Bass, Pian, Tobe).
-- **Dinamică**: Gate, LA-2A, COMP standard WING, 1176 (FET) — cu slideri
-  live pentru fiecare parametru (prag, range/ratio, attack, release, peak).
+- **Dinamică**: Gate, LA-2A, COMP standard WING, 1176 (FET) — în v5
+  înlocuită de toate modelele WING (vezi mai sus).
 - **Preseturi**: Actual (cum e în scenă), Rețeta (rețeta cinematică:
   low-cut 120 Hz pe cor, tăietura cea mai adâncă înjumătățită, vioara
   scoasă din EQ), Bypass.
@@ -150,7 +194,9 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 
 - Benzile EQ, gamele de frecvență/gain/Q și parametrii de dinamică sunt din
   **OSC Documentation for WING, V0.3.2** (P.-G. Maillot) și din **manualul
-  WING §11.2 Dynamics**.
+  WING §11.2 Dynamics**. Din v5, numele modelelor, parametrii și domeniile
+  lor (min, max, număr de pași) sunt din **WING Remote Protocols 3.0.6**
+  (P.-G. Maillot), anexa cu plugin-urile de filtru, gate și dinamică.
 - Valorile strip-ului sunt cele reale din `Multumirii.snap` (Biserica Tabor),
   citite cu [snap-reader](https://drfoxi14.github.io/snap-reader/).
 - Modelele de dinamică sunt portări în `AudioWorklet` ale modelelor
@@ -168,11 +214,16 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 ## Fișiere
 
 - `index.html` — toată aplicația (UI + graf audio + parser .snap + cititorul de card)
-- `worklet.js` — procesoarele AudioWorklet: dinamica (`wing-dynamics`) și
-  playerul pistelor de pe card (`wing-player`)
+- `worklet.js` — procesoarele AudioWorklet: modelele GATE / DYNAMICS
+  (`wing-proc`), FILTER (`wing-filter`), EQ STD (`wing-eq`), dinamica
+  insertului C5-CMB (`wing-dynamics`) și playerul pistelor de pe card
+  (`wing-player`). Pagina îl încarcă și ca script obișnuit, ca graficele să
+  folosească exact aceleași formule ca sunetul.
+- `wing-models.js` — modelele WING (nume, parametri, domenii, valori
+  implicite) și paginile canalului: butoane rotative, panouri, grafice.
 - `gen-route-data.js` — regenerează datele scenei incorporate (`BUS_DEFS`,
-  `MTX_DEFS`, `MAIN_DEFS`, `CH_SENDS`) direct din `.snap`, cu parserul din
-  `index.html`: `node gen-route-data.js Multumirii.snap --write`
+  `MTX_DEFS`, `MAIN_DEFS`, `CH_SENDS`, `CH_WING`) direct din `.snap`, cu
+  parserul din `index.html`: `node gen-route-data.js Multumirii.snap --write`
 
 ## Ce NU face (încă)
 
@@ -180,6 +231,11 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   SUB real (generator de octavă) — vin în pasul următor.
 - Dinamica de pe busuri (COMP pe BUS1–4) și de pe MAIN4 nu e aplicată încă
   — busurile/matricele/mainurile au EQ + fader + MUTE + SOLO + metru.
+- EQ-ul canalului are doar modelul STD; celelalte modele de EQ ale WING
+  (SOUL, E88, E84, F110, PULSAR, MACH4) și PRE-SEND EQ nu sunt încă
+  simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit și scrie asta.
+- Sidechain din alt canal (SOURCE CH.x) și tap-ul sidechain-ului nu sunt
+  simulate; MAXER, AP 90 și AP 180 din TOOL FILTER sunt aproximări.
 - Inserturile FX1/FX5 de pe MTX7/8 nu se aplică de două ori — efectul e
   deja modelat ca send FX pe canale.
 - Trimiteile main → matrice nu sunt construite (există pe WING, dar nu

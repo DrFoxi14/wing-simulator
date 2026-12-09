@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Regenereaza datele scenei incorporate (BUS_DEFS, MTX_DEFS, MAIN_DEFS,
-   CH_SENDS) direct dintr-un .snap, cu ACELASI cod pe care il foloseste
+   CH_SENDS, CH_WING) direct dintr-un .snap, cu ACELASI cod pe care il foloseste
    pagina cand incarci o scena (parseRoutes + parseSnap din index.html).
      node gen-route-data.js ~/Documents/Multumirii.snap          -> afiseaza
      node gen-route-data.js ~/Documents/Multumirii.snap --write  -> le pune in index.html */
@@ -18,9 +18,15 @@ const R = parseRoutes(JSON.parse(text).ae_data || {});
 const sends = {};
 for (const c of parseSnap(text)) sends[c.id] = c.sends;
 const line = (name, v)=>"let " + name + " = " + JSON.stringify(v) + ";";
+/* CH_WING: FILTER / GATE / EQ / DYNAMICS / ordinea din .snap (prin wingFromRaw,
+   ca la LOAD), pentru canalele din BUILTIN_STRIPS */
+const ids = JSON.parse(html.match(/^const BUILTIN_STRIPS = (.*);$/m)[1]).map(c=>c.id);
+const chw = {};
+for (const c of parseSnap(text)) if (ids.includes(c.id)) chw[c.id] = c.wing;
 const lines = {
   BUS_DEFS: line("BUS_DEFS", R.bus), MTX_DEFS: line("MTX_DEFS", R.mtx),
-  MAIN_DEFS: line("MAIN_DEFS", R.main), CH_SENDS: line("CH_SENDS", sends).replace(/^let /, "const ")
+  MAIN_DEFS: line("MAIN_DEFS", R.main), CH_SENDS: line("CH_SENDS", sends).replace(/^let /, "const "),
+  CH_WING: line("CH_WING", chw).replace(/^let /, "const ")
 };
 if (process.argv.includes("--write")){
   let out = html;
@@ -30,7 +36,7 @@ if (process.argv.includes("--write")){
     out = out.replace(re, ()=>l);
   }
   fs.writeFileSync(htmlPath, out);
-  console.error("index.html: BUS_DEFS/MTX_DEFS/MAIN_DEFS/CH_SENDS din " + path.basename(snapPath));
+  console.error("index.html: BUS_DEFS/MTX_DEFS/MAIN_DEFS/CH_SENDS/CH_WING din " + path.basename(snapPath));
 } else {
   console.log(Object.values(lines).join("\n"));
 }
