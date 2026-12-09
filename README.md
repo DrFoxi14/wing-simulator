@@ -6,6 +6,44 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5.5 — rack-ul FX și inserturile, ca pe WING)
+
+- **Rack FX1…FX16 adevărat**: fiecare slot are modelul și **toți parametrii
+  din scenă** (cheile din `.snap`), procesați în sunet de un bloc audio
+  stereo (`wing-fx` în `worklet.js`). Modele simulate: **V-REV** (reverb
+  vintage: FDN cu 8 linii, decay pe 3 benzi, predelay, modulație, LO/HI CUT),
+  **ST-DL** (delay stereo cu FACTOR, L:R, feedback filtrat, ST / X / PP / M),
+  ***MASTER*** (EQ de mastering, tape, limiter), **RACKAMP**, **C5-CMB**
+  (combinator pe 5 benzi cu crossover, prag / gain / bypass / lățime pe
+  bandă), **SPKMAN** (HPF / LPF, tilt, fază, EQ dinamic, limiter, distanță în
+  metri), **SUB** (octaver), **EXCITER**, **GEQ** (31 de benzi) și **PCORR**
+  (corecție de ton pe notele alese).
+- **Inserturile din scenă se aud acolo unde sunt puse**, ca pe consolă:
+  INSERT 1 pe canal stă la litera **I** din ORDINEA PROCESĂRII, INSERT 2 după
+  procesare (înainte de fader); AUX are un INSERT; busurile, matricele și
+  mainurile au **PRE** (înainte de EQ) și **POST** (după dinamică). Exemple din
+  Multumirii: CH11 → FX10 C5-CMB, CH12 → FX14, MAIN1 POST → FX16 GEQ, MAIN3 PRE
+  → FX11 SPKMAN.
+- **Reverbul și delay-ul merg pe rutarea reală din scenă**: canalele trimit
+  în MTX7 / MTX8, pe MTX7 POST stă FX1 V-REV, pe MTX8 FX5 ST-DL, iar MTX7 /
+  MTX8 se întorc stereo pe **AUX7 / AUX8** (sursa lor e MTX13 / MTX15) și de
+  acolo în main. Sendurile false „reverb / delay” de pe canal au dispărut.
+- **Pagina INSERT** (ca în WING Edit): INSERT 1 / INSERT 2 (sau PRE / POST)
+  cu ON, alegi slotul FX1–FX16 din listă (vezi unde e folosit fiecare), EDIT
+  deschide dedesubt pagina efectului cu graficul și toți parametrii. Un FX
+  stă într-un singur loc: dacă îl pui în altă parte, e mutat. Dacă scena îl
+  cere în două locuri (FX4 în Tabor2: CH36 și MAIN4), îl primește primul și
+  celălalt apare **OCUPAT**.
+- **EFFECTS**: cele 16 sloturi, cu modelul, unde e pus și contor; clic pe
+  unul și ai pagina lui. Poți schimba modelul unui slot (pornește cu valorile
+  implicite ale WING) — parametrii nesimulați apar estompați.
+- **Stereo cap-coadă**: canalele cu sursă stereo (A9/A10, B1… în modul ST),
+  busurile, matricele și mainurile care nu sunt `busmono` sunt stereo în
+  sunet, cu dinamica legată; PAN-ul pe ele e balansul. La card, un canal
+  stereo ia două piste (L și R).
+- **Trimiteri main → matrice** (PRE / POST), ca bus → matrice.
+- **SAVE** păstrează rack-ul FX întreg și inserturile fiecărui canal / bus.
+
 ## Ce face (v5.4 — busuri, matrice și mainuri ca în WING Edit)
 
 - **Busul, matricea și mainul se deschid în același ecran ca un canal**:
@@ -402,27 +440,22 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 
 ## Ce NU face (încă)
 
-- Fără RACKAMP / SUB real (generator de octavă) — vine în pasul următor.
+- Modelele FX care nu sunt în lista de mai sus (de ex. alte reverburi,
+  chorus, flanger) se afișează din scenă, dar slotul lor trece semnalul
+  nemodificat.
 - Pe canale e doar WING EQ (STD); pe busuri WING EQ și PIA 560. Celelalte
   modele de EQ ale WING (SOUL, E88, E84, F110, PULSAR, MACH4) și PRE-SEND EQ
   nu sunt încă simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit
   și scrie asta.
-- Inserturile de pe busuri în afară de GEQ (MAIN1) și SPKMAN (MAIN3) —
-  de exemplu C5-CMB pe MAIN4 în Tabor2 — doar se afișează, nu se aplică.
-- Busurile și matricele sunt mono în simulator; balansul (BAL) de la
-  intrarea mainurilor nu e aplicat.
+- Balansul (BAL) de la intrarea mainurilor nu e aplicat.
 - Sidechain din alt canal (SOURCE CH.x) și tap-ul sidechain-ului nu sunt
   simulate; MAXER, AP 90 și AP 180 din TOOL FILTER sunt aproximări.
 - Straturile consolei (secțiunile L / C / R ale WING-ului fizic) nu sunt
   folosite; simulatorul are o singură bancă, ca WING Edit.
-- AUX-urile nu primesc sunet (nu sunt pe card); FX returns sunt deja
-  efectele interne.
+- AUX1–AUX6 nu primesc sunet (nu sunt pe card); AUX7 / AUX8 primesc
+  întoarcerea de la MTX7 / MTX8.
 - Panourile aparatelor sunt desenate după aparatele reale, dar nu sunt
   copiile pixel cu pixel din WING Edit.
-- Inserturile FX1/FX5 de pe MTX7/8 nu se aplică de două ori — efectul e
-  deja modelat ca send FX pe canale.
-- Trimiteile main → matrice nu sunt construite (există pe WING, dar nu
-  erau cerute în v4).
 - Fără simulare de scenă/feedback (unde stau oamenii față de monitoare).
 - Nu încărca niciodată o scenă netestată la biserică și nu schimba scena
   bună în timpul slujbei.
