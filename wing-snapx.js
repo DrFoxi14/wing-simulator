@@ -16,7 +16,7 @@ function snapKeep(text, parsed, routes){
   sceneRaw = JSON.parse(text);
   const ae = sceneRaw.ae_data || {};
   sceneBase = {strips:JSON.parse(JSON.stringify(parsed)), routes:JSON.parse(JSON.stringify(routes)),
-    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), mon:parseMonCfg(ae), talk:parseTalk(ae), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
+    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), mon:parseMonCfg(ae), talk:parseTalk(ae), rta:parseRta(ae), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
 }
 /* straturile WING Edit (wedit_layer): 96 locuri pe strat; AUX n = CH 40+n,
    MAIN n = BUS 16+n, MTX n = BUS 20+n; locurile goale sunt OFF */
@@ -252,6 +252,11 @@ function buildSnapExport(){
     }
     const so = ae.cfg.solo || (ae.cfg.solo = {}), sb = (sceneBase.routes && sceneBase.routes.solo) || {};
     for (const key of ["mode", "mon", "mute", "chtap", "bustap", "maintap", "mtxtap", "srcsolo"]) sxSet(so, key, SOLO_CFG[key], sb[key]);
+  }
+  /* ---- RTA (cfg/rta) */
+  if (ae.cfg && sceneBase.rta){
+    const ro = ae.cfg.rta || (ae.cfg.rta = {});
+    for (const k of Object.keys(RTA_DEF)) sxSet(ro, k, rtaCfg[k], sceneBase.rta[k]);
   }
   /* ---- TALKBACK (cfg/talk) */
   if (ae.cfg && sceneBase.talk){

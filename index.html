@@ -536,7 +536,7 @@
       </div></section>
       <section class="chpage" data-page="filter"><div id="fltBox"></div></section>
       <section class="chpage" data-page="gate"><div id="gateBox"></div></section>
-      <section class="chpage" data-page="eq"><div id="eqBox"></div></section>
+      <section class="chpage" data-page="eq"><div id="eqBox"></div><div class="rtabar"><b>RTA</b><div id="eqRtaCtl" class="rtactl"></div></div></section>
       <section class="chpage" data-page="dyn"><div id="dynBox"></div></section>
       <section class="chpage" data-page="insert"><div id="insPage" class="wfxhost"></div></section>
       <section class="chpage" data-page="main"><div class="wpgx">
@@ -622,6 +622,11 @@
         <div class="bar gr"><i id="grBar"></i></div></div>
     </div>
         <div class="meterbridge" id="meterBridge"></div>
+      </div>
+      <div class="card" id="rtaCard"><h2>RTA</h2>
+        <div id="rtaCtl" class="rtactl"></div>
+        <canvas id="rtaCanvas" class="rtacv"></canvas>
+        <p class="note" id="rtaInfo"></p>
       </div>
     </section>
     <section class="view" data-view="routing">
@@ -800,6 +805,7 @@
 <script src="wing-snapx.js"></script>
 <script src="wing-sends.js"></script>
 <script src="wing-lib.js"></script>
+<script src="wing-rta.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -2534,7 +2540,7 @@ function eqFft(){
   if (!an) return null;
   if (!eqFftBuf || eqFftBuf.length !== an.frequencyBinCount) eqFftBuf = new Float32Array(an.frequencyBinCount);
   an.getFloatFrequencyData(eqFftBuf);
-  return {db:eqFftBuf, binHz:actx.sampleRate / an.fftSize};
+  return {db:rtaEqTransform(an, eqFftBuf), binHz:actx.sampleRate / an.fftSize}; // RTA-ul EQ: DECAY / DETECTOR / RANGE / GAIN / AUTO
 }
 const ROUTE_EQ_KEYS = ["l", "1", "2", "3", "4", "5", "6", "h"];
 const ROUTE_EQ_F = {l:80, "1":200, "2":500, "3":1000, "4":2500, "5":5000, "6":8000, h:12000};
@@ -3705,6 +3711,7 @@ function meterLoop(){
     setM(fill, calc(an));
   });
   fxMeterTick();
+  rtaTick();
   meterRaf = requestAnimationFrame(meterLoop);
 }
 async function togglePlay(){
@@ -4196,7 +4203,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     setSceneLayers(parseLayers(JSON.parse(text)));
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
-    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {});
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {});
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -4231,7 +4238,7 @@ $("snapReset").addEventListener("click", ()=>{
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
-  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg();
+  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null);
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
@@ -4662,6 +4669,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild();</script>
 </body>
 </html>

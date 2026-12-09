@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.0 — RTA, ca pe WING)
+
+- **METERS → RTA:** analizor în benzi de 1/3 de octavă (20 Hz–20 kHz).
+  - **SOURCE:** oricare dintre CH1–40, AUX1–8, BUS1–16, MAIN1–4, MTX1–8 sau
+    SEL (fâșia selectată).
+  - **TAP:** IN, FILT, PREEQ, POSTEQ, PREFDR, POST, GATEK, DYNK, DYNXO,
+    PRETAP, SOLO, MON.PH, MON.SPK, FXIN, FXOUT.
+- **RTA-ul de pe pagina EQ** (spectrul din spatele curbei) are setările lui,
+  sub EQ.
+- Ambele au **DECAY** (SLOW / MED / FAST), **DETECTOR** (PEAK ține vârful,
+  RMS, AVG = medie lungă), **RANGE** (30 / 60 dB), **GAIN** (−5…+50 dB) și
+  **AUTO** (vârful ecranului urmărește semnalul).
+- Setările (cfg/rta) se citesc din scenă și se scriu la EXPORT.
+
 ## Ce face (v6.9 — USER SIGNALS și USER PATCH)
 
 - **USR 1–24 (USER SIGNAL)** iau semnalul de pe un canal, AUX, bus, main sau

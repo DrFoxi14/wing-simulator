@@ -780,3 +780,13 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 /* USER SIGNALS */
 .rtusr{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .rtusr select{background:#141414;border:1px solid #333;color:#eee;padding:4px 6px;margin-left:6px;max-width:220px}
+/* RTA */
+.rtactl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 10px}
+.rtalab{display:flex;align-items:center;gap:6px;font:800 10px var(--wfont);letter-spacing:.1em;color:#9a9a9a}
+.rtalab select{background:#141414;border:1px solid #333;color:#eee;padding:4px 6px;max-width:220px;letter-spacing:0}
+.rtalab b{min-width:48px;color:#eee}
+.rtagain input{width:110px}
+.rtacv{display:block;width:100%;height:300px;border:1px solid #222;background:#0b0b0b}
+.rtabar{display:flex;align-items:center;gap:10px;margin-top:6px;padding:4px 8px;border-top:1px solid #222}
+.rtabar>b{font:800 10px var(--wfont);letter-spacing:.14em;color:#f5c400}
+.rtabar .rtactl{margin:0}
