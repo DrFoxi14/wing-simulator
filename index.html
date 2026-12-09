@@ -1044,6 +1044,11 @@ function parseIo(ae){
       if (e.pol) x.pol = 1;
       if (e.col && e.col !== 1) x.col = e.col;
       if (e.osc) x.osc = {lvl:+e.osc.lvl, mode:e.osc.mode || "PINK", f:+e.osc.f || 1000}; // OSCILATORUL (OSC 1 / 2)
+      if (e.user && e.user.grp && e.user.grp !== "OFF"){ // USER SIGNAL / USER PATCH
+        x.user = {grp:e.user.grp, in:+e.user.in || 1};
+        if (e.user.tap) x.user.tap = e.user.tap;
+        if (e.user.lr) x.user.lr = e.user.lr;
+      }
       if (Object.keys(x).length) o[n] = x;
     }
     R.in[g] = o;
@@ -1673,7 +1678,71 @@ function applyOsc(n){
 function setOscField(n, key, v){
   const e = rtInEntry("OSC", n, true); e.osc = Object.assign({}, OSC_DEF, e.osc || {}, {[key]:v}); applyOsc(n);
 }
+/* USER SIGNALS (io/in/USR), ca pe WING: USR 1-24 iau semnalul unui canal / AUX /
+   bus / main / matrice, PRE (dupa procesare, inainte de fader) sau POST (dupa
+   fader si pan), L+R / L / R, si sunt surse ca oricare altele (pe un canal sau
+   pe un port de iesire). USR 25-48 sunt USER PATCH: trimit la o intrare fizica
+   (A5, LCL3...), deci canalul canta pista de pe card a intrarii aceleia.
+   Legaturile trec printr-un DelayNode: o bucla (CH5 -> USR1 -> CH5) ramane
+   cu 128 de probe intarziere in loc sa taca tot. */
+const USR_SIG = 24;
+let usrNodes = {}, usrLinks = [];
+function usrCfg(n){
+  const u = (((ioState.in || {}).USR || {})[n] || {}).user || {};
+  return {grp:u.grp || "OFF", in:+u.in || 1, tap:u.tap === "POST" ? "POST" : "PRE", lr:["L", "R"].includes(u.lr) ? u.lr : "L+R"};
+}
+function patchSrc(src){ // USER PATCH -> intrarea fizica pe care o arata
+  const p = srcParts(src); if (!p || p.grp !== "USR" || p.n <= USR_SIG) return src;
+  const u = usrCfg(p.n); return u.grp === "OFF" ? null : u.grp + u.in;
+}
+function usrNode(n){
+  if (!actx) return null;
+  if (!usrNodes[n]){ const out = actx.createGain(); out.channelCountMode = "explicit"; usrNodes[n] = {out, nch:1}; applyUsr(n); }
+  return usrNodes[n];
+}
+function applyUsr(n){
+  const o = usrNodes[n]; if (!o || !actx) return;
+  const e = ((ioState.in || {}).USR || {})[n] || {}, u = usrCfg(n);
+  o.nch = (e.mode === "ST" && u.lr === "L+R") ? 2 : 1; o.out.channelCount = o.nch; // M pe L+R = (L+R) / 2
+  o.out.gain.setTargetAtTime(e.mute ? 0 : (e.pol ? -1 : 1), actx.currentTime, 0.01);
+}
+function usrTapNode(n){
+  const u = usrCfg(n); if (u.grp === "OFF") return null;
+  if (u.grp === "CH" || u.grp === "AUX"){
+    const run = chRun[u.grp + u.in], ch = run && run.chain; if (!ch || !ch.pre) return null;
+    return u.tap === "POST" ? ch.panner : ch.pre;
+  }
+  const kind = {BUS:"bus", MAIN:"main", MTX:"mtx"}[u.grp], r = kind && routeNode(kind, u.grp + u.in);
+  return r ? (u.tap === "POST" ? r.out : r.procOut) : null;
+}
+function wireUsr(){
+  for (const l of usrLinks){ try{ l.from.disconnect(l.all[0]); }catch(_){} l.all.forEach(x=>{ try{ x.disconnect(); }catch(_){} }); }
+  usrLinks = [];
+  if (!actx || !nodes) return;
+  for (let n = 1; n <= USR_SIG; n++){
+    const u = usrCfg(n); if (u.grp === "OFF") continue;
+    const from = usrTapNode(n); if (!from) continue;
+    const o = usrNode(n), dl = actx.createDelay(0.01); dl.delayTime.value = 0;
+    dl.channelCount = 2; dl.channelCountMode = "explicit";
+    const all = [dl]; from.connect(dl);
+    if (u.lr === "L+R") dl.connect(o.out);
+    else { const sp = actx.createChannelSplitter(2); dl.connect(sp); sp.connect(o.out, u.lr === "L" ? 0 : 1); all.push(sp); }
+    usrLinks.push({n, from, all});
+  }
+}
+function setUsrField(n, key, v){
+  const e = rtInEntry("USR", n, true);
+  e.user = Object.assign({grp:"OFF", in:1}, e.user || {}, {[key]:v});
+  if (n <= USR_SIG){ e.user.tap = e.user.tap || "PRE"; e.user.lr = e.user.lr || "L+R"; }
+  applyUsr(n); wireUsr();
+  const users = strips.filter(c=>srcOf(c) === "USR" + n).map(c=>c.id);
+  if (users.length && (n > USR_SIG || key === "lr")) rtRewire(users); // USER PATCH: alta pista pe card; L / R: mono / stereo
+  for (const id of users){ const c = strips.find(x=>x.id === id); if (c) applyChannel(c); }
+  rtAfter();
+}
 function internalSrc(c){
+  const su = /^USR(\d+)$/.exec(srcOf(c) || "");
+  if (su && +su[1] <= USR_SIG) return {kind:"usr", id:"USR" + su[1], side:0, node:usrNode(+su[1])};
   const so = /^OSC([12])$/.exec(srcOf(c) || "");
   if (so) return {kind:"osc", id:"OSC" + so[1], side:0, node:oscNode(+so[1])}; // fara audio pornit: node e null (doar pentru etichete)
   const m = /^(MTX|BUS|MAIN)(\d+)$/.exec(srcOf(c) || ""); if (!m) return null;
@@ -1695,6 +1764,7 @@ function srcStereoNow(src){
   const p = srcParts(src); if (!p) return false;
   const kind = {MTX:"mtx", BUS:"bus", MAIN:"main"}[p.grp];
   if (kind){ const r = routeEntry(kind, p.grp + Math.ceil(p.n / 2)); return !!r && !r.mono; }
+  if (p.grp === "USR" && p.n <= USR_SIG && usrCfg(p.n).lr !== "L+R") return false;
   return ioIn(src).mode === "ST";
 }
 const isStereoCh = (c)=> !!c && srcStereoNow(srcOf(c));
@@ -2979,6 +3049,10 @@ let outListen = null;
 function outListenSide(src){
   const p = srcParts(src); if (!p) return null;
   if (p.grp === "OSC"){ const o = oscNode(p.n); return o ? {n:o, ch:0, key:"OSC" + p.n} : null; }
+  if (p.grp === "USR"){
+    if (p.n <= USR_SIG){ const o = usrNode(p.n); return o ? {n:o, ch:0, key:"USR" + p.n} : null; }
+    return null;
+  }
   const kind = {MTX:"mtx", BUS:"bus", MAIN:"main"}[p.grp]; if (!kind) return null;
   const key = p.grp + Math.ceil(p.n / 2), n = routeNode(kind, key);
   return n ? {n, ch:(p.n % 2) ? 0 : 1, key} : null;
@@ -3445,6 +3519,7 @@ function wireKeys(){
     from.connect(dl); dl.connect(proc, 0, 1);
     keyLinks.push({from, dl, to:proc, id, sid});
   }
+  wireUsr(); // USER SIGNALS: lanturile noi trebuie legate din nou
 }
 /* trimite procesarea WING a canalului catre blocurile audio; what = "flt" /
    "gate" / "eq" / "dyn" sau nimic (tot). Nu se cheama la fiecare fader:
@@ -3791,7 +3866,7 @@ const fmtTime = (frames)=>{
 function recOutputs(){
   const outs = [];
   for (const c of strips){
-    const sc = srcOf(c), srcs = [sc];
+    const sc = patchSrc(srcOf(c)), srcs = [sc];
     if (isStereoCh(c)){ const m = srcParts(sc); if (m) srcs.push(m.grp + (m.n + 1)); } // stereo: L si R
     const got = srcs.map(sr=>{ const m = cardMap[sr], card = m && REC.cards[m.card];
       return (card && m.track <= card.ch) ? {id:c.id, card:m.card, track:m.track - 1} : null; });
@@ -3801,7 +3876,7 @@ function recOutputs(){
   return outs;
 }
 function cardTrackLabel(c){
-  const m = cardMap[srcOf(c)];
+  const m = cardMap[patchSrc(srcOf(c))];
   return (m && REC.cards[m.card] && m.track <= REC.cards[m.card].ch)
     ? ("card " + m.card + " · pista " + m.track) : "nicio pistă pe card";
 }
@@ -4399,6 +4474,7 @@ function syncMonUI(){
   $("monLvlTxt").textContent = v <= -60 ? "−oo" : (v > 0 ? "+" : "") + v.toFixed(1) + " dB";
 }
 function afterMonCfg(){ applySoloRouting(); applyMonitor(); syncMonUI(); buildMonSetup(); for (const n of Object.keys(oscNodes)) applyOsc(n);
+  for (const n of Object.keys(usrNodes)) applyUsr(n); wireUsr();
   talkOn = {A:false, B:false}; wireTalk(); buildTalkSetup(); }
 for (const [id, key] of [["monDim", "dim"], ["monMute", "mute"], ["monMono", "mono"], ["monFlip", "flip"]])
   $(id).addEventListener("click", ()=>{ monState[key] = !monState[key]; syncMonUI(); applyMonitor(); });

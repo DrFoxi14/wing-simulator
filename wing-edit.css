@@ -777,3 +777,6 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .talkgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:8px}
 .talkd{padding:4px 0;background:#1b1b1b;border:1px solid #333;color:#999;font:700 9px var(--wfont)}
 .talkd.on{background:#f5a623;border-color:#f5a623;color:#000}
+/* USER SIGNALS */
+.rtusr{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.rtusr select{background:#141414;border:1px solid #333;color:#eee;padding:4px 6px;margin-left:6px;max-width:220px}

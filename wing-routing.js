@@ -45,6 +45,11 @@ function rtSrcLabel(src, short){
   }
   if (p.grp === "MON") return "MON" + Math.ceil(p.n / 2) + " " + ((p.n % 2) ? "L" : "R");
   const e = ioIn(src), nm = (e.tags || e.name || "").trim();
+  if (p.grp === "USR" && typeof usrCfg === "function"){ // USER SIGNAL: ce semnal ia
+    const u = usrCfg(p.n), sig = p.n <= USR_SIG;
+    const what = u.grp === "OFF" ? "OFF" : u.grp + u.in + (sig ? " " + u.tap + (u.lr !== "L+R" ? " " + u.lr : "") : "");
+    return "USR" + p.n + (!short ? " · " + (nm ? nm + " · " : "") + (sig ? "" : "PATCH ") + what : "");
+  }
   return p.grp + p.n + (!short && nm ? " · " + nm : "");
 }
 /* canalele care asculta o sursa (si a doua jumatate a unei perechi ST) */
@@ -114,8 +119,41 @@ function setSrcField(src, key, v){
   const users = strips.filter(c=>{ const s = srcParts(srcOf(c)); return s && s.grp === p.grp && Math.abs(s.n - p.n) <= 1; }).map(c=>c.id);
   if (key === "mode") rtRewire(users);
   if (p.grp === "OSC" && typeof applyOsc === "function") applyOsc(p.n); // MUTE pe oscilator
+  if (p.grp === "USR" && typeof applyUsr === "function") applyUsr(p.n); // MUTE / Ø / ST pe user signal
   for (const id of users){ const c = strips.find(x=>x.id === id); if (c) applyChannel(c); }
   rtAfter();
+}
+/* USER SIGNAL (1-24): SOURCE + numar, TAP, TAKE; USER PATCH (25-48): intrarea fizica */
+function rtUsrEdit(box, i){
+  const u = usrCfg(i), sig = i <= USR_SIG;
+  const grps = sig ? ["OFF", "CH", "AUX", "BUS", "MAIN", "MTX"] : ["OFF", "LCL", "AUX", "A", "B", "C", "SC", "USB", "CRD", "MOD", "PLAY", "AES"];
+  const nOf = (g)=> sig ? ({CH:40, AUX:8, BUS:16, MAIN:4, MTX:8}[g] || 0) : rtNin(g);
+  const nameOf = (g, n)=>{
+    if (sig){
+      const kind = {BUS:"bus", MAIN:"main", MTX:"mtx"}[g];
+      const o = kind ? routeEntry(kind, g + n) : strips.find(c=>c.id === g + n);
+      return g + n + (o && o.name ? " · " + o.name : "");
+    }
+    const e = rtInEntry(g, n), nm = (e.tags || e.name || "").trim(); return g + n + (nm ? " · " + nm : "");
+  };
+  const wrap = WP.el("div", "rtusr");
+  const mk = (label, opts, val, fn)=>{
+    const l = WP.el("label", "rtlab", label), sl = document.createElement("select");
+    for (const [v, t] of opts){ const o = document.createElement("option"); o.value = v; o.textContent = t; sl.appendChild(o); }
+    sl.value = String(val); sl.addEventListener("change", ()=>fn(sl.value)); l.appendChild(sl); return l;
+  };
+  wrap.appendChild(mk(sig ? "SOURCE" : "PATCH", grps.map(g=>[g, g === "OFF" ? "OFF" : rtGrpName(g)]), u.grp, (v)=>{ setUsrField(i, "grp", v); setUsrField(i, "in", 1); }));
+  if (u.grp !== "OFF"){
+    const n = nOf(u.grp), opts = [];
+    for (let k = 1; k <= n; k++) opts.push([k, nameOf(u.grp, k)]);
+    wrap.appendChild(mk("NR.", opts, Math.min(u.in, n || 1), (v)=>setUsrField(i, "in", +v)));
+  }
+  box.appendChild(wrap);
+  if (sig){
+    box.appendChild(WP.wseg("TAP", ["PRE", "POST"], u.tap, (v)=>setUsrField(i, "tap", v), ["PRE", "POST"]));
+    box.appendChild(WP.wseg("TAKE", ["L+R", "L", "R"], u.lr, (v)=>setUsrField(i, "lr", v)));
+    box.appendChild(WP.el("p", "note", "USER SIGNAL: ia semnalul de pe un canal / AUX / bus / main / matrice (PRE = după procesare, înainte de fader; POST = după fader și pan) și îl dă ca sursă: pune USR " + i + " pe un canal (ROUTING → CANALE) sau pe un port de ieșire."));
+  } else box.appendChild(WP.el("p", "note", "USER PATCH: USR " + i + " trimite la o intrare fizică. Un canal cu sursa USR " + i + " cântă pista de pe card a intrării alese."));
 }
 /* ce pleaca pe un port de iesire; pe CARD asta muta pistele */
 function setOutSrc(g, n, src){
@@ -259,6 +297,7 @@ function rtEditBuild(){
       box.appendChild(ob);
       box.appendChild(WP.el("p", "note", "Oscilatorul consolei: pune OSC " + i + " ca sursă pe un canal (ROUTING → CANALE) sau pe un port de ieșire. Pornește audio-ul (▶) ca să-l auzi."));
     }
+    if (g === "USR") rtUsrEdit(box, i);
     if (RT_PRE.includes(g)) box.appendChild(WP.el("p", "note", "GAIN " + (e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "—") + " · 48V " + (e.vph ? "ON" : "OFF")
       + " — preamp-ul consolei; pista de pe card e înregistrată după el, deci aici nu schimbă sunetul."));
     const users = rtUsers(src), card = cardMap[src];
@@ -306,7 +345,7 @@ function rtChannels(){
   box.appendChild(head);
   const opts = rtSrcOptions(true, true);
   for (const c of strips){
-    const w = workFor(c), ip = (w.wing && w.wing.inp) || {}, src = srcOf(c), card = cardMap[src];
+    const w = workFor(c), ip = (w.wing && w.wing.inp) || {}, src = srcOf(c), card = cardMap[patchSrc(src)];
     const r = WP.el("div", "rtrow" + (src !== c.source ? " alt" : ""));
     const nm = WP.el("button", "rtgo", c.id + (c.name ? " " + c.name : ""));
     nm.addEventListener("click", ()=>{ loadChannel(c.id); showHome(); showChTab("input"); });

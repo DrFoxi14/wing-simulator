@@ -284,6 +284,11 @@ function buildSnapExport(){
       if (!!e.mute !== !!b.mute) o.mute = !!e.mute;
       if (!!e.pol !== !!b.pol) o.pol = !!e.pol;
       if (e.osc && o.osc){ const bo = b.osc || {}; for (const k of ["lvl", "mode", "f"]) sxSet(o.osc, k, e.osc[k], bo[k]); } // OSCILATORUL
+      if (g === "USR" && o.user){ // USER SIGNAL / USER PATCH
+        const eu = e.user || {grp:"OFF", in:1}, bu = b.user || {grp:"OFF", in:1};
+        sxSet(o.user, "grp", eu.grp || "OFF", bu.grp || "OFF"); sxSet(o.user, "in", +eu.in || 1, +bu.in || 1);
+        if (+n <= 24){ sxSet(o.user, "tap", eu.tap || "PRE", bu.tap || "PRE"); sxSet(o.user, "lr", eu.lr || "L+R", bu.lr || "L+R"); }
+      }
     }
   }
   const outGroups = new Set([...Object.keys(ioState.out || {}), ...Object.keys(sceneBase.io.out || {})]);

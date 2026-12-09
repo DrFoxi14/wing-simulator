@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.9 — USER SIGNALS și USER PATCH)
+
+- **USR 1–24 (USER SIGNAL)** iau semnalul de pe un canal, AUX, bus, main sau
+  matrice.
+  - **PRE** = după procesare, înainte de fader. **POST** = după fader și pan.
+  - **TAKE:** L+R, L sau R.
+  - Se folosesc ca orice sursă: pe un canal sau pe un port de ieșire, cu
+    LISTEN.
+  - MUTE, Ø și ST merg ca la celelalte surse.
+- **USR 25–48 (USER PATCH)** trimit la o intrare fizică (A5, LCL3…). Un canal
+  cu sursa USR 25 cântă pista de pe card a intrării alese.
+- Se setează în **ROUTING → INPUTS → USER**. Se citesc din scenă și se scriu
+  la EXPORT.
+
 ## Ce face (v6.8 — TALKBACK, ca pe WING)
 
 - **TALK A / TALK B** sunt în dreapta, sub PHONES / SPEAKERS. Trimit canalul de
