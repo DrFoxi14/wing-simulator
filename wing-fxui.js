@@ -25,7 +25,7 @@ const WFX = (()=>{
         G("lmult", "LOW MULT", 0.5, 2, 51, "x", 1), G("hmult", "HIGH MULT", 0.25, 0.67, 51, "x", 0.5), PCT("mod", "MOD", 50)]],
       ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 20), HZ("hc", "HI CUT", 5000, 20000, 10000)]],
       ["IEȘIRE", [E("out", "OUT", ["FRONT", "REAR"], "FRONT"), B("trans", "TRANS", false)]]],
-      ns:["trans"], note:"Reverb FDN cu 8 linii; DECAY = timpul de cădere cu 60 dB la mijloc, LOW / HIGH MULT îl înmulțesc pe joase / înalte."},
+      note:"Reverb FDN cu 8 linii; DECAY = timpul de cădere cu 60 dB la mijloc, LOW / HIGH MULT îl înmulțesc pe joase / înalte. TRANS pune transformatoarele de intrare ale aparatului original: saturație blândă și bandă puțin mai îngustă."},
     "ST-DL": {name:"Stereo Delay", graph:"dly", sections:[
       ["DELAY", [MS("time", "TIME", 1, 3000, 500), E("fact", "FACTOR", ["1/4", "1/3", "3/8", "1/2", "2/3", "3/4", "1", "4/3", "3/2", "2", "3"], "1"),
         E("pat", "PATTERN L:R", ["1:1", "4:3", "3:2", "2:1", "3:1", "4:1", "1:4", "1:3", "1:2", "2:3", "3:4"], "1:1"),
@@ -44,8 +44,7 @@ const WFX = (()=>{
       ...[1, 2, 3, 4, 5].map(k=>["BANDA " + k, [DB("thr_" + k, "THR", -24, 24), DB("gain_" + k, "GAIN", -12, 12),
         L("width_" + k, "WIDTH", -50, 50, 101, "%", 0), B("byp_" + k, "BYPASS", false)]]),
       ["SBC", [L("sbc", "SBC", 0, 10, 101, "", 5), B("sbcon", "SBC ON", false)]]],
-      ns:["sbc", "sbcon"],
-      note:"Compresor pe 5 benzi cu detecție legată stereo. Pragul unei benzi = THRESHOLD + THR-ul benzii. Frecvențele de tăiere (120 / 500 / 2k / 7k Hz) nu sunt în scenă — sunt presupuse."},
+      note:"Compresor pe 5 benzi cu detecție legată stereo. SBC (Spectral Balance Control) echilibrează automat benzile: cele comprimate mai mult decât media sunt eliberate, celelalte coborâte; SBC = viteza (0 lent ... 10 rapid). Pragul unei benzi = THRESHOLD + THR-ul benzii. Frecvențele de tăiere (120 / 500 / 2k / 7k Hz) nu sunt în scenă — sunt presupuse."},
     "SPKMAN": {name:"Speaker Manager", graph:"spk", sections:[
       ["CROSSOVER", [HZ("hpf", "HPF", 10, 1000, 20), E("hptype", "HPF TYPE", CUTS, "BW24"), HZ("lpf", "LPF", 20, 20000, 20000),
         E("lptype", "LPF TYPE", CUTS, "BW24"), HZ("tiltf", "TILT FREQ", 100, 10000, 1000), DB("tiltg", "TILT", -12, 12)]],
@@ -62,12 +61,10 @@ const WFX = (()=>{
     "EXCITER": {name:"Exciter", graph:"meter", sections:[
       ["EXCITER", [HZ("tune", "TUNE", 1000, 10000, 3000), PCT("peak", "PEAK", 20), PCT("zero", "ZERO FILL", 0), L("tmb", "TIMBRE", -50, 50, 101, "", 0),
         PCT("hrm", "HARMONICS", 40), PCT("mix", "MIX", 30), B("solo", "SOLO", false)]]],
-      ns:["zero"],
-      note:"Adaugă armonici peste TUNE; HARMONICS = cât de tare e saturată banda, TIMBRE = pare / impare, MIX = cât se adaugă peste semnal."},
+      note:"Adaugă armonici peste TUNE; PEAK și ZERO FILL modelează panta filtrului din sidechain (ZERO FILL o face mai blândă, umple zona de sub TUNE); HARMONICS = cât de tare e saturată banda, TIMBRE = pare / impare, MIX = cât se adaugă peste semnal."},
     "GEQ": {name:"Graphic EQ (31 benzi)", graph:"geq", sections:[
       ["GEQ", [E("type", "TYPE", ["STD", "TRUE"], "STD"), DB("TRIM", "TRIM", -15, 15)]]],
-      ns:["type"],
-      note:"31 de benzi de 1/3 octavă (20 Hz – 20 kHz), Q constant 4,32 (presupunere: scena nu ține Q-ul). Trage fiecare bandă; dublu-clic = 0 dB."},
+      note:"TYPE TRUE compensează suprapunerea benzilor vecine: curba e chiar poziția faderelor (STD le adună). 31 de benzi de 1/3 octavă (20 Hz – 20 kHz), Q constant 4,32 (presupunere: scena nu ține Q-ul). Trage fiecare bandă; dublu-clic = 0 dB."},
     "PCORR": {name:"Pitch Correction", graph:"pitch", sections:[
       ["PITCH", [PCT("spd", "SPEED", 50), PCT("amnt", "AMOUNT", 50), L("a4", "A4", 430, 450, 201, "Hz", 440)]]],
       note:"Detectează tonul (YIN) și îl trage spre cea mai apropiată notă aleasă; fără nicio notă aleasă = toate cele 12. SPEED mare = corecție rapidă (efect robotic)."}
@@ -94,8 +91,9 @@ const WFX = (()=>{
     "*MASTER*":{t_:["TAPE"], e_:["ENHANCER"], l_:["LIMITER"], eq:"MACH4"}};
   const VEQ_FX = ["SOUL", "E88", "E84", "F110", "PULSAR", "MACH4"];
   const REV_M = ["HALL", "ROOM", "CHAMBER", "PLATE", "CONCERT", "AMBI", "VSS3", "V-ROOM", "V-PLATE", "BPLATE", "GATED", "REVERSE", "DEL/REV", "SHIMMER", "SPRING"];
-  const NS = {VSS3:["preset", "load", "view", "ertype", "erpos", "erbal", "erlc", "ercol", "rvtype", "rvbal", "hsoft", "mxo", "mtype"],
-    "V-ROOM":["erl", "err", "add"], EXT:["egrp", "ein", "emode", "lat"]};
+  /* afisate dar nesimulate: PRESET / LOAD / VIEW la VSS3 sunt comenzi ale
+     consolei (lista de preseturi nu e in scena); EXT = procesor extern */
+  const NS = {VSS3:["preset", "load", "view"], EXT:["egrp", "ein", "emode", "lat"]};
   const ECHO_K = ["ecl", "ecr", "efl", "efr", "ell", "elr", "rfl", "rfr", "rfll", "rflr"];
   const FNOTE = {
     rev:"Reverb FDN cu 8 linii (o aproximare a algoritmului WING, nu DSP-ul Behringer): DECAY = căderea cu 60 dB la mijloc; bas / înalte au decay separat după BASS MULT și DAMPING; reflexiile timpurii și ecourile sunt separate.",

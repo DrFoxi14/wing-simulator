@@ -833,12 +833,17 @@ class FxVRev {
     this.hc = [new BQ().set("lp", FXP(p, "hc", 18000), 0.707), new BQ().set("lp", FXP(p, "hc", 18000), 0.707)];
     this.mod = FXP(p, "mod", 50) / 100 * 10; // adancimea modulatiei, in probe
     this.rear = p && p.out === "REAR";
+    /* TRANS: transformatoarele de intrare ale aparatului original, simulate:
+       saturatie blanda (mai mult pe joase) si banda putin ingustata */
+    this.trans = FXB(p, "trans");
+    if (this.trans && !this.trF) this.trF = {hp:new BQ().set("hp1", 30), lp:new BQ().set("lp", 14000, 0.6), lo:new BQ().set("lp", 180, 0.707)};
     this.mix = FXP(p, "fxmix", 100) / 100;
   }
   proc(iL, iR, oL, oR, n){
     const L = this.lines, o = this.o, h = this.h, base = this.base, s8 = 1 / Math.sqrt(8);
     for (let i = 0; i < n; i++){
       let s = 0.5 * (iL[i] + iR[i]);
+      if (this.trans){ const T = this.trF, x = T.hp.run(s), lo = T.lo.run(x); s = T.lp.run(x + 0.5 * (Math.tanh(2.5 * lo) / 2.5 - lo) + 0.04 * x * x); } // miezul satureaza pe joase
       s = this.hc[0].run(this.lc[0].run(s));
       const pd = this.pre.read(this.pd); this.pre.write(s); s = pd;
       for (const a of this.ap){ const z = a.d.readI(a.n); const v = s + a.g * z; a.d.write(v); s = z - a.g * v; }
@@ -978,6 +983,8 @@ class FxCmb {
     this.b = [1, 2, 3, 4, 5].map((k, i)=>{ this.env[i].set(att, rel);
       return {thr:this.thr + FXP(p, "thr_" + k, 0), mk:linOf(this.gain + FXP(p, "gain_" + k, 0)), byp:FXB(p, "byp_" + k), w:1 + FXP(p, "width_" + k, 0) / 100}; });
     this.crms = coefMs(5);
+    this.sbcOn = FXB(p, "sbcon"); this.csbc = coefMs(2000 * Math.pow(0.02, Math.min(Math.max(FXP(p, "sbc", 5), 0), 10) / 10)); // 0 = 2 s ... 10 = 40 ms
+    if (!this.sbcC) this.sbcC = new Float32Array(5); if (!this.sbcOn) this.sbcC.fill(0);
     this.mix = FXP(p, "fxmix", 100) / 100 * FXP(p, "mix", 100) / 100;
   }
   split(x, c, out){
@@ -990,17 +997,24 @@ class FxCmb {
   proc(iL, iR, oL, oR, n){
     const bl = this.bl || (this.bl = new Float32Array(5)), br = this.br || (this.br = new Float32Array(5));
     const grs = this.grs; grs.fill(0);
+    const gb = this.gb || (this.gb = new Float32Array(5)), C = this.sbcC;
     for (let i = 0; i < n; i++){
       this.split(iL[i], 0, bl); this.split(iR[i], 1, br);
-      let yl = 0, yr = 0;
+      let yl = 0, yr = 0, gs = 0, gn = 0;
       for (let b = 0; b < 5; b++){
-        const B = this.b[b];
-        if (B.byp){ yl += bl[b]; yr += br[b]; continue; }
+        const B = this.b[b]; if (B.byp) continue;
         const v = Math.max(Math.abs(bl[b]), Math.abs(br[b]));
         this.ms[b] = this.crms * this.ms[b] + (1 - this.crms) * v * v;
         const L = this.ms[b] > 1e-20 ? 10 * Math.log10(2 * this.ms[b]) : -200, over = L - B.thr;
         const t = over > 3 ? -over * (1 - 1 / this.ratio) : over > -3 ? -((over + 3) * (over + 3)) / 12 * (1 - 1 / this.ratio) : 0;
-        const g = this.env[b].run(t); if (g < grs[b]) grs[b] = g;
+        gb[b] = this.env[b].run(t); gs += gb[b]; gn++;
+      }
+      // SBC: benzile comprimate mai mult decat media sunt eliberate, celelalte coborate (echilibrul spectral ramane)
+      if (this.sbcOn && gn){ const m = gs / gn; for (let b = 0; b < 5; b++) if (!this.b[b].byp) C[b] = this.csbc * C[b] + (1 - this.csbc) * (m - gb[b]) * 0.7; }
+      for (let b = 0; b < 5; b++){
+        const B = this.b[b];
+        if (B.byp){ yl += bl[b]; yr += br[b]; continue; }
+        const g = gb[b] + (this.sbcOn ? C[b] : 0); if (g < grs[b]) grs[b] = g;
         const gl = linOf(g) * B.mk;
         let l = bl[b] * gl, r = br[b] * gl;
         if (B.w !== 1){ const m = 0.5 * (l + r), s = 0.5 * (l - r) * B.w; l = m + s; r = m - s; }
@@ -1090,11 +1104,12 @@ class FxExciter {
   set(p){
     const f = FXP(p, "tune", 3000), q = 0.6 + FXP(p, "peak", 20) / 100 * 2;
     this.hp = [new BQ().set("hp", f, q), new BQ().set("hp", f, q)]; this.hp2 = [new BQ().set("hp", f, 0.707), new BQ().set("hp", f, 0.707)];
+    this.hz = [new BQ().set("hp1", f), new BQ().set("hp1", f)]; this.zf = FXP(p, "zero", 0) / 100; // ZERO FILL: panta mai blanda, umple zona de sub TUNE
     this.drive = 1 + FXP(p, "hrm", 40) / 100 * 8; this.odd = 0.5 - FXP(p, "tmb", 0) / 100; this.even = 1 - this.odd;
     this.amt = FXP(p, "mix", 30) / 100; this.solo = FXB(p, "solo");
     this.mix = FXP(p, "fxmix", 100) / 100;
   }
-  one(x, c){ const h = this.hp[c].run(x), d = this.drive; const e = this.odd * Math.tanh(d * h) / d + this.even * Math.abs(h) * 0.5; return this.hp2[c].run(e) * 2; }
+  one(x, c){ const h0 = this.hp[c].run(x), hz = this.hz[c].run(x), h = h0 + this.zf * (hz - h0), d = this.drive; const e = this.odd * Math.tanh(d * h) / d + this.even * Math.abs(h) * 0.5; return this.hp2[c].run(e) * 2; }
   proc(iL, iR, oL, oR, n){
     for (let i = 0; i < n; i++){
       const el = this.one(iL[i], 0), er = this.one(iR[i], 1);
@@ -1107,8 +1122,27 @@ class FxExciter {
 const GEQ_BANDS = [["20", 20], ["25", 25], ["31", 31.5], ["40", 40], ["50", 50], ["63", 63], ["80", 80], ["100", 100], ["125", 125], ["160", 160],
   ["200", 200], ["250", 250], ["315", 315], ["400", 400], ["500", 500], ["630", 630], ["800", 800], ["1k", 1000], ["1k25", 1250], ["1k6", 1600],
   ["2k", 2000], ["2k5", 2500], ["3k15", 3150], ["4k", 4000], ["5k", 5000], ["6k3", 6300], ["8k", 8000], ["10k", 10000], ["12k5", 12500], ["16k", 16000], ["20k", 20000]];
+function bqDb(q, f){ // raspunsul unui BQ la frecventa f, in dB
+  const w = 2 * Math.PI * f / sampleRate, c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+  const nr = q.b0 + q.b1 * c1 + q.b2 * c2, ni = -(q.b1 * s1 + q.b2 * s2), dr = 1 + q.a1 * c1 + q.a2 * c2, di = -(q.a1 * s1 + q.a2 * s2);
+  return 10 * Math.log10((nr * nr + ni * ni) / Math.max(dr * dr + di * di, 1e-30));
+}
+/* TRUE: benzile vecine se suprapun; castigurile se corecteaza iterativ pana
+   cand raspunsul in centrul fiecarei benzi e chiar pozitia faderului */
+let geqTrueMemo = {k:"", g:null};
+function geqTrue(tgt){
+  const key = tgt.map(v=>v.toFixed(2)).join(","); if (geqTrueMemo.k === key) return geqTrueMemo.g;
+  const F = GEQ_BANDS.map(b=>b[1]), g = tgt.slice(), q = F.map(()=>new BQ());
+  for (let it = 0; it < 12; it++){
+    F.forEach((f, j)=>q[j].set("peak", f, 4.32, g[j]));
+    for (let i = 0; i < F.length; i++){ let r = 0; for (let j = 0; j < F.length; j++) if (Math.abs(g[j]) > 0.001) r += bqDb(q[j], F[i]); g[i] = Math.min(Math.max(g[i] + 0.8 * (tgt[i] - r), -24), 24); }
+  }
+  geqTrueMemo = {k:key, g}; return g;
+}
 function geqStages(p){
-  const st = GEQ_BANDS.map(([k, f])=>["peak", f, 4.32, FXP(p, k, 0)]).filter(s=>Math.abs(s[3]) > 0.01);
+  const tgt = GEQ_BANDS.map(([k])=>FXP(p, k, 0));
+  const g = String((p && p.type) || "STD").toUpperCase() === "TRUE" && tgt.some(v=>Math.abs(v) > 0.01) ? geqTrue(tgt) : tgt;
+  const st = GEQ_BANDS.map(([k, f], i)=>["peak", f, 4.32, g[i]]).filter(s=>Math.abs(s[3]) > 0.01);
   if (Math.abs(FXP(p, "TRIM", 0)) > 0.01) st.push(["gain", 1000, 1, FXP(p, "TRIM", 0)]);
   return st;
 }
@@ -1235,13 +1269,25 @@ const fxMix = (p)=> FXP(p, "fxmix", 100) / 100;
    ecouri si particularitatile fiecarui model) */
 const REV_N = [1031, 1327, 1523, 1801, 2053, 2311, 2633, 2903];
 const REV_ER = [[4.3, 0.84], [7.9, -0.75], [11.7, 0.66], [17.3, -0.55], [23.1, 0.46], [31.7, -0.36], [41.9, 0.28], [53.3, -0.2]];
+/* VSS3 ER TYPE: 24 de modele de reflexii timpurii; fiecare = cat de mare e
+   spatiul (x timpii din REV_ER), cat de neregulat (rnd) si cat de dens (g) */
+const VSS_ER = {ROYAL:[1, 0, 1], THEATRE:[1.3, 0.25, 0.95], CHURCH:[2.2, 0.35, 0.8], GAS:[1.6, 0.4, 0.9], CONCERT:[1.8, 0.25, 0.9], ROYAL2:[1.1, 0.15, 1],
+  "V1-NEAR":[0.6, 0.2, 1.05], "V2-HARD":[0.8, 0.3, 1.15], "V3-SPREAD":[1.2, 0.5, 0.9], "V4-BUILD":[1, 0.35, 0.85], "V5-RANDOM":[1, 0.8, 0.95], SLAP:[1.5, 0.1, 0.7],
+  CAR:[0.25, 0.3, 1.1], PHONEBTH:[0.2, 0.25, 1.2], BATHROOM:[0.35, 0.3, 1.2], CONFRM9:[0.5, 0.25, 1], CONFRM30:[0.9, 0.25, 0.95], GARAGE:[1.7, 0.3, 1.05],
+  SWIMSTDM:[1.9, 0.3, 1.05], AIRPORT:[2.5, 0.45, 0.75], STREET:[1.4, 0.55, 0.7], ALLEY:[1.1, 0.4, 0.95], PIAZA:[1.8, 0.5, 0.75], FOREST:[1.6, 0.7, 0.55]};
+function vssEr(type){
+  const t = VSS_ER[type] || VSS_ER.ROYAL, keys = Object.keys(VSS_ER); let seed = keys.indexOf(type) * 7919 + 17;
+  const rnd = ()=>{ seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  return REV_ER.map(([ms, g], k)=>[ms * t[0] * (1 + t[1] * (rnd() - 0.5)), g * t[2] * (1 + t[1] * (rnd() - 0.5)) * (type === "SLAP" && k ? 0.45 : 1)]);
+}
+const VSS_MOD = {A:[1, 1, 1.37], B:[0.6, 1.4, 1.61], C:[1.5, 0.7, 1.13], D:[0.8, 1, 2.03], E:[2.2, 0.5, 1.29], F:[0.4, 1.8, 1.71]}; // MOD TYPE: viteza, adancime, a doua faza
 class FxRev {
   constructor(mdl){
     this.mdl = mdl || "HALL"; const k = sampleRate / 48000, fs = sampleRate;
     this.base = REV_N.map(n=>n * k);
     this.lines = this.base.map(n=>new DLine(n * 2.2 + 64 * k + 8));
-    this.lo = this.base.map(()=>new OnePole(250)); this.hi = this.base.map(()=>new OnePole(5000));
-    this.gL = new Float32Array(8); this.gM = new Float32Array(8); this.gH = new Float32Array(8);
+    this.lo = this.base.map(()=>new OnePole(250)); this.hi = this.base.map(()=>new OnePole(5000)); this.mx = this.base.map(()=>new OnePole(800));
+    this.gL = new Float32Array(8); this.gM = new Float32Array(8); this.gH = new Float32Array(8); this.gLM = new Float32Array(8); this.gHM = new Float32Array(8);
     this.o = new Float32Array(8); this.h = new Float32Array(8);
     this.pre = new DLine(fs * 0.26); this.erD = new DLine(fs * 0.6);
     this.ap = [142, 107, 379, 277].map(n=>({d:new DLine(Math.round(n * k) + 4), n:Math.round(n * k)}));
@@ -1254,6 +1300,7 @@ class FxRev {
   set(p){
     const m = this.mdl, fs = sampleRate, v = (k, d)=> FXP(p, k, d);
     let sc = 1, dcy = v("dcy", 2), lm = 1, hm = 0.5, xl = 250, xh = 5000, diff = 0.62, md = 0.3, mr = 0.7, wid = 0.8, er = 0.25, tail = 1, erS = 1;
+    let four = null, xm = 800, erTab = REV_ER, erPdL = null, erPdR = null, erPost = null, balE = 0, balR = 0, ph2r = 1.37, erAdd = false;
     let lc = v("lc", 20), hc = v("hc", 18000);
     const oq = [];
     switch (m){
@@ -1270,7 +1317,8 @@ class FxRev {
       case "AMBI": sc = 0.25 + 1.15 * nrm01(v("size", 20), 2, 100); xh = v("damp", 9000); hm = 0.4; diff = 0.45 + 0.3 * nrm01(v("diff", 20), 1, 30);
         mr = 0.2 + 1.5 * nrm01(v("mod", 30), 1, 100); er = 0.6; tail = 1.2 * nrm01(v("tail", 40), 0, 100); break;
       case "V-ROOM": sc = 0.35 + 0.95 * nrm01(v("size", 20), 0, 50); lm = v("lmult", 1); hm = v("hmult", 0.6); xh = 4000;
-        diff = 0.45 + 0.3 * nrm01(v("dens", 20), 1, 30); er = 0.7 * nrm01(v("erlvl", 50), 0, 100); oq.push(["gain", 1000, 1, v("lvl", 0)]); break;
+        diff = 0.45 + 0.3 * nrm01(v("dens", 20), 1, 30); er = 0.7 * nrm01(v("erlvl", 50), 0, 100); oq.push(["gain", 1000, 1, v("lvl", 0)]);
+        erPdL = v("erl", 20); erPdR = v("err", 25); erAdd = FXB(p, "add"); break; // ER DLY L / R; ADD = reflexiile intra si in coada
       case "V-PLATE": { sc = 0.6; const c = v("col", 0) / 20; hm = 0.5 + 0.35 * c; lm = 1 - 0.35 * c; xh = 4000; diff = 0.7; er = 0; hc = 16000; break; }
       case "BPLATE": sc = 0.5 + 0.9 * nrm01(v("size", 50), 0, 100); lm = v("mult", 1); xl = v("xover", 250); xh = v("damp", 8000); hm = 0.45;
         diff = 0.45 + 0.3 * nrm01(v("diff", 20), 1, 30); md = 0.2 + 2.5 * nrm01(v("mdep", 20), 1, 50); mr = 0.2 + 1.8 * nrm01(v("msdp", 30), 0, 100); er = 0.05; break;
@@ -1280,22 +1328,41 @@ class FxRev {
       case "SHIMMER": sc = 0.6 + 1.4 * nrm01(v("size", 30), 2, 50); xh = 3500; hm = 1 - 0.8 * nrm01(v("damp", 40), 0, 100); er = 0; diff = 0.7; break;
       case "VSS3": { const mid = Math.max((v("lmdcy", 1) + v("hmdcy", 0.9)) / 2, 0.1);
         dcy = v("dcy", 2) * mid; lm = v("ldcy", 1.2) / mid; hm = v("hdcy", 0.6) / mid; xl = v("lxo", 200); xh = v("hxo", 5000);
+        four = [v("lmdcy", 1) / mid, v("hmdcy", 0.9) / mid]; xm = Math.min(Math.max(v("mxo", 800), xl * 1.2), xh / 1.2); // 4 benzi: LO / LM / HM / HI
         sc = 0.6 + 0.9 * nrm01(dcy, 0.1, 8); hc = v("hcut", 15000); lc = 20;
         diff = 0.5 + 0.25 * nrm01(v("diff", 0), -50, 50); md = 0.2 + 2 * nrm01(v("mwid", 100), 0, 200); mr = 0.7 * Math.pow(2, v("mrate", 0) / 50);
         wid = {NARROW:0.3, NORMAL:0.7, WIDE:0.9, "X-WIDE":1}[FXS(p, "rvwide", "NORMAL")] || 0.7;
         er = 0.5 * linOf(v("erlvl", -6)); erS = {SML:0.5, MED:1, LRG:1.8}[FXS(p, "ersize", "MED")] || 1; tail = linOf(v("rvlvl", 0));
-        if (v("lsdmp", 0) < 0) oq.push(["ls", v("lshv", 80), 0.7, v("lsdmp", 0)]); break; }
+        if (v("lsdmp", 0) < 0) oq.push(["ls", v("lshv", 80), 0.7, v("lsdmp", 0)]);
+        if (Math.abs(v("hsoft", 0)) > 0.5) oq.push(["hs", xh, 0.5, -v("hsoft", 0) / 50 * 6]); // HI SOFT: inaltele cozii mai moi / mai taioase
+        // REV TYPE: caracterul cozii
+        const rt = FXS(p, "rvtype", "SMOOTH");
+        if (rt === "SMOOTH"){ diff += 0.08; md *= 0.8; } else if (rt === "ALIVE"){ md *= 1.6; mr *= 1.3; } else if (rt === "FAST"){ diff -= 0.12; sc *= 0.85; }
+        else if (rt === "X-WIDE") wid = 1; else if (rt === "ALIVE2"){ md *= 2.2; mr *= 1.6; }
+        const mt = VSS_MOD[FXS(p, "mtype", "A")] || VSS_MOD.A; mr *= mt[0]; md *= mt[1]; ph2r = mt[2];
+        // ER: TYPE / POS / BAL / LO CUT / COLOR
+        erTab = vssEr(FXS(p, "ertype", "ROYAL"));
+        const dist = FXS(p, "erpos", "NEAR") === "DIST", col = v("ercol", 0);
+        if (dist){ er *= 0.6; erS *= 1.15; }
+        erPost = [["hp", v("erlc", 60), 0.707, 0], ...(dist ? [["lp", 6000, 0.707, 0]] : []), ...(Math.abs(col) > 0.5 ? [["hs", 2500, 0.6, col / 40 * 6], ["ls", 300, 0.6, -col / 40 * 3]] : [])];
+        balE = v("erbal", 0) / 100; balR = v("rvbal", 0) / 100; break; }
     }
     this.frz = m === "V-ROOM" && FXB(p, "frz");
     const g = (len, t)=> this.frz ? 1 : Math.pow(10, -3 * len / (fs * Math.max(t, 0.05)));
     this.sc = sc;
+    this.four = !!four;
     this.base.forEach((n, k)=>{ const len = n * sc; this.gL[k] = Math.min(g(len, dcy * lm), 0.9995); this.gM[k] = Math.min(g(len, dcy), 0.9995); this.gH[k] = Math.min(g(len, dcy * hm), 0.9995);
-      if (this.frz){ this.gL[k] = this.gM[k] = this.gH[k] = 1; } this.lo[k].setF(xl); this.hi[k].setF(Math.max(xh, xl * 1.5)); });
+      this.gLM[k] = four ? Math.min(g(len, dcy * four[0]), 0.9995) : this.gM[k]; this.gHM[k] = four ? Math.min(g(len, dcy * four[1]), 0.9995) : this.gM[k];
+      if (this.frz){ this.gL[k] = this.gM[k] = this.gH[k] = this.gLM[k] = this.gHM[k] = 1; } this.lo[k].setF(xl); this.hi[k].setF(Math.max(xh, xl * 1.5)); this.mx[k].setF(xm); });
+    this.ph2r = ph2r; this.erAdd = erAdd;
+    const bl = (b)=>[Math.min(1, 1 - b), Math.min(1, 1 + b)]; this.balE = bl(balE); this.balR = bl(balR);
+    this.erF = erPost ? [bqChain(erPost), bqChain(erPost)] : null;
     this.dg = diff; this.md = md * 8 * fs / 48000; this.mr = mr; this.wid = wid; this.erL = er; this.tail = tail;
     this.pd = Math.max(1, (m === "VSS3" ? v("rvpdly", 20) : v("pdel", 10)) * fs / 1000);
-    const erPd = m === "VSS3" ? v("erpdly", 10) * fs / 1000 : this.pd;
-    this.tL = REV_ER.map(([ms, gg])=>[erPd + ms * sc * erS * fs / 1000, gg]);
-    this.tR = REV_ER.map(([ms, gg])=>[erPd + ms * 1.13 * sc * erS * fs / 1000, -gg]);
+    const erPd = m === "VSS3" ? v("erpdly", 10) * fs / 1000 : this.pd, mxE = fs * 0.58;
+    const pdL = erPdL != null ? erPdL * fs / 1000 : erPd, pdR = erPdR != null ? erPdR * fs / 1000 : erPd;
+    this.tL = erTab.map(([ms, gg])=>[Math.min(pdL + ms * sc * erS * fs / 1000, mxE), gg]);
+    this.tR = erTab.map(([ms, gg])=>[Math.min(pdR + ms * 1.13 * sc * erS * fs / 1000, mxE), -gg]);
     this.lcI = new BQ().set("hp", lc, 0.707); this.hcI = new BQ().set("lp", Math.min(hc, 20000), 0.707);
     this.oq = oq.length ? [bqChain(oq), bqChain(oq)] : null;
     this.ec = null;
@@ -1324,23 +1391,26 @@ class FxRev {
       let dOut = 0;
       if (this.dl){ dOut = this.dl.read(this.dT); this.dl.write(s + this.dLp.lp(dOut) * this.dFb); }
       let el = 0, eR = 0;
-      if (erL > 0){ this.erD.write(s); for (let k = 0; k < 8; k++){ el += this.erD.read(tL[k][0]) * tL[k][1]; eR += this.erD.read(tR[k][0]) * tR[k][1]; } }
+      if (erL > 0){ this.erD.write(s); for (let k = 0; k < 8; k++){ el += this.erD.read(tL[k][0]) * tL[k][1]; eR += this.erD.read(tR[k][0]) * tR[k][1]; }
+        if (this.erF){ el = runChain(this.erF[0], el); eR = runChain(this.erF[1], eR); } el *= this.balE[0]; eR *= this.balE[1]; }
       let x = this.dl ? s * this.i2r + dOut * this.d2r : s;
+      if (this.erAdd) x += 0.5 * (el + eR) * erL; // V-ROOM ADD: reflexiile hranesc si coada
       const pd = this.pre.read(this.pd); this.pre.write(x); x = pd;
       if (this.ps) x += this.shF;
       for (const q of this.ap){ const z = q.d.readI(q.n); const w = x + dg * z; q.d.write(w); x = z - dg * w; }
       this.ph += dph; if (this.ph >= 1) this.ph -= 1;
-      this.ph2 += dph * 1.37; if (this.ph2 >= 1) this.ph2 -= 1;
+      this.ph2 += dph * this.ph2r; if (this.ph2 >= 1) this.ph2 -= 1;
       const m0 = md * Math.sin(6.283185307 * this.ph), m1 = md * Math.sin(6.283185307 * this.ph2);
       for (let k = 0; k < 8; k++){
         const d = base[k] * sc + (k === 0 ? m0 : k === 3 ? m1 : k === 5 ? -m0 : k === 6 ? -m1 : 0) + md + 2;
         const y = L[k].read(d);
         const l = lo[k].lp(y), r = y - l, hh = r - hi[k].lp(r);
+        if (this.four){ const mid = r - hh, lm = this.mx[k].lp(mid); o[k] = y; h[k] = gL[k] * l + this.gLM[k] * lm + this.gHM[k] * (mid - lm) + gH[k] * hh; continue; }
         o[k] = y; h[k] = gL[k] * l + gM[k] * (r - hh) + gH[k] * hh;
       }
       for (let st = 1; st < 8; st <<= 1) for (let a = 0; a < 8; a += st << 1) for (let b = a; b < a + st; b++){ const u = h[b], w = h[b + st]; h[b] = u + w; h[b + st] = u - w; }
       for (let k = 0; k < 8; k++) L[k].write(h[k] * s8 + (k & 1 ? -x : x) * 0.6);
-      let wl = (o[0] - o[2] + o[4] - o[6]) * 0.5 * tail, wr = (o[1] - o[3] + o[5] - o[7]) * 0.5 * tail;
+      let wl = (o[0] - o[2] + o[4] - o[6]) * 0.5 * tail * this.balR[0], wr = (o[1] - o[3] + o[5] - o[7]) * 0.5 * tail * this.balR[1];
       if (this.gated){
         if (Math.abs(s) > 0.01) this.gcnt = this.gHold;
         const tg = this.gcnt > 0 ? 1 : 0; if (this.gcnt > 0) this.gcnt--;

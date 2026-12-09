@@ -6,6 +6,30 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.2 — toți parametrii FX se aud)
+
+Parametrii care până acum erau doar afișați se aud și ei:
+
+- **Vintage Reverb**: TRANS, transformatoarele de intrare ale aparatului
+  original. Saturează blând pe joase și îngustează puțin banda.
+- **Combinator**: SBC (Spectral Balance Control). Echilibrează automat
+  benzile, iar SBC e viteza (0 lent … 10 rapid).
+- **Exciter**: ZERO FILL, care face mai blândă panta filtrului din
+  sidechain.
+- **Graphic EQ**: TYPE TRUE compensează suprapunerea benzilor vecine, ca
+  TruEQ, iar curba e exact poziția faderelor.
+- **VSS3**:
+  - ER TYPE (24 de modele de reflexii), ER POS (NEAR / DIST), ER BAL,
+    ER LO CUT, ER COLOR;
+  - REV TYPE, REV BAL, HI SOFT, MOD TYPE;
+  - decay pe 4 benzi, cu MID XOVER.
+- **Vintage Room**: ER DLY L / R separat și ADD (reflexiile intră și în
+  coadă).
+- Au rămas nesimulate doar:
+  - comenzile de preset ale VSS3 (lista de preseturi nu e în scenă);
+  - POS la Speaker Manager (sensul lui nu e documentat);
+  - EXT (procesor extern).
+
 ## Ce face (v8.1 — MUTE OVERRIDE și BUS SOF → SOLO)
 
 - **SETUP → Surface** are două setări noi din scenă (`ce_data.cfg`), scrise
