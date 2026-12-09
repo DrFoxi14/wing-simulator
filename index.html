@@ -141,6 +141,11 @@
   .fxslot .st.live{background:var(--grn);color:#08130c}
   .fxslot .st.soon,.fxslot .st.gol{background:var(--panel);color:var(--mut);border:1px solid var(--line)}
   .fxslot button{margin-top:6px}
+  .geq{display:flex;gap:2px;overflow-x:auto;padding:6px 0 2px;margin:8px 0}
+  .geqband{flex:0 0 30px;text-align:center;font-size:10px;color:var(--mut)}
+  .geqband b{display:block;font-size:10px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .geqband input[type=range]{writing-mode:vertical-lr;direction:rtl;width:20px;height:130px;accent-color:var(--acc2);margin:4px 0}
+  .geqband span{display:block;font-size:10px;white-space:nowrap}
   .dcastrip{flex:0 0 110px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 6px 8px;text-align:center}
   .dcastrip .sw{height:6px;border-radius:3px;margin-bottom:6px}
   .dcastrip .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -178,9 +183,9 @@
     padding:10px 12px}
   .dpanel h3{font-size:11px;letter-spacing:.1em;color:var(--mut);margin:0 0 8px;
     text-transform:uppercase}
-  .dpanel .row2{display:flex;justify-content:space-between;font-size:13px;
+  .dpanel .row2, .card > .row2{display:flex;justify-content:space-between;font-size:13px;
     color:var(--mut);padding:2px 0}
-  .dpanel .row2 b{color:var(--ink)}
+  .dpanel .row2 b, .card > .row2 b{color:var(--ink)}
   .dpanel button{background:var(--panel);color:var(--ink);border:1px solid var(--line);
     border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
   .dpanel button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -534,10 +539,80 @@
     </div>
     <h3 style="margin:14px 0 8px;font-size:11px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase">Toate sloturile din scenă</h3>
     <div class="fxslots" id="fxSlots"></div>
-    <p class="note" style="margin-top:10px">Doar FX1 (reverb) și FX5 (delay) au
-    controale aici, ca send-uri. Modelele C5-CMB, EXCITER, SUB și Tape se pot
-    pune ca <b>insert</b> pe canalul selectat — butonul de sub slot. Restul
-    sloturilor sunt goale în scenă sau țin de MAIN/busuri, nu de canal.</p>
+    <p class="note" style="margin-top:10px">FX1 (reverb) și FX5 (delay) au
+    controale sus, ca send-uri. FX11 (SPKMAN, pe MAIN3) și FX16 (GEQ, pe
+    MAIN1) au cardurile lor mai jos. Modelele C5-CMB, EXCITER, SUB și Tape se
+    pot pune ca <b>insert</b> pe canalul selectat — butonul de sub slot.
+    Restul sloturilor sunt goale în scenă sau țin de MAIN/busuri, nu de
+    canal.</p>
+  </div>
+  <div class="card" id="geqCard">
+    <h2>FX16 · GEQ — grafic pe MAIN1</h2>
+    <div class="row2"><span>Stare</span><b id="geqStateLbl">pornit</b></div>
+    <button id="geqToggle" class="on">Oprit / Pornit</button>
+    <div class="geq" id="geqBands"></div>
+    <div class="ctl" style="max-width:280px"><label><span>TRIM</span><b id="geqTrimVal">0,0 dB</b></label>
+      <input type="range" id="geqTrimRange" min="-12" max="12" step="0.5" value="0"></div>
+    <p class="note">Cele 31 de benzi sunt cele din scenă (20 Hz–20 kHz).
+    GEQ-ul stă <b>după fader și delay</b> pe MAIN1, înainte de master — de-aia
+    nu se aude pe SOLO (PFL), care ascultă înainte de fader. Q-ul benzilor e
+    4,32 (constant-Q 1/3 octavă — presupunere; scena nu ține Q la GEQ).
+    Filtrul de jos al lui MAIN1 (LR24 la 91 Hz) vine deja din EQ-ul scenei,
+    nu e pus aici încă o dată.</p>
+  </div>
+  <div class="card" id="spkCard">
+    <h2>FX11 · SPKMAN — crossover pe MAIN3 SUB</h2>
+    <div class="row2"><span>Stare</span><b id="spkStateLbl">pornit</b></div>
+    <button id="spkToggle" class="on">Oprit / Pornit</button>
+    <div class="fxgrid">
+      <div class="dpanel"><h3>Crossover</h3>
+        <div class="row2"><span>HPF</span><b id="spkHpfType">BW48</b></div>
+        <div class="ctl"><label><span>Frecvență HPF</span><b id="spkHpfVal">20 Hz</b></label>
+          <input type="range" id="spkHpfRange" min="20" max="200" step="1" value="20"></div>
+        <div class="row2"><span>LPF</span><b id="spkLpfType">BW48</b></div>
+        <div class="ctl"><label><span>Frecvență LPF</span><b id="spkLpfVal">94 Hz</b></label>
+          <input type="range" id="spkLpfRange" min="40" max="500" step="1" value="94"></div>
+        <div class="ctl"><label><span>Tilt</span><b id="spkTiltVal">0,0 dB</b></label>
+          <input type="range" id="spkTiltRange" min="-12" max="12" step="0.5" value="0"></div>
+        <p class="note">BW48 = 48 dB/octavă (4 filtre în serie). Tilt-ul înclină
+        răspunsul în jurul a 1000 Hz. Filtrul de jos al SUB-ului (LR48 la
+        96 Hz) vine deja din EQ-ul scenei, nu e pus aici încă o dată.</p>
+      </div>
+      <div class="dpanel"><h3>EQ dinamic</h3>
+        <div class="row2"><span>Stare</span><b id="spkDeqState">pornit</b></div>
+        <button id="spkDeqToggle" class="on">Oprit / Pornit</button>
+        <div class="ctl"><label><span>Prag</span><b id="spkDeqThrVal">0 dB</b></label>
+          <input type="range" id="spkDeqThrRange" min="-60" max="0" step="1" value="0"></div>
+        <div class="ctl"><label><span>Ratio</span><b id="spkDeqRatioVal">10:1</b></label>
+          <input type="range" id="spkDeqRatioRange" min="1" max="20" step="0.5" value="10"></div>
+        <div class="ctl"><label><span>Tăiere max.</span><b id="spkDeqGainVal">-6,6 dB</b></label>
+          <input type="range" id="spkDeqGainRange" min="-15" max="0" step="0.1" value="-6.6"></div>
+        <div class="ctl"><label><span>Frecvență</span><b id="spkDeqFreqVal">61 Hz</b></label>
+          <input type="range" id="spkDeqFreqRange" min="30" max="300" step="1" value="61"></div>
+        <div class="ctl"><label><span>Q</span><b id="spkDeqQVal">8,4</b></label>
+          <input type="range" id="spkDeqQRange" min="0.5" max="16" step="0.1" value="8.4"></div>
+        <div class="row2"><span>Mod scenă</span><b id="spkDeqMode">low</b></div>
+        <p class="note">Banda (61 Hz, Q 8,4) e tăiată doar cât depășește
+        pragul — cu pragul din scenă (0 dB) aproape niciodată. Când
+        compresorul nu lucrează, tăierea e exact 0. Modul „low" din scenă
+        e afișat, dar efectul lui exact nu e confirmat — modelul tratează
+        banda ca bandpass la frecvența din scenă, în ambele moduri.</p>
+      </div>
+      <div class="dpanel"><h3>Limiter + polaritate</h3>
+        <div class="row2"><span>Limiter</span><b id="spkLimState">oprit</b></div>
+        <button id="spkLimToggle">Oprit / Pornit</button>
+        <div class="ctl"><label><span>Prag limiter</span><b id="spkLimThrVal">0 dB</b></label>
+          <input type="range" id="spkLimThrRange" min="-60" max="0" step="1" value="0"></div>
+        <div class="ctl"><label><span>Release</span><b id="spkLimRelVal">151 ms</b></label>
+          <input type="range" id="spkLimRelRange" min="10" max="2000" step="10" value="151"></div>
+        <div class="row2"><span>Polaritate inversă</span><b id="spkInvState">nu</b></div>
+        <button id="spkInvToggle">Inversează polaritatea</button>
+        <p class="note">Limiterul e <b>oprit în scenă</b> (ratio 20:1, attack
+        1 ms). „RMS" din scenă e aproximat cu detectorul standard al
+        compresorului. Faza, distorsiunea și poziția (delay) din scenă nu
+        sunt modelate.</p>
+      </div>
+    </div>
   </div>
     </section>
     <section class="view" data-view="meters">
@@ -776,6 +851,37 @@ function routeEqBands(eq){
   if (eq.hf != null) out.push({band:"high", freq_hz:num(eq.hf), gain_db:num(eq.hg, 0), q:num(eq.hq, 1), type:eq.heq || "PEQ"});
   return out;
 }
+/* FX-urile cu parametri din scena: GEQ (FX16) si SPKMAN (FX11). Restul
+   sloturilor: doar modelul. Valorile vin din .snap, nu sunt scrise de mana. */
+const GEQ_KEYS = [["20",20],["25",25],["31",31.5],["40",40],["50",50],["63",63],
+  ["80",80],["100",100],["125",125],["160",160],["200",200],["250",250],["315",315],
+  ["400",400],["500",500],["630",630],["800",800],["1k",1000],["1k25",1250],
+  ["1k6",1600],["2k",2000],["2k5",2500],["3k15",3150],["4k",4000],["5k",5000],
+  ["6k3",6300],["8k",8000],["10k",10000],["12k5",12500],["16k",16000],["20k",20000]];
+function parseFx(ae){
+  const fx = ae.fx || {};
+  const num = (x, d)=>{ const v = +(x ?? d); return Number.isFinite(v) ? +v.toFixed(2) : d; };
+  const out = {};
+  for (const k of Object.keys(fx).map(Number).sort((a,b)=>a-b)){
+    const s = fx[String(k)] || {};
+    const m = s.mdl || "NONE";
+    if (m === "GEQ"){
+      out[k] = {model:"GEQ", type:s.type || "STD", mix:num(s.fxmix, 100), trim:num(s.TRIM, 0),
+        bands: GEQ_KEYS.map(([key, f])=>({f, g:num(s[key], 0)}))};
+    } else if (m === "SPKMAN"){
+      out[k] = {model:"SPKMAN", mix:num(s.fxmix, 100),
+        hpf:num(s.hpf, 20), hptype:s.hptype || "BW48", lpf:num(s.lpf, 94), lptype:s.lptype || "BW48",
+        tiltf:num(s.tiltf, 1000), tiltg:num(s.tiltg, 0), phase:num(s.phase, 0), invert:!!s.invert,
+        dyneq:!!s.dyneq, deqthr:num(s.deqthr, 0), deqratio:num(s.deqratio, 10),
+        deqatt:num(s.deqatt, 200), deqrel:num(s.deqrel, 20), deqfilt:s.deqfilt || "BP",
+        deqg:num(s.deqg, 0), deqf:num(s.deqf, 60), deqq:num(s.deqq, 8), deqmode:s.deqmode || "low",
+        lim:!!s.lim, limthr:num(s.limthr, 0), limrms:!!s.limrms, limrel:num(s.limrel, 150)};
+    } else if (m !== "NONE"){
+      out[k] = {model:m};
+    }
+  }
+  return out;
+}
 function parseRoutes(ae){
   const sec = (kind, prefix, n)=>{
     const src = ae[kind] || {}, out = [];
@@ -786,6 +892,12 @@ function parseRoutes(ae){
         fader_db:(o.fdr == null || o.fdr <= -144) ? "-inf" : +(+o.fdr).toFixed(2),
         col:o.col || 1, eq:routeEqBands(eq)};
       if (kind !== "main") d.mode = o.busmode || "PRE";
+      const dyn = o.dyn || {};
+      if (dyn.on && dyn.mdl && dyn.mdl !== "NONE")
+        d.dyn = {model:dyn.mdl, thr:+(+dyn.thr).toFixed(2), ratio:+(+dyn.ratio).toFixed(2),
+          att:+(+dyn.att).toFixed(2), rel:+(+dyn.rel).toFixed(2),
+          knee:dyn.knee==null?1:+(+dyn.knee).toFixed(2),
+          gain:dyn.gain==null?0:+(+dyn.gain).toFixed(2)};
       if (o.mute) d.muted = true;
       if (eq.on === false) d.eqOn = false;
       if (eq.mix != null && +eq.mix !== 100) d.eqMix = +eq.mix;
@@ -808,6 +920,7 @@ function parseRoutes(ae){
   };
   const s = (ae.cfg && ae.cfg.solo) || {};
   return {bus:sec("bus", "BUS", 16), mtx:sec("mtx", "MTX", 8), main:sec("main", "MAIN", 4),
+    fx:parseFx(ae),
     solo:{chtap:s.chtap || "PFL", bustap:s.bustap || "AFL", mtxtap:s.mtxtap || "PFL", maintap:s.maintap || "PFL"}};
 }
 /* @parse-routes-end */
@@ -903,9 +1016,10 @@ function initDcaAssignments(){
 }
 function dcaMembers(d){ return strips.filter(c=>workFor(c).dca===d.id); }
 
-let BUS_DEFS = [{"id":"BUS1","name":"Monitor 1","fader_db":-17.5,"col":1,"eq":[{"band":"tilt","gain_db":-1.5,"type":"TILT"},{"band":"low","freq_hz":132.71,"gain_db":-14.5,"q":1,"type":"CUT"},{"band":"band1","freq_hz":257.28,"gain_db":-11.8,"q":1.21,"type":"PEQ"},{"band":"band2","freq_hz":520.78,"gain_db":-2.1,"q":2.14,"type":"PEQ"},{"band":"band3","freq_hz":1165.88,"gain_db":-1.7,"q":6.05,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":-1.1,"q":1.89,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":4811.49,"gain_db":-1.9,"q":1.29,"type":"PEQ"},{"band":"high","freq_hz":9327.81,"gain_db":-2.4,"q":4.67,"type":"PEQ"}],"mode":"PRE","mono":true,"pol":true},{"id":"BUS2","name":"Monitor 2","fader_db":-9.59,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":127.1,"gain_db":-0.6,"q":1,"type":"CUT"},{"band":"band1","freq_hz":183.46,"gain_db":-2,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":358.22,"gain_db":0,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":6894.93,"gain_db":-1.9,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":13757.2,"gain_db":-3.1,"q":1,"type":"SHV"}],"mode":"PRE"},{"id":"BUS3","name":"Monitor 3","fader_db":-9.46,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":128.02,"gain_db":-3.7,"q":1,"type":"CUT"},{"band":"band1","freq_hz":161.17,"gain_db":-5.2,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":431.92,"gain_db":-5.1,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":6894.93,"gain_db":0,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":13658.56,"gain_db":3.5,"q":1,"type":"SHV"}],"mode":"PRE","mono":true},{"id":"BUS4","name":"Monitor 4","fader_db":-13.8,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":118.28,"gain_db":0,"q":1,"type":"CUT"},{"band":"band1","freq_hz":163.5,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":431.92,"gain_db":-5.1,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":7303.48,"gain_db":-3.7,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE"},{"id":"BUS5","name":"IEM Alb","fader_db":-1.67,"col":2,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS6","name":"IEM Rosu","fader_db":-1.03,"col":9,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS7","name":"IEM Verde","fader_db":-1.98,"col":5,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS8","name":"IEM Albastru","fader_db":0.25,"col":3,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS9","name":"IEM 5 Wrls","fader_db":-27.66,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS10","name":"IEM 6 Wrls","fader_db":-2.5,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS11","name":"IEM 7 Wrls","fader_db":-2.67,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS12","name":"IEM El Gtr 1","fader_db":-20.61,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS13","name":"IEM El Gtr 2","fader_db":-0.7,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS14","name":"IEM Acc Gtr","fader_db":-14.2,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS15","name":"IEM Bass","fader_db":-8.12,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":20,"gain_db":-10.5,"q":1,"type":"SHV"},{"band":"band1","freq_hz":22.93,"gain_db":-3.2,"q":6.26,"type":"PEQ"},{"band":"band2","freq_hz":45.42,"gain_db":1.3,"q":1.13,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE"},{"id":"BUS16","name":"IEM Pian","fader_db":-10,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false}];
+let BUS_DEFS = [{"id":"BUS1","name":"Monitor 1","fader_db":-17.5,"col":1,"eq":[{"band":"tilt","gain_db":-1.5,"type":"TILT"},{"band":"low","freq_hz":132.71,"gain_db":-14.5,"q":1,"type":"CUT"},{"band":"band1","freq_hz":257.28,"gain_db":-11.8,"q":1.21,"type":"PEQ"},{"band":"band2","freq_hz":520.78,"gain_db":-2.1,"q":2.14,"type":"PEQ"},{"band":"band3","freq_hz":1165.88,"gain_db":-1.7,"q":6.05,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":-1.1,"q":1.89,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":4811.49,"gain_db":-1.9,"q":1.29,"type":"PEQ"},{"band":"high","freq_hz":9327.81,"gain_db":-2.4,"q":4.67,"type":"PEQ"}],"mode":"PRE","dyn":{"model":"COMP","thr":-19,"ratio":3,"att":120,"rel":3791.44,"knee":3,"gain":0},"mono":true,"pol":true},{"id":"BUS2","name":"Monitor 2","fader_db":-9.59,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":127.1,"gain_db":-0.6,"q":1,"type":"CUT"},{"band":"band1","freq_hz":183.46,"gain_db":-2,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":358.22,"gain_db":0,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":6894.93,"gain_db":-1.9,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":13757.2,"gain_db":-3.1,"q":1,"type":"SHV"}],"mode":"PRE","dyn":{"model":"COMP","thr":-20,"ratio":3,"att":120,"rel":4000,"knee":3,"gain":0}},{"id":"BUS3","name":"Monitor 3","fader_db":-9.46,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":128.02,"gain_db":-3.7,"q":1,"type":"CUT"},{"band":"band1","freq_hz":161.17,"gain_db":-5.2,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":431.92,"gain_db":-5.1,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":6894.93,"gain_db":0,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":13658.56,"gain_db":3.5,"q":1,"type":"SHV"}],"mode":"PRE","dyn":{"model":"COMP","thr":-20,"ratio":3,"att":120,"rel":4000,"knee":3,"gain":0},"mono":true},{"id":"BUS4","name":"Monitor 4","fader_db":-13.8,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":118.28,"gain_db":0,"q":1,"type":"CUT"},{"band":"band1","freq_hz":163.5,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":431.92,"gain_db":-5.1,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":7303.48,"gain_db":-3.7,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","dyn":{"model":"COMP","thr":-20,"ratio":3,"att":120,"rel":4000,"knee":3,"gain":0}},{"id":"BUS5","name":"IEM Alb","fader_db":-1.67,"col":2,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS6","name":"IEM Rosu","fader_db":-1.03,"col":9,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS7","name":"IEM Verde","fader_db":-1.98,"col":5,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS8","name":"IEM Albastru","fader_db":0.25,"col":3,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS9","name":"IEM 5 Wrls","fader_db":-27.66,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS10","name":"IEM 6 Wrls","fader_db":-2.5,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS11","name":"IEM 7 Wrls","fader_db":-2.67,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS12","name":"IEM El Gtr 1","fader_db":-20.61,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS13","name":"IEM El Gtr 2","fader_db":-0.7,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS14","name":"IEM Acc Gtr","fader_db":-14.2,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS15","name":"IEM Bass","fader_db":-8.12,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":20,"gain_db":-10.5,"q":1,"type":"SHV"},{"band":"band1","freq_hz":22.93,"gain_db":-3.2,"q":6.26,"type":"PEQ"},{"band":"band2","freq_hz":45.42,"gain_db":1.3,"q":1.13,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE"},{"id":"BUS16","name":"IEM Pian","fader_db":-10,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false}];
 let MTX_DEFS = [{"id":"MTX1","name":"IEM Tobe","fader_db":-16.53,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX2","name":"IEM PIANINA","fader_db":-1.18,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX3","name":"IEM VIOARA","fader_db":-0.6,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX4","name":"IEM LEFT","fader_db":-4.3,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX5","name":"orchstra","fader_db":-4.76,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX6","name":"Mama si Copil","fader_db":-0.7,"col":7,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":139.57,"gain_db":0,"q":1,"type":"LR48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1588.66,"gain_db":-1,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2825.08,"gain_db":-2.2,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"POST","delay_ms":34.99},{"id":"MTX7","name":"Reverb Send","fader_db":0.1,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":180.83,"gain_db":0,"q":1,"type":"LR48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":393.35,"gain_db":-4.2,"q":1.29,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":4288.25,"gain_db":-3.5,"q":1,"type":"SHV"}],"mode":"POST"},{"id":"MTX8","name":"Delay Send","fader_db":-4.1,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":204.36,"gain_db":0,"q":1,"type":"BW48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":454.23,"gain_db":-2.6,"q":1.27,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":5023.77,"gain_db":-3.9,"q":1,"type":"BW48"}],"mode":"POST"}];
-let MAIN_DEFS = [{"id":"MAIN1","name":"MAIN","fader_db":-20.94,"col":3,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":90.63,"gain_db":0,"q":1,"type":"LR24"},{"band":"band1","freq_hz":224.4,"gain_db":-5.7,"q":7.45,"type":"PEQ"},{"band":"band2","freq_hz":345.57,"gain_db":-4.3,"q":2,"type":"PEQ"},{"band":"band3","freq_hz":491.65,"gain_db":-2.9,"q":6.05,"type":"PEQ"},{"band":"band4","freq_hz":1116.62,"gain_db":-3,"q":1.39,"type":"PEQ"},{"band":"band5","freq_hz":151.06,"gain_db":-5.8,"q":10,"type":"PEQ"},{"band":"band6","freq_hz":7516.75,"gain_db":-3.7,"q":1.21,"type":"PEQ"},{"band":"high","freq_hz":2725.24,"gain_db":-4,"q":3.24,"type":"PEQ"}],"eqMix":95},{"id":"MAIN2","name":"BALCON","fader_db":-7.5,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":161.17,"gain_db":-0.1,"q":1,"type":"LR48"},{"band":"band1","freq_hz":20,"gain_db":-15,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":20,"gain_db":-12.9,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":237.7,"gain_db":-6.6,"q":2.37,"type":"PEQ"},{"band":"band4","freq_hz":704.54,"gain_db":-4.9,"q":3.03,"type":"PEQ"},{"band":"band5","freq_hz":2180.37,"gain_db":-5.1,"q":3.24,"type":"PEQ"},{"band":"band6","freq_hz":10849.38,"gain_db":1.6,"q":1.34,"type":"PEQ"},{"band":"high","freq_hz":15435.83,"gain_db":-2,"q":1,"type":"SHV"}],"delay_ms":35.28},{"id":"MAIN3","name":"SUB","fader_db":-22.3,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":26.86,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":38.22,"gain_db":0,"q":5.55,"type":"PEQ"},{"band":"band2","freq_hz":79.05,"gain_db":-6,"q":7.98,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":96,"gain_db":0,"q":1,"type":"LR48"}],"mono":true},{"id":"MAIN4","name":"Live","fader_db":4.9,"col":9,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":27.45,"gain_db":-4.7,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":20000,"gain_db":-7,"q":1,"type":"SHV"}],"trim_db":5.5}];
+let MAIN_DEFS = [{"id":"MAIN1","name":"MAIN","fader_db":-20.94,"col":3,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":90.63,"gain_db":0,"q":1,"type":"LR24"},{"band":"band1","freq_hz":224.4,"gain_db":-5.7,"q":7.45,"type":"PEQ"},{"band":"band2","freq_hz":345.57,"gain_db":-4.3,"q":2,"type":"PEQ"},{"band":"band3","freq_hz":491.65,"gain_db":-2.9,"q":6.05,"type":"PEQ"},{"band":"band4","freq_hz":1116.62,"gain_db":-3,"q":1.39,"type":"PEQ"},{"band":"band5","freq_hz":151.06,"gain_db":-5.8,"q":10,"type":"PEQ"},{"band":"band6","freq_hz":7516.75,"gain_db":-3.7,"q":1.21,"type":"PEQ"},{"band":"high","freq_hz":2725.24,"gain_db":-4,"q":3.24,"type":"PEQ"}],"eqMix":95},{"id":"MAIN2","name":"BALCON","fader_db":-7.5,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":161.17,"gain_db":-0.1,"q":1,"type":"LR48"},{"band":"band1","freq_hz":20,"gain_db":-15,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":20,"gain_db":-12.9,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":237.7,"gain_db":-6.6,"q":2.37,"type":"PEQ"},{"band":"band4","freq_hz":704.54,"gain_db":-4.9,"q":3.03,"type":"PEQ"},{"band":"band5","freq_hz":2180.37,"gain_db":-5.1,"q":3.24,"type":"PEQ"},{"band":"band6","freq_hz":10849.38,"gain_db":1.6,"q":1.34,"type":"PEQ"},{"band":"high","freq_hz":15435.83,"gain_db":-2,"q":1,"type":"SHV"}],"delay_ms":35.28},{"id":"MAIN3","name":"SUB","fader_db":-22.3,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":26.86,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":38.22,"gain_db":0,"q":5.55,"type":"PEQ"},{"band":"band2","freq_hz":79.05,"gain_db":-6,"q":7.98,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":96,"gain_db":0,"q":1,"type":"LR48"}],"mono":true},{"id":"MAIN4","name":"Live","fader_db":4.9,"col":9,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":27.45,"gain_db":-4.7,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":20000,"gain_db":-7,"q":1,"type":"SHV"}],"dyn":{"model":"COMP","thr":-22,"ratio":3,"att":119,"rel":4000,"knee":1,"gain":2},"trim_db":5.5}];
+let FX_DEFS = {"1":{"model":"V-REV"},"4":{"model":"*MASTER*"},"5":{"model":"ST-DL"},"8":{"model":"RACKAMP"},"9":{"model":"C5-CMB"},"10":{"model":"C5-CMB"},"11":{"model":"SPKMAN","mix":100,"hpf":20,"hptype":"BW48","lpf":93.95,"lptype":"BW48","tiltf":1000,"tiltg":0,"phase":0,"invert":false,"dyneq":true,"deqthr":0,"deqratio":10,"deqatt":200,"deqrel":20,"deqfilt":"BP","deqg":-6.6,"deqf":61.01,"deqq":8.41,"deqmode":"low","lim":false,"limthr":0,"limrms":true,"limrel":151.21},"12":{"model":"SUB"},"13":{"model":"C5-CMB"},"14":{"model":"C5-CMB"},"15":{"model":"EXCITER"},"16":{"model":"GEQ","type":"STD","mix":100,"trim":0,"bands":[{"f":20,"g":-15},{"f":25,"g":-15},{"f":31.5,"g":-15},{"f":40,"g":-15},{"f":50,"g":-15},{"f":63,"g":-15},{"f":80,"g":-15},{"f":100,"g":-1.5},{"f":125,"g":-2.75},{"f":160,"g":0},{"f":200,"g":0},{"f":250,"g":-1},{"f":315,"g":-0.75},{"f":400,"g":-2.75},{"f":500,"g":-0.75},{"f":630,"g":-3.5},{"f":800,"g":0},{"f":1000,"g":0},{"f":1250,"g":0},{"f":1600,"g":0},{"f":2000,"g":-1.5},{"f":2500,"g":-1},{"f":3150,"g":0},{"f":4000,"g":0},{"f":5000,"g":0},{"f":6300,"g":0},{"f":8000,"g":0},{"f":10000,"g":0},{"f":12500,"g":0.25},{"f":16000,"g":0},{"f":20000,"g":0}]}};
 const CH_SENDS = {"CH1":{"bus":{"BUS3":{"lvl":-43.8,"tap":"PRE"},"BUS4":{"lvl":-13,"tap":"PRE"},"BUS15":{"lvl":-48.8,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.5,"tap":"POST"},"MTX7":{"lvl":0.3,"tap":"POST"},"MTX8":{"lvl":3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH2":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.8,"tap":"POST"},"MTX8":{"lvl":-6.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH3":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.5,"tap":"POST"},"MTX8":{"lvl":-4.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH4":{"bus":{},"mtx":{"MTX1":{"lvl":-46.84,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.1,"tap":"POST"},"MTX8":{"lvl":-1.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":0.6}}},"CH5":{"bus":{"BUS12":{"lvl":-50,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-44,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.9,"tap":"POST"},"MTX8":{"lvl":-4.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.6},"MAIN4":{"lvl":4}}},"CH6":{"bus":{},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.2,"tap":"POST"},"MTX8":{"lvl":-5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":1.3},"MAIN4":{"lvl":4}}},"CH7":{"bus":{"BUS12":{"lvl":-44.35,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.6,"tap":"POST"},"MTX8":{"lvl":-5.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":2},"MAIN4":{"lvl":-0.2}}},"CH8":{"bus":{"BUS1":{"lvl":-9.25,"tap":"PRE"},"BUS2":{"lvl":-18.95,"tap":"PRE"},"BUS5":{"lvl":-1.05,"tap":"PRE"},"BUS6":{"lvl":-13.8,"tap":"PRE"},"BUS7":{"lvl":-13.22,"tap":"PRE"},"BUS8":{"lvl":-14.14,"tap":"PRE"},"BUS9":{"lvl":-13.8,"tap":"PRE"},"BUS10":{"lvl":-12.4,"tap":"PRE"},"BUS12":{"lvl":-21.9,"tap":"PRE"},"BUS13":{"lvl":-40.4,"tap":"PRE"},"BUS15":{"lvl":-12,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-10.12,"tap":"PRE"},"MTX2":{"lvl":-15.3,"tap":"PRE"},"MTX3":{"lvl":-18.6,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.3,"tap":"POST"},"MTX8":{"lvl":-4.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH9":{"bus":{"BUS1":{"lvl":-9.76,"tap":"PRE"},"BUS2":{"lvl":-25.49,"tap":"PRE"},"BUS3":{"lvl":-35.16,"tap":"PRE"},"BUS4":{"lvl":-30.7,"tap":"PRE"},"BUS6":{"lvl":-15.8,"tap":"PRE"},"BUS7":{"lvl":-9.36,"tap":"PRE"},"BUS8":{"lvl":-24.4,"tap":"PRE"},"BUS9":{"lvl":-15.8,"tap":"PRE"},"BUS10":{"lvl":-28.99,"tap":"PRE"},"BUS11":{"lvl":-27.2,"tap":"PRE"},"BUS12":{"lvl":-15.87,"tap":"PRE"},"BUS13":{"lvl":-9.3,"tap":"PRE"},"BUS14":{"lvl":-3.7,"tap":"PRE"},"BUS15":{"lvl":-16.6,"tap":"PRE"},"BUS16":{"lvl":-18.12,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-6.34,"tap":"PRE"},"MTX2":{"lvl":-17.3,"tap":"PRE"},"MTX3":{"lvl":-3.6,"tap":"PRE"},"MTX4":{"lvl":-6.8,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":-0.01},"MAIN4":{"lvl":0.04}}},"CH10":{"bus":{"BUS1":{"lvl":-12.3,"tap":"PRE"},"BUS2":{"lvl":-15.6,"tap":"PRE"},"BUS3":{"lvl":-36.4,"tap":"PRE"},"BUS4":{"lvl":-12.37,"tap":"PRE"},"BUS6":{"lvl":-15.6,"tap":"PRE"},"BUS7":{"lvl":-15.6,"tap":"PRE"},"BUS8":{"lvl":-23.5,"tap":"PRE"},"BUS9":{"lvl":-15.6,"tap":"PRE"},"BUS10":{"lvl":-20.2,"tap":"PRE"},"BUS12":{"lvl":-47.86,"tap":"PRE"},"BUS14":{"lvl":-28.3,"tap":"PRE"},"BUS15":{"lvl":-15.3,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0.2},"MAIN4":{"lvl":0}}},"CH11":{"bus":{"BUS1":{"lvl":-11.3,"tap":"POST"},"BUS2":{"lvl":-51.2,"tap":"PRE"},"BUS3":{"lvl":-2.8,"tap":"PRE"},"BUS4":{"lvl":-43.6,"tap":"PRE"},"BUS12":{"lvl":-8.71,"tap":"PRE"},"BUS15":{"lvl":-25,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-23,"tap":"PRE"},"MTX6":{"lvl":3.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.4},"MAIN2":{"lvl":1.1}}},"CH12":{"bus":{},"mtx":{"MTX6":{"lvl":-27.3,"tap":"POST"}},"main":{"MAIN4":{"lvl":5}}},"CH13":{"bus":{"BUS2":{"lvl":-57.28,"tap":"PRE"},"BUS3":{"lvl":-56.16,"tap":"PRE"},"BUS4":{"lvl":-35,"tap":"PRE"},"BUS6":{"lvl":-35.2,"tap":"PRE"},"BUS7":{"lvl":-32.38,"tap":"PRE"},"BUS8":{"lvl":-23.8,"tap":"PRE"},"BUS9":{"lvl":-23.8,"tap":"PRE"},"BUS10":{"lvl":-23.8,"tap":"PRE"},"BUS12":{"lvl":-6.9,"tap":"PRE"},"BUS13":{"lvl":-23.8,"tap":"PRE"},"BUS14":{"lvl":-26.8,"tap":"PRE"},"BUS16":{"lvl":-13.62,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-4.65,"tap":"PRE"},"MTX5":{"lvl":-0.11,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":0.5,"tap":"POST"},"MTX8":{"lvl":-3.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH14":{"bus":{"BUS1":{"lvl":-7.14,"tap":"PRE"},"BUS2":{"lvl":-8.73,"tap":"PRE"},"BUS5":{"lvl":-13.05,"tap":"PRE"},"BUS6":{"lvl":-33.2,"tap":"PRE"},"BUS7":{"lvl":9.97,"tap":"PRE"},"BUS8":{"lvl":-20.84,"tap":"PRE"},"BUS9":{"lvl":-8,"tap":"PRE"},"BUS10":{"lvl":-24.1,"tap":"PRE"},"BUS12":{"lvl":-58.83,"tap":"PRE"},"BUS13":{"lvl":4,"tap":"PRE"},"BUS14":{"lvl":-16,"tap":"PRE"},"BUS16":{"lvl":-22.45,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-4.2,"tap":"PRE"},"MTX4":{"lvl":-20.5,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-3.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":-0.2}}},"CH15":{"bus":{"BUS1":{"lvl":-15.64,"tap":"PRE"},"BUS2":{"lvl":-8.17,"tap":"PRE"},"BUS5":{"lvl":-48.83,"tap":"PRE"},"BUS6":{"lvl":-35.9,"tap":"PRE"},"BUS7":{"lvl":-28.52,"tap":"PRE"},"BUS8":{"lvl":-34.1,"tap":"PRE"},"BUS9":{"lvl":-3.8,"tap":"PRE"},"BUS10":{"lvl":-22.7,"tap":"PRE"},"BUS13":{"lvl":-19.75,"tap":"PRE"},"BUS14":{"lvl":-14.2,"tap":"PRE"},"BUS16":{"lvl":-24.93,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-17.79,"tap":"PRE"},"MTX2":{"lvl":-13.1,"tap":"PRE"},"MTX4":{"lvl":-19.9,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.4,"tap":"POST"},"MTX8":{"lvl":-4.7,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH16":{"bus":{"BUS1":{"lvl":-18.81,"tap":"PRE"},"BUS2":{"lvl":-8.03,"tap":"PRE"},"BUS3":{"lvl":-56.13,"tap":"PRE"},"BUS5":{"lvl":-17.15,"tap":"PRE"},"BUS6":{"lvl":-24.3,"tap":"PRE"},"BUS7":{"lvl":-29.98,"tap":"PRE"},"BUS8":{"lvl":-42.63,"tap":"PRE"},"BUS9":{"lvl":-9.3,"tap":"PRE"},"BUS10":{"lvl":-20.7,"tap":"PRE"},"BUS12":{"lvl":-59,"tap":"PRE"},"BUS14":{"lvl":-2.1,"tap":"PRE"},"BUS15":{"lvl":-26.2,"tap":"PRE"},"BUS16":{"lvl":-2.23,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-54.18,"tap":"PRE"},"MTX2":{"lvl":-14.4,"tap":"PRE"},"MTX4":{"lvl":-18,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-2.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.1},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH17":{"bus":{"BUS1":{"lvl":-19.04,"tap":"PRE"},"BUS2":{"lvl":-24.96,"tap":"PRE"},"BUS5":{"lvl":-13.5,"tap":"PRE"},"BUS6":{"lvl":-0.97,"tap":"PRE"},"BUS7":{"lvl":-30.12,"tap":"PRE"},"BUS8":{"lvl":-29.68,"tap":"PRE"},"BUS9":{"lvl":-3.03,"tap":"PRE"},"BUS10":{"lvl":-28,"tap":"PRE"},"BUS13":{"lvl":-5.9,"tap":"PRE"},"BUS14":{"lvl":-1.9,"tap":"PRE"},"BUS15":{"lvl":1.3,"tap":"PRE"},"BUS16":{"lvl":-17.87,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-0.5,"tap":"PRE"},"MTX4":{"lvl":-0.7,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.1,"tap":"POST"},"MTX8":{"lvl":-5.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH18":{"bus":{"BUS1":{"lvl":-12.79,"tap":"PRE"},"BUS2":{"lvl":-16.58,"tap":"PRE"},"BUS3":{"lvl":-6.41,"tap":"PRE"},"BUS4":{"lvl":-36,"tap":"PRE"},"BUS5":{"lvl":-24.36,"tap":"PRE"},"BUS6":{"lvl":-25.6,"tap":"PRE"},"BUS7":{"lvl":-33.55,"tap":"PRE"},"BUS8":{"lvl":-53.51,"tap":"PRE"},"BUS9":{"lvl":-7.4,"tap":"PRE"},"BUS10":{"lvl":-8.62,"tap":"PRE"},"BUS12":{"lvl":-20.38,"tap":"PRE"},"BUS13":{"lvl":-17.8,"tap":"PRE"},"BUS14":{"lvl":-6,"tap":"PRE"},"BUS15":{"lvl":-9.73,"tap":"PRE"},"BUS16":{"lvl":-38.78,"tap":"PRE"}},"mtx":{"MTX2":{"lvl":-14.1,"tap":"PRE"},"MTX4":{"lvl":-25.5,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":-0.1},"MAIN4":{"lvl":0}}},"CH19":{"bus":{"BUS1":{"lvl":-16.72,"tap":"PRE"},"BUS2":{"lvl":-41.05,"tap":"PRE"},"BUS3":{"lvl":-3.75,"tap":"PRE"},"BUS4":{"lvl":-34.6,"tap":"PRE"},"BUS5":{"lvl":-12.32,"tap":"PRE"},"BUS6":{"lvl":-11.62,"tap":"PRE"},"BUS7":{"lvl":-17.13,"tap":"PRE"},"BUS8":{"lvl":-22.6,"tap":"PRE"},"BUS9":{"lvl":-7.8,"tap":"PRE"},"BUS10":{"lvl":1.92,"tap":"PRE"},"BUS12":{"lvl":-17.23,"tap":"PRE"},"BUS13":{"lvl":-3.8,"tap":"PRE"},"BUS14":{"lvl":-4.79,"tap":"PRE"},"BUS15":{"lvl":-9.92,"tap":"PRE"},"BUS16":{"lvl":-37.07,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.73,"tap":"PRE"},"MTX2":{"lvl":-14.1,"tap":"PRE"},"MTX4":{"lvl":-24.7,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-1.2,"tap":"POST"},"MTX8":{"lvl":-3.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH20":{"bus":{"BUS1":{"lvl":-10,"tap":"PRE"},"BUS2":{"lvl":-10,"tap":"PRE"},"BUS3":{"lvl":-24.72,"tap":"PRE"},"BUS4":{"lvl":-24.8,"tap":"PRE"},"BUS5":{"lvl":-30.35,"tap":"PRE"},"BUS6":{"lvl":-10,"tap":"PRE"},"BUS7":{"lvl":-35.74,"tap":"PRE"},"BUS8":{"lvl":-12.72,"tap":"PRE"},"BUS9":{"lvl":-10,"tap":"PRE"},"BUS10":{"lvl":-10,"tap":"PRE"},"BUS12":{"lvl":-29.4,"tap":"PRE"},"BUS13":{"lvl":-10,"tap":"PRE"},"BUS14":{"lvl":-10,"tap":"PRE"},"BUS15":{"lvl":-10,"tap":"PRE"},"BUS16":{"lvl":-30.4,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-10,"tap":"PRE"},"MTX2":{"lvl":-10,"tap":"PRE"},"MTX4":{"lvl":-17.08,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.4,"tap":"POST"},"MTX8":{"lvl":-4.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0.02},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0.1}}},"CH21":{"bus":{"BUS1":{"lvl":-18.36,"tap":"PRE"},"BUS2":{"lvl":-42.48,"tap":"PRE"},"BUS3":{"lvl":-5.22,"tap":"PRE"},"BUS4":{"lvl":-34.1,"tap":"PRE"},"BUS5":{"lvl":-10.64,"tap":"PRE"},"BUS6":{"lvl":-8.2,"tap":"PRE"},"BUS7":{"lvl":-11.6,"tap":"PRE"},"BUS8":{"lvl":3.4,"tap":"PRE"},"BUS9":{"lvl":-8.1,"tap":"PRE"},"BUS10":{"lvl":-14.38,"tap":"PRE"},"BUS11":{"lvl":-20.7,"tap":"PRE"},"BUS12":{"lvl":-7.73,"tap":"PRE"},"BUS13":{"lvl":-16.88,"tap":"PRE"},"BUS14":{"lvl":-4.7,"tap":"PRE"},"BUS15":{"lvl":-7.78,"tap":"PRE"},"BUS16":{"lvl":-19.68,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.1,"tap":"PRE"},"MTX2":{"lvl":-13.7,"tap":"PRE"},"MTX4":{"lvl":-25.2,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":0.2,"tap":"POST"},"MTX8":{"lvl":-3.1,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH22":{"bus":{"BUS13":{"lvl":-16.8,"tap":"PRE"},"BUS15":{"lvl":-26.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-35.1,"tap":"PRE"},"MTX4":{"lvl":-22.6,"tap":"PRE"},"MTX6":{"lvl":-22.8,"tap":"POST"}},"main":{"MAIN4":{"lvl":0}}},"CH23":{"bus":{"BUS6":{"lvl":-17.7,"tap":"PRE"},"BUS8":{"lvl":-17.7,"tap":"PRE"},"BUS9":{"lvl":-17.7,"tap":"PRE"},"BUS12":{"lvl":-16.38,"tap":"PRE"},"BUS13":{"lvl":-18.3,"tap":"PRE"},"BUS15":{"lvl":-42.9,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-5.95,"tap":"PRE"},"MTX5":{"lvl":-2.95,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"},"MTX7":{"lvl":-1.7,"tap":"POST"},"MTX8":{"lvl":-4.9,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH24":{"bus":{"BUS6":{"lvl":-25.2,"tap":"PRE"},"BUS7":{"lvl":-15.6,"tap":"PRE"},"BUS8":{"lvl":-17.7,"tap":"PRE"},"BUS9":{"lvl":-15.9,"tap":"PRE"},"BUS12":{"lvl":-12.83,"tap":"PRE"},"BUS13":{"lvl":-15.9,"tap":"PRE"},"BUS15":{"lvl":-29.24,"tap":"PRE"}},"mtx":{"MTX3":{"lvl":-6.37,"tap":"PRE"},"MTX5":{"lvl":-2.99,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-5.6,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH25":{"bus":{"BUS1":{"lvl":-17.16,"tap":"PRE"},"BUS2":{"lvl":-42.81,"tap":"PRE"},"BUS3":{"lvl":-40.74,"tap":"PRE"},"BUS5":{"lvl":-11.3,"tap":"PRE"},"BUS7":{"lvl":-35.78,"tap":"PRE"},"BUS8":{"lvl":-18.9,"tap":"PRE"},"BUS9":{"lvl":-12.6,"tap":"PRE"},"BUS10":{"lvl":-59.4,"tap":"PRE"},"BUS11":{"lvl":-41.25,"tap":"PRE"},"BUS12":{"lvl":-4.95,"tap":"PRE"},"BUS13":{"lvl":-17.2,"tap":"PRE"},"BUS14":{"lvl":-9.61,"tap":"PRE"},"BUS16":{"lvl":-25.45,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-20.17,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0.03},"MAIN4":{"lvl":0}}},"CH26":{"bus":{"BUS1":{"lvl":-26.78,"tap":"PRE"},"BUS2":{"lvl":-25.7,"tap":"PRE"},"BUS3":{"lvl":-24.57,"tap":"PRE"},"BUS4":{"lvl":-58.97,"tap":"PRE"},"BUS7":{"lvl":-58.91,"tap":"PRE"},"BUS9":{"lvl":-17.6,"tap":"PRE"},"BUS11":{"lvl":-43.91,"tap":"PRE"},"BUS12":{"lvl":-41.63,"tap":"PRE"},"BUS13":{"lvl":-6.33,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH27":{"bus":{"BUS1":{"lvl":-39.28,"tap":"PRE"},"BUS2":{"lvl":-39.04,"tap":"PRE"},"BUS3":{"lvl":-39.12,"tap":"PRE"},"BUS4":{"lvl":-24.5,"tap":"PRE"},"BUS5":{"lvl":-12.3,"tap":"PRE"},"BUS7":{"lvl":-42.27,"tap":"PRE"},"BUS9":{"lvl":-20.2,"tap":"PRE"},"BUS11":{"lvl":-44.88,"tap":"PRE"},"BUS12":{"lvl":-16.1,"tap":"PRE"},"BUS13":{"lvl":-21.5,"tap":"PRE"},"BUS14":{"lvl":3.71,"tap":"PRE"},"BUS15":{"lvl":-21.52,"tap":"PRE"},"BUS16":{"lvl":-34.4,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-28.46,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-7.4,"tap":"POST"},"MTX8":{"lvl":-46.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0.1}}},"CH28":{"bus":{"BUS1":{"lvl":-56.88,"tap":"PRE"},"BUS5":{"lvl":-23.8,"tap":"PRE"},"BUS7":{"lvl":-41.05,"tap":"PRE"},"BUS8":{"lvl":-44.3,"tap":"PRE"},"BUS9":{"lvl":-21.1,"tap":"PRE"},"BUS11":{"lvl":-49.69,"tap":"PRE"},"BUS12":{"lvl":-24.55,"tap":"PRE"},"BUS13":{"lvl":-22.3,"tap":"PRE"},"BUS14":{"lvl":-15.3,"tap":"PRE"},"BUS15":{"lvl":2.69,"tap":"PRE"},"BUS16":{"lvl":-10.78,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-8.59,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":-5.9},"MAIN3":{"lvl":1.99},"MAIN4":{"lvl":-0.47}}},"CH29":{"bus":{"BUS1":{"lvl":-15.58,"tap":"PRE"},"BUS2":{"lvl":-41.68,"tap":"PRE"},"BUS3":{"lvl":-42.56,"tap":"PRE"},"BUS4":{"lvl":-15.72,"tap":"PRE"},"BUS5":{"lvl":-9.8,"tap":"PRE"},"BUS6":{"lvl":-13.2,"tap":"PRE"},"BUS8":{"lvl":-8.3,"tap":"PRE"},"BUS9":{"lvl":-2.8,"tap":"PRE"},"BUS10":{"lvl":-5.9,"tap":"PRE"},"BUS11":{"lvl":-6.1,"tap":"PRE"},"BUS12":{"lvl":-9.59,"tap":"PRE"},"BUS13":{"lvl":-6.1,"tap":"PRE"},"BUS14":{"lvl":-15.3,"tap":"PRE"},"BUS15":{"lvl":-12.12,"tap":"PRE"},"BUS16":{"lvl":-5.91,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-14.92,"tap":"PRE"},"MTX2":{"lvl":-13.6,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN3":{"lvl":-36.2},"MAIN4":{"lvl":0}}},"CH30":{"bus":{"BUS1":{"lvl":-12.24,"tap":"PRE"},"BUS2":{"lvl":-48.91,"tap":"PRE"},"BUS3":{"lvl":-48.28,"tap":"PRE"},"BUS5":{"lvl":-11.3,"tap":"PRE"},"BUS6":{"lvl":-29.54,"tap":"PRE"},"BUS7":{"lvl":-11.97,"tap":"PRE"},"BUS8":{"lvl":-33.7,"tap":"PRE"},"BUS9":{"lvl":-13.5,"tap":"PRE"},"BUS10":{"lvl":-28.08,"tap":"PRE"},"BUS11":{"lvl":-7.11,"tap":"PRE"},"BUS12":{"lvl":-8.6,"tap":"PRE"},"BUS13":{"lvl":-11.49,"tap":"PRE"},"BUS14":{"lvl":-8.18,"tap":"PRE"},"BUS15":{"lvl":-15.31,"tap":"PRE"},"BUS16":{"lvl":-25.94,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-13.75,"tap":"PRE"},"MTX2":{"lvl":-1.4,"tap":"PRE"},"MTX6":{"lvl":0.2,"tap":"POST"},"MTX7":{"lvl":-41.3,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0.02},"MAIN3":{"lvl":-0.02},"MAIN4":{"lvl":0}}},"CH31":{"bus":{"BUS1":{"lvl":-19.2,"tap":"PRE"},"BUS2":{"lvl":-14.92,"tap":"PRE"},"BUS3":{"lvl":-15.23,"tap":"PRE"},"BUS4":{"lvl":-13.71,"tap":"PRE"},"BUS5":{"lvl":-6.7,"tap":"PRE"},"BUS6":{"lvl":-5.8,"tap":"PRE"},"BUS7":{"lvl":-19.47,"tap":"PRE"},"BUS8":{"lvl":-20.7,"tap":"PRE"},"BUS9":{"lvl":-14.1,"tap":"PRE"},"BUS10":{"lvl":-0.94,"tap":"PRE"},"BUS11":{"lvl":-1.22,"tap":"PRE"},"BUS12":{"lvl":-9.71,"tap":"PRE"},"BUS13":{"lvl":-13,"tap":"PRE"},"BUS14":{"lvl":-6.4,"tap":"PRE"},"BUS15":{"lvl":-4.3,"tap":"PRE"},"BUS16":{"lvl":-11.74,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-9.22,"tap":"PRE"},"MTX2":{"lvl":-3.7,"tap":"PRE"},"MTX6":{"lvl":0,"tap":"POST"}},"main":{"MAIN1":{"lvl":-0.1},"MAIN2":{"lvl":0},"MAIN3":{"lvl":0},"MAIN4":{"lvl":0}}},"CH32":{"bus":{"BUS5":{"lvl":-16.9,"tap":"PRE"},"BUS6":{"lvl":-4.11,"tap":"PRE"},"BUS7":{"lvl":-6,"tap":"PRE"},"BUS8":{"lvl":0.8,"tap":"PRE"},"BUS10":{"lvl":-6.1,"tap":"PRE"},"BUS11":{"lvl":-3.28,"tap":"PRE"},"BUS12":{"lvl":-9.8,"tap":"PRE"},"BUS13":{"lvl":-16.5,"tap":"PRE"},"BUS14":{"lvl":-14.8,"tap":"PRE"},"BUS15":{"lvl":-9.62,"tap":"PRE"},"BUS16":{"lvl":-9.64,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-7.62,"tap":"PRE"},"MTX2":{"lvl":-5,"tap":"PRE"},"MTX3":{"lvl":-8.24,"tap":"PRE"}},"main":{}},"CH33":{"bus":{"BUS5":{"lvl":-4.73,"tap":"PRE"},"BUS6":{"lvl":-2.9,"tap":"PRE"},"BUS7":{"lvl":-2.3,"tap":"PRE"},"BUS8":{"lvl":-0.14,"tap":"PRE"},"BUS9":{"lvl":-4.9,"tap":"PRE"},"BUS10":{"lvl":-3.9,"tap":"PRE"},"BUS11":{"lvl":10,"tap":"PRE"},"BUS12":{"lvl":0.3,"tap":"PRE"},"BUS13":{"lvl":-21.7,"tap":"PRE"},"BUS14":{"lvl":-2.9,"tap":"PRE"},"BUS15":{"lvl":-1.2,"tap":"PRE"},"BUS16":{"lvl":3.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-2.5,"tap":"PRE"},"MTX2":{"lvl":-6.9,"tap":"PRE"},"MTX3":{"lvl":1.02,"tap":"PRE"}},"main":{}},"CH34":{"bus":{"BUS1":{"lvl":-18.89,"tap":"POST"},"BUS2":{"lvl":-38,"tap":"PRE"},"BUS3":{"lvl":-9.92,"tap":"PRE"},"BUS4":{"lvl":-18.6,"tap":"PRE"},"BUS7":{"lvl":-26.91,"tap":"PRE"},"BUS8":{"lvl":-22.01,"tap":"PRE"},"BUS9":{"lvl":1.4,"tap":"PRE"},"BUS10":{"lvl":7.01,"tap":"PRE"},"BUS11":{"lvl":-16.72,"tap":"PRE"},"BUS12":{"lvl":-8.54,"tap":"PRE"},"BUS13":{"lvl":-7.74,"tap":"PRE"},"BUS14":{"lvl":-25.12,"tap":"PRE"},"BUS16":{"lvl":-12.25,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-13.92,"tap":"PRE"},"MTX6":{"lvl":-0.1,"tap":"POST"},"MTX7":{"lvl":-0.6,"tap":"POST"},"MTX8":{"lvl":-5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH35":{"bus":{"BUS1":{"lvl":-18.96,"tap":"POST"},"BUS2":{"lvl":-29.94,"tap":"PRE"},"BUS3":{"lvl":-7.9,"tap":"PRE"},"BUS4":{"lvl":-22.42,"tap":"PRE"},"BUS7":{"lvl":-23.26,"tap":"PRE"},"BUS8":{"lvl":-23.05,"tap":"PRE"},"BUS9":{"lvl":-9.6,"tap":"PRE"},"BUS10":{"lvl":-9.6,"tap":"PRE"},"BUS11":{"lvl":9.82,"tap":"PRE"},"BUS12":{"lvl":-26.7,"tap":"PRE"},"BUS13":{"lvl":-15.5,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-24.83,"tap":"PRE"},"MTX6":{"lvl":0.1,"tap":"POST"},"MTX7":{"lvl":-0.8,"tap":"POST"},"MTX8":{"lvl":-3.8,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH36":{"bus":{"BUS1":{"lvl":-18.96,"tap":"PRE"},"BUS2":{"lvl":-13.9,"tap":"PRE"},"BUS3":{"lvl":-50.2,"tap":"PRE"},"BUS4":{"lvl":-10.1,"tap":"PRE"},"BUS6":{"lvl":-8.6,"tap":"PRE"},"BUS7":{"lvl":-8.6,"tap":"PRE"},"BUS8":{"lvl":-18.18,"tap":"PRE"},"BUS9":{"lvl":-8.6,"tap":"PRE"},"BUS10":{"lvl":-28.1,"tap":"PRE"},"BUS12":{"lvl":-27.2,"tap":"PRE"},"BUS13":{"lvl":-17.2,"tap":"PRE"},"BUS14":{"lvl":-31.8,"tap":"PRE"}},"mtx":{"MTX6":{"lvl":-0.2,"tap":"POST"},"MTX7":{"lvl":-0.9,"tap":"POST"},"MTX8":{"lvl":-4.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH37":{"bus":{"BUS2":{"lvl":-13.5,"tap":"PRE"},"BUS3":{"lvl":-10.2,"tap":"PRE"},"BUS4":{"lvl":-11.1,"tap":"PRE"},"BUS7":{"lvl":-12.4,"tap":"PRE"},"BUS8":{"lvl":-13,"tap":"PRE"},"BUS9":{"lvl":-12.2,"tap":"PRE"},"BUS12":{"lvl":-9.5,"tap":"PRE"},"BUS13":{"lvl":-25.9,"tap":"PRE"},"BUS14":{"lvl":-25.3,"tap":"PRE"},"BUS15":{"lvl":-8.3,"tap":"PRE"}},"mtx":{"MTX1":{"lvl":-26,"tap":"PRE"},"MTX3":{"lvl":-5.34,"tap":"PRE"},"MTX5":{"lvl":-1.4,"tap":"PRE"},"MTX6":{"lvl":0.3,"tap":"POST"},"MTX7":{"lvl":-2.8,"tap":"POST"},"MTX8":{"lvl":-22.4,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH38":{"bus":{},"mtx":{"MTX3":{"lvl":-5.11,"tap":"PRE"},"MTX5":{"lvl":-1.56,"tap":"PRE"},"MTX6":{"lvl":0.5,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH39":{"bus":{},"mtx":{"MTX3":{"lvl":-5.73,"tap":"PRE"},"MTX5":{"lvl":-1.69,"tap":"PRE"},"MTX6":{"lvl":0.7,"tap":"POST"}},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}},"CH40":{"bus":{},"mtx":{},"main":{"MAIN1":{"lvl":0},"MAIN2":{"lvl":0},"MAIN4":{"lvl":0}}}};
 
 /* ---------- rutare: stare busuri / matrice / mainuri --------------------- */
@@ -915,11 +1029,12 @@ let sceneSends = CH_SENDS; // sendurile canalelor din scena curenta
 function routeState(defs){ return defs.map(d=>({id:d.id, name:d.name, fader_db:d.fader_db,
   muted:!!d.muted, solo:false, eq: JSON.parse(JSON.stringify(d.eq||[])),
   eqOn: d.eqOn !== false, eqMix: d.eqMix ?? 100,
+  dyn: d.dyn ? Object.assign({on:true}, JSON.parse(JSON.stringify(d.dyn))) : null,
   mtxSends: Object.assign({}, d.mtxSends||{}), mainSends: Object.assign({}, d.mainSends||{})})); }
 let busState = routeState(BUS_DEFS);
 let mtxState = routeState(MTX_DEFS);
 let mainState = routeState(MAIN_DEFS);
-const BUILTIN_ROUTES = {bus:BUS_DEFS, mtx:MTX_DEFS, main:MAIN_DEFS, sends:CH_SENDS};
+const BUILTIN_ROUTES = {bus:BUS_DEFS, mtx:MTX_DEFS, main:MAIN_DEFS, sends:CH_SENDS, fx:FX_DEFS};
 /* de unde se ia semnalul de SOLO (cfg.solo din scena): PFL = inainte de
    fader, AFL = dupa fader. In Multumirii: canale PFL, busuri AFL, matrice si
    mainuri PFL. */
@@ -928,6 +1043,7 @@ function loadRoutes(R){
   BUS_DEFS = R.bus; MTX_DEFS = R.mtx; MAIN_DEFS = R.main;
   busState = routeState(BUS_DEFS); mtxState = routeState(MTX_DEFS); mainState = routeState(MAIN_DEFS);
   if (R.solo) SOLO_CFG = R.solo;
+  if (R.fx){ FX_DEFS = R.fx; refreshFxState(); }
   window.__wingRoutes = {busState, mtxState, mainState};
 }
 let selRoute = {kind:"bus", id:"BUS1"}; // bus/mtx/main selectat in detaliu
@@ -1014,12 +1130,12 @@ const FX_SLOTS = [
   {id:"FX8", model:"RACKAMP", state:"soon", note:"amplificator de chitară. În curând."},
   {id:"FX9", model:"C5-CMB", state:"ins", ins:"cmb", note:"multiband — pune-l ca insert pe canalul selectat."},
   {id:"FX10", model:"C5-CMB", state:"ins", ins:"cmb", note:"multiband — pune-l ca insert pe canalul selectat."},
-  {id:"FX11", model:"SPKMAN", state:"soon", note:"crossover pe MAIN3 SUB (HPF 20 Hz / LPF 94 Hz). Nu e insert de canal."},
+  {id:"FX11", model:"SPKMAN", state:"live", note:"crossover pe MAIN3 SUB (HPF 20 Hz / LPF 94 Hz BW48, EQ dinamic, limiter) — controalele sunt în cardul de mai jos."},
   {id:"FX12", model:"SUB", state:"ins", ins:"sub", note:"sub-synth — pune-l ca insert pe canalul selectat."},
   {id:"FX13", model:"C5-CMB", state:"ins", ins:"cmb", note:"multiband — pune-l ca insert pe canalul selectat."},
   {id:"FX14", model:"C5-CMB", state:"ins", ins:"cmb", note:"multiband — pune-l ca insert pe canalul selectat."},
   {id:"FX15", model:"EXCITER", state:"ins", ins:"exciter", note:"exciter — pune-l ca insert pe canalul selectat."},
-  {id:"FX16", model:"GEQ", state:"soon", note:"EQ grafic pe MAIN1 (−15 dB sub 100 Hz). Nu e insert de canal."}
+  {id:"FX16", model:"GEQ", state:"live", note:"EQ grafic pe MAIN1 (31 benzi, −15 dB sub 100 Hz) — controalele sunt în cardul de mai jos."}
 ];
 
 
@@ -1538,6 +1654,23 @@ function buildRouteDetail(){
   mu.addEventListener("click", ()=>setRouteMute(kind, r, !r.muted));
   fp.appendChild(so); fp.appendChild(mu);
   grid.appendChild(fp);
+  if (r.dyn){
+    const dp = document.createElement("div"); dp.className = "dpanel";
+    dp.innerHTML = "<h3>Dinamică — COMP (din scenă)</h3>";
+    const d = r.dyn;
+    const tog = document.createElement("button");
+    tog.textContent = "Oprit / Pornit"; tog.className = d.on ? "on" : "";
+    tog.addEventListener("click", ()=>{
+      d.on = !d.on; tog.classList.toggle("on", d.on); applyRoute(kind, r);
+    });
+    dp.appendChild(tog);
+    dp.appendChild(sliderRow("Prag (dB)", -40, 0, 1, d.thr, v=>{ d.thr = v; applyRoute(kind, r); }));
+    dp.appendChild(sliderRow("Ratio", 1, 10, 0.5, d.ratio, v=>{ d.ratio = v; applyRoute(kind, r); }));
+    dp.appendChild(sliderRow("Attack (ms)", 1, 200, 1, d.att, v=>{ d.att = v; applyRoute(kind, r); }));
+    dp.appendChild(sliderRow("Release (ms)", 20, 4000, 10, d.rel, v=>{ d.rel = v; applyRoute(kind, r); }));
+    dp.insertAdjacentHTML("beforeend", '<p class="note">Model COMP cu detector RMS, genunchi ' + (d.knee ?? 3) + ' dB din scenă. Release-ul din scenă e ~4 s (foarte lung — de-aia compresia „ține" mult).</p>');
+    grid.appendChild(dp);
+  }
   if (kind === "bus"){
     const sp = document.createElement("div"); sp.className = "dpanel";
     sp.innerHTML = "<h3>Trimite la matrice</h3>";
@@ -1580,10 +1713,10 @@ function buildRouteDetail(){
     note.textContent = t;
   } else {
     let t = "";
-    if (id === "MAIN1") t = "MAIN1 e mixul pe care îl auzi (monitor/master). Faderul e cel din scenă (−20,9 dB). FX16 GEQ nu e aplicat încă — pasul următor.";
+    if (id === "MAIN1") t = "MAIN1 e mixul pe care îl auzi (monitor/master). Faderul e cel din scenă (−20,9 dB). FX16 GEQ (31 benzi, din scenă) e aplicat după fader și delay — controalele sunt în panoul Effects.";
     else if (id === "MAIN2") t = "MAIN2 Balcon — delay-ul de ieșire din scenă e aplicat. Se aude prin SOLO.";
-    else if (id === "MAIN3") t = "MAIN3 SUB — mono. FX11 SPKMAN (crossover HPF 20 Hz / LPF 94 Hz) nu e aplicat încă — pasul următor.";
-    else t = "MAIN4 Live — are COMP în scenă (neaplicat încă). Se aude prin SOLO.";
+    else if (id === "MAIN3") t = "MAIN3 SUB — mono. FX11 SPKMAN (crossover HPF 20 Hz / LPF 94 Hz BW48, EQ dinamic, limiter oprit) e aplicat ca insert — controalele sunt în panoul Effects.";
+    else t = "MAIN4 Live — are COMP în scenă (prag −22 dB, ratio 3:1), aplicat. Se aude prin SOLO.";
     note.textContent = t;
   }
 }
@@ -1737,14 +1870,131 @@ function cutSections(type){ // Q-urile (liniare) ale biquad-urilor in serie
   return [...BW_Q[order/2], ...BW_Q[order/2]]; // LR = doua Butterworth in serie
 }
 function isCutBand(b){ return (b.band === "low" || b.band === "high") && !!cutSections(b.type); }
-function attachRouteEq(n, bands){ // (re)face EQ-ul intre suma si fader
+/* ---------- FX16 GEQ pe MAIN1 + FX11 SPKMAN pe MAIN3 SUB ------------------- */
+/* Starea vine din FX_DEFS (din .snap). Obiectele sunt stabile si mutate de
+   refreshFxState(), ca sa ramana valabile referintele din window.__wingFx. */
+const GEQ_Q = 4.32; // constant-Q 1/3 octava — presupunere; scena nu tine Q la GEQ
+let geqState = {on:false, model:null, bands:[], trim:0};
+let spkState = {on:false, model:null};
+function geqStateFrom(def){
+  if (!def || def.model !== "GEQ") return {on:false, model:null, bands:[], trim:0};
+  return {on:true, model:"GEQ", bands:def.bands.map(b=>({f:b.f, g:b.g})), trim:def.trim ?? 0};
+}
+function spkStateFrom(def){
+  if (!def || def.model !== "SPKMAN") return {on:false, model:null};
+  return Object.assign({on:true}, JSON.parse(JSON.stringify(def)));
+}
+function refreshFxState(){
+  const g = geqStateFrom(FX_DEFS ? FX_DEFS["16"] : null);
+  const s = spkStateFrom(FX_DEFS ? FX_DEFS["11"] : null);
+  for (const k of Object.keys(geqState)) delete geqState[k];
+  Object.assign(geqState, g);
+  for (const k of Object.keys(spkState)) delete spkState[k];
+  Object.assign(spkState, s);
+  buildGeqUI(); buildSpkUI();
+  window.__wingFx = {geq:geqState, spk:spkState};
+  applyGeq(); rebuildSpkman();
+}
+function applyGeq(){
+  if (!actx || !nodes || !nodes.geq) return;
+  const g = nodes.geq, t = actx.currentTime;
+  const on = geqState.on !== false && geqState.model === "GEQ";
+  g.bands.forEach((n, i)=>{ if (geqState.bands[i]) n.gain.setTargetAtTime(geqState.bands[i].g, t, 0.02); });
+  g.trim.gain.setTargetAtTime(Math.pow(10, (geqState.trim||0)/20), t, 0.02);
+  g.wet.gain.setTargetAtTime(on ? 1 : 0, t, 0.02);
+  g.dry.gain.setTargetAtTime(on ? 0 : 1, t, 0.02);
+}
+/* SPKMAN, din scena: HPF + LPF BW48 (4 biquad-uri in serie fiecare), tilt
+   (doua shelf-uri opuse), EQ dinamic (bandpass + compresor, scadere limitata
+   la deqg — cand compresorul e transparent, scaderea e exact 0) si limiter
+   (off in scena). Phase / dist / pos nu sunt modelate (vezi README). */
+function buildSpkman(){
+  const input = actx.createGain(), output = actx.createGain();
+  const wet = actx.createGain(), dry = actx.createGain();
+  input.connect(dry); dry.connect(output);
+  const s = spkState;
+  const all = [input, output, wet, dry];
+  const mk = (type, f, q)=>{ const n = actx.createBiquadFilter(); n.type = type;
+    n.frequency.value = f; n.Q.value = 20*Math.log10(q); all.push(n); return n; };
+  let prev = input;
+  (cutSections(s.hptype) || [Math.SQRT1_2]).forEach(q=>{ const n = mk("highpass", s.hpf, q); prev.connect(n); prev = n; });
+  (cutSections(s.lptype) || [Math.SQRT1_2]).forEach(q=>{ const n = mk("lowpass", s.lpf, q); prev.connect(n); prev = n; });
+  const tiltLo = actx.createBiquadFilter(); tiltLo.type = "lowshelf";
+  tiltLo.frequency.value = s.tiltf; tiltLo.gain.value = -s.tiltg/2;
+  const tiltHi = actx.createBiquadFilter(); tiltHi.type = "highshelf";
+  tiltHi.frequency.value = s.tiltf; tiltHi.gain.value = s.tiltg/2;
+  prev.connect(tiltLo); tiltLo.connect(tiltHi); prev = tiltHi; all.push(tiltLo, tiltHi);
+  const band = actx.createBiquadFilter(); band.type = "bandpass";
+  band.frequency.value = s.deqf; band.Q.value = s.deqq;
+  const deqComp = actx.createDynamicsCompressor();
+  deqComp.threshold.value = s.deqthr; deqComp.knee.value = 0; deqComp.ratio.value = s.deqratio;
+  deqComp.attack.value = s.deqatt/1000; deqComp.release.value = s.deqrel/1000;
+  const gMinus = actx.createGain(), gPlus = actx.createGain();
+  const deqOut = actx.createGain();
+  prev.connect(deqOut);
+  prev.connect(band); band.connect(gMinus); gMinus.connect(deqOut);
+  band.connect(deqComp); deqComp.connect(gPlus); gPlus.connect(deqOut);
+  all.push(band, deqComp, gMinus, gPlus, deqOut);
+  const lim = actx.createDynamicsCompressor();
+  lim.threshold.value = s.limthr; lim.knee.value = 0; lim.ratio.value = 20;
+  lim.attack.value = 0.001; lim.release.value = s.limrel/1000;
+  const limWet = actx.createGain(), limDry = actx.createGain();
+  const limOut = actx.createGain();
+  deqOut.connect(limDry); limDry.connect(limOut);
+  deqOut.connect(lim); lim.connect(limWet); limWet.connect(limOut);
+  all.push(lim, limWet, limDry, limOut);
+  const invG = actx.createGain();
+  limOut.connect(invG); invG.connect(wet); wet.connect(output);
+  all.push(invG);
+  const spk = {input, output, wet, dry, nodes:all,
+    hp: all.filter(n=>n.type==="highpass"), lp: all.filter(n=>n.type==="lowpass"),
+    tiltLo, tiltHi, band, deqComp, gMinus, gPlus, lim, limWet, limDry, invG};
+  applySpk(spk);
+  return spk;
+}
+function applySpk(spk){
+  if (!spk || !actx) return;
+  const s = spkState, t = actx.currentTime;
+  const on = s.on !== false && s.model === "SPKMAN";
+  spk.wet.gain.setTargetAtTime(on ? 1 : 0, t, 0.02);
+  spk.dry.gain.setTargetAtTime(on ? 0 : 1, t, 0.02);
+  spk.hp.forEach(n=>n.frequency.setTargetAtTime(s.hpf, t, 0.02));
+  spk.lp.forEach(n=>n.frequency.setTargetAtTime(s.lpf, t, 0.02));
+  spk.tiltLo.gain.setTargetAtTime(-s.tiltg/2, t, 0.02);
+  spk.tiltHi.gain.setTargetAtTime(s.tiltg/2, t, 0.02);
+  spk.band.frequency.setTargetAtTime(s.deqf, t, 0.02);
+  spk.band.Q.setTargetAtTime(s.deqq, t, 0.02);
+  spk.deqComp.threshold.setTargetAtTime(s.deqthr, t, 0.02);
+  spk.deqComp.ratio.setTargetAtTime(s.deqratio, t, 0.02);
+  spk.deqComp.attack.setTargetAtTime(s.deqatt/1000, t, 0.02);
+  spk.deqComp.release.setTargetAtTime(s.deqrel/1000, t, 0.02);
+  const cap = 1 - Math.pow(10, s.deqg/20); // deqg negativ: cat din banda se poate taia, max
+  spk.gMinus.gain.setTargetAtTime(s.dyneq ? -cap : 0, t, 0.02);
+  spk.gPlus.gain.setTargetAtTime(s.dyneq ? cap : 0, t, 0.02);
+  spk.lim.threshold.setTargetAtTime(s.limthr, t, 0.02);
+  spk.lim.release.setTargetAtTime(s.limrel/1000, t, 0.02);
+  spk.limWet.gain.setTargetAtTime(s.lim ? 1 : 0, t, 0.02);
+  spk.limDry.gain.setTargetAtTime(s.lim ? 0 : 1, t, 0.02);
+  spk.invG.gain.setTargetAtTime(s.invert ? -1 : 1, t, 0.02);
+}
+function rebuildSpkman(){ // la incarcarea unei scene noi (tipuri de filtru diferite)
+  if (!actx || !nodes || !nodes.mainNodes || !nodes.mainNodes.MAIN3) return;
+  const n = nodes.mainNodes.MAIN3;
+  if (!n.spk) return;
+  try{ n.insIn.disconnect(n.spk.input); }catch(e){}
+  try{ n.spk.output.disconnect(n.insOut); }catch(e){}
+  n.spk.nodes.forEach(x=>{ try{ x.disconnect(); }catch(e){} });
+  n.spk = buildSpkman();
+  n.insIn.connect(n.spk.input); n.spk.output.connect(n.insOut);
+}
+function attachRouteEq(n, bands){ // (re)face EQ-ul intre suma si dinamica
   if (n.eq){
     try{ n.sum.disconnect(n.eq.input); }catch(e){}
     n.eq.all.forEach(x=>{ try{ x.disconnect(); }catch(e){} });
   }
   n.eq = buildRouteEq(bands);
   n.sum.connect(n.eq.input);
-  n.eq.output.connect(n.fader); n.eq.output.connect(n.soloPre);
+  n.eq.output.connect(n.dynIn);
 }
 function buildRouteEq(bands){
   const input = actx.createGain();
@@ -1801,6 +2051,13 @@ function applyRoute(kind, r){
   n.eq.dry.gain.setTargetAtTime(eqOn ? 1 - mix : 1, t, 0.02);
   const f = (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0);
   n.fader.gain.setTargetAtTime((!r.muted && f > -60) ? Math.pow(10, f/20) : 0, t, 0.02);
+  if (n.dyn){
+    const dynOn = !!(r.dyn && r.dyn.on);
+    n.dyn.port.postMessage({mode: dynOn ? "comp" : "off",
+      params: dynOn ? {thr:r.dyn.thr, ratio:r.dyn.ratio, att:r.dyn.att, rel:r.dyn.rel, knee:r.dyn.knee ?? 3} : {}});
+    n.dynWet.gain.setTargetAtTime(dynOn ? 1 : 0, t, 0.02);
+    n.dynDry.gain.setTargetAtTime(dynOn ? 0 : 1, t, 0.02);
+  }
   const tap = soloTapOf(kind);
   n.soloPre.gain.setTargetAtTime((r.solo && tap === "PFL") ? 1 : 0, t, 0.02);
   n.soloPost.gain.setTargetAtTime((r.solo && tap === "AFL") ? 1 : 0, t, 0.02);
@@ -1877,34 +2134,74 @@ async function ensureAudio(){
   for (const d of BUS_DEFS) routeSums[d.id] = actx.createGain();
   for (const d of MTX_DEFS) routeSums[d.id] = actx.createGain();
   for (const d of MAIN_DEFS) routeSums[d.id] = (d.id === "MAIN1") ? mixBus : actx.createGain();
-  function buildRouteStrip(def){
+  /* Lant de ruta: suma -> EQ -> dinamica -> insert -> fader -> delay -> out.
+     PFL ia semnalul dupa procesare (EQ+dinamica+insert), inainte de fader;
+     AFL ia dupa fader si delay. Dinamica e un worklet COMP (ca pe canale),
+     cu wet/dry: cand e oprita, semnalul trece uscat. */
+  function buildRouteStrip(def, kind){
     const sum = routeSums[def.id];
     const fader = actx.createGain();
     // delay de iesire (din scena; MTX6 12 m, MAIN2 12,1 m) — tot ce iese din ruta e intarziat
     const dl = actx.createDelay(1); dl.delayTime.value = (def.delay_ms || 0) / 1000;
     const out = actx.createGain();
-    const soloPre = actx.createGain(); soloPre.gain.value = 0;   // PFL: dupa EQ, inainte de fader
+    const soloPre = actx.createGain(); soloPre.gain.value = 0;   // PFL: dupa procesare, inainte de fader
     const soloPost = actx.createGain(); soloPost.gain.value = 0; // AFL: dupa fader si delay
     const an = actx.createAnalyser(); an.fftSize = 1024;
+    // dinamica (worklet COMP): intre EQ si fader. Main-urile sunt stereo,
+    // busurile/matricile mono — workletul proceseaza fiecare canal separat.
+    const dynIn = actx.createGain();
+    const nch = kind === "main" ? 2 : 1;
+    const dyn = new AudioWorkletNode(actx, "wing-dynamics",
+      {inputChannelCount:[nch], outputChannelCount:[nch]});
+    const dynWet = actx.createGain(); const dynDry = actx.createGain();
+    dynDry.gain.value = 1;
+    const procOut = actx.createGain();
+    dynIn.connect(dyn); dyn.connect(dynWet); dynWet.connect(procOut);
+    dynIn.connect(dynDry); dynDry.connect(procOut);
+    // insert de ruta (SPKMAN pe MAIN3): intre procesare si fader
+    const insIn = actx.createGain(); const insOut = actx.createGain();
+    procOut.connect(insIn);
+    let spk = null;
+    if (def.id === "MAIN3"){ spk = buildSpkman(); insIn.connect(spk.input); spk.output.connect(insOut); }
+    else insIn.connect(insOut);
+    insOut.connect(fader); insOut.connect(soloPre);
     fader.connect(dl); dl.connect(out); fader.connect(an);
     soloPre.connect(soloBus); out.connect(soloPost); soloPost.connect(soloBus);
-    const n = {sum, eq:null, fader, dl, out, soloPre, soloPost, an};
+    const n = {sum, eq:null, dynIn, dyn, dynWet, dynDry, procOut, insIn, insOut, spk,
+      fader, dl, out, soloPre, soloPost, an};
     attachRouteEq(n, def.eq);
     return n;
   }
   for (const d of BUS_DEFS){
-    const n = buildRouteStrip(d);
+    const n = buildRouteStrip(d, "bus");
     n.mtxSend = {}; n.mainSend = {};
     for (const m of MTX_DEFS){ const g = actx.createGain(); g.gain.value = 0; n.out.connect(g); g.connect(routeSums[m.id]); n.mtxSend[m.id] = g; }
     for (const m of MAIN_DEFS){ const g = actx.createGain(); g.gain.value = 0; n.out.connect(g); g.connect(routeSums[m.id]); n.mainSend[m.id] = g; }
     busNodes[d.id] = n;
   }
-  for (const d of MTX_DEFS) mtxNodes[d.id] = buildRouteStrip(d);
-  for (const d of MAIN_DEFS) mainNodes[d.id] = buildRouteStrip(d);
-  mainNodes.MAIN1.out.connect(master); // MAIN1 e mixul pe care il auzi
+  for (const d of MTX_DEFS) mtxNodes[d.id] = buildRouteStrip(d, "mtx");
+  for (const d of MAIN_DEFS) mainNodes[d.id] = buildRouteStrip(d, "main");
+  // FX16 GEQ pe MAIN1: dupa fader si delay, inainte de master.
+  // (PFL pe MAIN1 NU aude GEQ-ul — asculta inainte de fader.)
+  const geqIn = actx.createGain(), geqOut = actx.createGain();
+  const geqWet = actx.createGain(), geqDry = actx.createGain();
+  mainNodes.MAIN1.out.connect(geqIn); mainNodes.MAIN1.out.connect(geqDry);
+  geqDry.connect(geqOut);
+  let gprev = geqIn; const geqBands = [];
+  for (const b of (geqState.bands || [])){
+    const f = actx.createBiquadFilter(); f.type = "peaking";
+    f.frequency.value = b.f; f.Q.value = GEQ_Q; f.gain.value = b.g;
+    gprev.connect(f); gprev = f; geqBands.push(f);
+  }
+  const geqTrim = actx.createGain(); geqTrim.gain.value = Math.pow(10, (geqState.trim||0)/20);
+  gprev.connect(geqTrim); geqTrim.connect(geqWet); geqWet.connect(geqOut);
+  geqOut.connect(master);
   nodes = {mixBus, master, monitor, masterToMon, soloBus, anIn, anOut, mediaDest,
-    busNodes, mtxNodes, mainNodes};
+    busNodes, mtxNodes, mainNodes,
+    geq:{input:geqIn, bands:geqBands, trim:geqTrim, wet:geqWet, dry:geqDry, out:geqOut}};
   window.__wingNodes = nodes; window.__wingCtx = actx; window.__wingCh = chRun;
+  window.__wingFx = {geq:geqState, spk:spkState};
+  applyGeq();
   window.__wingRoutes = {busState, mtxState, mainState};
   applyMonitor(); applyFx(); applyAllRoutes(); applySoloRouting();
 }
@@ -2862,6 +3159,7 @@ $("snapReset").addEventListener("click", ()=>{
   cardMap = defaultCardMap();
   sceneSends = CH_SENDS;
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
+    fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL"}});
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
@@ -3004,11 +3302,13 @@ $("saveBtn").addEventListener("click", ()=>{
     dcas: dcas.map(d=>({id:d.id, name:d.name, gain_db:d.gain_db, muted:d.muted,
       members: dcaMembers(d).map(c=>c.id)})),
     buses: busState.map(b=>({id:b.id, name:b.name, fader_db:b.fader_db,
-      muted:!!b.muted, solo:!!b.solo, eq:b.eq, mtxSends:b.mtxSends, mainSends:b.mainSends})),
+      muted:!!b.muted, solo:!!b.solo, eq:b.eq, dyn:b.dyn||null,
+      mtxSends:b.mtxSends, mainSends:b.mainSends})),
     matrices: mtxState.map(b=>({id:b.id, name:b.name, fader_db:b.fader_db,
       muted:!!b.muted, solo:!!b.solo, eq:b.eq})),
     mains: mainState.map(b=>({id:b.id, name:b.name, fader_db:b.fader_db,
-      muted:!!b.muted, solo:!!b.solo, eq:b.eq})),
+      muted:!!b.muted, solo:!!b.solo, eq:b.eq, dyn:b.dyn||null})),
+    geq: geqState, spkman: spkState,
     strips: strips.map(c=>{ const w = workFor(c);
       return {id:c.id, name:c.name, fader_db:w.fader_db, pan:w.pan,
         low_cut_hz:w.low_cut_hz, eq:w.eq, dynamics:w.dynamics,
@@ -3080,6 +3380,62 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 1000);
 
+/* ---------- FX16 GEQ + FX11 SPKMAN: UI ------------------------------------- */
+const fmtDb1 = v => (v >= 0 ? "+" : "") + (+v).toFixed(1).replace(".", ",") + " dB";
+const fmtDbShort = v => (v > 0 ? "+" : "") + (+v).toFixed(1).replace(".", ",");
+const fmtF = f => f >= 1000 ? (f/1000).toString().replace(".", ",") + "k" : String(f);
+function buildGeqUI(){
+  const box = $("geqBands");
+  box.innerHTML = "";
+  if (!geqState.model) box.innerHTML = '<p class="note">Nu e GEQ în scena asta.</p>';
+  (geqState.bands || []).forEach((b, i)=>{
+    const col = document.createElement("div"); col.className = "geqband";
+    col.innerHTML = `<b>${fmtDbShort(b.g)}</b>
+      <input type="range" min="-15" max="15" step="0.5" value="${b.g}" data-i="${i}" aria-label="GEQ ${fmtF(b.f)} Hz">
+      <span>${fmtF(b.f)}</span>`;
+    box.appendChild(col);
+  });
+  box.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const i = +inp.dataset.i;
+      geqState.bands[i].g = +inp.value;
+      inp.parentElement.querySelector("b").textContent = fmtDbShort(+inp.value);
+      applyGeq();
+    });
+  });
+  const on = geqState.on !== false && geqState.model === "GEQ";
+  $("geqStateLbl").textContent = geqState.model ? (on ? "pornit" : "oprit") : "lipsește din scenă";
+  $("geqToggle").classList.toggle("on", on);
+  $("geqTrimRange").value = geqState.trim || 0;
+  $("geqTrimVal").textContent = fmtDb1(geqState.trim || 0);
+}
+function buildSpkUI(){
+  const s = spkState;
+  const on = s.on !== false && s.model === "SPKMAN";
+  $("spkStateLbl").textContent = s.model ? (on ? "pornit" : "oprit") : "lipsește din scenă";
+  $("spkToggle").classList.toggle("on", on);
+  $("spkHpfType").textContent = s.hptype || "—";
+  $("spkLpfType").textContent = s.lptype || "—";
+  const set = (id, v)=>{ const el = $(id); if (el) el.value = v; };
+  set("spkHpfRange", s.hpf ?? 20); $("spkHpfVal").textContent = fmtHz(s.hpf ?? 20);
+  set("spkLpfRange", s.lpf ?? 94); $("spkLpfVal").textContent = fmtHz(s.lpf ?? 94);
+  set("spkTiltRange", s.tiltg ?? 0); $("spkTiltVal").textContent = fmtDb1(s.tiltg ?? 0);
+  $("spkDeqState").textContent = s.dyneq ? "pornit" : "oprit";
+  $("spkDeqToggle").classList.toggle("on", !!s.dyneq);
+  set("spkDeqThrRange", s.deqthr ?? 0); $("spkDeqThrVal").textContent = fmtDb1(s.deqthr ?? 0);
+  set("spkDeqRatioRange", s.deqratio ?? 10); $("spkDeqRatioVal").textContent = (s.deqratio ?? 10) + ":1";
+  set("spkDeqGainRange", s.deqg ?? 0); $("spkDeqGainVal").textContent = fmtDb1(s.deqg ?? 0);
+  set("spkDeqFreqRange", s.deqf ?? 60); $("spkDeqFreqVal").textContent = fmtHz(s.deqf ?? 60);
+  set("spkDeqQRange", s.deqq ?? 8); $("spkDeqQVal").textContent = String(s.deqq ?? 8).replace(".", ",");
+  $("spkDeqMode").textContent = s.deqmode || "—";
+  $("spkLimState").textContent = s.lim ? "pornit" : "oprit";
+  $("spkLimToggle").classList.toggle("on", !!s.lim);
+  set("spkLimThrRange", s.limthr ?? 0); $("spkLimThrVal").textContent = fmtDb1(s.limthr ?? 0);
+  set("spkLimRelRange", s.limrel ?? 150); $("spkLimRelVal").textContent = Math.round(s.limrel ?? 150) + " ms";
+  $("spkInvState").textContent = s.invert ? "da" : "nu";
+  $("spkInvToggle").classList.toggle("on", !!s.invert);
+}
+
 /* ---------- FX: reverb + delay -------------------------------------------- */
 $("revToggle").addEventListener("click", ()=>{
   if (!fx) return;
@@ -3132,6 +3488,64 @@ $("dlyFbRange").addEventListener("input", ()=>{
   $("dlyFbVal").textContent = $("dlyFbRange").value + "%";
   applyFx();
 });
+
+/* ---------- FX16 GEQ + FX11 SPKMAN: controale ------------------------------ */
+$("geqToggle").addEventListener("click", ()=>{
+  if (!geqState.model) return;
+  geqState.on = !geqState.on;
+  $("geqStateLbl").textContent = geqState.on ? "pornit" : "oprit";
+  $("geqToggle").classList.toggle("on", geqState.on);
+  applyGeq();
+});
+$("geqTrimRange").addEventListener("input", e=>{
+  geqState.trim = +e.target.value;
+  $("geqTrimVal").textContent = fmtDb1(geqState.trim);
+  applyGeq();
+});
+const spkNode = ()=> (nodes && nodes.mainNodes && nodes.mainNodes.MAIN3) ? nodes.mainNodes.MAIN3.spk : null;
+$("spkToggle").addEventListener("click", ()=>{
+  if (!spkState.model) return;
+  spkState.on = !spkState.on;
+  $("spkStateLbl").textContent = spkState.on ? "pornit" : "oprit";
+  $("spkToggle").classList.toggle("on", spkState.on);
+  applySpk(spkNode());
+});
+function spkSlider(id, lblId, key, fmtFn){
+  $(id).addEventListener("input", e=>{
+    spkState[key] = +e.target.value;
+    $(lblId).textContent = fmtFn(spkState[key]);
+    applySpk(spkNode());
+  });
+}
+spkSlider("spkHpfRange", "spkHpfVal", "hpf", fmtHz);
+spkSlider("spkLpfRange", "spkLpfVal", "lpf", fmtHz);
+spkSlider("spkTiltRange", "spkTiltVal", "tiltg", fmtDb1);
+spkSlider("spkDeqThrRange", "spkDeqThrVal", "deqthr", fmtDb1);
+spkSlider("spkDeqRatioRange", "spkDeqRatioVal", "deqratio", v=>v + ":1");
+spkSlider("spkDeqGainRange", "spkDeqGainVal", "deqg", fmtDb1);
+spkSlider("spkDeqFreqRange", "spkDeqFreqVal", "deqf", fmtHz);
+spkSlider("spkDeqQRange", "spkDeqQVal", "deqq", v=>String(v).replace(".", ","));
+spkSlider("spkLimThrRange", "spkLimThrVal", "limthr", fmtDb1);
+spkSlider("spkLimRelRange", "spkLimRelVal", "limrel", v=>Math.round(v) + " ms");
+$("spkDeqToggle").addEventListener("click", ()=>{
+  spkState.dyneq = !spkState.dyneq;
+  $("spkDeqState").textContent = spkState.dyneq ? "pornit" : "oprit";
+  $("spkDeqToggle").classList.toggle("on", spkState.dyneq);
+  applySpk(spkNode());
+});
+$("spkLimToggle").addEventListener("click", ()=>{
+  spkState.lim = !spkState.lim;
+  $("spkLimState").textContent = spkState.lim ? "pornit" : "oprit";
+  $("spkLimToggle").classList.toggle("on", spkState.lim);
+  applySpk(spkNode());
+});
+$("spkInvToggle").addEventListener("click", ()=>{
+  spkState.invert = !spkState.invert;
+  $("spkInvState").textContent = spkState.invert ? "da" : "nu";
+  $("spkInvToggle").classList.toggle("on", spkState.invert);
+  applySpk(spkNode());
+});
+refreshFxState();
 initDcaAssignments();
 rebuildWork();
 buildChannelSelect();

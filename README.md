@@ -6,6 +6,58 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v4.1 — GEQ pe MAIN1 + crossover pe SUB + dinamică pe busuri)
+
+- **FX16 GEQ pe MAIN1**: cele 31 de benzi reale din scenă (20 Hz–20 kHz),
+  cu slide-uri verticale + on/off + TRIM, în panoul Effects. Audio: 31 de
+  filtre peaking în serie, **după fader și delay**, înainte de master —
+  de-aia GEQ-ul nu se aude pe SOLO (PFL), care ascultă înainte de fader.
+  Slide-urile schimbă sunetul pe loc (fără reconstrucție). Verificat cu ton
+  de 1 kHz: banda la −15 dB scade ieșirea cu exact 15,0 dB. Q-ul benzilor e
+  4,32 (constant-Q 1/3 octavă — **presupunere**: scena nu ține Q la GEQ).
+  Filtrul de jos al lui MAIN1 (LR24 la 91 Hz) vine deja din EQ-ul scenei,
+  nu e pus aici încă o dată.
+- **FX11 SPKMAN — crossover pe MAIN3 SUB**: parametrii reali din scenă
+  (HPF 20 Hz / LPF 94 Hz, ambele BW48 = 4 filtre în serie fiecare), tilt,
+  EQ dinamic (bandă la 61 Hz, Q 8,4, tăiere max. −6,6 dB) și limiter
+  (ratio 20:1, attack 1 ms — **oprit în scenă**), în panoul Effects, cu
+  on/off + slide-uri pentru fiecare. Audio: insert pe MAIN3, între
+  procesare și fader (deci se aude pe SOLO PFL). EQ-ul dinamic e modelat ca
+  scădere: bandpass + compresor, iar tăierea e limitată la `deqg` și e
+  exact 0 când compresorul nu lucrează. Verificat cu tonuri: LPF la 60 Hz
+  taie un ton de 100 Hz cu ~35 dB față de oprit; EQ-ul dinamic (prag −30 dB)
+  taie un ton de 61 Hz cu ~8 dB; limiterul (prag −40 dB) taie un ton de
+  60 Hz cu ~11 dB. **Nu sunt modelate**: faza, distorsiunea și poziția
+  (delay) din scenă; efectul exact al modului „low"/„high" al EQ-ului
+  dinamic nu e confirmat — modelul tratează banda ca bandpass la frecvența
+  din scenă, în ambele moduri. Filtrul de jos al SUB-ului (LR48 la 96 Hz)
+  vine deja din EQ-ul scenei, nu e pus aici încă o dată.
+- **Dinamică pe busuri și pe MAIN4**: COMP-ul real din scenă pe BUS1–4
+  (prag −19/−20 dB, ratio 3:1, attack 120 ms, release ~4 s, knee 3 dB) și
+  pe MAIN4 (prag −22 dB, ratio 3:1, knee 1 dB, gain +2 dB), cu panou
+  „Dinamică" în detaliul rutei (on/off + prag/ratio/attack/release).
+  Audio: același worklet COMP ca pe canale, între EQ și fader, cu wet/dry
+  (când e oprit, semnalul trece uscat). Verificat în node pe worklet-ul
+  real: BUS1 dă −10,6 dB pe un sinus tare (teorie −10,6 dB); MAIN4
+  −12,6 dB (teorie −12,6 dB); genunchiul chiar schimbă curba (knee 1 →
+  −0,9 dB, knee 10 → −1,3 dB pe un semnal la limita pragului); stereo: pe
+  două canale cu niveluri diferite, fiecare e comprimat separat.
+- **Lanțul de rută e acum**: sumă → EQ → dinamică → insert → fader →
+  delay → ieșire. PFL ascultă după procesare (EQ + dinamică + insert),
+  înainte de fader; AFL după fader și delay. Mainurile sunt stereo (workletul
+  procesează fiecare canal separat), busurile/matricile mono.
+- **SAVE exportă și dinamica** (`dyn` pe busuri/mainuri) plus starea
+  GEQ-ului și a SPKMAN-ului (`geq`, `spkman`).
+- Datele vin din `.snap` prin `parseFx` (GEQ_KEYS cu cele 31 de benzi,
+  parametrii SPKMAN, `dyn` pe rute) și `gen-route-data.js` emite acum și
+  `FX_DEFS`. Verificat pe două scene: Multumirii (din `.snap`) și Tabor2
+  (din exportul `.txt` — SPKMAN altul: HPF 35,57 Hz / LPF 97,39 Hz, mod
+  „high", prag EQ dinamic −37,5 dB; GEQ cu altă curbă și TRIM −4 dB; deci
+  parsarea trebuie să fie — și e — 100 % din scenă, nu valori scrise de
+  mână). **Dinamica de pe busuri nu apare în exportul `.txt` al lui
+  Tabor2**, așa că verificarea completă pe a doua scenă are nevoie de
+  `Tabor2.snap` de la Paul.
+
 ## Ce face (v4 — înregistrarea de pe card + busuri, matrice, mainuri)
 
 - **Arată ca WING Edit**: aplicație pe tot ecranul, fără derulare. Sus bara
@@ -50,7 +102,7 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   mereu POST (ca pe WING). Rezumatul canalului arată sendurile active.
 - **Busuri (16)**: fiecare bus are strip-ul lui — nume și EQ din scenă
   (toate benzile, inclusiv low-cut-ul BUS1–4 și EQ on/off; BUS15 IEM Bass
-  cu 3 benzi, restul IEM-urilor plate), fader, MUTE, SOLO, metru. Audio: suma busului → EQ → fader →
+  cu 3 benzi, restul IEM-urilor plate), fader, MUTE, SOLO, metru. Audio: suma busului → EQ → dinamică (COMP pe BUS1–4) → fader →
   ieșire. Faderele pornesc la valorile din scenă (BUS1 −17.5 dB, BUS9
   −27.66 dB…). Un bus nu ajunge în MAIN de unul singur — pe WING nici nu
   ajunge: se aude prin SOLO sau prin trimiterile lui spre matrice/main.
@@ -62,9 +114,11 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   sendurile de reverb/delay. Matricele sunt ieșiri terminale (ca pe WING):
   nu trimit mai departe. Se aud prin SOLO.
 - **Mainuri (4)**: MAIN1 (fader −20.94 dB din scenă — mixul sună mai încet
-  decât în v3, e gain staging onest: ridică faderul dacă vrei tare),
-  MAIN2 BALCON (delay 12,1 m ≈ 35 ms), MAIN3 SUB (mono, LR48 la 96 Hz),
-  MAIN4 Live. MAIN1 e ieșirea finală care alimentează monitorul/masterul
+  decât în v3, e gain staging onest: ridică faderul dacă vrei tare) cu
+  FX16 GEQ (31 benzi, după fader și delay — vezi v4.1), MAIN2 BALCON
+  (delay 12,1 m ≈ 35 ms), MAIN3 SUB (mono, LR48 la 96 Hz, cu FX11 SPKMAN
+  ca insert — vezi v4.1), MAIN4 Live (cu COMP din scenă — vezi v4.1).
+  MAIN1 e ieșirea finală care alimentează monitorul/masterul
   și înregistrarea; EQ-ul lui are MIX 95 % ca în scenă.
 - **Filtrele de tăiere din EQ** (banda low/high): CUT (12 dB/oct —
   presupunere, de verificat pe consolă), LR12/24/48 (Linkwitz-Riley),
@@ -79,8 +133,8 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   busurile AFL, matricele și mainurile PFL. MUTE pe canal (sau pe DCA-ul
   lui) oprește și sendurile PRE, ca pe consolă.
 - **SAVE exportă tot**: JSON-ul salvat include acum `buses`, `matrices`,
-  `mains` (fader, mute, solo, EQ, trimiteri) și `sends` pe fiecare canal
-  (nivel + tap). Încărcarea unui `.snap` aduce tot: canalele, sendurile,
+  `mains` (fader, mute, solo, EQ, dinamică, trimiteri) și `sends` pe fiecare canal
+  (nivel + tap), plus `geq` și `spkman`. Încărcarea unui `.snap` aduce tot: canalele, sendurile,
   cele 16 busuri, 8 matrice și 4 mainuri (nume, fadere, mute, EQ, delay,
   trimiteri bus → matrice/main) și setarea de SOLO.
 - Scena incorporată (Multumirii) e generată din `.snap` cu
@@ -110,8 +164,9 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   FX1 V-REV și FX5 ST-DL cu controale care chiar lucrează (send-uri),
   FX9/10/13/14 C5-CMB, FX12 SUB, FX15 EXCITER și FX4 *MASTER* (Tape) se pot
   pune ca insert pe canalul selectat cu un buton; FX2/3/6/7 sunt goale în
-  scenă; FX8 RACKAMP, FX11 SPKMAN și FX16 GEQ sunt marcate cinstit
-  „în curând" (țin de MAIN/busuri, nu de canal).
+  scenă; FX8 RACKAMP e marcat cinstit „în curând" (ține de MAIN/busuri, nu
+  de canal). FX11 SPKMAN și FX16 GEQ sunt live din v4.1 (cardurile lor în
+  panoul Effects).
 - **Mixer întreg, nu un canal** (v2): toate cele 18 canale cântă deodată,
   fiecare cu strip-ul lui (low-cut, EQ, dinamică, insert, fader, pan,
   mute/solo), sumate pe MAIN. Asta îi lipsește la WING-Edit: acolo e doar
@@ -164,6 +219,16 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   generator de octavă — e joasa saturată, amestecată sub semnal.
 - DCA-urile și membrii lor inițiali sunt cei reali din scenă; faderele DCA
   pornesc la 0 dB (vezi mai sus de ce, nu la valorile salvate în scenă).
+- **v4.1, limite cinstite**: Q-ul benzilor GEQ (4,32) e o presupunere —
+  scena nu ține Q la GEQ; la SPKMAN nu sunt modelate faza, distorsiunea și
+  poziția (delay), iar efectul exact al modului „low"/„high" al EQ-ului
+  dinamic nu e confirmat; tăierea EQ-ului dinamic e limitată la `deqg` în
+  regim staționar, dar pe un sinus jos (61 Hz) măsurarea a dat ~8 dB față
+  de plafonul de 6,6 dB — release-ul rapid (20 ms) modulează gain-ul în
+  interiorul ciclului, un comportament real al compresorului, nu o eroare
+  de plafon. Workletul COMP ia acum `knee` din parametri (înainte era fix
+  3 dB) și ține câte o stare pe canal, ca mainurile stereo să nu se
+  prăbușească în mono — calea mono e identică cu înainte.
 
 ## Fișiere
 
@@ -171,15 +236,12 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 - `worklet.js` — procesoarele AudioWorklet: dinamica (`wing-dynamics`) și
   playerul pistelor de pe card (`wing-player`)
 - `gen-route-data.js` — regenerează datele scenei incorporate (`BUS_DEFS`,
-  `MTX_DEFS`, `MAIN_DEFS`, `CH_SENDS`) direct din `.snap`, cu parserul din
+  `MTX_DEFS`, `MAIN_DEFS`, `FX_DEFS`, `CH_SENDS`) direct din `.snap`, cu parserul din
   `index.html`: `node gen-route-data.js Multumirii.snap --write`
 
 ## Ce NU face (încă)
 
-- Fără GEQ pe MAIN1 (FX16), crossover pe SUB (FX11 SPKMAN) și RACKAMP /
-  SUB real (generator de octavă) — vin în pasul următor.
-- Dinamica de pe busuri (COMP pe BUS1–4) și de pe MAIN4 nu e aplicată încă
-  — busurile/matricele/mainurile au EQ + fader + MUTE + SOLO + metru.
+- Fără RACKAMP / SUB real (generator de octavă) — vine în pasul următor.
 - Inserturile FX1/FX5 de pe MTX7/8 nu se aplică de două ori — efectul e
   deja modelat ca send FX pe canale.
 - Trimiteile main → matrice nu sunt construite (există pe WING, dar nu
