@@ -8,6 +8,13 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 
 ## Ce face (v4 — înregistrarea de pe card + busuri, matrice, mainuri)
 
+- **Arată ca WING Edit**: aplicație pe tot ecranul, fără derulare. Sus bara
+  WING (canalul selectat cu numărul și culoarea lui, scena, transportul,
+  ceasul, LOAD/SAVE), în stânga ecranele (HOME, MIXVIEW, EFFECTS, METERS,
+  ROUTING, WING-LIVE, LIBRARY, SETUP), în dreapta MONITOR/LR cu CLR SOLO,
+  jos faderele mereu la vedere: straturi CH 1–16 / 17–32 / 33–40 / BUSSES /
+  MATRIX / DCA și secțiunea de mainuri. Culorile sunt cele 12 ale WING-ului,
+  luate din scenă.
 - **Înregistrarea de la repetiție, de pe cardurile SD (WING-LIVE)**: copiezi
   pe Mac folderul sesiunii de pe fiecare card și îl alegi în pagină (Card 1 ·
   A1–A32, Card 2 · B1–B32). Pistele se pun singure pe canale după scenă

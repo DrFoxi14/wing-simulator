@@ -192,233 +192,191 @@
     .leftnav .sec{width:100%}
   }
   @media (max-width:560px){h1{font-size:23px}}
+  /* ================= WING Edit: fereastra intreaga ================= */
+  :root{
+    --bg:#0a0a0a; --panel:#141414; --panel2:#1c1c1c; --line:#2b2b2b;
+    --ink:#e4e4e4; --mut:#9a9a9a; --acc:#d93a3a; --acc2:#f0b429;
+    --grn:#36a64a; --blu:#3d8bfd; --r:4px; --gold:#f0b429;
+  }
+  html,body{height:100%}
+  body{overflow:hidden;font-size:13px}
+  .app{display:grid;height:100vh;
+    grid-template-columns:92px minmax(0,1fr) 150px;
+    grid-template-rows:44px minmax(0,1fr) minmax(250px,36vh);
+    grid-template-areas:"top top top" "nav screen mon" "bank bank bank";
+    background:var(--bg)}
+  button{background:#2a2a2a;color:var(--ink);border:1px solid #3b3b3b;border-radius:3px;
+    padding:7px 12px;font-size:12px;font-weight:700;letter-spacing:.02em}
+  button:hover{border-color:#5a5a5a}
+  button.ghost{background:#222;color:var(--ink);border:1px solid #3b3b3b}
+  button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .seg button.on{background:var(--gold);color:#111}
+  select,input[type=file],input[type=number]{background:#1e1e1e;border:1px solid #3b3b3b;
+    border-radius:3px;padding:6px 8px;font-size:12px;color:var(--ink)}
+  input[type=range]{accent-color:var(--blu)}
+  code{background:#1e1e1e;border-radius:3px;padding:0 4px}
+
+  /* bara de sus */
+  .wtop{grid-area:top;display:flex;align-items:center;gap:8px;padding:0 10px;
+    background:#000;border-bottom:1px solid #262626;min-width:0}
+  .wlogo{font-weight:900;font-size:21px;letter-spacing:.06em;color:#fff;margin-right:6px}
+  .wnum{background:#2a2a2a;border:1px solid #444;border-radius:3px;min-width:30px;
+    text-align:center;padding:4px 6px;font-weight:800;font-size:15px}
+  .chbadge{border-radius:3px;padding:5px 14px;font-weight:800;font-size:15px;
+    min-width:150px;background:#5f7d9c;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wscene{background:var(--gold);color:#111;border-radius:3px;padding:3px 10px;
+    font-weight:800;font-size:12px;white-space:nowrap}
+  .wtrans{display:flex;align-items:center;gap:6px;min-width:0}
+  .wtrans button{padding:5px 9px}
+  .wplay{background:var(--grn)!important;color:#fff!important;border-color:var(--grn)!important}
+  #recTransport{display:flex;align-items:center;gap:6px}
+  #recTransport[style*="none"]{display:none!important}
+  #recSeekRange{width:160px;height:16px}
+  #recPlayBtn{display:none} /* ▶ din bara de sus face deja play/pauză pe card */
+  #recTime{font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+  .wtop .sp{flex:1}
+  .wclock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;margin:0 4px}
+  .wclock b{font-variant-numeric:tabular-nums;font-size:13px}
+  .wclock i{font-style:normal;font-size:10px;color:var(--mut)}
+
+  /* navigatia din stanga */
+  .wnav{grid-area:nav;background:#000;border-right:1px solid #262626;padding:6px;
+    display:flex;flex-direction:column;gap:4px;overflow:auto;position:static;border-radius:0}
+  .wnav button{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;
+    background:#151515;color:#cfcfcf;border:1px solid #2a2a2a;border-radius:3px;
+    padding:7px 2px;font-size:10px;font-weight:800;letter-spacing:.04em;text-align:center}
+  .wnav button i{font-style:normal;font-size:15px;line-height:1.1;color:#8fb3ff}
+  .wnav button.on{background:#151515;color:#fff;border:2px solid var(--gold)}
+
+  /* ecranul din mijloc */
+  .wscreen{grid-area:screen;overflow:auto;padding:8px 10px;min-width:0;background:#0d0d0d}
+  .wstatus{min-height:18px;font-size:12px;color:#b8b8b8;margin:0 2px 6px}
+  .view{display:none}
+  .view.on{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px;margin:0 0 10px}
+  .card h2{font-size:12px;letter-spacing:.1em;color:#bdbdbd;text-align:center;
+    border-bottom:1px solid #2b2b2b;padding-bottom:6px;margin:0 0 10px}
+  .dpanel,.eqband{background:#191919;border:1px solid #2b2b2b;border-radius:3px}
+  .dpanel h3{font-size:11px;letter-spacing:.1em;text-align:center;color:#bdbdbd;
+    border-bottom:1px solid #2b2b2b;padding-bottom:4px}
+  .chhead .sw{border-radius:2px}
+  #eqGraph{background:#0b0b0b;border:1px solid #2b2b2b;border-radius:3px;height:170px}
+  .bar{border-radius:2px;background:#050505}
+
+  /* monitorul din dreapta */
+  .wmon{grid-area:mon;background:#000;border-left:1px solid #262626;border-radius:0;
+    padding:8px;position:static;overflow:auto;border-top:0;border-right:0;border-bottom:0}
+  .wmon h2{text-align:center}
+  .monmeter{display:flex;gap:4px;justify-content:center;height:120px;margin:10px 0}
+  .monmeter .mbar{width:10px;height:100%}
+  .solostate{text-align:center;font-weight:800;font-size:12px;padding:5px;border-radius:3px;
+    background:#1c1c1c;color:#777;margin-bottom:6px}
+  .solostate.on{background:var(--gold);color:#111}
+  .clrsolo{width:100%}
+
+  /* bancile de fadere de jos */
+  .wbank{grid-area:bank;display:flex;gap:6px;background:#050505;border-top:1px solid #262626;
+    padding:6px;min-height:0}
+  .wlayers{display:flex;flex-direction:column;gap:4px;flex:0 0 80px;overflow:auto}
+  .wlayers button{padding:6px 2px;font-size:10px;font-weight:800;background:#151515}
+  .wlayers button.on{background:#151515;color:#fff;border:2px solid var(--gold)}
+  .wfaders{flex:1;min-width:0;display:flex}
+  .wmains{flex:0 0 auto;border-left:2px solid #262626;padding-left:6px;display:flex}
+  .wbank .surface{flex:1;display:flex;gap:3px;overflow-x:auto;overflow-y:hidden;padding:0;min-height:0}
+  .wmains .surface{flex:0 0 auto;overflow:hidden}
+  .wbank .ministrip,.wbank .routestrip,.wbank .dcastrip{flex:0 0 68px;display:flex;flex-direction:column;
+    align-items:stretch;gap:3px;background:#141414;border:1px solid #262626;border-radius:3px;
+    padding:0 3px 4px;text-align:center;cursor:pointer;min-height:0}
+  .wbank .ministrip.sel,.wbank .routestrip.sel{border:2px solid var(--gold);box-shadow:none}
+  .scrib{border-radius:2px;margin:3px 0 0;padding:3px 2px 2px;line-height:1.15}
+  .scrib .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
+  .scrib .id{font-size:9px;font-weight:700;opacity:.85;color:inherit}
+  .wbank .solo{order:2}
+  .wbank .mrow{order:3;flex:1;min-height:0;margin:0;gap:4px}
+  .wbank .db{order:4;background:#e6e6e6;color:#111;border-radius:2px;font-size:10px;font-weight:800;
+    padding:1px 0;font-variant-numeric:tabular-nums}
+  .wbank .mute{order:5}
+  .wbank .cnt{order:6;font-size:9px;color:var(--mut)}
+  .wbank .solo,.wbank .mute{display:block;width:100%;margin:0;padding:3px 0;font-size:10px;
+    border-radius:2px;background:#262626;color:#cfcfcf;border:1px solid #3a3a3a}
+  .wbank .solo.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .wbank .mute.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .wbank .mbar{width:6px;background:#050505;border:1px solid #222;border-radius:1px}
+  .wbank input[type=range]{writing-mode:vertical-lr;direction:rtl;width:30px;height:auto;
+    flex:1;min-height:60px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+  .wbank .dcastrip input[type=range]{align-self:center}
+  .wbank input[type=range]::-webkit-slider-runnable-track{width:6px;background:#000;
+    border:1px solid #333;border-radius:2px}
+  .wbank input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:40px;
+    margin-left:-11px;border-radius:2px;border:1px solid #111;
+    background:linear-gradient(90deg,#9a9a9a,#e8e8e8 45%,#e8e8e8 55%,#9a9a9a);
+    box-shadow:0 2px 3px rgba(0,0,0,.6),inset 0 20px 0 -19px #111}
+  .wbank input[type=range]::-moz-range-track{width:6px;background:#000;border:1px solid #333}
+  .wbank input[type=range]::-moz-range-thumb{width:26px;height:40px;border-radius:2px;
+    background:linear-gradient(90deg,#9a9a9a,#e8e8e8 45%,#e8e8e8 55%,#9a9a9a)}
+
+  /* metere (bridge) */
+  .meterbridge{display:flex;gap:3px;height:200px;margin-top:12px;overflow-x:auto}
+  .mbcell{flex:0 0 18px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  .mbcell .mbar{flex:1;width:10px}
+  .mbcell span{font-size:9px;font-weight:800;border-radius:2px;width:18px;text-align:center}
+
+  @media (max-width:900px){
+    body{overflow:auto}
+    .app{display:flex;flex-direction:column;height:auto}
+    .wtop{flex-wrap:wrap;padding:6px;height:auto}
+    .wnav{flex-direction:row;flex-wrap:wrap}
+    .wnav button{width:auto;flex:1 1 70px}
+    .wbank{height:300px}
+    .wlayers{flex-basis:64px}
+    .wmains{display:none}
+    .wtrans,#recTransport{flex-wrap:wrap}
+    #recSeekRange{width:100%;flex:1 1 140px}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <span class="logo">WING</span>
+<div class="app" id="app">
+  <header class="wtop">
+    <span class="wlogo">WING</span>
+    <span class="wnum" id="topChNum">1</span>
     <span class="chbadge" id="topChBadge">CH1 · Cor</span>
-    <span class="tag">WING-Edit · simulator</span>
+    <span class="wscene" id="topScene" title="scena încărcată">Multumirii</span>
+    <span class="wtrans">
+      <button id="playBtn" class="wplay">▶ Ascultă mixul</button>
+      <span id="recTransport" style="display:none">
+        <button id="recStartBtn" class="ghost" title="La început">⏮</button>
+        <button id="recBackBtn" class="ghost" title="Înapoi 10 s">−10</button>
+        <button id="recPlayBtn" class="ghost">▶</button>
+        <button id="recFwdBtn" class="ghost" title="Înainte 10 s">+10</button>
+        <input type="range" id="recSeekRange" min="0" max="1000" step="1" value="0">
+        <b id="recTime">00:00 / 00:00</b>
+      </span>
+    </span>
     <span class="sp"></span>
+    <button id="abBtn" class="ghost">A/B: procesat</button>
+    <button id="recBtn" class="ghost" title="Înregistrează ce iese din MAIN1">● REC</button>
+    <button id="dlBtn" class="ghost" disabled title="Descarcă ce ai înregistrat">⇩ WAV</button>
+    <span class="wclock"><b id="wClock">--:--:--</b><i id="wDate"></i></span>
     <button id="loadBtn" class="ghost">LOAD</button>
     <button id="saveBtn" class="ghost">SAVE</button>
-  </div>
-  <div class="layout">
-    <nav class="leftnav">
-      <button data-nav="home">HOME</button>
-      <button data-nav="mixview" class="on">MIXVIEW</button>
-      <button data-nav="effects">EFFECTS</button>
-      <button data-nav="dca">DCA</button>
-      <button data-nav="sends">SENDS</button>
-      <button data-nav="buses">BUSURI</button>
-      <button data-nav="mtx">MATRICE</button>
-      <button data-nav="mains">MAIN</button>
-      <button data-nav="meters">METERS</button>
-      <button data-nav="routing">ROUTING</button>
-      <button data-nav="setup">SETUP</button>
-      <button data-nav="monitor">MONITOR</button>
-      <button data-nav="library">LIBRARY</button>
-      <div class="sec">CANALE</div>
-      <button data-bank="1-16" class="on">CH 1–16</button>
-      <button data-bank="17-32">CH 17–32</button>
-      <button data-bank="33-40">CH 33–40</button>
-      <button data-bank="all">CH 1–40</button>
-    </nav>
-    <div class="center">
-  <div class="card" id="recCard">
-    <h2>Înregistrarea de pe card (WING-LIVE)</h2>
-    <p class="note" style="margin:0 0 10px">Copiezi pe Mac folderul sesiunii de pe
-    fiecare card SD și îl alegi aici. Pistele se pun singure pe canale, după
-    scenă: în scena ta cardul 1 are intrările A1–A32, cardul 2 are B1–B32.
-    Fișierele nu se încarcă în memorie, se citesc de pe disc pe măsură ce
-    cântă, așa că merge și o repetiție de o oră.</p>
-    <div class="row">
-      <button id="card1Btn" class="ghost">Card 1 · A1–A32</button>
-      <button id="card2Btn" class="ghost">Card 2 · B1–B32</button>
-      <select id="card1Session" style="display:none"></select>
-      <select id="card2Session" style="display:none"></select>
-      <span class="note">sau fișiere WAV: <a href="#" id="card1FilesLink">card 1</a> ·
-        <a href="#" id="card2FilesLink">card 2</a></span>
-      <input type="file" id="card1Dir" webkitdirectory multiple style="display:none">
-      <input type="file" id="card2Dir" webkitdirectory multiple style="display:none">
-      <input type="file" id="card1Files" accept=".wav,.WAV,audio/wav" multiple style="display:none">
-      <input type="file" id="card2Files" accept=".wav,.WAV,audio/wav" multiple style="display:none">
-    </div>
-    <div id="cardInfo" class="note" style="margin-top:8px;white-space:pre-wrap"></div>
-    <div id="recTransport" style="display:none;margin-top:12px">
-      <div class="row">
-        <button id="recStartBtn" class="ghost" title="La început">⏮</button>
-        <button id="recBackBtn" class="ghost">−10 s</button>
-        <button id="recPlayBtn">▶ Ascultă</button>
-        <button id="recFwdBtn" class="ghost">+10 s</button>
-        <b id="recTime" style="font-variant-numeric:tabular-nums">00:00 / 00:00</b>
-        <span style="flex:1"></span>
-        <button id="demoModeBtn" class="ghost">Înapoi la take-urile demo</button>
-      </div>
-      <input type="range" id="recSeekRange" min="0" max="1000" step="1" value="0" style="margin-top:10px">
-      <div class="row" style="margin-top:6px">
-        <label style="color:var(--mut);font-size:13px" for="card2Offset">Decalaj card 2</label>
-        <input type="number" id="card2Offset" value="0" step="1" style="width:96px">
-        <span class="note">ms. Pune un număr doar dacă cardul 2 nu e sincron cu
-        cardul 1 (+ îl mută mai târziu, − mai devreme).</span>
-      </div>
-    </div>
-  </div>
+  </header>
 
-  <div class="card" id="transportCard">
-    <h2>Scenă &amp; sunet</h2>
-    <div class="row">
-      <label style="color:var(--mut);font-size:13px">Canal</label>
-      <select id="chSel"></select>
-      <span class="seg" id="presetSeg">
-        <button data-p="actual" class="ghost">Actual</button>
-        <button data-p="reteta" class="ghost on">Rețeta</button>
-        <button data-p="bypass" class="ghost">Bypass</button>
-      </span>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <label style="color:var(--mut);font-size:13px">Scena ta (.snap)</label>
-      <input type="file" id="snapFile" accept=".snap,application/json">
-      <button id="snapReset" class="ghost">Înapoi la Multumirii</button>
-    </div>
-    <div class="row" style="margin-top:10px" id="srcRow">
-      <label style="color:var(--mut);font-size:13px">Sunet pe canal</label>
-      <span class="seg" id="srcSeg">
-        <button data-s="demo" class="ghost on">Take demo</button>
-        <button data-s="file" class="ghost">WAV-ul meu</button>
-      </span>
-      <input type="file" id="wavFile" accept=".wav,audio/wav" style="display:none">
-      <span id="srcName" class="note">fiecare canal are take-ul lui demo (cor, vioară, pian, tobe…). Atingi un canal și îi pui WAV-ul lui aici.</span>
-    </div>
-    <div class="row" style="margin-top:14px">
-      <button id="playBtn">▶ Ascultă mixul</button>
-      <button id="abBtn" class="ghost">A/B: procesat</button>
-      <button id="recBtn" class="ghost">● Înregistrează</button>
-      <button id="dlBtn" class="ghost" disabled>Descarcă take-ul</button>
-      <span id="status" class="note"></span>
-    </div>
-    <div class="meters" style="margin-top:14px">
-      <div class="meter"><label><span>Intrare</span><b id="inDb">— dB</b></label>
-        <div class="bar"><i id="inBar"></i></div></div>
-      <div class="meter"><label><span>Ieșire</span><b id="outDb">— dB</b></label>
-        <div class="bar out"><i id="outBar"></i></div></div>
-      <div class="meter"><label><span>Gain reduction</span><b id="grDb">0 dB</b></label>
-        <div class="bar gr"><i id="grBar"></i></div></div>
-    </div>
-  </div>
+  <nav class="wnav leftnav">
+    <button data-nav="home" class="on"><i>⌂</i>HOME</button>
+    <button data-nav="mixview"><i>≡</i>MIXVIEW</button>
+    <button data-nav="effects"><i>fx</i>EFFECTS</button>
+    <button data-nav="meters"><i>▮▮▮</i>METERS</button>
+    <button data-nav="routing"><i>⇄</i>ROUTING</button>
+    <button data-nav="cards"><i>SD</i>WING-LIVE</button>
+    <button data-nav="library"><i>▤</i>LIBRARY</button>
+    <button data-nav="setup"><i>⚙</i>SETUP</button>
+  </nav>
 
-  <div class="card" id="surfaceCard">
-    <h2>Suprafața mixerului — toate canalele, unul lângă altul</h2>
-    <div class="surface" id="surface"></div>
-    <p class="note">Atingi un canal ca să-l deschizi jos, în strip. Faderul mic
-    mișcă direct faderul canalului. Ca pe WING: toate faderele unul lângă altul.</p>
-  </div>
-
-  <div class="card" id="fxCard">
-    <h2>Effects — rack complet (16 sloturi)</h2>
-    <div class="fxgrid">
-      <div class="dpanel"><h3>FX1 · V-REV (reverb)</h3>
-        <div class="row2"><span>Stare</span><b id="revState">pornit</b></div>
-        <button id="revToggle" class="on">Oprit / Pornit</button>
-        <div class="ctl"><label><span>Return</span><b id="revRetVal">-6 dB</b></label>
-          <input type="range" id="revRetRange" min="-60" max="0" step="0.5" value="-6"></div>
-        <div class="ctl"><label><span>Decay</span><b id="revDecayVal">mediu · 2.5 s</b></label>
-          <input type="range" id="revDecayRange" min="1" max="3" step="1" value="2"></div>
-        <p class="note">Trimiterile sunt pe canal, în panoul MAIN (Send reverb).</p>
-      </div>
-      <div class="dpanel"><h3>FX5 · ST-DL (delay)</h3>
-        <div class="row2"><span>Stare</span><b id="dlyState">pornit</b></div>
-        <button id="dlyToggle" class="on">Oprit / Pornit</button>
-        <div class="ctl"><label><span>Return</span><b id="dlyRetVal">-9 dB</b></label>
-          <input type="range" id="dlyRetRange" min="-60" max="0" step="0.5" value="-9"></div>
-        <div class="ctl"><label><span>Timp</span><b id="dlyTimeVal">375 ms</b></label>
-          <input type="range" id="dlyTimeRange" min="100" max="1500" step="25" value="375"></div>
-        <div class="row2"><span>Tempo (tap)</span><b id="dlyBpmVal">160 BPM · 375 ms</b></div>
-        <button id="dlyTapTempo" class="on">TAP — bate în ritm</button>
-        <p class="note">Bate TAP pe bătaia piesei (bum bum bum) și timpul de
-        delay se pune singur pe bătaie. Reverb-ul n-are tempo — decay-ul
-        lui e în secunde, nu pe bătaie.</p>
-        <div class="ctl"><label><span>Feedback</span><b id="dlyFbVal">35%</b></label>
-          <input type="range" id="dlyFbRange" min="0" max="70" step="5" value="35"></div>
-        <p class="note">Trimiterile sunt pe canal, în panoul MAIN (Send delay).</p>
-      </div>
-    </div>
-    <h3 style="margin:14px 0 8px;font-size:11px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase">Toate sloturile din scenă</h3>
-    <div class="fxslots" id="fxSlots"></div>
-    <p class="note" style="margin-top:10px">Doar FX1 (reverb) și FX5 (delay) au
-    controale aici, ca send-uri. Modelele C5-CMB, EXCITER, SUB și Tape se pot
-    pune ca <b>insert</b> pe canalul selectat — butonul de sub slot. Restul
-    sloturilor sunt goale în scenă sau țin de MAIN/busuri, nu de canal.</p>
-  </div>
-
-  <div class="card" id="dcaCard">
-    <h2>DCA — grupuri de canale</h2>
-    <div class="surface" id="dcaBank"></div>
-    <p class="note">Un DCA nu are sunet al lui: faderul lui înmulțește
-    faderele canalelor din grup. DCA la −inf = tăcere pentru tot grupul.
-    Atribuirea canalului se face în panoul MAIN al canalului. Grupurile și
-    membrii inițiali sunt din scena Multumirii (DCA1 COR, DCA2 Amvon, DCA3
-    Mics LEFT, DCA4 MIC WRLS, DCA5 MICS RIGHT, DCA6 GTRS, DCA8 BAND, DCA9
-    ORCHESTRA). Faderele DCA pornesc la 0 dB: în scenă DCA1 și DCA5 sunt pe
-    mute, iar DCA9 e la −42 dB — dacă le aplicam cum sunt salvate, mixul
-    pornea mut.</p>
-  </div>
-
-  <div class="card" id="sendsCard">
-    <h2>Sends — trimiteri pe busuri, matrice și main</h2>
-    <div class="row">
-      <label style="color:var(--mut);font-size:13px">Țintă</label>
-      <select id="sendTargetSel"></select>
-      <span class="note" id="sendTargetNote"></span>
-    </div>
-    <div class="surface" id="sendsSurface" style="margin-top:10px"></div>
-    <p class="note">Sends on faders, ca pe WING: alegi ținta și faderele
-    canalelor devin trimiteri spre ea. Valorile sunt cele din scenă
-    (ex. CH1 → BUS4 Monitor 4: −13 dB PRE). <b>PRE</b> ia semnalul după
-    dinamică+insert, înainte de fader (nu ține cont de DCA sau de mute);
-    <b>POST</b> ia după fader (ține cont de DCA, mute și solo). Trimiteile
-    spre main sunt mereu POST — așa e și pe WING. În modul A/B bypass,
-    sendul PRE tace (calea procesată e oprită), ca la FX.</p>
-  </div>
-
-  <div class="card" id="busCard">
-    <h2>Busuri — monitoare + IEM (16)</h2>
-    <div class="surface" id="busBank"></div>
-    <p class="note">Fiecare bus e un mix separat: BUS1–4 sunt monitoarele
-    de pe scenă (wedge), BUS5–16 sunt IEM-uri. Atingi un bus ca să-i vezi
-    EQ-ul și trimiterile în detaliul de mai jos. Busul nu ajunge în MAIN
-    — se aude prin SOLO sau prin trimiterile lui la matrice/main.
-    Faderele și EQ-ul sunt cele din scenă.</p>
-  </div>
-
-  <div class="card" id="mtxCard">
-    <h2>Matrice — ieșiri (8)</h2>
-    <div class="surface" id="mtxBank"></div>
-    <p class="note">MTX1–5 sunt IEM-uri (Tobe, Pianina, Vioara, Left,
-    orchestră), MTX6 e Mama si Copil, MTX7/8 sunt sendurile de
-    reverb/delay. Matricele sunt ieșiri terminale — pe WING nu trimit
-    mai departe. Se aud prin SOLO.</p>
-  </div>
-
-  <div class="card" id="mainCard">
-    <h2>Main — ieșiri principale (4)</h2>
-    <div class="surface" id="mainBank"></div>
-    <p class="note"><b>MAIN1 e mixul pe care îl auzi</b> (monitor/master).
-    Faderul lui e cel din scenă (−20,9 dB) — de-aia mixul sună mai încet
-    decât în v3; ridică-l dacă vrei tare. MAIN2 e Balcon (cu delay),
-    MAIN3 e SUB (mono), MAIN4 e Live. FX16 GEQ (pe MAIN1) și FX11 SPKMAN
-    (crossover pe SUB) nu sunt aplicate încă — pasul următor.</p>
-  </div>
-
-  <div class="card" id="routeDetailCard">
-    <h2 id="routeDetailTitle">Detalii — BUS1 Monitor 1</h2>
-    <div class="detailgrid" id="routeDetailGrid"></div>
-    <div id="routeEqBox"></div>
-    <p class="note" id="routeNote"></p>
-  </div>
-
-  <div class="card" id="stripCard">
+  <main class="wscreen">
+    <div class="wstatus"><span id="status"></span></div>
+    <section class="view on" data-view="home">
+<div class="card" id="stripCard">
     <div class="chhead"><span class="sw" id="chColor"></span>
       <div><div class="nm" id="stripTitle">CH1 Cor</div>
       <div class="sb" id="chSub"></div></div>
@@ -519,24 +477,162 @@
     <h2 style="margin-top:16px">Ce ai acum pe canal</h2>
     <div id="stripSummary"></div>
   </div>
-    </div>
-    <aside class="rightpanel">
-      <h2>Monitor / LR</h2>
-      <div class="grid2">
-        <button id="monDim">DIM</button>
-        <button id="monMute" class="warn">MUTE</button>
-        <button id="monMono">MONO</button>
-        <button id="monPhones" class="on">PHONES</button>
-      </div>
-      <p class="note" style="margin-top:12px">DIM −12 dB, MUTE și MONO
-      chiar lucrează pe ieșire. PHONES e doar indicator în v2.
-      Busurile, matricele și mainurile sunt jos în pagină (SENDS / BUSURI /
-      MATRICE / MAIN). SOLO pe un bus, o matrice sau un main îl auzi în
-      monitor, în locul mixului.</p>
-    </aside>
+<div class="card" id="routeDetailCard" style="display:none">
+    <h2 id="routeDetailTitle">Detalii — BUS1 Monitor 1</h2>
+    <div class="detailgrid" id="routeDetailGrid"></div>
+    <div id="routeEqBox"></div>
+    <p class="note" id="routeNote"></p>
   </div>
-
-  <p class="foot">Cum e făcut (reverse engineering, pe bune): benzile EQ, gamele
+    </section>
+    <section class="view" data-view="mixview">
+<div class="card" id="sendsCard">
+    <h2>Sends — trimiteri pe busuri, matrice și main</h2>
+    <div class="row">
+      <label style="color:var(--mut);font-size:13px">Țintă</label>
+      <select id="sendTargetSel"></select>
+      <span class="note" id="sendTargetNote"></span>
+    </div>
+    <div class="surface" id="sendsSurface" style="margin-top:10px"></div>
+    <p class="note">Sends on faders, ca pe WING: alegi ținta și faderele
+    canalelor devin trimiteri spre ea. Valorile sunt cele din scenă
+    (ex. CH1 → BUS4 Monitor 4: −13 dB PRE). <b>PRE</b> ia semnalul după
+    dinamică+insert, înainte de fader (nu ține cont de DCA sau de mute);
+    <b>POST</b> ia după fader (ține cont de DCA, mute și solo). Trimiteile
+    spre main sunt mereu POST — așa e și pe WING. În modul A/B bypass,
+    sendul PRE tace (calea procesată e oprită), ca la FX.</p>
+  </div>
+    </section>
+    <section class="view" data-view="effects">
+<div class="card" id="fxCard">
+    <h2>Effects — rack complet (16 sloturi)</h2>
+    <div class="fxgrid">
+      <div class="dpanel"><h3>FX1 · V-REV (reverb)</h3>
+        <div class="row2"><span>Stare</span><b id="revState">pornit</b></div>
+        <button id="revToggle" class="on">Oprit / Pornit</button>
+        <div class="ctl"><label><span>Return</span><b id="revRetVal">-6 dB</b></label>
+          <input type="range" id="revRetRange" min="-60" max="0" step="0.5" value="-6"></div>
+        <div class="ctl"><label><span>Decay</span><b id="revDecayVal">mediu · 2.5 s</b></label>
+          <input type="range" id="revDecayRange" min="1" max="3" step="1" value="2"></div>
+        <p class="note">Trimiterile sunt pe canal, în panoul MAIN (Send reverb).</p>
+      </div>
+      <div class="dpanel"><h3>FX5 · ST-DL (delay)</h3>
+        <div class="row2"><span>Stare</span><b id="dlyState">pornit</b></div>
+        <button id="dlyToggle" class="on">Oprit / Pornit</button>
+        <div class="ctl"><label><span>Return</span><b id="dlyRetVal">-9 dB</b></label>
+          <input type="range" id="dlyRetRange" min="-60" max="0" step="0.5" value="-9"></div>
+        <div class="ctl"><label><span>Timp</span><b id="dlyTimeVal">375 ms</b></label>
+          <input type="range" id="dlyTimeRange" min="100" max="1500" step="25" value="375"></div>
+        <div class="row2"><span>Tempo (tap)</span><b id="dlyBpmVal">160 BPM · 375 ms</b></div>
+        <button id="dlyTapTempo" class="on">TAP — bate în ritm</button>
+        <p class="note">Bate TAP pe bătaia piesei (bum bum bum) și timpul de
+        delay se pune singur pe bătaie. Reverb-ul n-are tempo — decay-ul
+        lui e în secunde, nu pe bătaie.</p>
+        <div class="ctl"><label><span>Feedback</span><b id="dlyFbVal">35%</b></label>
+          <input type="range" id="dlyFbRange" min="0" max="70" step="5" value="35"></div>
+        <p class="note">Trimiterile sunt pe canal, în panoul MAIN (Send delay).</p>
+      </div>
+    </div>
+    <h3 style="margin:14px 0 8px;font-size:11px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase">Toate sloturile din scenă</h3>
+    <div class="fxslots" id="fxSlots"></div>
+    <p class="note" style="margin-top:10px">Doar FX1 (reverb) și FX5 (delay) au
+    controale aici, ca send-uri. Modelele C5-CMB, EXCITER, SUB și Tape se pot
+    pune ca <b>insert</b> pe canalul selectat — butonul de sub slot. Restul
+    sloturilor sunt goale în scenă sau țin de MAIN/busuri, nu de canal.</p>
+  </div>
+    </section>
+    <section class="view" data-view="meters">
+      <div class="card" id="metersCard">
+        <h2>Meters</h2>
+        <div class="meters" style="margin-top:14px">
+      <div class="meter"><label><span>Intrare</span><b id="inDb">— dB</b></label>
+        <div class="bar"><i id="inBar"></i></div></div>
+      <div class="meter"><label><span>Ieșire</span><b id="outDb">— dB</b></label>
+        <div class="bar out"><i id="outBar"></i></div></div>
+      <div class="meter"><label><span>Gain reduction</span><b id="grDb">0 dB</b></label>
+        <div class="bar gr"><i id="grBar"></i></div></div>
+    </div>
+        <div class="meterbridge" id="meterBridge"></div>
+      </div>
+    </section>
+    <section class="view" data-view="routing">
+      <div class="card" id="routingCard">
+        <h2>Routing — pistele de pe card → canale</h2>
+        <p class="note" style="margin:0 0 10px">Din scenă (<code>io.out.CRD</code>):
+        ce intrare merge pe fiecare pistă de card. Canalul își ia pista după sursa lui
+        (ex. CH30 = B9 → cardul 2, pista 9).</p>
+        <div id="cardInfo" class="note" style="margin-top:8px;white-space:pre-wrap"></div>
+        <div class="row" style="margin-top:10px">
+          <label style="color:var(--mut);font-size:13px" for="card2Offset">Decalaj card 2</label>
+        <input type="number" id="card2Offset" value="0" step="1" style="width:96px">
+        <span class="note">ms. Pune un număr doar dacă cardul 2 nu e sincron cu
+        cardul 1 (+ îl mută mai târziu, − mai devreme).</span>
+        </div>
+      </div>
+    </section>
+    <section class="view" data-view="cards">
+      <div class="card" id="recCard">
+        <h2>WING-LIVE — înregistrarea de pe cardurile SD</h2>
+        <p class="note" style="margin:0 0 10px">Copiezi pe Mac folderul sesiunii de pe
+        fiecare card SD și îl alegi aici. Pistele se pun singure pe canale, după
+        scenă: în scena ta cardul 1 are intrările A1–A32, cardul 2 are B1–B32.
+        Fișierele nu se încarcă în memorie, se citesc de pe disc pe măsură ce
+        cântă, așa că merge și o repetiție de o oră. Transportul (▶, −10 / +10,
+        bara de timp) e sus, în bara WING.</p>
+        <div class="row">
+      <button id="card1Btn" class="ghost">Card 1 · A1–A32</button>
+      <button id="card2Btn" class="ghost">Card 2 · B1–B32</button>
+      <select id="card1Session" style="display:none"></select>
+      <select id="card2Session" style="display:none"></select>
+      <span class="note">sau fișiere WAV: <a href="#" id="card1FilesLink">card 1</a> ·
+        <a href="#" id="card2FilesLink">card 2</a></span>
+      <input type="file" id="card1Dir" webkitdirectory multiple style="display:none">
+      <input type="file" id="card2Dir" webkitdirectory multiple style="display:none">
+      <input type="file" id="card1Files" accept=".wav,.WAV,audio/wav" multiple style="display:none">
+      <input type="file" id="card2Files" accept=".wav,.WAV,audio/wav" multiple style="display:none">
+    </div>
+        <div class="row" style="margin-top:12px">
+          <button id="demoModeBtn" class="ghost">Înapoi la take-urile demo</button>
+        </div>
+        <div class="row" style="margin-top:10px" id="srcRow">
+      <label style="color:var(--mut);font-size:13px">Sunet pe canal</label>
+      <span class="seg" id="srcSeg">
+        <button data-s="demo" class="ghost on">Take demo</button>
+        <button data-s="file" class="ghost">WAV-ul meu</button>
+      </span>
+      <input type="file" id="wavFile" accept=".wav,audio/wav" style="display:none">
+      <span id="srcName" class="note">fiecare canal are take-ul lui demo (cor, vioară, pian, tobe…). Atingi un canal și îi pui WAV-ul lui aici.</span>
+    </div>
+      </div>
+    </section>
+    <section class="view" data-view="library">
+      <div class="card" id="libraryCard">
+        <h2>Library — scene</h2>
+        <div class="row">
+          <label style="color:var(--mut);font-size:13px">Scena ta (.snap)</label>
+          <input type="file" id="snapFile" accept=".snap,application/json">
+      <button id="snapReset" class="ghost">Înapoi la Multumirii</button>
+        </div>
+        <p class="note" style="margin-top:12px">Încarci un <code>.snap</code> salvat de pe
+        WING: vin canalele, sendurile, cele 16 busuri, 8 matrice, 4 mainuri și setarea
+        de SOLO. <b>SAVE</b> (sus) salvează setările tale din simulator ca JSON — nu e
+        încă un <code>.snap</code> pentru consolă.</p>
+      </div>
+    </section>
+    <section class="view" data-view="setup">
+      <div class="card" id="setupCard">
+        <h2>Setup</h2>
+        <div class="row">
+          <label style="color:var(--mut);font-size:13px">Canal</label>
+          <select id="chSel"></select>
+          <span class="seg" id="presetSeg">
+        <button data-p="actual" class="ghost">Actual</button>
+        <button data-p="reteta" class="ghost on">Rețeta</button>
+        <button data-p="bypass" class="ghost">Bypass</button>
+      </span>
+        </div>
+        <p class="note" style="margin-top:10px"><b>Actual</b> = scena cum e pe consolă ·
+        <b>Rețeta</b> = rețeta cinematică · <b>Bypass</b> = fără EQ și dinamică.</p>
+        <p class="foot">Cum e făcut (reverse engineering, pe bune): benzile EQ, gamele
   de frecvență/gain/Q și parametrii de dinamică sunt din
   <b>OSC Documentation for WING, V0.3.2</b> (P.-G. Maillot) și din
   <b>manualul WING §11.2 Dynamics</b>; valorile strip-ului sunt cele reale
@@ -549,6 +645,44 @@
   Unelte înrudite: <a href="https://drfoxi14.github.io/snap-reader/">snap-reader</a>
   · codul simulatorului e în repo-ul
   <a href="https://github.com/DrFoxi14/wing-simulator">DrFoxi14/wing-simulator</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <aside class="wmon rightpanel">
+    <h2>Monitor / LR</h2>
+    <div class="grid2">
+      <button id="monDim">DIM</button>
+      <button id="monMute" class="warn">MUTE</button>
+      <button id="monMono">MONO</button>
+      <button id="monPhones" class="on">PHONES</button>
+    </div>
+    <div class="monmeter"><div class="mbar"><div class="mfill" id="monFillL"></div></div>
+      <div class="mbar"><div class="mfill" id="monFillR"></div></div></div>
+    <div class="solostate" id="soloState">SOLO —</div>
+    <button id="clrSolo" class="clrsolo">CLR SOLO</button>
+    <p class="note">DIM −12 dB, MUTE și MONO lucrează pe ce auzi. SOLO schimbă doar
+    monitorul (ca pe WING), nu și mixurile.</p>
+  </aside>
+
+  <footer class="wbank">
+    <div class="wlayers">
+      <button data-bank="1-16" class="on">CH 1–16</button>
+      <button data-bank="17-32">CH 17–32</button>
+      <button data-bank="33-40">CH 33–40</button>
+      <button data-bank="all">CH 1–40</button>
+      <button data-bank="bus">BUSSES</button>
+      <button data-bank="mtx">MATRIX</button>
+      <button data-bank="dca">DCA</button>
+    </div>
+    <div class="wfaders">
+      <div class="surface" id="surface"></div>
+      <div class="surface" id="busBank" style="display:none"></div>
+      <div class="surface" id="mtxBank" style="display:none"></div>
+      <div class="surface" id="dcaBank" style="display:none"></div>
+    </div>
+    <div class="wmains"><div class="surface" id="mainBank"></div></div>
+  </footer>
 </div>
 <script>
 "use strict";
@@ -610,7 +744,7 @@ function parseSnap(text){
     }
     out.push({id:"CH"+n, name:chName(n, ""), fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
-      eq:bands, dynamics:dynamics, sends:sends,
+      eq:bands, dynamics:dynamics, sends:sends, col:c.col || 1,
       source: conn.grp ? (conn.grp + conn.in) : null,
       input_gain_db: ioe ? ioe.g : null, phantom_48v: ioe ? !!ioe.vph : null,
       input_mode: ioe ? ioe.mode : null,
@@ -749,16 +883,16 @@ function dropChains(){
    pornesc totusi la 0 dB (unity): daca le aplicam cum sunt salvate, mixul
    pornea mut. Membrii initiali sunt cei din scena. */
 const DCA_DEFS = [
-  {id:"DCA1", name:"COR", members:["CH1","CH2","CH3","CH4","CH5","CH6","CH7"]},
-  {id:"DCA2", name:"Amvon", members:["CH11","CH12"]},
-  {id:"DCA3", name:"Mics LEFT", members:["CH8","CH14","CH15","CH16","CH17"]},
-  {id:"DCA4", name:"MIC WRLS", members:["CH18","CH19","CH20","CH21","CH34","CH35"]},
-  {id:"DCA5", name:"MICS RIGHT", members:["CH22","CH36"]},
-  {id:"DCA6", name:"GTRS", members:["CH25","CH27"]},
-  {id:"DCA8", name:"BAND", members:["CH25","CH27","CH28","CH29","CH30","CH31"]},
-  {id:"DCA9", name:"ORCHESTRA", members:["CH13","CH23","CH24","CH37","CH38","CH39"]}
+  {id:"DCA1", name:"COR", col:7, members:["CH1","CH2","CH3","CH4","CH5","CH6","CH7"]},
+  {id:"DCA2", name:"Amvon", col:1, members:["CH11","CH12"]},
+  {id:"DCA3", name:"Mics LEFT", col:2, members:["CH8","CH14","CH15","CH16","CH17"]},
+  {id:"DCA4", name:"MIC WRLS", col:3, members:["CH18","CH19","CH20","CH21","CH34","CH35"]},
+  {id:"DCA5", name:"MICS RIGHT", col:1, members:["CH22","CH36"]},
+  {id:"DCA6", name:"GTRS", col:8, members:["CH25","CH27"]},
+  {id:"DCA8", name:"BAND", col:3, members:["CH25","CH27","CH28","CH29","CH30","CH31"]},
+  {id:"DCA9", name:"ORCHESTRA", col:1, members:["CH13","CH23","CH24","CH37","CH38","CH39"]}
 ];
-let dcas = DCA_DEFS.map(d=>({id:d.id, name:d.name, members:d.members.slice(), gain_db:0, muted:false}));
+let dcas = DCA_DEFS.map(d=>({id:d.id, name:d.name, col:d.col, members:d.members.slice(), gain_db:0, muted:false}));
 function dcaOf(w){ return (w && w.dca) ? dcas.find(d=>d.id===w.dca) : null; }
 function defaultDcaFor(id){
   const d = DCA_DEFS.find(x=>x.members.includes(id));
@@ -947,9 +1081,12 @@ function loadChannel(id){
   cur.insertModel = insModel; cur.insertParams = insParams;
   if (cur.dca === undefined){ cur.dca = defaultDcaFor(cur.id); setChField(cur, "dca", cur.dca); }
   $("stripTitle").textContent = cur.id + " " + (cur.name||"");
-  $("chColor").style.background = CH_COLOR(cur.name);
+  $("chColor").style.background = CH_COLOR(cur);
   $("chSub").textContent = "scena " + sceneName + " · preset " + preset;
-  $("topChBadge").textContent = cur.id + " · " + (cur.name || "");
+  $("topChBadge").textContent = cur.name || cur.id;
+  $("topChBadge").style.background = CH_COLOR(cur); $("topChBadge").style.color = inkOn(CH_COLOR(cur));
+  $("topChNum").textContent = cur.id.replace(/\D/g, "");
+  $("topScene").textContent = sceneName;
   $("inSrc").textContent = cur.source || "—";
   $("inGain").textContent = (cur.input_gain_db == null) ? "—" : ("+" + cur.input_gain_db + " dB");
   $("inPhantom").textContent = cur.phantom_48v ? "ON" : "off";
@@ -1073,12 +1210,19 @@ function drawEqGraph(){
   g.fillStyle = "#93a1b3"; g.font = "10px sans-serif";
   g.fillText("20 Hz", 4, H-6); g.fillText("20 kHz", W-38, H-6);
 }
-const CH_COLOR = (name)=>{
-  if (/^cor/i.test(name||"")) return "#e5484d";
-  if (/amvon/i.test(name||"")) return "#6ea8ff";
-  if (/vioara|rode/i.test(name||"")) return "#3fb96b";
-  return "#8b98a9";
-};
+/* cele 12 culori ale WING-ului (col 1–12 din .snap) */
+const WING_COLORS = ["#5f7d9c", "#3478d6", "#2e47a8", "#1fa7a7", "#36a64a", "#7f8f2a",
+  "#e2bf1d", "#ea7f1c", "#d93a3a", "#ec6c62", "#d957a6", "#9466c8"];
+const wingColor = (col)=> WING_COLORS[((col || 1) - 1) % 12];
+const CH_COLOR = (c)=> wingColor(c && c.col);
+function inkOn(hex){ // text negru pe culori deschise, alb pe cele inchise
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299*r + 0.587*g + 0.114*b) > 150 ? "#111" : "#fff";
+}
+function scribHTML(color, name, id){
+  return '<div class="scrib" style="background:' + color + ';color:' + inkOn(color) + '">'
+    + '<div class="nm">' + esc(name || "") + '</div><div class="id">' + esc(id) + '</div></div>';
+}
 window.addEventListener("resize", drawEqGraph);
 
 /* ---------- mute / solo (pe canal, ca pe WING) --------------------------- */
@@ -1094,6 +1238,14 @@ function syncMuteSoloUI(){
     if (so) so.classList.toggle("on", !!c.solo);
     if (mu) mu.classList.toggle("on", !!c.muted);
   });
+  updateSoloState();
+}
+function updateSoloState(){
+  const n = strips.filter(c=>workFor(c).solo).length
+    + [...busState, ...mtxState, ...mainState].filter(r=>r.solo).length;
+  const el = $("soloState"); if (!el) return;
+  el.textContent = n ? "SOLO · " + n : "SOLO —";
+  el.classList.toggle("on", n > 0);
 }
 function setChField(ch, key, v){
   ch[key] = v;
@@ -1135,9 +1287,7 @@ function buildSurface(){
     const d = document.createElement("div");
     d.className = "ministrip"; d.dataset.id = c.id;
     const f = (c.fader_db === "-inf") ? -60 : (c.fader_db ?? 0);
-    d.innerHTML = '<div class="sw" style="background:' + CH_COLOR(c.name) + '"></div>'
-      + '<div class="id">' + esc(c.id) + '</div>'
-      + '<div class="nm">' + esc(c.name) + '</div>';
+    d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id);
     const inp = document.createElement("input");
     inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = f;
     inp.addEventListener("input", ()=>{
@@ -1163,7 +1313,7 @@ function buildSurface(){
     const mu = document.createElement("button"); mu.className = "mute"; mu.textContent = "MUTE";
     mu.addEventListener("click", (e)=>{ e.stopPropagation(); setMute(c, !c.muted); });
     d.appendChild(mu);
-    d.addEventListener("click", ()=>{ loadChannel(c.id); });
+    d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); });
     s.appendChild(d);
   }
   updateSurfaceSel(); syncMuteSoloUI();
@@ -1180,9 +1330,7 @@ function buildDcaBank(){
     const el = document.createElement("div");
     el.className = "dcastrip"; el.dataset.id = d.id;
     const n = dcaMembers(d).length;
-    el.innerHTML = '<div class="sw" style="background:#f5b83d"></div>'
-      + '<div class="id">'+d.id+'</div>'
-      + '<div class="nm">'+d.name+'</div>'
+    el.innerHTML = scribHTML(wingColor(d.col), d.name, d.id)
       + '<div class="cnt">'+n+' canal'+(n===1?'':'e')+'</div>';
     const inp = document.createElement("input");
     inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = d.gain_db;
@@ -1246,9 +1394,7 @@ function buildSendsSurface(){
     const lvl = (s.lvl === "-inf" || s.lvl == null) ? -60 : s.lvl;
     const el = document.createElement("div");
     el.className = "ministrip sendstrip"; el.dataset.id = c.id;
-    el.innerHTML = '<div class="sw" style="background:' + CH_COLOR(c.name) + '"></div>'
-      + '<div class="id">' + c.id + '</div>'
-      + '<div class="nm">' + (c.name || "") + '</div>';
+    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id);
     const inp = document.createElement("input");
     inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = lvl;
     inp.addEventListener("input", ()=>{
@@ -1288,9 +1434,7 @@ function buildRouteBank(kind){
   for (const r of list){
     const el = document.createElement("div");
     el.className = "ministrip routestrip " + kind + "strip"; el.dataset.id = r.id; el.dataset.kind = kind;
-    el.innerHTML = '<div class="sw" style="background:' + ROUTE_COLORS[kind] + '"></div>'
-      + '<div class="id">' + r.id + '</div>'
-      + '<div class="nm">' + r.name + '</div>';
+    el.innerHTML = scribHTML(wingColor((routeDef(kind, r.id) || {}).col), r.name, r.id);
     const mrow = document.createElement("div"); mrow.className = "mrow";
     const mbar = document.createElement("div"); mbar.className = "mbar";
     const mfill = document.createElement("div"); mfill.className = "mfill";
@@ -1315,7 +1459,7 @@ function buildRouteBank(kind){
     const mu = document.createElement("button"); mu.className = "mute"; mu.textContent = "MUTE";
     mu.addEventListener("click", (e)=>{ e.stopPropagation(); setRouteMute(kind, r, !r.muted); });
     el.appendChild(mu);
-    el.addEventListener("click", ()=>{ selectRoute(kind, r.id); });
+    el.addEventListener("click", ()=>{ selectRoute(kind, r.id); showHome("route"); });
     box.appendChild(el);
   }
   syncRouteUI();
@@ -1334,7 +1478,7 @@ function setRouteMute(kind, r, v){
   if (selRoute.kind === kind && selRoute.id === r.id) buildRouteDetail();
 }
 function setRouteSolo(kind, r, v){
-  r.solo = v; syncRouteUI(); applyRoutingAll();
+  r.solo = v; syncRouteUI(); applyRoutingAll(); updateSoloState();
   if (selRoute.kind === kind && selRoute.id === r.id) buildRouteDetail();
 }
 function syncRouteUI(){
@@ -1467,7 +1611,7 @@ function buildFxSlots(){
         setChField(cur, "insertParams", insParams);
         buildInsertUI(); updateSummary();
         if (actx && chRun[cur.id]) buildChannelChain(cur);
-        $("stripCard").scrollIntoView({behavior:"smooth"});
+        showHome("ch");
         $("status").textContent = s.id+" "+s.model+" pus ca insert pe "+cur.id+" "+(cur.name||"")+".";
       });
       el.appendChild(b);
@@ -2195,6 +2339,15 @@ function meterLoop(){
     fill.style.height = pct + "%";
     fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
   });
+  const monPct = clamp((dbo+60)/60*100, 0, 100) + "%";
+  $("monFillL").style.height = monPct; $("monFillR").style.height = monPct;
+  document.querySelectorAll(".mbcell").forEach(m=>{
+    const run = chRun[m.dataset.id], fill = m.querySelector(".mfill");
+    if (!run || !run.chain || !fill) return;
+    const db = calc(run.chain.an);
+    fill.style.height = clamp((db+60)/60*100, 0, 100) + "%";
+    fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
+  });
   document.querySelectorAll(".routestrip").forEach(m=>{
     const fill = m.querySelector(".mfill");
     if (!fill) return;
@@ -2870,26 +3023,62 @@ $("saveBtn").addEventListener("click", ()=>{
   a.download = "wing-simulator-scena.json"; a.click();
   $("status").textContent = "salvat wing-simulator-scena.json — setările tale din simulator (nu e .snap).";
 });
-document.querySelectorAll(".leftnav [data-nav]").forEach(b=>{
+/* ---------- WING Edit: ecrane, banci de fadere, ceas --------------------- */
+function showView(v){
+  document.querySelectorAll(".wscreen .view").forEach(s=>s.classList.toggle("on", s.dataset.view === v));
+  document.querySelectorAll(".wnav [data-nav]").forEach(b=>b.classList.toggle("on", b.dataset.nav === v));
+  if (v === "home") setTimeout(drawEqGraph, 0);
+  if (v === "meters") buildMeterBridge();
+}
+function showHome(what){ // canalul selectat sau busul/matricea/mainul selectat
+  $("stripCard").style.display = (what === "route") ? "none" : "";
+  $("routeDetailCard").style.display = (what === "route") ? "" : "none";
+  showView("home");
+}
+document.querySelectorAll(".wnav [data-nav]").forEach(b=>{
   b.addEventListener("click", ()=>{
-    if (b.dataset.nav === "mixview") return;
-    if (b.dataset.nav === "effects"){ $("fxCard").scrollIntoView({behavior:"smooth"}); return; }
-    if (b.dataset.nav === "dca"){ $("dcaCard").scrollIntoView({behavior:"smooth"}); return; }
-    if (b.dataset.nav === "sends"){ $("sendsCard").scrollIntoView({behavior:"smooth"}); return; }
-    if (b.dataset.nav === "buses"){ $("busCard").scrollIntoView({behavior:"smooth"}); return; }
-    if (b.dataset.nav === "mtx"){ $("mtxCard").scrollIntoView({behavior:"smooth"}); return; }
-    if (b.dataset.nav === "mains"){ $("mainCard").scrollIntoView({behavior:"smooth"}); return; }
-    if (b.dataset.nav === "meters"){ $("transportCard").scrollIntoView({behavior:"smooth"}); return; }
-    $("status").textContent = b.textContent + " nu e încă în simulator — v4 e MIXVIEW + EFFECTS + DCA + SENDS + BUSURI + MATRICE + MAIN + canalul selectat.";
+    if (b.dataset.nav === "home") showHome($("routeDetailCard").style.display === "none" ? "ch" : "route");
+    else showView(b.dataset.nav);
   });
 });
-document.querySelectorAll(".leftnav [data-bank]").forEach(b=>{
-  b.addEventListener("click", ()=>{
-    bank = b.dataset.bank;
-    document.querySelectorAll(".leftnav [data-bank]").forEach(x=>x.classList.toggle("on", x===b));
-    buildSurface();
-  });
+function setBank(v){
+  bank = v;
+  document.querySelectorAll(".wlayers [data-bank]").forEach(x=>x.classList.toggle("on", x.dataset.bank === v));
+  const chLayer = !["bus", "mtx", "dca"].includes(v);
+  $("surface").style.display = chLayer ? "" : "none";
+  $("busBank").style.display = (v === "bus") ? "" : "none";
+  $("mtxBank").style.display = (v === "mtx") ? "" : "none";
+  $("dcaBank").style.display = (v === "dca") ? "" : "none";
+  if (chLayer) buildSurface();
+}
+document.querySelectorAll(".wlayers [data-bank]").forEach(b=>{
+  b.addEventListener("click", ()=>setBank(b.dataset.bank));
 });
+$("clrSolo").addEventListener("click", ()=>{
+  for (const c of strips) if (workFor(c).solo || c.solo){ setChField(c, "solo", false); if (cur && cur.id === c.id) cur.solo = false; }
+  for (const r of [...busState, ...mtxState, ...mainState]) r.solo = false;
+  syncMuteSoloUI(); syncRouteUI(); applyRoutingAll(); updateSoloState();
+  if ($("routeDetailCard").style.display !== "none") buildRouteDetail();
+});
+function buildMeterBridge(){
+  const box = $("meterBridge"); if (!box) return;
+  if (box.childElementCount === strips.length && box.dataset.scene === sceneName) return;
+  box.innerHTML = ""; box.dataset.scene = sceneName;
+  for (const c of strips){
+    const el = document.createElement("div"); el.className = "mbcell"; el.dataset.id = c.id;
+    el.innerHTML = '<div class="mbar"><div class="mfill"></div></div>'
+      + '<span style="background:' + CH_COLOR(c) + ';color:' + inkOn(CH_COLOR(c)) + '">' + esc(c.id.replace("CH", "")) + '</span>';
+    el.title = c.id + " " + (c.name || "");
+    el.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); });
+    box.appendChild(el);
+  }
+}
+function tickClock(){
+  const d = new Date(), p = (x)=>String(x).padStart(2, "0");
+  $("wClock").textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  $("wDate").textContent = d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+}
+tickClock(); setInterval(tickClock, 1000);
 
 /* ---------- FX: reverb + delay -------------------------------------------- */
 $("revToggle").addEventListener("click", ()=>{
