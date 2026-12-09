@@ -90,8 +90,8 @@ function sxSends(o, eff, base){
   /* eff / base: {bus:{BUS1:{lvl, tap, on, pan, plink}}, mtx:{MTX1:...}, main:{MAIN1:{lvl, on}}}
      se scrie fiecare camp doar daca s-a schimbat (ON, nivel, PRE / POST, PAN, LINK) */
   const lvN = (x)=> (x === "-inf" || x == null || +x <= -60) ? -144 : +x;
-  const norm = (x)=> x ? {on:x.on !== false && lvN(x.lvl) > -144, lvl:lvN(x.lvl), tap:x.tap || "PRE", pan:+(x.pan || 0), plink:!!x.plink}
-    : {on:false, lvl:-144, tap:"PRE", pan:0, plink:false};
+  const norm = (x)=> x ? {on:x.on !== false && (lvN(x.lvl) > -144 || x.tap === "GRP"), lvl:lvN(x.lvl), tap:x.tap || "PRE", pan:+(x.pan || 0), plink:!!x.plink, pon:!!x.pon}
+    : {on:false, lvl:-144, tap:"PRE", pan:0, plink:false, pon:false};
   const put = (s, k, a, b, v)=>{ if (!sxEq(a, b)) s[k] = sxTyped(s[k], v); };
   if (!o.send) o.send = {};
   for (const [kind, pre, key] of [["bus", "BUS", (n)=>n], ["mtx", "MTX", (n)=>"MX" + n]]){
@@ -105,17 +105,19 @@ function sxSends(o, eff, base){
       put(s, "mode", a.tap, b.tap, a.tap);
       put(s, "pan", a.pan, b.pan, a.pan);
       put(s, "plink", a.plink, b.plink, a.plink);
+      put(s, "pon", a.pon, b.pon, a.pon);
     }
   }
   if (!o.main) o.main = {};
   const ids = new Set([...Object.keys(eff.main || {}), ...Object.keys((base || {}).main || {})]);
   for (const id of ids){
-    const nm = (x)=> x ? {on:x.on !== false && lvN(x.lvl) > -144, lvl:lvN(x.lvl)} : {on:false, lvl:-144};
+    const nm = (x)=> x ? {on:x.on !== false && lvN(x.lvl) > -144, lvl:lvN(x.lvl), pre:!!x.pre} : {on:false, lvl:-144, pre:false};
     const a = nm((eff.main || {})[id]), b = nm(((base || {}).main || {})[id]);
     if (sxEq(a, b)) continue;
     const k = id.replace(/\D/g, ""), s = o.main[k] || (o.main[k] = {});
     put(s, "on", a.on, b.on, a.on);
     if (a.lvl > -144) put(s, "lvl", a.lvl, b.lvl, a.lvl);
+    put(s, "pre", a.pre, b.pre, a.pre);
   }
 }
 function buildSnapExport(){
@@ -136,6 +138,10 @@ function buildSnapExport(){
     if (!isAux){
       for (const k of ["flt", "gate", "gatesc", "eq", "dyn", "dynsc", "dynxo"]) sxNode(o, k, W[k], BW[k]);
       sxSet(o, "proc", W.proc || "GEDI", BW.proc || "GEDI");
+      // sendurile PRE: priza, PRE-SEND EQ, TAP WIDTH
+      if (W.ptap || "ptap" in o) sxSet(o, "ptap", W.ptap || "PFL", BW.ptap || "PFL");
+      if (W.peq) sxNode(o, "peq", W.peq, BW.peq);
+      if (W.tapwid != null) sxSet(o, "tapwid", +W.tapwid, +(BW.tapwid ?? 100));
     } else {
       sxNode(o, "eq", W.eq, BW.eq);
       const dy = Object.assign({}, W.dyn || {}), bd = Object.assign({}, BW.dyn || {}); delete dy.mdl; delete bd.mdl; // AUX: dinamica fixa

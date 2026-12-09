@@ -27,6 +27,32 @@ function buildChMain(){
   const pWid = WP.wpar(P_WID, +((W.wid ?? 100)), (v)=>{ setWing(c, "wid", null, v); applyChannel(c); });
   if (!stereo){ pWid.classList.add("ns"); pWid.title = "WIDTH e doar pe canale stereo"; }
   r1.appendChild(pWid);
+  /* PRE TAP + PRE-SEND EQ + TAP WIDTH (ch/N/ptap, peq, tapwid), ca pe WING:
+     de unde pleaca sendurile PRE si cum sunt egalizate */
+  if (c.kind !== "aux"){
+    const blk = {G:"GATE", E:"EQ", D:"DYN", I:"INS 1"}, ord = String(W.proc || "GEDI").split("");
+    const taps = ["IN", "FILT", "3", "4", "5", "PFL", "AFL", "POST"];
+    const tapLab = {IN:"IN · intrare", FILT:"FILT · după filtru", 3:"3 · după " + blk[ord[0]], 4:"4 · după " + blk[ord[1]], 5:"5 · după " + blk[ord[2]],
+      PFL:"PFL · după procesare", AFL:"AFL · după fader", POST:"POST · după pan"};
+    const rT = row("PRE TAP");
+    const pt = String(W.ptap || "PFL").toUpperCase();
+    const ptf = WP.hfield("PRE TAP", tapLab[pt] || pt, {options:taps.map(x=>[x, tapLab[x]]), value:pt, cls:"ptap",
+      onSelect:(v)=>{ setWing(c, "ptap", null, v); ptf.setText(tapLab[v]); if (chRun[c.id] && chRun[c.id].chain) buildChannelChain(c); updateSummary(); }});
+    ptf.title = "De unde pleacă sendurile PRE (busuri, matrice și mainurile trimise PRE)";
+    rT.appendChild(ptf);
+    const pTw = WP.wpar(L("tapwid", "TAP WIDTH", 0, 150, 151, "%", 100), +(W.tapwid ?? 100), (v)=>{ setWing(c, "tapwid", null, v); applyChannel(c); });
+    if (!stereo){ pTw.classList.add("ns"); pTw.title = "TAP WIDTH e doar pe canale stereo"; }
+    rT.appendChild(pTw);
+    const q = W.peq || {}, D = [[100], [1000], [10000]];
+    const rQ = row("PRE-SEND EQ");
+    const setQ = (k, v)=>{ const cur2 = Object.assign({on:false, "1g":0, "1f":100, "1q":1, "2g":0, "2f":1000, "2q":1, "3g":0, "3f":10000, "3q":1}, wingOf(workFor(c)).peq || {}); cur2[k] = v; setWing(c, "peq", null, cur2); applyChannel(c); updateSummary(); };
+    rQ.appendChild(WP.obtn("ON", !!q.on, (v)=>setQ("on", v)));
+    for (const i of [1, 2, 3]){
+      rQ.appendChild(WP.wpar(L(i + "g", "GAIN " + i, -15, 15, 301, "dB", 0), +(q[i + "g"] ?? 0), (v)=>setQ(i + "g", v)));
+      rQ.appendChild(WP.wpar(WM.G(i + "f", "FREQ " + i, 20, 20000, 960, "Hz", D[i - 1][0]), +(q[i + "f"] ?? D[i - 1][0]), (v)=>setQ(i + "f", v)));
+      rQ.appendChild(WP.wpar(WM.G(i + "q", "Q " + i, 0.44, 10, 181, "", 1), +(q[i + "q"] ?? 1), (v)=>setQ(i + "q", v)));
+    }
+  }
   // MAIN 1-4
   const r2 = row("MAIN");
   for (const m of MAIN_DEFS){
@@ -35,7 +61,9 @@ function buildChMain(){
     t.querySelector("b").textContent = m.id.replace("MAIN", "M"); t.querySelector("small").textContent = m.name || "";
     const on = WP.obtn("ON", sd.on !== false && lvlOf(sd) > -60, (v)=>{ setChSendField(c, "main", m.id, "on", v); if (v && lvlOf(chSend(workFor(c), "main", m.id)) <= -60) setLvl("main", m.id, 0); buildChMain(); });
     const lv = WP.wpar(P_LVL, lvlOf(sd), (v)=>setLvl("main", m.id, v), {label:"LEVEL"});
-    cell.append(t, on, lv); r2.appendChild(cell);
+    const pre = WP.obtn("PRE", !!sd.pre, (v)=>setChSendField(c, "main", m.id, "pre", v));
+    pre.title = "trimis înainte de fader (din priza PRE TAP)";
+    cell.append(t, on, pre, lv); r2.appendChild(cell);
   }
   // 16 busuri + 8 matrice
   for (const [kind, defs, title] of [["bus", BUS_DEFS, "BUS SENDS"], ["mtx", MTX_DEFS, "MATRIX SENDS"]]){
@@ -50,12 +78,18 @@ function buildChMain(){
       t.title = "deschide " + b.id;
       t.addEventListener("click", ()=>{ loadRoute(kind, b.id); showHome(); });
       const on = WP.obtn("ON", sd.on !== false, (v)=>{ setChSendField(c, kind, b.id, "on", v); cell.classList.toggle("live", v && lvlOf(chSend(workFor(c), kind, b.id)) > -60); });
+      // PRE -> POST -> GRP (subgrup: dupa fader, cu pan-ul canalului, la 0 dB)
       const tap = WP.obtn(sd.tap || "PRE", (sd.tap || "PRE") === "PRE", ()=>{
-        const cur2 = chSend(workFor(c), kind, b.id), nv = (cur2.tap || "PRE") === "PRE" ? "POST" : "PRE";
-        setChSend(c, kind, b.id, cur2.lvl, nv); tap.textContent = nv; tap.setOn(nv === "PRE"); });
+        const cur2 = chSend(workFor(c), kind, b.id), nv = {PRE:"POST", POST:"GRP", GRP:"PRE"}[cur2.tap || "PRE"] || "PRE";
+        setChSend(c, kind, b.id, cur2.lvl, nv); buildChMain(); });
       tap.classList.add("wtap");
+      tap.title = "PRE / POST / GRP (GRP = subgrup: după fader, cu pan-ul canalului, nivel fix 0 dB)";
+      const pon = WP.obtn("P.ON", !!sd.pon, (v)=>setChSendField(c, kind, b.id, "pon", v));
+      pon.classList.add("wpon"); pon.title = "PRE ALWAYS ON: sendul PRE nu se oprește când canalul e pe mute";
+      if ((sd.tap || "PRE") !== "PRE") pon.classList.add("ns");
       const lv = WP.wpar(P_LVL, lvlOf(sd), (v)=>{ setLvl(kind, b.id, v); cell.classList.toggle("live", chSend(workFor(c), kind, b.id).on !== false && v > -60); }, {label:"LEVEL"});
-      const btns = WP.el("div", "wsndb"); btns.append(on, tap);
+      const btns = WP.el("div", "wsndb"); btns.append(on, tap, pon);
+      if (sd.tap === "GRP") lv.classList.add("ns");
       cell.append(t, btns, lv);
       if (st){
         const pr = WP.el("div", "wsndp");
@@ -68,6 +102,6 @@ function buildChMain(){
       grid.appendChild(cell);
     }
   }
-  const note = WP.el("p", "note wfxnote", "Ca pe WING: ON e separat de nivel (un send oprit își păstrează nivelul). PRE ia semnalul după procesare și inserturi, înainte de mute și fader; POST după fader. PAN pe send există doar spre busurile / matricele stereo (ST); LINK îl leagă de pan-ul canalului. Clic pe numele busului îl deschide.");
+  const note = WP.el("p", "note wfxnote", "Ca pe WING: ON e separat de nivel (un send oprit își păstrează nivelul). PRE ia semnalul din priza PRE TAP (implicit PFL: după procesare și inserturi), prin PRE-SEND EQ, apoi prin mute; P.ON (PRE ALWAYS ON) îl lasă să treacă și cu canalul pe mute. POST e după fader; GRP e subgrup: după fader, cu pan-ul canalului, la 0 dB. PAN pe send există doar pe busurile / matricele stereo; LINK = urmează pan-ul canalului.");
   box.appendChild(note);
 }

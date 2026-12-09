@@ -6,6 +6,33 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.1 — KEY SOURCE și priza sendurilor PRE)
+
+- **KEY SOURCE (sidechain):**
+  - Pe paginile GATE și DYNAMICS, gate-ul sau compresorul poate asculta alt
+    canal în loc de el însuși (de ex. CH.2 deschide gate-ul lui CH1).
+  - Busurile, matricele și mainurile pot asculta alt bus, main, matrice sau AUX.
+  - **KEY TAP** (sub KEY FILTER) alege de unde se ia cheia din sursă.
+  - Se citește din scenă și se scrie în EXPORT .snap.
+- **PRE TAP:** pe pagina MAIN a canalului alegi de unde pleacă sendurile PRE:
+  - IN;
+  - FILT (după filtru);
+  - 3 / 4 / 5 (după primul, al doilea sau al treilea bloc din ordinea
+    procesării);
+  - PFL;
+  - AFL;
+  - POST.
+
+  În scenele tale e „5”: monitoarele primesc canalul după gate, EQ și
+  compresor, dar fără INSERT 1 / 2.
+- **PRE-SEND EQ:** trei benzi doar pe sendurile PRE, ca să egalizezi
+  monitoarele separat de sală.
+- **TAP WIDTH:** lățimea stereo a prizei PRE, pe canalele stereo.
+- **P.ON (PRE ALWAYS ON):** sendul PRE nu se oprește când canalul e pe mute.
+- **GRP:** sendul funcționează ca subgrup: după fader, cu pan-ul canalului,
+  la 0 dB.
+- **MAIN PRE:** un canal poate fi trimis spre un main înainte de fader.
+
 ## Ce face (v6.0 — toate efectele WING în rack-ul FX)
 
 - Rack-ul FX are toate cele 63 de modele ale WING, plus EXTERNAL, grupate ca pe

@@ -706,3 +706,8 @@
 .veqr .wpar{flex:1 1 104px;min-width:104px}
 .veqr .wpar .t span{white-space:nowrap}
 .veqr .wob.veqb{flex:0 0 auto;min-width:58px;height:auto;min-height:34px;font-size:11px}
+/* KEY SOURCE extern (sidechain din alt canal): evidentiat, ca pe WING */
+#stripCard .whf.ksrc.ext b{color:#f5a623}
+/* PRE ALWAYS ON pe send; GRP fara nivel */
+.wsndb .wob.wpon{font-size:9px;padding:2px 4px}
+.wsndb .wob.ns, .wsnd .wpar.ns{opacity:.45}

@@ -302,9 +302,13 @@ const WP = (()=>{
     if (pMix) hdr.appendChild(reg("mix", hring(pMix, d.mix ?? pMix.def, (v)=>setP("mix", v, null))));
     if (pGain) hdr.appendChild(reg("gain", hring(pGain, d.gain ?? pGain.def, (v)=>setP("gain", v, null))));
     hdr.appendChild(el("span", "sp"));
-    const ksrc = hfield("KEY SOURCE", "SELF", {options:[["SELF", "SELF"], ["CH", "alt canal (încă nu)", true]], value:"SELF", onSelect:()=>{}});
-    ksrc.title = "Sidechain din alt canal: încă nu; ascultă canalul însuși (SELF).";
     const sc = ctx.sc() || {}, xo = ctx.xo ? (ctx.xo() || {}) : null;
+    // KEY SOURCE: SELF sau alt canal / bus (sidechain extern), ca pe WING
+    const kOpts = ctx.keySrcs ? ctx.keySrcs() : [["SELF", "SELF"]], kSrc = String(sc.src || "SELF").toUpperCase().replace("SHELF", "SELF");
+    if (!kOpts.some(o=>o[0] === kSrc)) kOpts.push([kSrc, kSrc]);
+    const ksrc = hfield("KEY SOURCE", kSrc, {options:kOpts, value:kSrc, cls:"ksrc" + (kSrc !== "SELF" ? " ext" : ""),
+      onSelect:(v)=>{ ctx.setSc("src", v); ksrc.setText(v); ksrc.classList.toggle("ext", v !== "SELF"); if (open === "key"){ open = ""; openSub("key"); } api.redraw(); }});
+    ksrc.title = "Cheia gate-ului / compresorului: semnalul propriu (SELF) sau alt canal; priza (TAP) e sub KEY FILTER.";
     const sub = el("div", "whsub"); // randul care se deschide sub antet (KEY FILTER / XOVER)
     let open = "";
     const openSub = (what)=>{
@@ -315,6 +319,12 @@ const WP = (()=>{
         sub.appendChild(wpar(E("type", "TYPE", ["OFF", "LP12", "HP12", "BP"], "OFF"), String(s.type || "OFF").toUpperCase(), (v)=>{ ctx.setSc("type", v); kf.setText(fltName(v)); }));
         sub.appendChild(wpar(G("f", "FREQ", 20, 20000, slot === "gate" ? 961 : 901, "Hz", 1000), +(s.f ?? 1000), (v)=>ctx.setSc("f", v)));
         sub.appendChild(wpar(G("q", "Q", 0.44, 10, 181, "", 2), +(s.q ?? 2), (v)=>ctx.setSc("q", v)));
+        if (ctx.keyTaps){
+          const taps = ctx.keyTaps, t0 = String(s.tap || taps[0]).toUpperCase();
+          const tp = wpar(E("tap", "KEY TAP", taps, taps[0]), taps.includes(t0) ? t0 : taps[0], (v)=>ctx.setSc("tap", v));
+          if (String(s.src || "SELF").toUpperCase().replace("SHELF", "SELF") === "SELF"){ tp.classList.add("ns"); tp.title = "Priza contează doar când KEY SOURCE e alt canal."; }
+          sub.appendChild(tp);
+        }
       }
       if (open === "xo"){
         const s = ctx.xo() || {};
