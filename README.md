@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.9 — WING-LIVE SETUP: PLAY / LOOP / A → B)
+
+- **CARDS → WING-LIVE SETUP**: setările cardurilor din scenă (`cards.wlive`),
+  scrise la EXPORT:
+  - SD LINK (INDEPENDENT / PARALLEL);
+  - AUTO IN (OFF / CARD 1 / CARD 2);
+  - ON STOP / ON PLAY / ON REC (KEEP / MAIN / ALT);
+  - pe fiecare card: REC TRACKS (32 / 16 / 8) și PLAY MODE.
+- **PLAY MODE**-ul cardului 1 conduce transportul de sus:
+  - **PLAY** se oprește la sfârșit;
+  - **LOOP** o ia de la capăt;
+  - **A → B** cântă în buclă între punctele **A** și **B**. Le pui cu
+    butoanele A / B, de pe loc sau din mers, iar B pornește singur A → B.
+  - Zona A–B se vede verde pe bara de timp, iar ✕ o șterge.
+- Bun ca să lucrezi la mixul unei singure cântări din repetiție, în buclă.
+
 ## Ce face (v7.8 — SCENES și SAFES, ca în Show Control)
 
 - **LIBRARY → Scenes**:

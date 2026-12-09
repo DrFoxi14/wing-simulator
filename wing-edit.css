@@ -851,3 +851,9 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .safes .safeb{width:26px;height:20px;padding:0;font:700 10px var(--wfont);background:#161616;border:1px solid #2c2c2c;color:#777}
 .safes .safeb.on{background:#e5484d;border-color:#e5484d;color:#fff}
 .showundo{align-self:flex-start;margin-bottom:4px}
+/* WING-LIVE SETUP + A -> B */
+.wlive .wlrow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:8px 0}
+.wlive .wlcard{font:800 11px var(--wfont);letter-spacing:.1em;color:#f5c400;min-width:56px;padding-bottom:6px}
+.wlive .wlab{display:flex;gap:4px}
+#markTicks .abr{position:absolute;top:1px;bottom:1px;background:rgba(63,185,107,.12);border-left:2px solid #3fb96b;border-right:2px solid #3fb96b}
+#markTicks .abr.on{background:rgba(63,185,107,.3)}

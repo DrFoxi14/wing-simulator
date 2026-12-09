@@ -16,7 +16,7 @@ function snapKeep(text, parsed, routes){
   sceneRaw = JSON.parse(text);
   const ae = sceneRaw.ae_data || {};
   sceneBase = {strips:JSON.parse(JSON.stringify(parsed)), routes:JSON.parse(JSON.stringify(routes)),
-    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), mon:parseMonCfg(ae), talk:parseTalk(ae), rta:parseRta(ae), mtr:parseMtr(ae), rec:parseRecCfg(ae), play:parsePlayCfg(ae), surf:parseSurf(sceneRaw), safes:parseSafes(sceneRaw), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
+    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), mon:parseMonCfg(ae), talk:parseTalk(ae), rta:parseRta(ae), mtr:parseMtr(ae), rec:parseRecCfg(ae), play:parsePlayCfg(ae), surf:parseSurf(sceneRaw), safes:parseSafes(sceneRaw), wlive:parseWlive(ae), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
 }
 /* straturile WING Edit (wedit_layer): 96 locuri pe strat; AUX n = CH 40+n,
    MAIN n = BUS 16+n, MTX n = BUS 20+n; locurile goale sunt OFF */
@@ -259,6 +259,13 @@ function buildSnapExport(){
     }
     const so = ae.cfg.solo || (ae.cfg.solo = {}), sb = (sceneBase.routes && sceneBase.routes.solo) || {};
     for (const key of ["mode", "mon", "mute", "chtap", "bustap", "maintap", "mtxtap", "srcsolo"]) sxSet(so, key, SOLO_CFG[key], sb[key]);
+  }
+  /* ---- WING-LIVE (cards/wlive) */
+  if (ae.cards && ae.cards.wlive && sceneBase.wlive){
+    const w = ae.cards.wlive, B = sceneBase.wlive;
+    for (const k of ["sdlink", "autoin", "auto_stop", "auto_play", "auto_rec"]) sxSet(w, k, WLIVE[k], B[k]);
+    sxSet(w, "meters", !!WLIVE.meters, !!B.meters);
+    [0, 1].forEach((i)=>{ const c = w[String(i + 1)] && w[String(i + 1)].cfg; if (c){ sxSet(c, "rectracks", WLIVE.rectracks[i], B.rectracks[i]); sxSet(c, "playmode", WLIVE.playmode[i], B.playmode[i]); } });
   }
   /* ---- SAFES (ce_data/safes): sirurile de "+" / " " */
   if (d.ce_data && d.ce_data.safes && sceneBase.safes){

@@ -682,6 +682,8 @@
         <p class="note" style="margin:0">Markerii puși la repetiție (butonul MARKER de pe consolă) vin din SE_LOG.BIN-ul
         sesiunii. Sus: ◂M / M▸ sar la ei, +M pune unul nou aici (rămâne în browser; clic dreapta pe el îl șterge).</p>
         <div id="markList" class="marklist"></div>
+        <h3 class="markh">WING-LIVE SETUP</h3>
+        <div id="wliveBox" class="wlive"></div>
         <div class="row" style="margin-top:10px" id="srcRow">
       <label style="color:var(--mut);font-size:13px">Sunet pe canal</label>
       <span class="seg" id="srcSeg">
@@ -839,6 +841,7 @@
 <script src="wing-mark.js"></script>
 <script src="wing-surf.js"></script>
 <script src="wing-show.js"></script>
+<script src="wing-wlive.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -4174,6 +4177,7 @@ function onPlayerMsg(e){
   const d = e.data;
   if (!d || d.type !== "pos" || d.gen !== REC.gen) return;
   REC.pos = d.frame; REC.underruns = d.underruns;
+  if (wliveLoop()) return; // PLAY MODE: LOOP / A->B
   if (REC.playing && REC.pos >= REC.len){ recPause(); REC.pos = REC.len; }
   updateTransportUI();
   if (REC.playing) pump();
@@ -4280,6 +4284,7 @@ async function loadCardGroup(cn, files, label){
   REC.cards[cn] = {files:infos, starts, frames:t, ch:a.ch, rate:a.rate, bits:a.bits, tag:a.tag, label};
   REC.cards[cn].selog = await readSeLog(((REC.logs || {})[cn] || {})[label]); // markerii WING-LIVE
   await enterCardMode();
+  WLIVE.a = WLIVE.b = null; buildWlive(); // sesiune noua: fara A / B
   markRebuild();
   $("status").textContent = "cardul " + cn + " e gata: " + fmtTime(t) + ".";
 }
@@ -4430,6 +4435,7 @@ async function loadSceneText(text, name){
     setSceneLayers(parseLayers(JSON.parse(text)));
     surfCfg = parseSurf(JSON.parse(text)); dcaSpill = null; buildSurfSetup(); // SURFACE (ce_data/cfg)
     safesCfg = Object.assign(parseSafes(JSON.parse(text)), {on:safesCfg.on}); buildSafes(); // SAFES (ce_data/safes)
+    WLIVE = Object.assign(parseWlive(JSON.parse(text).ae_data || {}), {a:WLIVE.a, b:WLIVE.b}); buildWlive(); // WING-LIVE (cards/wlive)
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
     monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
@@ -4461,6 +4467,7 @@ $("snapReset").addEventListener("click", ()=>{
   stopMix(); dropChains(); TAKES = {};
   snapForget(); $("snapExport").disabled = true;
   safesCfg = Object.assign(parseSafes(null), {on:safesCfg.on}); buildSafes();
+  WLIVE = Object.assign(parseWlive(null), {a:WLIVE.a, b:WLIVE.b}); buildWlive();
   sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
   setSceneLayers(null);
   setScene_dcas(DCA_DEFS); setScene_mgrps(MGRP_DEFS, null);
@@ -4900,6 +4907,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup(); showInit();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup(); showInit(); buildWlive();</script>
 </body>
 </html>

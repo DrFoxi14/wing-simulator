@@ -74,6 +74,12 @@ function markUI(){
       i.style.left = (m.t / REC.len * 100) + "%"; i.title = (m.src === "USER" ? "marker al tău" : "marker " + m.n + " (card " + m.src.slice(1) + ")") + " · " + fmtTime(m.t);
       tk.appendChild(i);
     }
+    if (REC.len && typeof WLIVE !== "undefined" && WLIVE.a != null){ // A -> B
+      const r = document.createElement("b"); r.className = "abr" + (wliveMode() === "A->B" ? " on" : "");
+      const b = WLIVE.b != null ? WLIVE.b : WLIVE.a;
+      r.style.left = (WLIVE.a / REC.len * 100) + "%"; r.style.width = Math.max(0, (b - WLIVE.a) / REC.len * 100) + "%";
+      r.title = "A → B · " + fmtTime(WLIVE.a) + " – " + fmtTime(b); tk.appendChild(r);
+    }
   }
   for (const id of ["markPrev", "markNext"]) if ($(id)) $(id).disabled = !MARK.list.length;
   const box = $("markList"); if (!box) return;
