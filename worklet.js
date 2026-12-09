@@ -19,7 +19,7 @@ class WingDynamics extends AWP_BASE {
     super();
     this.mode = "off";
     this.p = {thr:-45, ratio:2, range:12, att:2, rel:250, peak:50};
-    this.env = 0; this.ms = 0; this.gain_db = 0;
+    this.env = []; this.ms = []; this.gain_db = []; // cate o stare pe canal (mono sau stereo)
     this.port.onmessage = (e)=>{ const d = e.data || {};
       if (d.mode) this.mode = d.mode;
       Object.assign(this.p, d.params || {}); };
@@ -35,11 +35,16 @@ class WingDynamics extends AWP_BASE {
   process(inputs, outputs){
     const inp = inputs[0], out = outputs[0];
     if (!inp || !inp.length) return true;
-    const x = inp[0], y = out[0];
     const p = this.p, mode = this.mode;
     if (mode === "off"){
-      for (let i=0;i<x.length;i++) y[i]=x[i];
-      if (this.gain_db !== 0){ this.gain_db = 0; this.port.postMessage({gr:0}); }
+      let hadGr = false;
+      for (let ch = 0; ch < inp.length; ch++){
+        const x = inp[ch], y = out[ch]; if (!y) continue;
+        for (let i=0;i<x.length;i++) y[i]=x[i];
+        if (this.gain_db[ch]) hadGr = true;
+        this.gain_db[ch] = 0;
+      }
+      if (hadGr) this.port.postMessage({gr:0});
       return true;
     }
     // detector: gate si LA au anvelopa lor; COMP = RMS (ca "det: RMS" din scena),
@@ -47,49 +52,53 @@ class WingDynamics extends AWP_BASE {
     const ca = this.coef(mode==="la" ? 10 : 1);
     const cr = this.coef(mode==="la" ? 60 : 10);
     const cms = this.coef(5);
-    for (let i=0;i<x.length;i++){
-      const s = x[i], a = Math.abs(s);
-      let lvl;
-      if (mode === "gate" || mode === "la"){
-        const c = a > this.env ? ca : cr;
-        this.env += (1-c)*(a-this.env);
-        lvl = this.db(this.env);
-      } else if (mode === "comp"){
-        this.ms += (1-cms)*(s*s - this.ms);
-        lvl = this.ms > 1e-18 ? 10*Math.log10(2*this.ms) : -120; // 2*ms: sinus cu varf 0 dBFS = 0 dB
-      } else {
-        lvl = this.db(a);
-      }
-      let target = 0;
-      if (mode === "gate"){
-        if (lvl < p.thr) target = Math.max((lvl-p.thr)*(p.ratio-1), -p.range);
-      } else if (mode === "la"){
-        const thr = -40*(p.peak/100);
-        target = -this.softKneeGR(lvl, thr, 3, 10);
-      } else { /* comp / fet */
-        const knee = mode==="comp" ? 3 : 0.5;
-        target = -this.softKneeGR(lvl, p.thr, p.ratio, knee);
-      }
-      if (mode === "la"){
-        if (target < this.gain_db){
-          const cc = this.coef(10);
-          this.gain_db += (1-cc)*(target-this.gain_db);
+    for (let ch = 0; ch < inp.length; ch++){
+      const x = inp[ch], y = out[ch]; if (!y) continue;
+      if (this.env[ch] === undefined){ this.env[ch] = 0; this.ms[ch] = 0; this.gain_db[ch] = 0; }
+      for (let i=0;i<x.length;i++){
+        const s = x[i], a = Math.abs(s);
+        let lvl;
+        if (mode === "gate" || mode === "la"){
+          const c = a > this.env[ch] ? ca : cr;
+          this.env[ch] += (1-c)*(a-this.env[ch]);
+          lvl = this.db(this.env[ch]);
+        } else if (mode === "comp"){
+          this.ms[ch] += (1-cms)*(s*s - this.ms[ch]);
+          lvl = this.ms[ch] > 1e-18 ? 10*Math.log10(2*this.ms[ch]) : -120; // 2*ms: sinus cu varf 0 dBFS = 0 dB
         } else {
-          const relMs = 60 + 400*Math.min(Math.abs(this.gain_db)/12, 1);
-          const cc = this.coef(relMs);
-          this.gain_db += (1-cc)*(target-this.gain_db);
+          lvl = this.db(a);
         }
-      } else {
-        // gate: deschiderea = attack, inchiderea = release.
-        // COMP/1176: mai multa reducere = attack, revenirea = release.
-        const attacking = (mode === "gate") ? (target > this.gain_db) : (target < this.gain_db);
-        const cc = this.coef(attacking ? p.att : p.rel);
-        this.gain_db += (1-cc)*(target-this.gain_db);
+        let target = 0;
+        if (mode === "gate"){
+          if (lvl < p.thr) target = Math.max((lvl-p.thr)*(p.ratio-1), -p.range);
+        } else if (mode === "la"){
+          const thr = -40*(p.peak/100);
+          target = -this.softKneeGR(lvl, thr, 3, 10);
+        } else { /* comp / fet */
+          const knee = mode==="comp" ? (p.knee ?? 3) : 0.5;
+          target = -this.softKneeGR(lvl, p.thr, p.ratio, knee);
+        }
+        if (mode === "la"){
+          if (target < this.gain_db[ch]){
+            const cc = this.coef(10);
+            this.gain_db[ch] += (1-cc)*(target-this.gain_db[ch]);
+          } else {
+            const relMs = 60 + 400*Math.min(Math.abs(this.gain_db[ch])/12, 1);
+            const cc = this.coef(relMs);
+            this.gain_db[ch] += (1-cc)*(target-this.gain_db[ch]);
+          }
+        } else {
+          // gate: deschiderea = attack, inchiderea = release.
+          // COMP/1176: mai multa reducere = attack, revenirea = release.
+          const attacking = (mode === "gate") ? (target > this.gain_db[ch]) : (target < this.gain_db[ch]);
+          const cc = this.coef(attacking ? p.att : p.rel);
+          this.gain_db[ch] += (1-cc)*(target-this.gain_db[ch]);
+        }
+        y[i] = s * Math.pow(10, this.gain_db[ch]/20);
       }
-      y[i] = s * Math.pow(10, this.gain_db/20);
     }
     this._n = (this._n||0)+1;
-    if (this._n % 12 === 0) this.port.postMessage({gr:this.gain_db});
+    if (this._n % 12 === 0) this.port.postMessage({gr:this.gain_db[0] || 0});
     return true;
   }
 }
