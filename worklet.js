@@ -895,9 +895,8 @@ class FxStDl {
 class FxMaster {
   constructor(){ this.env = new GrEnv(); this.set({}); }
   set(p){
-    const af = {"5k":5000, "10k":10000, "15k":15000, "20k":20000}[p && p.airm] || 10000;
-    const eqSt = [["ls", 25, 0.7, FXP(p, "sub", 0)], ["peak", 40, 0.9, FXP(p, "40", 0)], ["peak", 160, 0.9, FXP(p, "160", 0)],
-      ["peak", 650, 0.9, FXP(p, "650", 0)], ["peak", 2500, 0.9, FXP(p, "2k5", 0)], ["hs", af, 0.7, FXP(p, "air", 0)]].filter(s=>Math.abs(s[3]) > 0.01);
+    // EQ-ul din *MASTER* e MACH EQ4 (aceleasi chei: sub, 40, 160, 650, 2k5, air, airm)
+    const eqSt = eqFxStages("MACH4", p);
     this.eqOn = FXB(p, "eq_on") && eqSt.length > 0; this.eq = [bqChain(eqSt), bqChain(eqSt)];
     this.tOn = FXB(p, "t_on"); this.drv = Math.pow(10, FXP(p, "t_drv", 0) / 20);
     const spd = FXP(p, "t_spd", 15), bump = 25 + spd * 1.6;
@@ -905,8 +904,9 @@ class FxMaster {
     if (FXB(p, "t_low")) tSt.push(["peak", bump, 1.2, 1.5]);
     if (FXB(p, "t_hi")) tSt.push(["hs", 9000 + spd * 150, 0.7, -1.5]);
     this.tEq = [bqChain(tSt), bqChain(tSt)];
+    this.eOn = FXB(p, "e_on"); if (this.eOn){ this.enh = this.enh || new Enhancer(); this.enh.set(p, "e_"); }
     this.lOn = FXB(p, "l_on"); this.gin = Math.pow(10, FXP(p, "l_gin", 0) / 20);
-    this.gout = Math.pow(10, FXP(p, "l_gout", 0) / 20);
+    this.gout = Math.pow(10, FXP(p, "l_gout", 0) / 20) / (FXB(p, "l_again") ? this.gin : 1);
     this.knee = FXP(p, "l_knee", 3); this.sqz = FXP(p, "l_sqz", 0) / 100;
     this.env.set(Math.max(FXP(p, "l_att", 1), 0.05), Math.max(FXP(p, "l_rel", 200), 5));
     this.mix = FXP(p, "fxmix", 100) / 100;
@@ -915,8 +915,9 @@ class FxMaster {
     let gr = 0;
     for (let i = 0; i < n; i++){
       let l = iL[i], r = iR[i];
-      if (this.eqOn){ l = runChain(this.eq[0], l); r = runChain(this.eq[1], r); }
       if (this.tOn){ const d = this.drv; l = Math.tanh(l * d) / d; r = Math.tanh(r * d) / d; l = runChain(this.tEq[0], l); r = runChain(this.tEq[1], r); }
+      if (this.eqOn){ l = runChain(this.eq[0], l); r = runChain(this.eq[1], r); }
+      if (this.eOn){ this.enh.run(l, r); l = this.enh.l; r = this.enh.r; }
       if (this.lOn){
         l *= this.gin; r *= this.gin;
         const pk = fxDb(Math.max(Math.abs(l), Math.abs(r))), k = this.knee;
@@ -1063,7 +1064,7 @@ class FxSpkman {
 class FxSub {
   constructor(){ this.e = 0; this.f1 = 1; this.f2 = 1; this.prev = 0; this.arm = true; this.set({}); }
   set(p){
-    const fr = {LO:70, MID:130, HI:250}[(p && p.rng) || "MID"] || 130;
+    const fr = {LO:70, LOW:70, MID:130, HI:250, HIGH:250}[(p && p.rng) || "MID"] || 130;
     this.det = [new BQ().set("lp", fr, 0.707), new BQ().set("lp", fr, 0.707)];
     this.s1 = [new BQ().set("lp", fr * 0.6, 0.707), new BQ().set("lp", fr * 0.6, 0.707)];
     this.s2 = [new BQ().set("lp", fr * 0.35, 0.707), new BQ().set("lp", fr * 0.35, 0.707)];
@@ -1169,16 +1170,872 @@ class FxPcorr {
     }
   }
 }
+/* =====================================================================
+   v6.0 — restul modelelor din rack-ul FX al WING (anexa FX din WING
+   Remote Protocols 3.0.6). Cheile parametrilor sunt exact cele din .snap.
+   Sunetul e o aproximare a aparatelor (FDN pentru reverburi, linii de
+   intarziere modulate, filtre, saturatie), nu DSP-ul Behringer.
+   ===================================================================== */
+const FXS = (p, k, d)=> (p && p[k] !== undefined && p[k] !== null) ? String(p[k]) : d;
+const clamp01 = (x)=> x < 0 ? 0 : x > 1 ? 1 : x;
+const nrm01 = (x, a, b)=> clamp01((x - a) / (b - a));
+/* LFO: ph in [0, 1) -> -1..1 */
+function lfoV(ph, w){
+  switch (w){
+    case "TRI": return 1 - 4 * Math.abs(ph - 0.5);
+    case "SAW+": return 2 * ph - 1;
+    case "SAW-": case "RMP": return 1 - 2 * ph;
+    case "SQU": return ph < 0.5 ? 1 : -1;
+    default: return Math.sin(2 * Math.PI * ph);
+  }
+}
+/* triunghi cu varful mutat (WAVE -50..50 la PHASER / PANNER) */
+function skewTri(ph, s){ ph -= Math.floor(ph); return ph < s ? -1 + 2 * ph / s : 1 - 2 * (ph - s) / (1 - s); }
+/* urmaritor de plic cu attack / hold / release (ms) */
+class EnvF {
+  constructor(){ this.e = 0; this.h = 0; this.set(10, 0, 100); }
+  set(a, h, r){ this.ca = coefMs(Math.max(a, 0.05)); this.cr = coefMs(Math.max(r, 1)); this.hn = Math.round(Math.max(h, 0) * sampleRate / 1000); return this; }
+  run(x){
+    const a = Math.abs(x);
+    if (a > this.e){ this.e = this.ca * this.e + (1 - this.ca) * a; this.h = this.hn; }
+    else if (this.h > 0) this.h--;
+    else this.e = this.cr * this.e + (1 - this.cr) * a;
+    return this.e;
+  }
+}
+/* schimbator de ton cu doua ferestre care se suprapun (ca la PCORR) */
+class PShift {
+  constructor(winMs){ this.W = Math.round(sampleRate * (winMs || 40) / 1000); this.d = new DLine(this.W + 8); this.ph = 0; this.r = 1; }
+  run(x){
+    this.d.write(x);
+    const W = this.W; this.ph += 1 - this.r; if (this.ph >= W) this.ph -= W; if (this.ph < 0) this.ph += W;
+    const p1 = this.ph + 2, p2 = (this.ph + W / 2) % W + 2, w1 = Math.sin(Math.PI * this.ph / W) ** 2;
+    return this.d.read(p1) * w1 + this.d.read(p2) * (1 - w1);
+  }
+}
+/* all-pass de ordinul 1 */
+class AP1 {
+  constructor(){ this.x1 = 0; this.y1 = 0; this.a = 0; }
+  run(x){ const y = this.a * x + this.x1 - this.a * this.y1; this.x1 = x; this.y1 = y; return y; }
+}
+/* filtru state-variable (TPT): lp / bp / hp / notch din aceeasi trecere */
+class Svf {
+  constructor(){ this.ic1 = 0; this.ic2 = 0; this.lp = 0; this.bp = 0; this.hp = 0; this.set(1000, 0.707); }
+  set(f, q){ const g = Math.tan(Math.PI * Math.min(Math.max(f, 10), sampleRate * 0.45) / sampleRate); this.k = 1 / Math.max(q, 0.1);
+    this.a1 = 1 / (1 + g * (g + this.k)); this.a2 = g * this.a1; this.a3 = g * this.a2; }
+  run(v0){
+    const v3 = v0 - this.ic2, v1 = this.a1 * this.ic1 + this.a2 * v3, v2 = this.ic2 + this.a2 * this.ic1 + this.a3 * v3;
+    this.ic1 = 2 * v1 - this.ic1; this.ic2 = 2 * v2 - this.ic2;
+    this.lp = v2; this.bp = v1; this.hp = v0 - this.k * v1 - v2; return v2;
+  }
+}
+const fxMix = (p)=> FXP(p, "fxmix", 100) / 100;
+
+/* ---------- reverburile (FDN cu 8 linii, ca V-REV, plus reflexii timpurii,
+   ecouri si particularitatile fiecarui model) */
+const REV_N = [1031, 1327, 1523, 1801, 2053, 2311, 2633, 2903];
+const REV_ER = [[4.3, 0.84], [7.9, -0.75], [11.7, 0.66], [17.3, -0.55], [23.1, 0.46], [31.7, -0.36], [41.9, 0.28], [53.3, -0.2]];
+class FxRev {
+  constructor(mdl){
+    this.mdl = mdl || "HALL"; const k = sampleRate / 48000, fs = sampleRate;
+    this.base = REV_N.map(n=>n * k);
+    this.lines = this.base.map(n=>new DLine(n * 2.2 + 64 * k + 8));
+    this.lo = this.base.map(()=>new OnePole(250)); this.hi = this.base.map(()=>new OnePole(5000));
+    this.gL = new Float32Array(8); this.gM = new Float32Array(8); this.gH = new Float32Array(8);
+    this.o = new Float32Array(8); this.h = new Float32Array(8);
+    this.pre = new DLine(fs * 0.26); this.erD = new DLine(fs * 0.6);
+    this.ap = [142, 107, 379, 277].map(n=>({d:new DLine(Math.round(n * k) + 4), n:Math.round(n * k)}));
+    this.ph = 0; this.ph2 = 0.3; this.gate = 0; this.gcnt = 0; this.genv = new EnvF().set(0.5, 0, 30);
+    if (/^(ROOM|CHAMBER|PLATE|CONCERT)$/.test(this.mdl)) this.ech = [new DLine(fs * 1.25), new DLine(fs * 1.25)];
+    if (this.mdl === "DEL/REV") this.dl = new DLine(fs * 3.05);
+    if (this.mdl === "SHIMMER"){ this.ps = new PShift(80); this.ps.r = 2; this.shF = 0; this.shHp = new BQ().set("hp", 250, 0.7); }
+    this.set({});
+  }
+  set(p){
+    const m = this.mdl, fs = sampleRate, v = (k, d)=> FXP(p, k, d);
+    let sc = 1, dcy = v("dcy", 2), lm = 1, hm = 0.5, xl = 250, xh = 5000, diff = 0.62, md = 0.3, mr = 0.7, wid = 0.8, er = 0.25, tail = 1, erS = 1;
+    let lc = v("lc", 20), hc = v("hc", 18000);
+    const oq = [];
+    switch (m){
+      case "HALL": sc = 0.7 + nrm01(v("size", 60), 0, 100); lm = v("mult", 1.2); xh = v("damp", 6000); hm = 0.35;
+        diff = 0.45 + 0.3 * nrm01(v("diff", 20), 1, 30); mr = 0.2 + 1.5 * nrm01(v("mspd", 40), 0, 100);
+        wid = 0.5 + 0.5 * nrm01(v("sprd", 25), 0, 50); er = 0.3 * (1 - 0.7 * nrm01(v("shp", 25), 0, 50)); break;
+      case "ROOM": case "CHAMBER": case "PLATE":
+        sc = 0.35 + 1.25 * nrm01(v("size", 25), 4, 76); lm = v("mult", 1); xh = v("damp", 8000); hm = m === "PLATE" ? 0.55 : 0.35;
+        diff = 0.45 + 0.3 * nrm01(v("diff", 60), 0, 100); mr = 0.3 + 1.5 * nrm01(v("spin", 30), 0, 100); wid = 0.5 + 0.5 * nrm01(v("sprd", 25), 0, 50);
+        er = m === "PLATE" ? 0.15 * (1 - nrm01(v("att", 50), 0, 100)) : 0.05 + 0.45 * nrm01(v("shp", 100), 0, 250); break;
+      case "CONCERT": sc = 0.9 + 1.1 * nrm01(v("size", 50), 20, 76); lm = v("mult", 1.2); xh = v("damp", 6000); hm = 0.35;
+        diff = 0.45 + 0.3 * nrm01(v("diff", 10), 1, 16); md = 0.3 + 1.2 * nrm01(v("depth", 30), 0, 100) + 2 * nrm01(v("crs", 20), 1, 100);
+        mr = 0.3 + 1.2 * nrm01(v("spin", 30), 0, 100); wid = 0.5 + 0.5 * nrm01(v("sprd", 30), 0, 50); er = 0.25 * (1 - 0.7 * nrm01(v("shp", 25), 0, 50)); break;
+      case "AMBI": sc = 0.25 + 1.15 * nrm01(v("size", 20), 2, 100); xh = v("damp", 9000); hm = 0.4; diff = 0.45 + 0.3 * nrm01(v("diff", 20), 1, 30);
+        mr = 0.2 + 1.5 * nrm01(v("mod", 30), 1, 100); er = 0.6; tail = 1.2 * nrm01(v("tail", 40), 0, 100); break;
+      case "V-ROOM": sc = 0.35 + 0.95 * nrm01(v("size", 20), 0, 50); lm = v("lmult", 1); hm = v("hmult", 0.6); xh = 4000;
+        diff = 0.45 + 0.3 * nrm01(v("dens", 20), 1, 30); er = 0.7 * nrm01(v("erlvl", 50), 0, 100); oq.push(["gain", 1000, 1, v("lvl", 0)]); break;
+      case "V-PLATE": { sc = 0.6; const c = v("col", 0) / 20; hm = 0.5 + 0.35 * c; lm = 1 - 0.35 * c; xh = 4000; diff = 0.7; er = 0; hc = 16000; break; }
+      case "BPLATE": sc = 0.5 + 0.9 * nrm01(v("size", 50), 0, 100); lm = v("mult", 1); xl = v("xover", 250); xh = v("damp", 8000); hm = 0.45;
+        diff = 0.45 + 0.3 * nrm01(v("diff", 20), 1, 30); md = 0.2 + 2.5 * nrm01(v("mdep", 20), 1, 50); mr = 0.2 + 1.8 * nrm01(v("msdp", 30), 0, 100); er = 0.05; break;
+      case "GATED": sc = 0.5; dcy = 1.6; xh = 7000; hm = 0.6; diff = 0.45 + 0.3 * nrm01(v("diff", 60), 0, 100); wid = 0.5 + 0.5 * nrm01(v("sprd", 30), 0, 50);
+        er = 0.15 + 0.3 * nrm01(v("dens", 80), 0, 100); oq.push(["hs", v("hfs", 6000), 0.7, v("hsg", -6)]); break;
+      case "DEL/REV": sc = 0.4 + 1.1 * nrm01(v("size", 50), 2, 100); xh = v("damp", 7000); hm = 0.35; lc = v("rlc", 80); hc = 18000; er = 0.1; break;
+      case "SHIMMER": sc = 0.6 + 1.4 * nrm01(v("size", 30), 2, 50); xh = 3500; hm = 1 - 0.8 * nrm01(v("damp", 40), 0, 100); er = 0; diff = 0.7; break;
+      case "VSS3": { const mid = Math.max((v("lmdcy", 1) + v("hmdcy", 0.9)) / 2, 0.1);
+        dcy = v("dcy", 2) * mid; lm = v("ldcy", 1.2) / mid; hm = v("hdcy", 0.6) / mid; xl = v("lxo", 200); xh = v("hxo", 5000);
+        sc = 0.6 + 0.9 * nrm01(dcy, 0.1, 8); hc = v("hcut", 15000); lc = 20;
+        diff = 0.5 + 0.25 * nrm01(v("diff", 0), -50, 50); md = 0.2 + 2 * nrm01(v("mwid", 100), 0, 200); mr = 0.7 * Math.pow(2, v("mrate", 0) / 50);
+        wid = {NARROW:0.3, NORMAL:0.7, WIDE:0.9, "X-WIDE":1}[FXS(p, "rvwide", "NORMAL")] || 0.7;
+        er = 0.5 * linOf(v("erlvl", -6)); erS = {SML:0.5, MED:1, LRG:1.8}[FXS(p, "ersize", "MED")] || 1; tail = linOf(v("rvlvl", 0));
+        if (v("lsdmp", 0) < 0) oq.push(["ls", v("lshv", 80), 0.7, v("lsdmp", 0)]); break; }
+    }
+    this.frz = m === "V-ROOM" && FXB(p, "frz");
+    const g = (len, t)=> this.frz ? 1 : Math.pow(10, -3 * len / (fs * Math.max(t, 0.05)));
+    this.sc = sc;
+    this.base.forEach((n, k)=>{ const len = n * sc; this.gL[k] = Math.min(g(len, dcy * lm), 0.9995); this.gM[k] = Math.min(g(len, dcy), 0.9995); this.gH[k] = Math.min(g(len, dcy * hm), 0.9995);
+      if (this.frz){ this.gL[k] = this.gM[k] = this.gH[k] = 1; } this.lo[k].setF(xl); this.hi[k].setF(Math.max(xh, xl * 1.5)); });
+    this.dg = diff; this.md = md * 8 * fs / 48000; this.mr = mr; this.wid = wid; this.erL = er; this.tail = tail;
+    this.pd = Math.max(1, (m === "VSS3" ? v("rvpdly", 20) : v("pdel", 10)) * fs / 1000);
+    const erPd = m === "VSS3" ? v("erpdly", 10) * fs / 1000 : this.pd;
+    this.tL = REV_ER.map(([ms, gg])=>[erPd + ms * sc * erS * fs / 1000, gg]);
+    this.tR = REV_ER.map(([ms, gg])=>[erPd + ms * 1.13 * sc * erS * fs / 1000, -gg]);
+    this.lcI = new BQ().set("hp", lc, 0.707); this.hcI = new BQ().set("lp", Math.min(hc, 20000), 0.707);
+    this.oq = oq.length ? [bqChain(oq), bqChain(oq)] : null;
+    this.ec = null;
+    if (this.ech){
+      const t = (k)=> v(k, 0) * fs / 1000;
+      const e = m === "ROOM" || m === "PLATE" ? [t("ecl"), t("ecr"), v("efl", 0) / 100, v("efr", 0) / 100, 0.5, 0.5]
+        : m === "CHAMBER" ? [t("ecl"), t("ecr"), 0, 0, linOf(v("ell", -144)), linOf(v("elr", -144))]
+        : [t("rfl"), t("rfr"), 0, 0, linOf(v("rfll", -144)), linOf(v("rflr", -144))];
+      if (e[0] < fs / 1000) e[4] = 0; if (e[1] < fs / 1000) e[5] = 0;
+      if (e[4] > 1e-4 || e[5] > 1e-4) this.ec = e;
+    }
+    if (this.dl){ this.dT = Math.max(v("time", 375) * fs / 1000, 1); this.dFb = v("feed", 30) / 100 * 0.98; this.dLp = new OnePole(v("fhc", 1500));
+      this.dLvl = v("dly", 50) / 100; this.d2r = v("d2r", 40) / 100; this.i2r = v("i2r", 50) / 100; }
+    if (this.ps){ this.shG = 0.3 * nrm01(v("shim", 40), 0, 100); this.shSh = new BQ().set("hs", 3000, 0.7, 6 * nrm01(v("shine", 40), 0, 100)); }
+    this.gated = m === "GATED";
+    if (this.gated){ this.gHold = Math.max(v("dcy", 0.35), 0.05) * fs; this.gA = 1 - Math.exp(-1 / (Math.max(v("att", 10), 1) * fs / 1000)); this.gR = 1 - Math.exp(-1 / (0.008 * fs)); }
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const L = this.lines, o = this.o, h = this.h, base = this.base, s8 = 1 / Math.sqrt(8), sc = this.sc, md = this.md, mix = this.mix;
+    const dph = this.mr / sampleRate, gL = this.gL, gM = this.gM, gH = this.gH, lo = this.lo, hi = this.hi, dg = this.dg;
+    const wa = (1 + this.wid) / 2, wb = (1 - this.wid) / 2, tL = this.tL, tR = this.tR, erL = this.erL, tail = this.tail;
+    for (let i = 0; i < n; i++){
+      let s = this.frz ? 0 : 0.5 * (iL[i] + iR[i]);
+      s = this.hcI.run(this.lcI.run(s));
+      let dOut = 0;
+      if (this.dl){ dOut = this.dl.read(this.dT); this.dl.write(s + this.dLp.lp(dOut) * this.dFb); }
+      let el = 0, eR = 0;
+      if (erL > 0){ this.erD.write(s); for (let k = 0; k < 8; k++){ el += this.erD.read(tL[k][0]) * tL[k][1]; eR += this.erD.read(tR[k][0]) * tR[k][1]; } }
+      let x = this.dl ? s * this.i2r + dOut * this.d2r : s;
+      const pd = this.pre.read(this.pd); this.pre.write(x); x = pd;
+      if (this.ps) x += this.shF;
+      for (const q of this.ap){ const z = q.d.readI(q.n); const w = x + dg * z; q.d.write(w); x = z - dg * w; }
+      this.ph += dph; if (this.ph >= 1) this.ph -= 1;
+      this.ph2 += dph * 1.37; if (this.ph2 >= 1) this.ph2 -= 1;
+      const m0 = md * Math.sin(6.283185307 * this.ph), m1 = md * Math.sin(6.283185307 * this.ph2);
+      for (let k = 0; k < 8; k++){
+        const d = base[k] * sc + (k === 0 ? m0 : k === 3 ? m1 : k === 5 ? -m0 : k === 6 ? -m1 : 0) + md + 2;
+        const y = L[k].read(d);
+        const l = lo[k].lp(y), r = y - l, hh = r - hi[k].lp(r);
+        o[k] = y; h[k] = gL[k] * l + gM[k] * (r - hh) + gH[k] * hh;
+      }
+      for (let st = 1; st < 8; st <<= 1) for (let a = 0; a < 8; a += st << 1) for (let b = a; b < a + st; b++){ const u = h[b], w = h[b + st]; h[b] = u + w; h[b + st] = u - w; }
+      for (let k = 0; k < 8; k++) L[k].write(h[k] * s8 + (k & 1 ? -x : x) * 0.6);
+      let wl = (o[0] - o[2] + o[4] - o[6]) * 0.5 * tail, wr = (o[1] - o[3] + o[5] - o[7]) * 0.5 * tail;
+      if (this.gated){
+        if (Math.abs(s) > 0.01) this.gcnt = this.gHold;
+        const tg = this.gcnt > 0 ? 1 : 0; if (this.gcnt > 0) this.gcnt--;
+        this.gate += (tg - this.gate) * (tg > this.gate ? this.gA : this.gR);
+        wl *= this.gate; wr *= this.gate;
+      }
+      if (this.ps){ const t = this.ps.run(0.5 * (wl + wr)); this.shF = Math.tanh(this.shSh.run(this.shHp.run(t)) * this.shG); wl += this.shF * 0.5; wr += this.shF * 0.5; }
+      let ol = wa * wl + wb * wr + el * erL, or = wa * wr + wb * wl + eR * erL;
+      if (this.ec){ const e = this.ec, xl = this.ech[0].read(Math.max(e[0], 1)), xr = this.ech[1].read(Math.max(e[1], 1));
+        this.ech[0].write(ol + xl * e[2]); this.ech[1].write(or + xr * e[3]); ol += xl * e[4]; or += xr * e[5]; }
+      if (this.dl){ ol += dOut * this.dLvl; or += dOut * this.dLvl; }
+      if (this.oq){ ol = runChain(this.oq[0], ol); or = runChain(this.oq[1], or); }
+      oL[i] = iL[i] * (1 - mix) + ol * mix; oR[i] = iR[i] * (1 - mix) + or * mix;
+    }
+  }
+}
+/* ---------- REVERSE: coada care creste si se taie (linie cu prize care cresc) */
+class FxRevRev {
+  constructor(){ const k = sampleRate / 48000; this.d = new DLine(sampleRate * 1.3); this.ap = [142, 107, 379].map(n=>({d:new DLine(Math.round(n * k) + 4), n:Math.round(n * k)})); this.set({}); }
+  set(p){
+    const fs = sampleRate, len = Math.max(FXP(p, "dcy", 0.6), 0.1) * fs, N = 24, pd = FXP(p, "pdel", 0) * fs / 1000;
+    const ex = 0.5 + 3 * nrm01(FXP(p, "rise", 30), 4, 50), sp = nrm01(FXP(p, "sprd", 50), 0, 100);
+    this.n = N; this.tt = new Float32Array(N); this.gl = new Float32Array(N); this.gr = 0; this.gR = new Float32Array(N);
+    let sum = 0; const g = [];
+    for (let k = 0; k < N; k++){ const t = (k + 0.5 + 0.35 * Math.sin(k * 12.9898)) / N; g.push(Math.pow(t, ex)); this.tt[k] = Math.min(pd + 4 + t * len, this.d.n - 4); sum += g[k] * g[k]; }
+    const nm = 1.2 / Math.sqrt(sum);
+    for (let k = 0; k < N; k++){ const side = k & 1 ? 1 : -1; this.gl[k] = g[k] * nm * (1 - side * sp) / 2 * 1.4; this.gR[k] = g[k] * nm * (1 + side * sp) / 2 * 1.4; }
+    this.dg = 0.3 + 0.4 * nrm01(FXP(p, "diff", 20), 0, 30);
+    this.lc = new BQ().set("hp", FXP(p, "lc", 80), 0.707);
+    const sh = [["hs", FXP(p, "hfs", 6000), 0.7, FXP(p, "hsg", -6)]]; this.sh = [bqChain(sh), bqChain(sh)];
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const N = this.n, tt = this.tt, gl = this.gl, gR = this.gR, dg = this.dg, mix = this.mix;
+    for (let i = 0; i < n; i++){
+      let x = this.lc.run(0.5 * (iL[i] + iR[i]));
+      for (const q of this.ap){ const z = q.d.readI(q.n); const w = x + dg * z; q.d.write(w); x = z - dg * w; }
+      this.d.write(x);
+      let l = 0, r = 0;
+      for (let k = 0; k < N; k++){ const y = this.d.read(tt[k]); l += y * gl[k]; r += y * gR[k]; }
+      l = runChain(this.sh[0], l); r = runChain(this.sh[1], r);
+      oL[i] = iL[i] * (1 - mix) + l * mix; oR[i] = iR[i] * (1 - mix) + r * mix;
+    }
+  }
+}
+/* ---------- SPRING: trei arcuri (linie + lant de all-pass dispersiv) */
+class FxSpring {
+  constructor(){
+    const fs = sampleRate; this.len = [0.0371, 0.0433, 0.0517].map(t=>t * fs);
+    this.dl = this.len.map(l=>new DLine(l + 8)); this.disp = this.len.map(()=>Array.from({length:8}, ()=>new AP1()));
+    this.lp = this.len.map(()=>new OnePole(4200)); this.hp = this.len.map(()=>new BQ().set("hp", 120, 0.707)); this.y = [0, 0, 0];
+    this.set({});
+  }
+  set(p){
+    const fs = sampleRate, dcy = Math.max(FXP(p, "dcy", 2.5), 0.2), dens = nrm01(FXP(p, "dens", 15), 1, 30);
+    this.g = this.len.map(l=>Math.pow(10, -3 * l / (fs * dcy)) * 0.98);
+    const a = -0.5 - 0.3 * dens; for (const c of this.disp) for (const q of c) q.a = a;
+    const t = [["ls", 300, 0.7, (FXP(p, "low", 25) - 25) / 25 * 9], ["hs", 3000, 0.7, (FXP(p, "high", 25) - 25) / 25 * 9]];
+    this.tone = [bqChain(t), bqChain(t)];
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const mix = this.mix;
+    for (let i = 0; i < n; i++){
+      const s = 0.5 * (iL[i] + iR[i]);
+      for (let k = 0; k < 3; k++){
+        let z = this.dl[k].read(this.len[k]);
+        for (const q of this.disp[k]) z = q.run(z);
+        z = this.lp[k].lp(z); this.y[k] = z;
+        this.dl[k].write(s * 0.5 + this.hp[k].run(z) * this.g[k]);
+      }
+      const l = runChain(this.tone[0], this.y[0] + 0.6 * this.y[2]), r = runChain(this.tone[1], this.y[1] - 0.6 * this.y[2]);
+      oL[i] = iL[i] * (1 - mix) + l * mix; oR[i] = iR[i] * (1 - mix) + r * mix;
+    }
+  }
+}
+
+/* ---------- TAP-DL (UltraTap): REPEATS prize egale pe TIME, panoramate dupa MODE */
+class FxTapDl {
+  constructor(){ this.d = new DLine(sampleRate * 4.7); this.ap = [0, 1].map(c=>[113, 337].map(nn=>({d:new DLine(nn + c * 17 + 4), n:nn + c * 17}))); this.set({}); }
+  set(p){
+    const fs = sampleRate, rep = Math.round(Math.min(Math.max(FXP(p, "rep", 4), 1), 16));
+    const T = FXP(p, "time", 500) * fxFact(FXS(p, "fact", "1")) * fs / 1000, pd = FXP(p, "pdel", 0) * fs / 1000;
+    const slp = FXP(p, "slp", -3), mode = FXS(p, "mode", "SPREAD"), w = FXP(p, "wid", 60) / 100;
+    this.n = rep; this.tt = new Float32Array(rep); this.gl = new Float32Array(rep); this.gR = new Float32Array(rep);
+    const gs = []; for (let k = 0; k < rep; k++) gs.push(linOf(slp * 4 * (rep > 1 ? k / (rep - 1) : 0)));
+    const mx = Math.max(...gs);
+    for (let k = 0; k < rep; k++){
+      const u = rep > 1 ? k / (rep - 1) : 0, sg = k & 1 ? 1 : -1;
+      const pan = w * (mode === "MOVE" ? -1 + 2 * u : mode === "JUMP" ? sg : mode === "FOCUS" ? sg * (1 - u) : sg * u);
+      const g = gs[k] / mx * 0.8, a = (pan + 1) * Math.PI / 4;
+      this.tt[k] = Math.min(pd + T * (k + 1) / rep, this.d.n - 4); this.gl[k] = g * Math.cos(a) * Math.SQRT2; this.gR[k] = g * Math.sin(a) * Math.SQRT2;
+    }
+    this.dg = 0.7 * nrm01(FXP(p, "diff", 0), 0, 100);
+    this.f = [new BQ().set("hp", FXP(p, "lc", 20), 0.707), new BQ().set("lp", FXP(p, "hc", 20000), 0.707)];
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const N = this.n, tt = this.tt, gl = this.gl, gR = this.gR, dg = this.dg, mix = this.mix;
+    for (let i = 0; i < n; i++){
+      this.d.write(runChain(this.f, 0.5 * (iL[i] + iR[i])));
+      let l = 0, r = 0;
+      for (let k = 0; k < N; k++){ const y = this.d.read(tt[k]); l += y * gl[k]; r += y * gR[k]; }
+      if (dg > 0.01){
+        for (const q of this.ap[0]){ const z = q.d.readI(q.n); const w = l + dg * z; q.d.write(w); l = z - dg * w; }
+        for (const q of this.ap[1]){ const z = q.d.readI(q.n); const w = r + dg * z; q.d.write(w); r = z - dg * w; }
+      }
+      oL[i] = iL[i] * (1 - mix) + l * mix; oR[i] = iR[i] * (1 - mix) + r * mix;
+    }
+  }
+}
+/* ---------- TAPE-DL / OILCAN / BBD-DL: ecou cu saturatie, ton in bucla si wow & flutter */
+class FxEchoDl {
+  constructor(mdl){ this.mdl = mdl; this.d = new DLine(sampleRate * 0.76); this.ph1 = 0; this.ph2 = 0; this.set({}); }
+  set(p){
+    const fs = sampleRate, m = this.mdl; let T, lp, hp;
+    if (m === "TAPE-DL"){ T = FXP(p, "time", 300); this.fb = FXP(p, "sust", 35) / 100 * 1.05; this.drv = 1 + FXP(p, "drv", 30) / 100 * 4; this.wow = FXP(p, "wf", 20) / 100; lp = 5000; hp = 90; }
+    else if (m === "OILCAN"){ T = 40 + FXP(p, "time", 4) / 10 * 260; this.fb = FXP(p, "sust", 4) / 10; this.drv = 1.5; this.wow = FXP(p, "wb", 3) / 10 * 2.5; lp = 1500 * Math.pow(4, FXP(p, "tone", 5) / 10); hp = 150; }
+    else { T = 20 * Math.pow(30, FXP(p, "dly", 30) / 100); this.fb = FXP(p, "feed", 35) / 100 * 1.02; this.drv = 1.2; this.wow = 0.05; lp = 3200; hp = 60; }
+    this.T = T; this.Ts = Math.min(T * fs / 1000, this.d.n - 260); this.nd = Math.tanh(this.drv);
+    this.f = [new BQ().set("lp", lp, 0.6), new BQ().set("hp", hp, 0.707)]; this.wl = new BQ().set("lp", lp * 1.3, 0.707);
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const fs = sampleRate, mix = this.mix, wd = this.wow * fs;
+    for (let i = 0; i < n; i++){
+      this.ph1 += 0.6 / fs; if (this.ph1 >= 1) this.ph1 -= 1; this.ph2 += 7 / fs; if (this.ph2 >= 1) this.ph2 -= 1;
+      const mod = wd * (0.004 * (1 + Math.sin(6.283185307 * this.ph1)) + 0.0006 * (1 + Math.sin(6.283185307 * this.ph2)));
+      const y = this.d.read(this.Ts + mod + 2), s = 0.5 * (iL[i] + iR[i]);
+      this.d.write(Math.tanh(this.drv * (s + runChain(this.f, y) * this.fb)) / this.nd);
+      const w = this.wl.run(y);
+      oL[i] = iL[i] * (1 - mix) + w * mix; oR[i] = iR[i] * (1 - mix) + w * mix;
+    }
+  }
+}
+
+/* ---------- CHORUS / FLANGER stereo: linii modulate, cu feedback la flanger */
+class FxChorus {
+  constructor(mdl){ this.fl = mdl === "FLANGER"; this.d = [new DLine(sampleRate * 0.12), new DLine(sampleRate * 0.12)]; this.ph = 0; this.set({}); }
+  set(p){
+    const fs = sampleRate, fl = this.fl;
+    this.dl = [FXP(p, "dlyl", fl ? 2 : 15), FXP(p, "dlyr", fl ? 3 : 20)].map(x=>Math.max(x, 0.1) * fs / 1000);
+    this.dp = [FXP(p, "depl", 50), FXP(p, "depr", 50)].map((x, c)=>clamp01(x / 100) * this.dl[c] * (fl ? 0.9 : 0.5));
+    this.spd = FXP(p, "spd", 0.5); this.po = fl ? FXP(p, "phase", 90) / 360 : FXP(p, "phase", 50) / 200;
+    this.wv = fl ? 0 : clamp01(FXP(p, "wave", 50) / 100); this.sp = fl ? 1 : clamp01(FXP(p, "sprd", 60) / 100);
+    this.wet = clamp01(FXP(p, "mix", 50) / 100); this.fb = fl ? FXP(p, "feed", 40) / 100 : 0;
+    this.f = [0, 1].map(()=>[new BQ().set("hp", FXP(p, "lc", 20), 0.707), new BQ().set("lp", FXP(p, "hc", 20000), 0.707)]);
+    this.ff = fl ? [0, 1].map(()=>[new BQ().set("hp", FXP(p, "flc", 20), 0.707), new BQ().set("lp", FXP(p, "fhc", 20000), 0.707)]) : null;
+    this.w = [0, 0]; this.mix = fxMix(p);
+  }
+  lv(ph){ ph -= Math.floor(ph); return Math.sin(6.283185307 * ph) * (1 - this.wv) + (1 - 4 * Math.abs(ph - 0.5)) * this.wv; }
+  proc(iL, iR, oL, oR, n){
+    const dph = this.spd / sampleRate, mix = this.mix, wet = this.wet, a = (1 + this.sp) / 2, b = (1 - this.sp) / 2, w = this.w;
+    for (let i = 0; i < n; i++){
+      this.ph += dph; if (this.ph >= 1) this.ph -= 1;
+      for (let c = 0; c < 2; c++){
+        const x = c ? iR[i] : iL[i], dd = Math.max(this.dl[c] + this.dp[c] * this.lv(this.ph + c * this.po), 1);
+        const y = this.d[c].read(dd);
+        this.d[c].write(this.ff ? x + runChain(this.ff[c], y) * this.fb : x);
+        w[c] = runChain(this.f[c], y);
+      }
+      const wl = a * w[0] + b * w[1], wr = a * w[1] + b * w[0];
+      const l = iL[i] * (1 - wet) + wl * wet, r = iR[i] * (1 - wet) + wr * wet;
+      oL[i] = iL[i] * (1 - mix) + l * mix; oR[i] = iR[i] * (1 - mix) + r * mix;
+    }
+  }
+}
+/* ---------- DIMCRS (Dimension CRS): doua linii BBD modulate in antifaza, butoanele 1-4 */
+class FxDimCrs {
+  constructor(){ this.d = [new DLine(sampleRate * 0.03), new DLine(sampleRate * 0.03)]; this.ph = 0; this.lp = [new BQ().set("lp", 9000, 0.707), new BQ().set("lp", 9000, 0.707)]; this.set({}); }
+  set(p){
+    const M = [[0.25, 0.4], [0.25, 0.8], [0.5, 0.6], [0.5, 1.2]];
+    let r = 0, dp = 0, c = 0; for (let k = 0; k < 4; k++) if (FXB(p, "sw" + (k + 1))){ r += M[k][0]; dp += M[k][1]; c++; }
+    this.on = c > 0; this.rate = c ? r / c : 0.25; this.dep = dp * sampleRate / 1000; this.base = 6 * sampleRate / 1000;
+    this.mono = FXS(p, "in", "STEREO") === "MONO"; this.dry = p && p.drysw !== undefined ? FXB(p, "drysw") : true;
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const mix = this.mix, dph = this.rate / sampleRate;
+    for (let i = 0; i < n; i++){
+      let l = iL[i], r = iR[i];
+      if (this.mono){ l = r = 0.5 * (l + r); }
+      let ol = this.dry ? l : 0, or = this.dry ? r : 0;
+      if (this.on){
+        this.ph += dph; if (this.ph >= 1) this.ph -= 1;
+        const t = 1 - 4 * Math.abs(this.ph - 0.5), x = 0.5 * (l + r);
+        this.d[0].write(x); this.d[1].write(x);
+        const A = this.lp[0].run(this.d[0].read(this.base + this.dep * (1 + t) / 2)), B = this.lp[1].run(this.d[1].read(this.base + this.dep * (1 - t) / 2));
+        ol += 0.7 * (A - 0.35 * B); or += 0.7 * (B - 0.35 * A);
+      }
+      oL[i] = iL[i] * (1 - mix) + ol * mix; oR[i] = iR[i] * (1 - mix) + or * mix;
+    }
+  }
+}
+/* ---------- DOUBLE (Double Vocal): 2-4 voci usor intarziate si dezacordate */
+const DBL_V = {TIGHT:[[12, 4], [17, -4]], LOOSE:[[24, 7], [35, -6]], GROUP:[[15, 5], [24, -6], [33, 3], [45, -4]],
+  DETUNE:[[8, 12], [10, -12]], THICK:[[10, 9], [14, -8], [20, 5], [26, -6]]};
+class FxDouble {
+  constructor(){ this.d = new DLine(sampleRate * 0.06); this.ps = [0, 1, 2, 3].map(()=>new PShift(30)); this.ph = [0.1, 0.4, 0.7, 0.9]; this.set({}); }
+  set(p){
+    const mode = FXS(p, "mode", "TIGHT"), V = DBL_V[mode] || DBL_V.TIGHT, sp = clamp01(FXP(p, "sprd", 50) / 100), fs = sampleRate;
+    this.drift = mode === "LOOSE" || mode === "GROUP" ? 6 : 2;
+    this.vc = V.map(([ms, ct], k)=>{ const pan = (k & 1 ? 1 : -1) * sp * (k < 2 ? 1 : 0.5), a = (pan + 1) * Math.PI / 4;
+      return {dl:ms * fs / 1000, ct, gl:Math.cos(a), gr:Math.sin(a)}; });
+    this.wet = clamp01(FXP(p, "mix", 50) / 100) * 1.4 / Math.sqrt(V.length); this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const mix = this.mix, vc = this.vc, fs = sampleRate;
+    for (let i = 0; i < n; i++){
+      const x = 0.5 * (iL[i] + iR[i]); this.d.write(x);
+      let l = 0, r = 0;
+      for (let k = 0; k < vc.length; k++){
+        const v = vc[k]; this.ph[k] += (0.13 + 0.07 * k) / fs; if (this.ph[k] >= 1) this.ph[k] -= 1;
+        this.ps[k].r = Math.pow(2, (v.ct + this.drift * Math.sin(6.283185307 * this.ph[k])) / 1200);
+        const y = this.ps[k].run(this.d.read(v.dl)); l += y * v.gl; r += y * v.gr;
+      }
+      const wl = iL[i] + l * this.wet, wr = iR[i] + r * this.wet;
+      oL[i] = iL[i] * (1 - mix) + wl * mix; oR[i] = iR[i] * (1 - mix) + wr * mix;
+    }
+  }
+}
+/* ---------- PHASER: 2-12 trepte all-pass, LFO + plic, rezonanta */
+class FxPhaser {
+  constructor(){ this.ap = [0, 1].map(()=>Array.from({length:12}, ()=>new AP1())); this.fbk = [0, 0]; this.ph = 0; this.env = new EnvF(); this.cnt = 0; this.set({}); }
+  set(p){
+    this.spd = FXP(p, "spd", 0.5); this.po = FXP(p, "phase", 90) / 360; this.sk = Math.min(Math.max(0.5 + FXP(p, "wave", 0) / 100, 0.02), 0.98);
+    this.span = 6 * clamp01(FXP(p, "range", 60) / 100); this.dep = clamp01(FXP(p, "depth", 70) / 100); this.em = FXP(p, "emod", 0) / 100;
+    this.env.set(FXP(p, "att", 50), FXP(p, "hld", 200), FXP(p, "rel", 200));
+    this.wet = clamp01(FXP(p, "mix", 50) / 100); this.stg = Math.round(Math.min(Math.max(FXP(p, "stg", 6), 2), 12)); this.res = clamp01(FXP(p, "reso", 30) / 100) * 0.85;
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const fs = sampleRate, mix = this.mix, wet = this.wet, S = this.stg;
+    for (let i = 0; i < n; i++){
+      const e = this.env.run(0.5 * (iL[i] + iR[i]));
+      this.ph += this.spd / fs; if (this.ph >= 1) this.ph -= 1;
+      if ((this.cnt++ & 15) === 0){
+        const en = clamp01((dbOf(e) + 50) / 50);
+        for (let c = 0; c < 2; c++){
+          const m = this.dep * skewTri(this.ph + c * this.po, this.sk) + this.em * (2 * en - 1);
+          const f = Math.min(Math.max(700 * Math.pow(2, this.span / 2 * m), 30), 16000), t = Math.tan(Math.PI * f / fs), a = (t - 1) / (t + 1);
+          for (let k = 0; k < S; k++) this.ap[c][k].a = a;
+        }
+      }
+      for (let c = 0; c < 2; c++){
+        const x = c ? iR[i] : iL[i]; let y = x + this.fbk[c] * this.res;
+        for (let k = 0; k < S; k++) y = this.ap[c][k].run(y);
+        this.fbk[c] = y;
+        const o = x * (1 - wet) + y * wet;
+        if (c) oR[i] = x * (1 - mix) + o * mix; else oL[i] = x * (1 - mix) + o * mix;
+      }
+    }
+  }
+}
+/* ---------- PANNER (Tremolo / Panner): PHASE 0 = tremolo, 180 = panoramare */
+class FxPanner {
+  constructor(){ this.ph = 0; this.env = new EnvF(); this.set({}); }
+  set(p){
+    this.spd = FXP(p, "spd", 2); this.po = FXP(p, "phase", 180) / 360; this.sk = Math.min(Math.max(0.5 + FXP(p, "wave", 0) / 100, 0.02), 0.98);
+    this.dep = clamp01(FXP(p, "depth", 50) / 100); this.es = clamp01(FXP(p, "espd", 0) / 100); this.ed = clamp01(FXP(p, "edep", 0) / 100);
+    this.env.set(FXP(p, "att", 50), FXP(p, "hld", 200), FXP(p, "rel", 200)); this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const fs = sampleRate, mix = this.mix;
+    for (let i = 0; i < n; i++){
+      const e = clamp01((dbOf(this.env.run(0.5 * (iL[i] + iR[i]))) + 60) / 60);
+      this.ph += this.spd * (1 + 3 * this.es * e) / fs; if (this.ph >= 1) this.ph -= 1;
+      const d = Math.min(1, this.dep + this.ed * e);
+      const gl = 1 - d * (skewTri(this.ph, this.sk) + 1) / 2, gr = 1 - d * (skewTri(this.ph + this.po, this.sk) + 1) / 2;
+      oL[i] = iL[i] * (1 - mix) + iL[i] * gl * mix; oR[i] = iR[i] * (1 - mix) + iR[i] * gr * mix;
+    }
+  }
+}
+/* ---------- ROTARY (difuzor rotativ): goarna + tambur, accelerare, Doppler si AM */
+class FxRotary {
+  constructor(){
+    const fs = sampleRate; this.xl = new BQ().set("lp", 800, 0.707); this.xh = new BQ().set("hp", 800, 0.707);
+    this.dh = new DLine(fs * 0.01); this.dd = new DLine(fs * 0.02); this.th = 0; this.td = 0; this.sh = 0; this.sd = 0; this.set({});
+  }
+  set(p){
+    const fs = sampleRate, sw = FXS(p, "sw", "SLOW");
+    this.tgH = sw === "FAST" ? FXP(p, "hi", 6.5) : sw === "SLOW" ? FXP(p, "lo", 0.8) : 0; this.tgD = this.tgH * 0.85;
+    this.aH = 1 - Math.exp(-1 / ((0.2 + 2 * (1 - clamp01(FXP(p, "hac", 50) / 100))) * fs));
+    this.aD = 1 - Math.exp(-1 / ((0.8 + 5 * (1 - clamp01(FXP(p, "dac", 50) / 100))) * fs));
+    const bal = FXP(p, "bal", 0) / 100; this.hG = Math.min(1, 1 + bal); this.dG = Math.min(1, 1 - bal);
+    const dist = clamp01(FXP(p, "dist", 50) / 100); this.am = 0.5 * (1 - 0.6 * dist); this.hd = 0.00025 * fs; this.ddp = 0.0006 * fs;
+    this.wet = clamp01(FXP(p, "mix", 100) / 100); this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const fs = sampleRate, mix = this.mix, wet = this.wet, P = 6.283185307;
+    for (let i = 0; i < n; i++){
+      const x = 0.5 * (iL[i] + iR[i]);
+      this.dh.write(this.xh.run(x)); this.dd.write(this.xl.run(x));
+      this.sh += (this.tgH - this.sh) * this.aH; this.sd += (this.tgD - this.sd) * this.aD;
+      this.th += this.sh / fs; if (this.th >= 1) this.th -= 1; this.td += this.sd / fs; if (this.td >= 1) this.td -= 1;
+      const a = P * this.th, b = P * this.td, bh = this.hd + 4, bd = this.ddp + 4;
+      const hL = this.dh.read(bh + this.hd * Math.sin(a)) * (1 + this.am * Math.cos(a)), hR = this.dh.read(bh + this.hd * Math.cos(a)) * (1 - this.am * Math.sin(a));
+      const dL = this.dd.read(bd + this.ddp * Math.sin(b)) * (1 + 0.3 * this.am * Math.cos(b)), dR = this.dd.read(bd + this.ddp * Math.cos(b)) * (1 - 0.3 * this.am * Math.sin(b));
+      const wl = this.hG * hL + this.dG * dL, wr = this.hG * hR + this.dG * dR;
+      const l = iL[i] * (1 - wet) + wl * wet, r = iR[i] * (1 - wet) + wr * wet;
+      oL[i] = iL[i] * (1 - mix) + l * mix; oR[i] = iR[i] * (1 - mix) + r * mix;
+    }
+  }
+}
+/* ---------- MOOD (Mood Filter): filtru LP / HP / BP / NOTCH miscat de plic si LFO */
+class FxMood {
+  constructor(){ this.f = [0, 1].map(()=>[new Svf(), new Svf()]); this.env = new EnvF(); this.ph = 0; this.rnd = [0, 0]; this.lastPh = [0, 0]; this.cnt = 0; this.set({}); }
+  set(p){
+    this.fb = FXP(p, "fbase", 500); this.typ = FXS(p, "filt", "LP"); this.two = FXS(p, "slope", "24") === "24";
+    this.q = 0.6 + clamp01(FXP(p, "reso", 5) / 10) * 11; const d = FXP(p, "drv", 2) / 10 * 6; this.drv = 1 + d; this.nd = Math.tanh(this.drv);
+    this.ea = FXP(p, "env", 50) / 100 * 4; this.env.set(FXP(p, "att", 20), FXP(p, "hld", 50), FXP(p, "rel", 200));
+    this.la = clamp01(FXP(p, "lfo", 0) / 10) * 3; this.spd = FXP(p, "spd", 1); this.po = FXP(p, "phase", 0) / 360; this.wave = FXS(p, "wave", "SIN");
+    this.wet = clamp01(FXP(p, "mix", 10) / 10); this.mix = fxMix(p);
+  }
+  out(s){ return this.typ === "HP" ? s.hp : this.typ === "BP" ? s.bp : this.typ === "NOTCH" ? s.lp + s.hp : s.lp; }
+  proc(iL, iR, oL, oR, n){
+    const fs = sampleRate, mix = this.mix, wet = this.wet;
+    for (let i = 0; i < n; i++){
+      const e = this.env.run(0.5 * (iL[i] + iR[i]));
+      this.ph += this.spd / fs; if (this.ph >= 1) this.ph -= 1;
+      if ((this.cnt++ & 15) === 0){
+        const en = clamp01((dbOf(e) + 48) / 48);
+        for (let c = 0; c < 2; c++){
+          let ph = this.ph + c * this.po; ph -= Math.floor(ph);
+          let lv;
+          if (this.wave === "RND"){ if (ph < this.lastPh[c]) this.rnd[c] = Math.random() * 2 - 1; lv = this.rnd[c]; }
+          else lv = lfoV(ph, this.wave);
+          this.lastPh[c] = ph;
+          const f = Math.min(Math.max(this.fb * Math.pow(2, this.ea * en + this.la * lv), 20), 18000);
+          this.f[c][0].set(f, this.q); this.f[c][1].set(f, this.two ? 0.707 : this.q);
+        }
+      }
+      for (let c = 0; c < 2; c++){
+        const x = c ? iR[i] : iL[i]; let y = this.drv > 1.01 ? Math.tanh(this.drv * x) / this.nd : x;
+        const a = this.f[c][0]; a.run(y); y = this.out(a);
+        if (this.two){ const b = this.f[c][1]; b.run(y); y = this.out(b); }
+        const o = x * (1 - wet) + y * wet;
+        if (c) oR[i] = x * (1 - mix) + o * mix; else oL[i] = x * (1 - mix) + o * mix;
+      }
+    }
+  }
+}
+/* ---------- PITCH / D-PITCH: schimbator de ton cu intarziere, LC / HC pe semnalul procesat */
+class FxPitch {
+  constructor(mdl){ this.dual = mdl === "D-PITCH"; this.d = [new DLine(sampleRate * 0.55), new DLine(sampleRate * 0.55)]; this.ps = [new PShift(40), new PShift(40)]; this.set({}); }
+  set(p){
+    const fs = sampleRate, r = (s, c)=> Math.pow(2, (FXP(p, s, 0) + FXP(p, c, 0) / 100) / 12);
+    if (this.dual){
+      this.v = [1, 2].map(k=>{ const pan = FXP(p, "pan" + k, k === 1 ? -60 : 60) / 100, a = (pan + 1) * Math.PI / 4, g = linOf(FXP(p, "lvl" + k, -3));
+        return {r:r("semi" + k, "cent" + k), dl:Math.max(FXP(p, "dly" + k, 0) * fs / 1000, 1), gl:g * Math.cos(a), gr:g * Math.sin(a)}; });
+      this.ps[0].r = this.v[0].r; this.ps[1].r = this.v[1].r; this.wet = 1;
+    } else { const rr = r("semi", "cent"); this.ps[0].r = rr; this.ps[1].r = rr; this.dl = Math.max(FXP(p, "dly", 0) * fs / 1000, 1); this.wet = clamp01(FXP(p, "mix", 50) / 100); }
+    this.f = [0, 1].map(()=>[new BQ().set("hp", FXP(p, "lc", 20), 0.707), new BQ().set("lp", FXP(p, "hc", 20000), 0.707)]);
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const mix = this.mix, wet = this.wet;
+    for (let i = 0; i < n; i++){
+      let wl, wr;
+      if (this.dual){
+        const x = 0.5 * (iL[i] + iR[i]); this.d[0].write(x);
+        const a = this.ps[0].run(this.d[0].read(this.v[0].dl)), b = this.ps[1].run(this.d[0].read(this.v[1].dl));
+        wl = runChain(this.f[0], a * this.v[0].gl + b * this.v[1].gl); wr = runChain(this.f[1], a * this.v[0].gr + b * this.v[1].gr);
+      } else {
+        this.d[0].write(iL[i]); this.d[1].write(iR[i]);
+        const a = runChain(this.f[0], this.ps[0].run(this.d[0].read(this.dl))), b = runChain(this.f[1], this.ps[1].run(this.d[1].read(this.dl)));
+        wl = iL[i] * (1 - wet) + a * wet; wr = iR[i] * (1 - wet) + b * wet;
+      }
+      oL[i] = iL[i] * (1 - mix) + wl * mix; oR[i] = iR[i] * (1 - mix) + wr * mix;
+    }
+  }
+}
+
+/* ---------- LIMITER (Precision Limiter): plafon OUT GAIN, cu anticipare = ATTACK */
+class FxLimiter {
+  constructor(){ this.d = [new DLine(sampleRate * 0.004), new DLine(sampleRate * 0.004)]; this.env = new GrEnv(); this.set({}); }
+  set(p){
+    this.gin = linOf(FXP(p, "gin", 0)); this.ceil = FXP(p, "gout", -1); this.sqz = clamp01(FXP(p, "sqz", 50) / 100); this.knee = FXP(p, "knee", 2);
+    const att = Math.min(Math.max(FXP(p, "att", 0.5), 0.05), 1); this.la = Math.max(2, Math.round(att * sampleRate / 1000));
+    this.env.set(att * 0.5, Math.max(FXP(p, "rel", 100), 5)); this.ag = FXB(p, "again") ? 1 / this.gin : 1; this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    let gr = 0; const mix = this.mix, k = this.knee, cl = linOf(this.ceil) * this.ag;
+    for (let i = 0; i < n; i++){
+      const l = iL[i] * this.gin, r = iR[i] * this.gin;
+      this.d[0].write(l); this.d[1].write(r);
+      const pk = fxDb(Math.max(Math.abs(l), Math.abs(r))) - this.ceil;
+      let t = 0; if (pk > k / 2) t = -pk; else if (pk > -k / 2) t = -((pk + k / 2) * (pk + k / 2)) / (2 * Math.max(k, 0.01));
+      t += this.sqz * Math.min(0, -Math.max(pk + 12, 0) * 0.25);
+      const g = this.env.run(t); if (g < gr) gr = g;
+      const gl = linOf(g) * cl, dl = this.d[0].read(this.la) * gl, dr = this.d[1].read(this.la) * gl;
+      oL[i] = iL[i] * (1 - mix) + dl * mix; oR[i] = iR[i] * (1 - mix) + dr * mix;
+    }
+    this.gr = gr;
+  }
+}
+/* ---------- DE-S2: de-esser pe doua benzi (LOW / HIGH), voce feminina / masculina, stereo sau M/S */
+class FxDeS2 {
+  constructor(){ this.ms = [0, 0, 0]; this.g = [0, 0]; this.set({}); }
+  set(p){
+    const fem = FXS(p, "gdr", "FEMALE") !== "MALE", fLo = fem ? 5000 : 3800, fHi = fem ? 9000 : 7000;
+    this.bL = [0, 1].map(()=>new BQ().set("bp", fLo, 1.4)); this.bH = [0, 1].map(()=>new BQ().set("hp", fHi, 0.707));
+    this.r = [FXP(p, "lo", 20) / 50 * 15, FXP(p, "hi", 20) / 50 * 15];
+    this.solo = FXP(p, "los", 0) > 0 ? 1 : FXP(p, "his", 0) > 0 ? 2 : 0;
+    this.msm = FXS(p, "mode", "STEREO") === "MID/SIDE"; this.ca = coefMs(0.5); this.cr = coefMs(60); this.crms = coefMs(3); this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    let gr = 0; const mix = this.mix, ms = this.ms, g = this.g;
+    for (let i = 0; i < n; i++){
+      let a = iL[i], b = iR[i]; if (this.msm){ const m = 0.5 * (a + b), s = 0.5 * (a - b); a = m; b = s; }
+      const la = this.bL[0].run(a), lb = this.bL[1].run(b), ha = this.bH[0].run(a), hb = this.bH[1].run(b);
+      const c = this.crms;
+      ms[0] = c * ms[0] + (1 - c) * Math.max(a * a, b * b); ms[1] = c * ms[1] + (1 - c) * Math.max(la * la, lb * lb); ms[2] = c * ms[2] + (1 - c) * Math.max(ha * ha, hb * hb);
+      for (let k = 0; k < 2; k++){
+        const over = ms[0] > 1e-14 ? 10 * Math.log10((ms[k + 1] + 1e-20) / ms[0]) + 12 : 0, tg = -Math.min(Math.max(over, 0), this.r[k]);
+        const cc = tg < g[k] ? this.ca : this.cr; g[k] = cc * g[k] + (1 - cc) * tg; if (g[k] < gr) gr = g[k];
+      }
+      const kl = 1 - linOf(g[0]), kh = 1 - linOf(g[1]);
+      let ya = this.solo === 1 ? la : this.solo === 2 ? ha : a - la * kl - ha * kh, yb = this.solo === 1 ? lb : this.solo === 2 ? hb : b - lb * kl - hb * kh;
+      if (this.msm){ const l = ya + yb, r = ya - yb; ya = l; yb = r; }
+      oL[i] = iL[i] * (1 - mix) + ya * mix; oR[i] = iR[i] * (1 - mix) + yb * mix;
+    }
+    this.gr = gr;
+  }
+}
+/* ---------- ENHANCER (ULTRA ENHANCER si partea ENHANCER din *MASTER*):
+   bas / mijloc / inalte adaugate peste semnal, separat pe Mid si Side */
+class Enhancer {
+  constructor(){ this.l = 0; this.r = 0; this.set({}, ""); }
+  set(p, pre){
+    const v = (k, d)=> FXP(p, pre + k, d);
+    this.bass = v("bass", 30) / 100; this.mid = v("mid", 30) / 100; this.high = v("high", 30) / 100;
+    const bf = 40 + v("bassf", 25) * 4, mq = 0.3 + v("midq", 25) / 50 * 2.7, hf = 1500 * Math.pow(8, v("highf", 25) / 50);
+    this.lp = [0, 1].map(()=>new BQ().set("lp", bf, 0.707)); this.hpB = [0, 1].map(()=>new BQ().set("hp", bf, 0.707));
+    this.bpM = [0, 1].map(()=>new BQ().set("bp", 1000, mq)); this.hpH = [0, 1].map(()=>new BQ().set("hp", Math.min(hf, 16000), 0.707));
+    this.g = linOf(Math.max(v("g", 0), -60)); this.solo = FXB(p, pre + "solo");
+    this.sL = 1 + v("stlvl", 0) / 100; this.mL = 1 + v("mlvl", 0) / 100; this.spr = 1 + v("lmf", 0) / 200; this.stP = v("st", 0) / 100; this.mP = v("m", 0) / 100;
+  }
+  enh(x, c){
+    const lo = this.lp[c].run(x), harm = this.hpB[c].run(Math.tanh(4 * lo) * 0.5);
+    return lo * this.bass * 0.6 + harm * this.bass * 0.8 + this.bpM[c].run(x) * this.mid * 0.5 + Math.tanh(3 * this.hpH[c].run(x)) * this.high * 0.4;
+  }
+  run(l, r){
+    const M = 0.5 * (l + r), S = 0.5 * (l - r), eM = this.enh(M, 0) * this.mL, eS = this.enh(S, 1) * this.sL * this.spr;
+    const ml = eM * (1 - this.mP), mr = eM * (1 + this.mP), sl = eS * (1 - this.stP), sr = eS * (1 + this.stP);
+    if (this.solo){ this.l = (ml + sl) * this.g; this.r = (mr - sr) * this.g; }
+    else { this.l = (l + ml + sl) * this.g; this.r = (r + mr - sr) * this.g; }
+  }
+}
+class FxEnhance {
+  constructor(){ this.e = new Enhancer(); this.set({}); }
+  set(p){ this.e.set(p, ""); this.mix = fxMix(p); }
+  proc(iL, iR, oL, oR, n){ const mix = this.mix, e = this.e;
+    for (let i = 0; i < n; i++){ e.run(iL[i], iR[i]); oL[i] = iL[i] * (1 - mix) + e.l * mix; oR[i] = iR[i] * (1 - mix) + e.r * mix; } }
+}
+/* ---------- P-BASS (Psycho Bass): armonici ale basului, ca sa se auda pe boxe mici */
+class FxPBass {
+  constructor(){ this.set({}); }
+  set(p){
+    const xf = FXP(p, "xf", 90);
+    this.lp = [0, 1].map(()=>[new BQ().set("lp", xf, 0.707), new BQ().set("lp", xf, 0.707)]);
+    this.hh = [0, 1].map(()=>[new BQ().set("hp", xf, 0.707), new BQ().set("lp", xf * 4, 0.707)]);
+    this.ig = linOf(FXP(p, "int", -6)) * 1.5; this.bg = linOf(FXP(p, "bass", 0)); this.solo = FXB(p, "solo"); this.mix = fxMix(p);
+  }
+  one(x, c){ const lo = runChain(this.lp[c], x), h = runChain(this.hh[c], Math.tanh(5 * lo) * 0.6) * this.ig; return this.solo ? h : x - lo + lo * this.bg + h; }
+  proc(iL, iR, oL, oR, n){ const mix = this.mix;
+    for (let i = 0; i < n; i++){ oL[i] = iL[i] * (1 - mix) + this.one(iL[i], 0) * mix; oR[i] = iR[i] * (1 - mix) + this.one(iR[i], 1) * mix; } }
+}
+/* ---------- SUB-M (Sub Monster): octava de jos, impartita pe 5 benzi in jurul lui FREQ */
+class FxSubM {
+  constructor(){ this.e = 0; this.f1 = 1; this.arm = true; this.set({}); }
+  set(p){
+    const fr = FXP(p, "freq", 55);
+    this.det = [new BQ().set("lp", fr * 2.2, 0.707), new BQ().set("lp", fr * 2.2, 0.707)];
+    this.bp = [0.5, 0.65, 0.8, 1, 1.25].map(k=>new BQ().set("bp", fr * k, 1.5));
+    this.bg = [1, 2, 3, 4, 5].map(k=>clamp01(FXP(p, "bd" + k, 50) / 100));
+    this.amt = clamp01(FXP(p, "mix", 50) / 100) * 2.5; this.ca = coefMs(3); this.cr = coefMs(60); this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    const mix = this.mix;
+    for (let i = 0; i < n; i++){
+      const b = runChain(this.det, 0.5 * (iL[i] + iR[i])), a = Math.abs(b);
+      this.e = a > this.e ? this.ca * this.e + (1 - this.ca) * a : this.cr * this.e + (1 - this.cr) * a;
+      const h = this.e * 0.1;
+      if (this.arm && b > h){ this.arm = false; this.f1 = -this.f1; } else if (!this.arm && b < -h) this.arm = true;
+      const sq = this.f1 * this.e; let sub = 0;
+      for (let k = 0; k < 5; k++) sub += this.bp[k].run(sq) * this.bg[k];
+      sub *= this.amt;
+      oL[i] = iL[i] + sub * mix; oR[i] = iR[i] + sub * mix;
+    }
+  }
+}
+/* ---------- V-IMG (Velvet Imager): latime M/S, culoare VELVET, DEEP = bas lat */
+class FxVImg {
+  constructor(){ this.set({}); }
+  set(p){
+    this.sg = Math.max(0, 1 + FXP(p, "wid", 0.3)) * FXP(p, "st", 50) / 50; this.g = linOf(FXP(p, "gain", 0));
+    const st = []; if (FXS(p, "mode", "VELVET") === "VELVET") st.push(["hs", 6000, 0.7, 2], ["ls", 250, 0.7, -1]); if (FXB(p, "deep")) st.push(["ls", 150, 0.7, 4]);
+    this.sf = bqChain(st); this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){ const mix = this.mix;
+    for (let i = 0; i < n; i++){
+      const M = 0.5 * (iL[i] + iR[i]), S = runChain(this.sf, 0.5 * (iL[i] - iR[i]) * this.sg);
+      oL[i] = iL[i] * (1 - mix) + (M + S) * this.g * mix; oR[i] = iR[i] * (1 - mix) + (M - S) * this.g * mix;
+    } }
+}
+/* ---------- TAPE (Tape Machine): saturatie, cocoasa de bas si caderea inaltelor dupa viteza */
+class FxTape {
+  constructor(){ this.dc = [0, 0]; this.set({}); }
+  set(p){
+    const spd = FXP(p, "spd", 15), st = [];
+    if (FXB(p, "low")) st.push(["peak", 30 + spd * 2.4, 1.2, 2.5], ["hp", 22, 0.707]);
+    if (FXB(p, "hi")) st.push(["lp", Math.min(3000 + spd * 600, 20000), 0.6]);
+    this.eq = [bqChain(st), bqChain(st)]; this.drv = linOf(FXP(p, "drv", 0)); this.cmp = 1 / Math.sqrt(this.drv); this.out = linOf(FXP(p, "out", 0)); this.mix = fxMix(p);
+  }
+  one(x, c){ const u = x * this.drv; let y = Math.tanh(u + 0.08 * u * u) * this.cmp; this.dc[c] = this.dc[c] * 0.9995 + y * 0.0005; y -= this.dc[c]; return runChain(this.eq[c], y) * this.out; }
+  proc(iL, iR, oL, oR, n){ const mix = this.mix;
+    for (let i = 0; i < n; i++){ oL[i] = iL[i] * (1 - mix) + this.one(iL[i], 0) * mix; oR[i] = iR[i] * (1 - mix) + this.one(iR[i], 1) * mix; } }
+}
+/* ---------- BODY (Bodyrez): corecteaza sunetul de piezo (corp la 230 Hz, mai putin „quack”) */
+class FxBody {
+  constructor(){ this.set({}); }
+  set(p){ const b = clamp01(FXP(p, "body", 50) / 100);
+    const st = [["peak", 230, 0.9, 6 * b], ["peak", 1100, 1.2, -8 * b], ["peak", 3200, 2, -4 * b], ["hs", 8000, 0.7, -3 * b]];
+    this.eq = [bqChain(st), bqChain(st)]; this.mix = fxMix(p); }
+  proc(iL, iR, oL, oR, n){ const mix = this.mix;
+    for (let i = 0; i < n; i++){ oL[i] = iL[i] * (1 - mix) + runChain(this.eq[0], iL[i]) * mix; oR[i] = iR[i] * (1 - mix) + runChain(this.eq[1], iR[i]) * mix; } }
+}
+/* ---------- DEQ3 (Triple Dynamic EQ): trei benzi ca dynamic EQ-ul canalului */
+class DeqBand {
+  constructor(){ this.eq = [new BQ(), new BQ()]; this.ms = 0; this.g2 = 0; this.lastG = 99; this.det = null; this.cnt = 0; }
+  set(p, k){
+    const v = (s, d)=> FXP(p, k + "-" + s, d), s = (x, d)=> FXS(p, k + "-" + x, d);
+    this.thr = v("thr", -20); this.ratio = ratioOf(s("ratio", "2.00"), 2); this.g = v("g", 0); this.f = v("f", 1000); this.q = v("q", 2); this.low = s("mode", "high") === "low";
+    const fm = {BP:"bp", LP6:"lp1", LP12:"lp", HP6:"hp1", HP12:"hp"}, ft = s("filt", "BP");
+    this.det = fm[ft] ? new BQ().set(fm[ft], this.f, this.q) : null;
+    this.ca = coefMs(Math.max(v("att", 10), 0.05)); this.cr = coefMs(Math.max(v("rel", 200), 1)); this.crms = coefMs(5); this.lastG = 99;
+  }
+  gain(x){
+    const dd = this.det ? this.det.run(x) : x;
+    this.ms = this.crms * this.ms + (1 - this.crms) * dd * dd;
+    const L = this.ms > 1e-20 ? 10 * Math.log10(2 * this.ms) : -200, over = this.low ? this.thr - L : L - this.thr;
+    const amt = Math.min(Math.max(over, 0) * (1 - 1 / this.ratio), Math.abs(this.g)), tg = Math.sign(this.g) * amt;
+    const c = Math.abs(tg) > Math.abs(this.g2) ? this.ca : this.cr; this.g2 = c * this.g2 + (1 - c) * tg;
+    if ((this.cnt++ & 15) === 0 && Math.abs(this.g2 - this.lastG) > 0.05){ for (const q of this.eq){ const z1 = q.z1, z2 = q.z2; q.set("peak", this.f, this.q, this.g2); q.z1 = z1; q.z2 = z2; } this.lastG = this.g2; }
+    return this.g2;
+  }
+}
+class FxDeq3 {
+  constructor(){ this.b = [new DeqBand(), new DeqBand(), new DeqBand()]; this.set({}); }
+  set(p){ this.b.forEach((b, k)=>b.set(p, String(k + 1))); this.mix = fxMix(p); }
+  proc(iL, iR, oL, oR, n){
+    let gr = 0; const mix = this.mix;
+    for (let i = 0; i < n; i++){
+      const d = Math.abs(iL[i]) >= Math.abs(iR[i]) ? iL[i] : iR[i]; let l = iL[i], r = iR[i];
+      for (const b of this.b){ const g = b.gain(d); if (Math.abs(g) > Math.abs(gr)) gr = g; l = b.eq[0].run(l); r = b.eq[1].run(r); }
+      oL[i] = iL[i] * (1 - mix) + l * mix; oR[i] = iR[i] * (1 - mix) + r * mix;
+    }
+    this.gr = gr;
+  }
+}
+/* ---------- EQ-urile ca efecte (PIA 560 si modelele vintage din sectiunea EQ) */
+function eqFxStages(mdl, p){
+  const eq = Object.assign({}, p || {}, {mdl, on:true}); if (mdl === "PIA") eq.g = p && p.gain;
+  return eqStages(eq).filter(s=>!["peak", "ls", "hs", "gain"].includes(s[0]) || Math.abs(numv(s[3], 0)) > 1e-4);
+}
+class FxEqFx {
+  constructor(mdl){ this.mdl = mdl; this.set({}); }
+  set(p){ const st = eqFxStages(this.mdl, p); this.b = [bqChain(st), bqChain(st)]; this.wm = FXP(p, "mix", 100) / 100; this.mix = fxMix(p); }
+  proc(iL, iR, oL, oR, n){ const mix = this.mix, wm = this.wm;
+    for (let i = 0; i < n; i++){
+      const l = iL[i], r = iR[i], vl = runChain(this.b[0], l), vr = runChain(this.b[1], r);
+      oL[i] = l * (1 - mix) + (l + (vl - l) * wm) * mix; oR[i] = r * (1 - mix) + (r + (vr - r) * wm) * mix;
+    } }
+}
+/* ---------- amplificatoarele de chitara: UK ROCK, ANGEL, JAZZ CLEAN, DELUXE */
+const AMP_CFG = {
+  UKROCK:{k:(p)=>1 + Math.pow(FXP(p, "gain", 6), 2) * 1.1, mid:650, bass:100, treb:3200, pw:true,
+    cab:[["hp", 80, 0.707], ["peak", 120, 1, 3], ["peak", 2200, 1.5, 4], ["lp", 4800, 0.8]]},
+  ANGEL:{k:(p)=>1 + Math.pow(FXP(p, "gain", 7), 2) * 2.4, mid:500, bass:90, treb:3000, pw:true, two:true,
+    cab:[["hp", 70, 0.707], ["peak", 100, 1, 4], ["peak", 600, 1, -3], ["peak", 2500, 1.4, 3], ["lp", 5500, 0.8]]},
+  JAZZC:{k:(p)=>1 + FXP(p, "vol", 5) * 0.25, mid:800, bass:120, treb:3500, cab:[["hp", 90, 0.707], ["peak", 3000, 1, 2], ["lp", 7000, 0.707]]},
+  DELUXE:{k:(p)=>1 + Math.pow(FXP(p, "vol", 5), 2) * 0.45, mid:0, bass:120, treb:2500, cab:[["hp", 100, 0.707], ["peak", 1500, 1, 2], ["lp", 5000, 0.8]]}
+};
+class FxAmp {
+  constructor(mdl){ this.c = AMP_CFG[mdl] || AMP_CFG.UKROCK; this.dc = [0, 0]; this.sag = 0; this.set({}); }
+  set(p){
+    const c = this.c, t = (k)=> (FXP(p, k, 5) - 5) * 2.4, pre = [["hp", 60, 0.707]];
+    if (FXB(p, "bri")) pre.push(["hs", 2500, 0.7, 6]); if (FXB(p, "midb")) pre.push(["peak", 700, 0.8, 6]);
+    const tone = [["ls", c.bass, 0.7, t("bass")], ["hs", c.treb, 0.7, t("treb")]]; if (c.mid) tone.push(["peak", c.mid, 0.8, t("mid")]);
+    if (FXB(p, "bt")) tone.push(["ls", 90, 0.7, 5]);
+    const cab = FXB(p, "cab") ? c.cab : [];
+    this.pS = [bqChain(pre), bqChain(pre)]; this.tS = [bqChain(tone), bqChain(tone)]; this.cS = [bqChain(cab), bqChain(cab)];
+    this.k = c.k(p); this.nk = Math.tanh(this.k); this.pk = c.pw ? 1 + FXP(p, "mstr", 5) * 0.5 : 1; this.npk = Math.tanh(this.pk);
+    this.sagA = FXP(p, "sag", 0) / 10; this.out = linOf((FXP(p, "out", 5) - 5) * 2.4) * 0.5; this.ca = coefMs(5); this.cr = coefMs(150); this.mix = fxMix(p);
+  }
+  one(x, c){
+    x = runChain(this.pS[c], x);
+    const sg = 1 / (1 + this.sagA * this.sag * 4);
+    let y = (Math.tanh(this.k * sg * x + 0.1) - Math.tanh(0.1)) / this.nk;
+    if (this.c.two) y = Math.tanh(2.5 * y) / Math.tanh(2.5);
+    this.dc[c] = this.dc[c] * 0.999 + y * 0.001; y -= this.dc[c];
+    y = runChain(this.tS[c], y);
+    if (this.c.pw) y = Math.tanh(this.pk * y) / this.npk;
+    return runChain(this.cS[c], y) * this.out;
+  }
+  proc(iL, iR, oL, oR, n){ const mix = this.mix;
+    for (let i = 0; i < n; i++){
+      const a = Math.max(Math.abs(iL[i]), Math.abs(iR[i])); this.sag = a > this.sag ? this.ca * this.sag + (1 - this.ca) * a : this.cr * this.sag + (1 - this.cr) * a;
+      oL[i] = iL[i] * (1 - mix) + this.one(iL[i], 0) * mix; oR[i] = iR[i] * (1 - mix) + this.one(iR[i], 1) * mix;
+    } }
+}
+/* ---------- channel strips (*EVEN*, *SOUL*, *VINTAGE*, *BUS*): gate / EQ / compresor
+   cu exact modelele din sectiunile GATE / EQ / DYNAMICS ale canalului */
+class DynUnit {
+  constructor(){ this.mdl = ""; this.m = prepModel("", {}); this.g = 0; this.a = 0; this.b = 0; }
+  set(mdl, p){
+    const keep = this.mdl === mdl ? this.m : null; this.mdl = mdl; const m = this.m = prepModel(mdl, p || {});
+    if (keep) m.stages.forEach((st, i)=>{ const o = keep.stages[i]; if (o) for (const k of ["env", "ms", "g", "gF", "gS", "mem", "open", "sus", "hc"]) st[k] = o[k]; });
+    if (m.kind === "warm"){ m.dcw = [0, 0]; m.drive = 1 + m.drv / 100 * 9; m.norm = Math.tanh(m.drive);
+      m.tl = [0, 1].map(()=>new BQ().set("ls", 400, 0.5, -3 * m.col)); m.th = [0, 1].map(()=>new BQ().set("hs", 3000, 0.5, 3 * m.col)); }
+    m.dcc = [0, 0]; m.preL = linOf(m.pre); m.postL = linOf(m.post); m.mkL = linOf(m.makeup);
+  }
+  run(sA, sB){
+    const m = this.m;
+    if (m.kind === "none"){ this.a = sA; this.b = sB; this.g = 0; return; }
+    const pA = sA * m.preL, pB = sB * m.preL; let wA, wB, g = 0;
+    if (m.kind === "warm"){ wA = this.warm(pA, 0); wB = this.warm(pB, 1); }
+    else {
+      const sig = Math.abs(pA) >= Math.abs(pB) ? pA : pB; let gt = 0;
+      for (const st of m.stages) gt += this.stage(st, sig * linOf(gt));
+      g = gt; const gl = linOf(g); wA = this.color(pA * gl, 0); wB = this.color(pB * gl, 1);
+    }
+    const k = m.postL * m.mkL, mix = m.mix; wA *= k; wB *= k;
+    this.a = mix >= 0.999 ? wA : sA * (1 - mix) + wA * mix; this.b = mix >= 0.999 ? wB : sB * (1 - mix) + wB * mix; this.g = g;
+  }
+}
+DynUnit.prototype.level = WingProc.prototype.level;
+DynUnit.prototype.stage = WingProc.prototype.stage;
+DynUnit.prototype.color = WingProc.prototype.color;
+DynUnit.prototype.warm = WingProc.prototype.warm;
+const STRIP = {
+  "*EVEN*":[["dyn", "g_", "E88", "g_on"], ["eq", "E88", "eq_on"], ["dyn", "d_", "ECL33", null]],
+  "*SOUL*":[["dyn", "g_", "9000G", "g_on"], ["eq", "SOUL", "eq_on"], ["dyn", "d_", "9000C", "d_on"]],
+  "*VINTAGE*":[["dyn", "d_", "76LA", "d_on"], ["eq", "PULSAR", null], ["dyn", "l_", "LA", "l_on"]],
+  "*BUS*":[["dyn", "w_", "WARM", "w_on"], ["eq", "E84", "eq_on"], ["dyn", "d_", "SBUS", "d_on"]]
+};
+function stripSub(p, pre){ const o = {}; for (const k in p || {}) if (k.startsWith(pre)) o[k.slice(pre.length)] = p[k]; return o; }
+class FxStrip {
+  constructor(mdl){ this.cfg = STRIP[mdl] || STRIP["*SOUL*"]; this.u = this.cfg.map(c=>c[0] === "dyn" ? new DynUnit() : {b:[[], []], on:false, wm:1}); this.set({}); }
+  set(p){
+    this.cfg.forEach((c, i)=>{
+      const u = this.u[i];
+      if (c[0] === "dyn"){ const on = c[3] ? FXB(p, c[3]) : true; if (on) u.set(c[2], stripSub(p, c[1])); else u.set("", {}); }
+      else { const st = eqFxStages(c[1], p); u.b = [bqChain(st), bqChain(st)]; u.on = (c[2] ? FXB(p, c[2]) : true) && st.length > 0; u.wm = FXP(p, "mix", 100) / 100; }
+    });
+    this.mix = fxMix(p);
+  }
+  proc(iL, iR, oL, oR, n){
+    let gr = 0; const mix = this.mix, U = this.u, C = this.cfg;
+    for (let i = 0; i < n; i++){
+      let a = iL[i], b = iR[i];
+      for (let k = 0; k < U.length; k++){
+        const u = U[k];
+        if (C[k][0] === "dyn"){ u.run(a, b); a = u.a; b = u.b; if (u.g < gr) gr = u.g; }
+        else if (u.on){ const va = runChain(u.b[0], a), vb = runChain(u.b[1], b); a += (va - a) * u.wm; b += (vb - b) * u.wm; }
+      }
+      oL[i] = iL[i] * (1 - mix) + a * mix; oR[i] = iR[i] * (1 - mix) + b * mix;
+    }
+    this.gr = gr;
+  }
+}
+/* ---------- EXT (insert extern): aici semnalul trece, doar cu TRIM */
+class FxExt {
+  constructor(){ this.set({}); }
+  set(p){ this.g = linOf(FXP(p, "trim", 0)); }
+  proc(iL, iR, oL, oR, n){ for (let i = 0; i < n; i++){ oL[i] = iL[i] * this.g; oR[i] = iR[i] * this.g; } }
+}
 const FX_DSP = {"V-REV":FxVRev, "ST-DL":FxStDl, "*MASTER*":FxMaster, "RACKAMP":FxRackAmp, "C5-CMB":FxCmb,
-  "SPKMAN":FxSpkman, "SUB":FxSub, "EXCITER":FxExciter, "GEQ":FxGeq, "PCORR":FxPcorr};
+  "SPKMAN":FxSpkman, "SUB":FxSub, "EXCITER":FxExciter, "GEQ":FxGeq, "PCORR":FxPcorr,
+  HALL:FxRev, ROOM:FxRev, CHAMBER:FxRev, PLATE:FxRev, CONCERT:FxRev, AMBI:FxRev, VSS3:FxRev, "V-ROOM":FxRev, "V-PLATE":FxRev,
+  BPLATE:FxRev, GATED:FxRev, "DEL/REV":FxRev, SHIMMER:FxRev, REVERSE:FxRevRev, SPRING:FxSpring,
+  DIMCRS:FxDimCrs, CHORUS:FxChorus, FLANGER:FxChorus, "TAP-DL":FxTapDl, "TAPE-DL":FxEchoDl, OILCAN:FxEchoDl, "BBD-DL":FxEchoDl,
+  PITCH:FxPitch, "D-PITCH":FxPitch, PIA:FxEqFx, SOUL:FxEqFx, E88:FxEqFx, E84:FxEqFx, F110:FxEqFx, PULSAR:FxEqFx, MACH4:FxEqFx,
+  DEQ3:FxDeq3, LIMITER:FxLimiter, "DE-S2":FxDeS2, ENHANCE:FxEnhance, "P-BASS":FxPBass, "SUB-M":FxSubM, "V-IMG":FxVImg,
+  DOUBLE:FxDouble, ROTARY:FxRotary, PHASER:FxPhaser, PANNER:FxPanner, TAPE:FxTape, MOOD:FxMood, BODY:FxBody,
+  UKROCK:FxAmp, ANGEL:FxAmp, JAZZC:FxAmp, DELUXE:FxAmp, "*EVEN*":FxStrip, "*SOUL*":FxStrip, "*VINTAGE*":FxStrip, "*BUS*":FxStrip, EXT:FxExt};
 class WingFx extends AWP_BASE {
   constructor(){
     super(); this.mdl = "NONE"; this.fx = null; this.byp = false; this.n = 0; this.pkI = 0; this.pkO = 0;
     this.port.onmessage = (e)=>{
       const d = e.data || {};
       // la repornire (insert OFF -> ON) efectul porneste curat, fara coada inghetata din urma
-      if ("bypass" in d){ const was = this.byp; this.byp = !!d.bypass; if (was && !this.byp && this.fx){ const C = FX_DSP[this.mdl]; this.fx = new C(); if (this.p) this.fx.set(this.p); } }
-      if (d.mdl !== undefined && d.mdl !== this.mdl){ this.mdl = d.mdl; const C = FX_DSP[d.mdl]; this.fx = C ? new C() : null; }
+      if ("bypass" in d){ const was = this.byp; this.byp = !!d.bypass; if (was && !this.byp && this.fx){ const C = FX_DSP[this.mdl]; this.fx = new C(this.mdl); if (this.p) this.fx.set(this.p); } }
+      if (d.mdl !== undefined && d.mdl !== this.mdl){ this.mdl = d.mdl; const C = FX_DSP[d.mdl]; this.fx = C ? new C(d.mdl) : null; }
       if (d.p){ this.p = d.p; if (this.fx) this.fx.set(d.p); }
     };
   }

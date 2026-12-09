@@ -6,6 +6,38 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.0 — toate efectele WING în rack-ul FX)
+
+- Rack-ul FX are toate cele 63 de modele ale WING, plus EXTERNAL, grupate ca pe
+  consolă. **PREMIUM** (reverburi, delay-uri, chorus / flanger, pitch) merge doar în
+  FX1–FX8. **STANDARD** și **CHANNEL** merg în oricare slot.
+- Parametrii fiecărui model au cheile și domeniile din WING Remote Protocols
+  3.0.6, corectate după scenele reale. Așa, EXPORT .snap scrie modelul ales cu
+  parametrii lui.
+- Toate se aud:
+  - **reverburi:** HALL, ROOM, CHAMBER, PLATE, CONCERT, AMBIENCE, VSS3, VINTAGE
+    ROOM, VINTAGE PLATE, BLUE PLATE, GATED, REVERSE, DELAY/REVERB, SHIMMER, SPRING;
+  - **delay-uri:** ULTRATAP, TAPE, OILCAN, BBD;
+  - **modulații:** DIMENSION CRS, CHORUS, FLANGER, PHASER, TREMOLO/PANNER, ROTARY,
+    MOOD FILTER, DOUBLE VOCAL;
+  - **pitch:** STEREO PITCH, DUAL PITCH;
+  - **dinamică și culoare:** PRECISION LIMITER, 2-BAND DEESSER, TRIPLE DYNAMIC
+    EQ, ULTRA ENHANCER, PSYCHO BASS, SUB MONSTER, VELVET IMAGER, TAPE MACHINE,
+    BODYREZ;
+  - **amplificatoare de chitară:** UK ROCK, ANGEL, JAZZ CLEAN, DELUXE;
+  - **EQ-uri ca efecte:** PIA 560 și modelele vintage;
+  - **channel strip-uri:** EVEN, SOUL, VINTAGE și BUS CHANNEL, din aceleași
+    module (gate / EQ / compresor) ca secțiunile canalului.
+- **MASTERING (*MASTER*)**: EQ-ul lui e MACH EQ4, ca pe consolă. Acum se aud și
+  ENHANCER-ul și AUTO GAIN-ul limiterului.
+- Sunetul e o aproximare a aparatelor, nu DSP-ul Behringer. Modelele, cheile și
+  domeniile sunt cele ale consolei, dar timbrul nu e identic.
+- Unii parametri sunt afișați, salvați și exportați, dar nu schimbă sunetul;
+  sunt marcați pe pagină. Aceștia sunt: la VSS3 presetul și tipul reflexiilor,
+  la VINTAGE ROOM ER DLY și ADD, la EXTERNAL unde pleacă semnalul.
+- **EXTERNAL:** aparatul extern nu există în simulator, așa că semnalul trece
+  doar cu TRIM.
+
 ## Ce face (v5.9 — modelele de EQ ale WING: SOUL, EVEN 88/84, FORTISSIMO, PULSAR, MACH EQ4)
 
 - **EQ MODEL** pe canal are acum toate modelele din WING: **WING EQ**, **SOUL

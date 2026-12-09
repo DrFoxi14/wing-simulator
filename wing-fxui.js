@@ -21,9 +21,9 @@ const WFX = (()=>{
   /* sections: [titlu, [parametri]]; ns = chei afisate dar nesimulate inca */
   const DEFS = {
     "V-REV": {name:"Vintage Reverb", graph:"rev", sections:[
-      ["REVERB", [L("pdel", "PRE DELAY", 0, 200, 201, "ms", 20), G("dcy", "DECAY", 0.2, 20, 181, "s", 2.5),
-        G("lmult", "LOW MULT", 0.25, 4, 121, "x", 1), G("hmult", "HIGH MULT", 0.1, 1, 121, "x", 0.5), PCT("mod", "MOD", 50)]],
-      ["FILTRE", [HZ("lc", "LO CUT", 10, 1000, 20), HZ("hc", "HI CUT", 200, 20000, 10000)]],
+      ["REVERB", [L("pdel", "PRE DELAY", 0, 120, 121, "ms", 20), L("dcy", "DECAY", 0.4, 4.5, 42, "s", 2.5),
+        G("lmult", "LOW MULT", 0.5, 2, 51, "x", 1), G("hmult", "HIGH MULT", 0.25, 0.67, 51, "x", 0.5), PCT("mod", "MOD", 50)]],
+      ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 20), HZ("hc", "HI CUT", 5000, 20000, 10000)]],
       ["IEȘIRE", [E("out", "OUT", ["FRONT", "REAR"], "FRONT"), B("trans", "TRANS", false)]]],
       ns:["trans"], note:"Reverb FDN cu 8 linii; DECAY = timpul de cădere cu 60 dB la mijloc, LOW / HIGH MULT îl înmulțesc pe joase / înalte."},
     "ST-DL": {name:"Stereo Delay", graph:"dly", sections:[
@@ -33,17 +33,6 @@ const WFX = (()=>{
       ["FEEDBACK", [PCT("feed", "FEEDBACK", 30), HZ("flc", "FB LO CUT", 10, 1000, 20), HZ("fhc", "FB HI CUT", 200, 20000, 18000)]],
       ["FILTRE", [HZ("lc", "LO CUT", 10, 1000, 20), HZ("hc", "HI CUT", 200, 20000, 18000)]]],
       note:"Timpul real = TIME × FACTOR; PATTERN împarte timpul între stânga și dreapta. MODE X = feedback încrucișat (ping-pong), M = intrare mono."},
-    "*MASTER*": {name:"Mastering", graph:"master", sections:[
-      ["EQ", [B("eq_on", "EQ ON", true), DB("sub", "SUB", -12, 12), DB("40", "40 Hz", -12, 12), DB("160", "160 Hz", -12, 12),
-        DB("650", "650 Hz", -12, 12), DB("2k5", "2.5 kHz", -12, 12), DB("air", "AIR", -12, 12), E("airm", "AIR FREQ", ["5k", "10k", "15k", "20k"], "10k")]],
-      ["TAPE", [B("t_on", "TAPE ON", false), L("t_drv", "DRIVE", 0, 24, 241, "dB", 0), L("t_spd", "SPEED", 0, 30, 301, "", 15),
-        B("t_low", "LOW BUMP", false), B("t_hi", "HI ROLL", false)]],
-      ["ENHANCER", [B("e_on", "ENH ON", false), L("e_stlvl", "ST LEVEL", 0, 100, 101, "", 0), L("e_lmf", "LMF", -100, 100, 201, "", 0),
-        L("e_bass", "BASS", 0, 100, 101, "", 0), L("e_mid", "MID", 0, 100, 101, "", 0), L("e_high", "HIGH", 0, 100, 101, "", 0)]],
-      ["LIMITER", [B("l_on", "LIM ON", false), DB("l_gin", "IN GAIN", -12, 24), DB("l_gout", "OUT GAIN", -24, 12), PCT("l_sqz", "SQUEEZE", 0),
-        L("l_knee", "KNEE", 0, 10, 101, "dB", 3), MS("l_att", "ATTACK", 0.05, 50, 1), MS("l_rel", "RELEASE", 10, 3000, 200), B("l_again", "AUTO GAIN", false)]]],
-      ns:["e_on", "e_stlvl", "e_lmf", "e_bass", "e_mid", "e_high", "l_again"],
-      note:"EQ de mastering, saturație de bandă și limiter cu plafon la 0 dBFS, legat stereo. ENHANCER-ul e afișat din scenă, dar nu e încă simulat."},
     "RACKAMP": {name:"Rack Amp", graph:"meter", sections:[
       ["AMP", [K10("pre", "PREAMP"), K10("drive", "DRIVE"), K10("buzz", "BUZZ"), K10("punch", "PUNCH"), K10("crunch", "CRUNCH")]],
       ["TON", [K10("leq", "LOW"), K10("heq", "HIGH"), K10("out", "OUTPUT"), B("cab", "CABINET", false)]]],
@@ -83,6 +72,72 @@ const WFX = (()=>{
       ["PITCH", [PCT("spd", "SPEED", 50), PCT("amnt", "AMOUNT", 50), L("a4", "A4", 430, 450, 201, "Hz", 440)]]],
       note:"Detectează tonul (YIN) și îl trage spre cea mai apropiată notă aleasă; fără nicio notă aleasă = toate cele 12. SPEED mare = corecție rapidă (efect robotic)."}
   };
+  /* ---------- v6.0: celelalte modele din anexa FX (wing-fxspec.js), cu cheile si
+     domeniile exacte din protocol. Channel strip-urile si EQ-urile vintage folosesc
+     butoanele modelelor de canal (aceleasi chei), restul se construiesc din specificatie. */
+  const SP = (typeof WFXSPEC !== "undefined") ? WFXSPEC : {groups:[], names:{}, p:{}};
+  const dbDisp = (v)=> +v <= -60 ? "-∞" : (+v > 0 ? "+" : "") + (+v).toFixed(1) + " dB";
+  function specParam(e){
+    const [k, t] = e, def = e[e.length - 1], lab = e[e.length - 2];
+    if (t === "e") return E(k, lab, e[2], def);
+    if (t === "b") return B(k, lab, def);
+    if (t === "f") return Object.assign(L(k, lab, -60, 10, 141, "dB", def), {disp:dbDisp});
+    return (t === "g" ? G : L)(k, lab, e[2], e[3], e[4], e[5], def);
+  }
+  const wmParam = (slot, id, key)=>{ const m = (WM.MODELS[slot] || []).find(x=>x.id === id); return m ? m.params.find(q=>q.key === key) : null; };
+  function veqParam(eqm, key){ for (const [t, g] of ((WM.VEQ || {})[eqm] || {groups:[]}).groups) for (const q of g) if (q.key === key) return [t, q]; return null; }
+  const STRIP_UI = {
+    "*EVEN*":{g_:["GATE", "gate", "E88"], d_:["COMP / LIMITER", "dyn", "ECL33"], eq:"E88"},
+    "*SOUL*":{g_:["GATE", "gate", "9000G"], d_:["COMPRESSOR", "dyn", "9000C"], eq:"SOUL"},
+    "*VINTAGE*":{d_:["76 LIMITER", "dyn", "76LA"], l_:["LEVELING AMP", "dyn", "LA"], eq:"PULSAR"},
+    "*BUS*":{w_:["WARMTH", "dyn", "WARM"], d_:["BUS COMP", "dyn", "SBUS"], eq:"E84"},
+    "*MASTER*":{t_:["TAPE"], e_:["ENHANCER"], l_:["LIMITER"], eq:"MACH4"}};
+  const VEQ_FX = ["SOUL", "E88", "E84", "F110", "PULSAR", "MACH4"];
+  const REV_M = ["HALL", "ROOM", "CHAMBER", "PLATE", "CONCERT", "AMBI", "VSS3", "V-ROOM", "V-PLATE", "BPLATE", "GATED", "REVERSE", "DEL/REV", "SHIMMER", "SPRING"];
+  const NS = {VSS3:["preset", "load", "view", "ertype", "erpos", "erbal", "erlc", "ercol", "rvtype", "rvbal", "hsoft", "mxo", "mtype"],
+    "V-ROOM":["erl", "err", "add"], EXT:["egrp", "ein", "emode", "lat"]};
+  const ECHO_K = ["ecl", "ecr", "efl", "efr", "ell", "elr", "rfl", "rfr", "rfll", "rflr"];
+  const FNOTE = {
+    rev:"Reverb FDN cu 8 linii (o aproximare a algoritmului WING, nu DSP-ul Behringer): DECAY = căderea cu 60 dB la mijloc; bas / înalte au decay separat după BASS MULT și DAMPING; reflexiile timpurii și ecourile sunt separate.",
+    dly:"Ecou cu saturație și ton în bucla de feedback; modulația (wow / flutter / wobble) mișcă ușor timpul, ca la aparatele cu bandă și BBD.",
+    mod:"Linii de întârziere modulate (LFO), ca la aparatele analogice; MIX din model = cât din semnalul procesat, peste cel curat.",
+    pitch:"Schimbător de ton cu două ferestre care se suprapun; DELAY întârzie vocea procesată.",
+    amp:"Amplificator de chitară: preamp cu distorsiune, ton (BASS / MIDDLE / TREBLE), etaj final (MASTER, SAG) și simulare de difuzor cu CAB SIM.",
+    strip:"Channel strip din aceleași module ca secțiunile canalului (GATE / EQ / DYNAMICS, cu aceleași chei); ordinea e cea din protocol.",
+    eq:"Același EQ ca modelul din secțiunea EQ a canalului (aceleași chei și curbe); MIX 0–125 % ca pe WING.",
+    master:"Lanț de mastering ca pe WING: TAPE (saturație, cocoașă de bas, înalte după viteză) → EQ MACH EQ4 (aceleași butoane ca modelul de EQ) → ENHANCER (bas / mijloc / înalte pe Mid și Side) → LIMITER cu plafon OUT GAIN; AUTO GAIN scade ieșirea cu cât a urcat IN GAIN.",
+    ext:"Insert extern: pe WING semnalul pleacă pe o ieșire și se întoarce pe EXT IN. Aici aparatul extern nu există, deci semnalul trece doar cu TRIM.",
+    std:"Simulat după aparatul original; cheile și domeniile sunt cele din scena WING (WING Remote Protocols 3.0.6)."};
+  const famOf = (m)=> REV_M.includes(m) ? "rev" : ["TAP-DL", "TAPE-DL", "OILCAN", "BBD-DL"].includes(m) ? "dly"
+    : ["DIMCRS", "CHORUS", "FLANGER", "PHASER", "PANNER", "ROTARY", "DOUBLE", "MOOD"].includes(m) ? "mod" : ["PITCH", "D-PITCH"].includes(m) ? "pitch"
+    : ["UKROCK", "ANGEL", "JAZZC", "DELUXE"].includes(m) ? "amp" : m === "*MASTER*" ? "master" : STRIP_UI[m] ? "strip" : VEQ_FX.includes(m) || m === "PIA" ? "eq" : m === "EXT" ? "ext" : "std";
+  function autoDef(m){
+    const ps = SP.p[m]; if (!ps) return null;
+    const items = [], nm = SP.names[m] || m, su = STRIP_UI[m];
+    for (const e of ps){
+      const k = e[0], def = e[e.length - 1]; let title = nm, p = null;
+      if (su){
+        const pre = (/^([gdlwte])_/.exec(k) || [])[0];
+        if (pre && su[pre]){ const [t, slot, id] = su[pre], base = k.slice(2), q = slot ? wmParam(slot, id, base) : null;
+          title = t; p = base === "on" ? B(k, slot ? "ON" : t.split(" ")[0] + " ON", def) : q ? Object.assign({}, q, {key:k, def}) : null; }
+        else { const v = veqParam(su.eq, k); if (v){ title = "EQ " + v[0]; p = Object.assign({}, v[1], {def}); } else title = "EQ"; }
+      } else if (VEQ_FX.includes(m)){ const v = veqParam(m, k); if (v){ title = v[0]; p = Object.assign({}, v[1], {def}); } else title = "EQ"; }
+      else if (m === "DEQ3"){ const r = /^([123])-/.exec(k); title = r ? "BANDA " + r[1] : nm; }
+      else if (m === "D-PITCH") title = /[12]$/.test(k) ? "VOCEA " + k.slice(-1) : "FILTRE";
+      else if (m === "VSS3") title = /^er/.test(k) ? "EARLY REFLECTIONS" : ["preset", "load", "view"].includes(k) ? "PRESET"
+        : /^m(type|rate|wid)$/.test(k) ? "MODULAȚIE" : /dcy$|xo$|^hsoft|^lshv|^lsdmp|^hcut/.test(k) && k !== "dcy" ? "DECAY PE BENZI" : "REVERB";
+      else if (ECHO_K.includes(k)) title = /^rf/.test(k) ? "REFLEXII" : "ECOU";
+      else if (["lc", "hc", "rlc", "flc", "fhc", "hfs", "hsg"].includes(k)) title = "FILTRE";
+      if (!p) p = specParam(e);
+      if (m === "DEQ3" && p.label) p = Object.assign({}, p, {label:p.label.replace(/ [123]$/, "")});
+      items.push([title, p]);
+    }
+    const sections = [];
+    for (const [t, p] of items){ const last = sections[sections.length - 1]; if (last && last[0] === t && last[1].length < 9) last[1].push(p); else sections.push([t, [p]]); }
+    const fam = famOf(m);
+    return {name:nm, graph:fam, sections, ns:NS[m] || [], note:FNOTE[fam], auto:true};
+  }
+  for (const [, ms] of SP.groups) for (const m of ms) if (!DEFS[m]){ const d = autoDef(m); if (d) DEFS[m] = d; }
   const GEQ_P = WM.L("g", "", -15, 15, 121, "dB", 0);
   const LIST = Object.keys(DEFS);
   const NOTES = [["c", "C"], ["db", "C#"], ["d", "D"], ["eb", "D#"], ["e", "E"], ["f", "F"], ["gb", "F#"], ["g", "G"], ["ab", "G#"], ["a", "A"], ["bb", "A#"], ["b", "B"]];
@@ -126,11 +181,6 @@ const WFX = (()=>{
     g.stroke();
   }
   const bqs = (st)=> st.map(s=>new BQ().set(s[0], s[1], s[2], s[3] || 0));
-  function masterStages(p){
-    const af = {"5k":5000, "10k":10000, "15k":15000, "20k":20000}[p.airm] || 10000, v = (k)=> +(p[k] || 0);
-    return [["ls", 25, 0.7, v("sub")], ["peak", 40, 0.9, v("40")], ["peak", 160, 0.9, v("160")], ["peak", 650, 0.9, v("650")],
-      ["peak", 2500, 0.9, v("2k5")], ["hs", af, 0.7, v("air")]];
-  }
   function meterBars(g, x, y, w, h, items){
     // items: [eticheta, dB (-60..0) sau GR (0..-20), tip]
     const n = items.length, bw = Math.min(26, (w - 8 * (n - 1)) / n), step = Math.max(bw + 8, Math.min(64, w / n));
@@ -145,6 +195,56 @@ const WFX = (()=>{
       else g.fillText(lab, bx + bw / 2, y + h + 11);
       g.fillStyle = "#ddd"; g.fillText(kind === "gr" ? v.toFixed(1) : (v <= -90 ? "-∞" : v.toFixed(0)), bx + bw / 2, y - 4);
     });
+  }
+  /* ---------- graficele modelelor v6.0 */
+  const EQ_G = {"*MASTER*":"MACH4", PIA:"PIA", SOUL:"SOUL", E88:"E88", E84:"E84", F110:"F110", PULSAR:"PULSAR", MACH4:"MACH4", "*EVEN*":"E88", "*SOUL*":"SOUL", "*VINTAGE*":"PULSAR", "*BUS*":"E84"};
+  const GR_G = ["*MASTER*", "LIMITER", "DE-S2", "DEQ3", "*EVEN*", "*SOUL*", "*VINTAGE*", "*BUS*"];
+  const on = (v)=> v === true || v === 1 || v === "1" || v === "ON";
+  function eqGraphStages(m, p){
+    if (m === "BODY"){ const b = Math.min(Math.max((+p.body || 0) / 100, 0), 1); return [["peak", 230, 0.9, 6 * b], ["peak", 1100, 1.2, -8 * b], ["peak", 3200, 2, -4 * b], ["hs", 8000, 0.7, -3 * b]]; }
+    if (m === "DEQ3") return ["1", "2", "3"].map(k=>["peak", +p[k + "-f"] || 1000, +p[k + "-q"] || 2, +p[k + "-g"] || 0]);
+    const eqm = EQ_G[m]; if (!eqm) return [];
+    if (STRIP_UI[m] && m !== "*VINTAGE*" && p.eq_on !== undefined && !on(p.eq_on)) return [];
+    return eqFxStages(eqm, p);
+  }
+  function revInfo(m, p){
+    const v = (k, d)=> p[k] !== undefined && p[k] !== null ? +p[k] : d;
+    let d = v("dcy", 2), lo = d, hi = d * 0.4, pd = v("pdel", 0), txt = "", gate = false, rise = false;
+    const hz = (f)=> f >= 1000 ? (f / 1000).toFixed(f % 1000 ? 1 : 0) + "k" : Math.round(f) + "";
+    switch (m){
+      case "HALL": case "ROOM": case "CHAMBER": case "PLATE": case "CONCERT": case "BPLATE":
+        lo = d * v("mult", 1); hi = d * (m === "PLATE" ? 0.55 : 0.35); txt = "BASS MULT " + v("mult", 1).toFixed(2) + " · DAMPING " + hz(v("damp", 6000)) + " Hz"; break;
+      case "V-ROOM": lo = d * v("lmult", 1); hi = d * v("hmult", 0.6); txt = on(p.frz) ? "FREEZE: coada ține la nesfârșit" : "LOW / HIGH MULT"; break;
+      case "VSS3": { const mid = (v("lmdcy", 1) + v("hmdcy", 0.9)) / 2; lo = d * v("ldcy", 1.2); hi = d * v("hdcy", 0.6); d *= mid; pd = v("rvpdly", 20);
+        txt = "LO < " + hz(v("lxo", 200)) + " Hz · HI > " + hz(v("hxo", 5000)) + " Hz"; break; }
+      case "V-PLATE": { const c = v("col", 0) / 20; lo = d * (1 - 0.35 * c); hi = d * (0.5 + 0.35 * c); txt = "COLOR " + v("col", 0); break; }
+      case "GATED": d = lo = hi = v("dcy", 0.35); gate = true; txt = "poarta se închide după " + Math.round(d * 1000) + " ms"; break;
+      case "REVERSE": d = lo = hi = v("dcy", 0.6); rise = true; txt = "coada crește în " + Math.round(d * 1000) + " ms, apoi se taie"; break;
+      case "SHIMMER": hi = d * (1 - 0.8 * v("damp", 40) / 100); txt = "SHIMMER " + Math.round(v("shim", 40)) + " % (octava de sus în coadă)"; break;
+      case "SPRING": lo = hi = d; pd = 0; txt = "3 arcuri, DENSITY " + v("dens", 15); break;
+      case "DEL/REV": txt = "DELAY " + Math.round(v("time", 375)) + " ms · feedback " + Math.round(v("feed", 30)) + " % → reverb"; break;
+      case "AMBI": txt = "TAIL GAIN " + Math.round(v("tail", 40)) + " %"; break;
+    }
+    if (!txt) txt = "decay -60 dB";
+    return {rows:[["LOW", lo], ["MID", d], ["HIGH", hi]], pd:pd / 1000, txt:"PRE DELAY " + Math.round(pd) + " ms · " + txt, gate, rise};
+  }
+  function dlyTaps(m, p){
+    const v = (k, d)=> p[k] !== undefined && p[k] !== null ? +p[k] : d, out = [];
+    if (m === "TAP-DL"){
+      const rep = Math.round(Math.min(Math.max(v("rep", 4), 1), 16)), T = v("time", 500) * fxFact(p.fact || "1"), pd = v("pdel", 0), slp = v("slp", -3), w = v("wid", 60) / 100, mode = p.mode || "SPREAD";
+      const gs = []; for (let k = 0; k < rep; k++) gs.push(Math.pow(10, slp * 4 * (rep > 1 ? k / (rep - 1) : 0) / 20)); const mx = Math.max(...gs);
+      for (let k = 0; k < rep; k++){ const u = rep > 1 ? k / (rep - 1) : 0, sg = k & 1 ? 1 : -1;
+        out.push([pd + T * (k + 1) / rep, gs[k] / mx, w * (mode === "MOVE" ? -1 + 2 * u : mode === "JUMP" ? sg : mode === "FOCUS" ? sg * (1 - u) : sg * u)]); }
+      return out;
+    }
+    const T = m === "TAPE-DL" ? v("time", 300) : m === "OILCAN" ? 40 + v("time", 4) / 10 * 260 : 20 * Math.pow(30, v("dly", 30) / 100);
+    const fb = m === "TAPE-DL" ? v("sust", 35) / 100 * 1.05 : m === "OILCAN" ? v("sust", 4) / 10 : v("feed", 35) / 100 * 1.02;
+    for (let k = 1, a = 1; k <= 12 && a > 0.03; k++, a *= Math.min(fb, 0.97)) out.push([T * k, a, 0]);
+    return out;
+  }
+  function dlyText(m, p){
+    const t = dlyTaps(m, p);
+    return m === "TAP-DL" ? t.length + " prize · ultima la " + Math.round(t[t.length - 1][0]) + " ms" : "timp " + Math.round(t[0][0]) + " ms · " + t.length + " repetiții vizibile";
   }
   function draw(cv, model, p, mt){
     if (!cv || !cv.isConnected) return;
@@ -163,10 +263,6 @@ const WFX = (()=>{
       curve(g, W, H, fy, -48, 12, (f)=>WM.respDb(st, f), "#58a6ff");
       if (p.dyneq){ const x = fx(+p.deqf || 100, W); g.strokeStyle = "#f5a623"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 8); g.lineTo(x, H - 14); g.stroke(); g.setLineDash([]);
         const gr = mt.gr || 0; if (gr < -0.05){ const pk = [new BQ().set("peak", +p.deqf || 100, +p.deqq || 2, gr)]; curve(g, W, H, fy, -48, 12, (f)=>WM.respDb(st, f) + WM.respDb(pk, f), "#f5a623"); } }
-    } else if (model === "*MASTER*"){
-      const fy = freqGrid(g, W - 90, H, -12, 12, 6), b = bqs(masterStages(p));
-      curve(g, W - 90, H, fy, -12, 12, (f)=> p.eq_on ? WM.respDb(b, f) : 0, p.eq_on ? "#4cd964" : "#555");
-      meterBars(g, W - 82, 22, 76, H - 50, [...io, ["GR", mt.gr || 0, "gr"]]);
     } else if (model === "C5-CMB"){
       g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
       const grB = mt.grB || [0, 0, 0, 0, 0], lab = ["<120", "120-500", "500-2k", "2k-7k", ">7k"];
@@ -197,6 +293,35 @@ const WFX = (()=>{
       });
       g.fillStyle = "#777"; g.textAlign = "left"; g.font = "10px system-ui"; g.fillText("L " + tl.toFixed(0) + " ms · R " + tr.toFixed(0) + " ms · feedback " + Math.round(fb * 100) + " %", x0, H - 12);
       meterBars(g, W - 82, 22, 76, H - 50, io);
+    } else if (EQ_G[model] || model === "DEQ3" || model === "BODY"){
+      const fy = freqGrid(g, W - 90, H, -18, 18, 6), st = eqGraphStages(model, p), b = bqs(st);
+      curve(g, W - 90, H, fy, -18, 18, (f)=>WM.respDb(b, f), "#f5a623");
+      if (model === "DEQ3") for (const k of ["1", "2", "3"]){ const f = +p[k + "-f"] || 1000, x = fx(f, W - 90); g.strokeStyle = "rgba(88,166,255,.5)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, 8); g.lineTo(x, H - 14); g.stroke(); g.setLineDash([]); }
+      meterBars(g, W - 82, 22, 76, H - 50, GR_G.includes(model) ? [...io, ["GR", mt.gr || 0, "gr"]] : io);
+    } else if (REV_M.includes(model)){
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const ri = revInfo(model, p), mx = Math.max(2, ...ri.rows.map(r=>r[1])) * 1.1 + ri.pd, x0 = 50, w = W - 160;
+      g.font = "10px system-ui"; g.textBaseline = "middle";
+      ri.rows.forEach(([n, t], i)=>{
+        const y = 26 + i * 32;
+        g.fillStyle = "#888"; g.textAlign = "right"; g.fillText(n, x0 - 8, y);
+        const grd = g.createLinearGradient(x0 + w * ri.pd / mx, 0, x0 + w * (ri.pd + t) / mx, 0);
+        if (ri.rise){ grd.addColorStop(0, "rgba(88,166,255,0)"); grd.addColorStop(1, "#58a6ff"); } else { grd.addColorStop(0, "#58a6ff"); grd.addColorStop(1, ri.gate ? "#58a6ff" : "rgba(88,166,255,0)"); }
+        g.fillStyle = grd; g.fillRect(x0 + w * ri.pd / mx, y - 10, w * t / mx, 20);
+        g.fillStyle = "#ddd"; g.textAlign = "left"; g.fillText(t.toFixed(2) + " s", x0 + w * (ri.pd + t) / mx + 6, y);
+      });
+      g.fillStyle = "#777"; g.textAlign = "left"; g.fillText(ri.txt, x0, H - 12);
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+    } else if (model === "TAP-DL" || model === "TAPE-DL" || model === "OILCAN" || model === "BBD-DL"){
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const taps = dlyTaps(model, p), span = Math.max(...taps.map(t=>t[0]), 1) * 1.1, x0 = 40, w = W - 150, y = H / 2 - 4;
+      g.fillStyle = "#e8e8e8"; g.fillRect(x0, y - 30, 3, 60);
+      for (const [t, a, pan] of taps){ const x = x0 + w * t / span, h = 56 * Math.min(a, 1); g.fillStyle = "#4cd964"; g.fillRect(x, y - h / 2 + pan * 14, 3, h); }
+      g.fillStyle = "#777"; g.textAlign = "left"; g.font = "10px system-ui"; g.fillText(dlyText(model, p), x0, H - 10);
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+    } else if (GR_G.includes(model)){
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      meterBars(g, W - 140, 22, 130, H - 50, [...io, ["GR", mt.gr || 0, "gr"]]);
     } else {
       g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
       if (model === "PCORR"){
@@ -218,7 +343,11 @@ const WFX = (()=>{
     const pg = el("div", "wpg wfxp"); box.appendChild(pg);
     const hdr = el("div", "whdr");
     hdr.appendChild(WP.hfield("SLOT", "FX" + ctx.slot));
-    const opts = [["NONE", "NONE"], ...LIST.map(m=>[m, m + " · " + DEFS[m].name])];
+    // ca pe WING: FX1-8 primesc orice model; FX9-16 doar STANDARD si CHANNEL
+    const prem = +ctx.slot >= 1 && +ctx.slot <= 8, seen = new Set();
+    const opts = [["NONE", "NONE"]];
+    for (const [g, ms] of SP.groups){ ms.forEach(m=>seen.add(m)); opts.push({group:g + (g === "PREMIUM" && !prem ? " (doar FX1–FX8)" : ""), items:ms.filter(m=>DEFS[m]).map(m=>[m, (SP.names[m] || DEFS[m].name), g === "PREMIUM" && !prem && m !== d.model])}); }
+    const rest = LIST.filter(m=>!seen.has(m)); if (rest.length) opts.push({group:"ALTE", items:rest.map(m=>[m, m + " · " + DEFS[m].name])});
     if (d.model && d.model !== "NONE" && !def) opts.push([d.model, d.model + " (nesimulat)", true]);
     hdr.appendChild(WP.hfield("FX MODEL", d.model || "NONE", {options:opts, value:d.model || "NONE", onSelect:(m)=>ctx.setModel(m), cls:"model"}));
     let cv = null;
