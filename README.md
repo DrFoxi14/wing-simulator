@@ -42,7 +42,9 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   „Sunet pe canal": take-ul se schimbă pe loc, chiar și în timp ce cântă.
 - **FX**: FX1 V-REV (reverb cu convolver, decay scurt/mediu/lung, return)
   și FX5 ST-DL (delay cu timp și feedback, return), cu send pe fiecare
-  canal, în panoul MAIN.
+  canal, în panoul MAIN. Delay-ul are și buton **TAP**: bați în ritm și
+  timpul se pune singur pe bătaie (cu afișaj BPM); reverb-ul n-are tempo,
+  decay-ul lui e în secunde.
 - **Ca WING-Edit**: bara de sus cu logo WING + canalul selectat, LOAD/SAVE,
   nav stânga (MIXVIEW + EFFECTS + DCA + bănci de canale CH 1–16 / 17–32 /
   33–40 / 1–40), panou MONITOR / LR în dreapta (DIM, MUTE, MONO chiar

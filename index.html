@@ -271,6 +271,11 @@
           <input type="range" id="dlyRetRange" min="-60" max="0" step="0.5" value="-9"></div>
         <div class="ctl"><label><span>Timp</span><b id="dlyTimeVal">375 ms</b></label>
           <input type="range" id="dlyTimeRange" min="100" max="800" step="25" value="375"></div>
+        <div class="row2"><span>Tempo (tap)</span><b id="dlyBpmVal">160 BPM · 375 ms</b></div>
+        <button id="dlyTapTempo" class="on">TAP — bate în ritm</button>
+        <p class="note">Bate TAP pe bătaia piesei (bum bum bum) și timpul de
+        delay se pune singur pe bătaie. Reverb-ul n-are tempo — decay-ul
+        lui e în secunde, nu pe bătaie.</p>
         <div class="ctl"><label><span>Feedback</span><b id="dlyFbVal">35%</b></label>
           <input type="range" id="dlyFbRange" min="0" max="70" step="5" value="35"></div>
         <p class="note">Trimiterile sunt pe canal, în panoul MAIN (Send delay).</p>
@@ -1712,6 +1717,23 @@ $("dlyRetRange").addEventListener("input", ()=>{
 });
 $("dlyTimeRange").addEventListener("input", ()=>{
   $("dlyTimeVal").textContent = $("dlyTimeRange").value + " ms";
+  $("dlyBpmVal").textContent = Math.round(60000/+$("dlyTimeRange").value) + " BPM · " + $("dlyTimeRange").value + " ms";
+  applyFx();
+});
+let tapTimes = [];
+$("dlyTapTempo").addEventListener("click", ()=>{
+  const now = performance.now();
+  if (tapTimes.length && now - tapTimes[tapTimes.length-1] > 2000) tapTimes = [];
+  tapTimes.push(now);
+  if (tapTimes.length > 5) tapTimes.shift();
+  if (tapTimes.length < 2){ $("dlyBpmVal").textContent = "mai bate o dată…"; return; }
+  let sum = 0;
+  for (let i=1;i<tapTimes.length;i++) sum += tapTimes[i]-tapTimes[i-1];
+  const avg = sum/(tapTimes.length-1);
+  const ms = Math.max(100, Math.min(800, Math.round(avg/25)*25));
+  $("dlyTimeRange").value = ms;
+  $("dlyTimeVal").textContent = ms + " ms";
+  $("dlyBpmVal").textContent = Math.round(60000/ms) + " BPM · " + ms + " ms";
   applyFx();
 });
 $("dlyFbRange").addEventListener("input", ()=>{
