@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Regenereaza datele scenei incorporate (BUS_DEFS, MTX_DEFS, MAIN_DEFS,
-   CH_SENDS, FX_DEFS, CH_WING, AUX_STRIPS) direct dintr-un .snap, cu ACELASI cod pe care
+   CH_SENDS, FX_DEFS, CH_WING, AUX_STRIPS, DCA_DEFS) direct dintr-un .snap, cu ACELASI cod pe care
    il foloseste pagina cand incarci o scena (parseRoutes + parseSnap din
    index.html).
      node gen-route-data.js ~/Documents/Multumirii.snap          -> afiseaza
@@ -12,7 +12,7 @@ const htmlPath = path.join(__dirname, "index.html");
 const html = fs.readFileSync(htmlPath, "utf8");
 const cut = (a, b)=>{ const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw new Error("nu gasesc " + a); return html.slice(i, j); };
 const code = cut("function parseSnap(text){", "/* @parse-routes */") + cut("/* @parse-routes */", "/* @parse-routes-end */");
-const { parseSnap, parseRoutes } = new Function(code + "\nreturn {parseSnap, parseRoutes};")();
+const { parseSnap, parseRoutes, parseDcas } = new Function(code + "\nreturn {parseSnap, parseRoutes, parseDcas};")();
 
 const text = fs.readFileSync(snapPath, "utf8");
 const R = parseRoutes(JSON.parse(text).ae_data || {});
@@ -31,7 +31,8 @@ const lines = {
   MAIN_DEFS: line("MAIN_DEFS", R.main), FX_DEFS: line("FX_DEFS", R.fx),
   CH_SENDS: line("CH_SENDS", sends).replace(/^let /, "const "),
   CH_WING: line("CH_WING", chw).replace(/^let /, "const "),
-  AUX_STRIPS: line("AUX_STRIPS", aux).replace(/^let /, "const ")
+  AUX_STRIPS: line("AUX_STRIPS", aux).replace(/^let /, "const "),
+  DCA_DEFS: line("DCA_DEFS", parseDcas(JSON.parse(text)))
 };
 if (process.argv.includes("--write")){
   let out = html;
@@ -41,7 +42,7 @@ if (process.argv.includes("--write")){
     out = out.replace(re, ()=>l);
   }
   fs.writeFileSync(htmlPath, out);
-  console.error("index.html: BUS_DEFS/MTX_DEFS/MAIN_DEFS/FX_DEFS/CH_SENDS/CH_WING/AUX_STRIPS din " + path.basename(snapPath));
+  console.error("index.html: BUS_DEFS/MTX_DEFS/MAIN_DEFS/FX_DEFS/CH_SENDS/CH_WING/AUX_STRIPS/DCA_DEFS din " + path.basename(snapPath));
 } else {
   console.log(Object.values(lines).join("\n"));
 }

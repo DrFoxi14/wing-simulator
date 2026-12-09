@@ -562,18 +562,8 @@
       <div class="dpanel"><h3>MAIN</h3>
         <div class="ctl"><label><span>Pan</span></label>
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
-        <div class="ctl"><label><span>DCA</span></label>
-          <select id="dcaSel" style="width:100%">
-            <option value="">— fără DCA</option>
-            <option value="DCA1">DCA1 · COR</option>
-            <option value="DCA2">DCA2 · Amvon</option>
-            <option value="DCA3">DCA3 · Mics LEFT</option>
-            <option value="DCA4">DCA4 · MIC WRLS</option>
-            <option value="DCA5">DCA5 · MICS RIGHT</option>
-            <option value="DCA6">DCA6 · GTRS</option>
-            <option value="DCA8">DCA8 · BAND</option>
-            <option value="DCA9">DCA9 · ORCHESTRA</option>
-          </select></div>
+        <div class="ctl"><label><span>DCA</span><span id="dcaTxt">—</span></label>
+          <div id="dcaGrid" class="dcagrid"></div></div>
       </div>
       <div class="dpanel"><h3>SENDS</h3>
         <div class="ctl"><label><span>Send reverb</span><span><b id="revSendVal">0</b> <button id="revTapBtn" class="tapbtn">POST</button></span></label>
@@ -1019,6 +1009,29 @@ function parseLayers(d){
   }
   return out.length ? out : null;
 }
+/* DCA 1-16 din .snap: nume, culoare, fader, mute; membrii vin din etichetele
+   #Dn ale canalelor, AUX-urilor, busurilor, mainurilor si matricelor (un canal
+   poate fi in mai multe DCA, ca pe WING) */
+function parseDcas(d){
+  const ae = (d && d.ae_data) || {}, src = ae.dca || {}, mem = {};
+  for (const [grp, pre] of [["ch", "CH"], ["aux", "AUX"], ["bus", "BUS"], ["main", "MAIN"], ["mtx", "MTX"]]){
+    for (const [n, o] of Object.entries(ae[grp] || {})){
+      if (!o || typeof o !== "object") continue;
+      for (const t of String(o.tags || "").split(",")){
+        const m = /^#D(\d+)$/.exec(t.trim());
+        if (m) (mem["DCA" + m[1]] = mem["DCA" + m[1]] || []).push(pre + n);
+      }
+    }
+  }
+  const out = [];
+  for (let n = 1; n <= 16; n++){
+    const o = src[String(n)] || {}, f = +o.fdr;
+    out.push({id:"DCA" + n, name:String(o.name || "").trim(), col:o.col || 1,
+      fader_db:(o.fdr == null || !Number.isFinite(f) || f <= -144) ? "-inf" : +f.toFixed(2),
+      muted:!!o.mute, members:mem["DCA" + n] || []});
+  }
+  return out;
+}
 function defaultLayers(){
   const r = (pre, a, b)=> Array.from({length:b - a + 1}, (_, i)=>pre + (a + i));
   return [
@@ -1259,30 +1272,42 @@ function dropChains(){
   chRun = {};
 }
 
-/* ---------- DCA-uri (grupurile reale din scena Multumirii) --------------- */
-/* In scena, DCA1 si DCA5 sunt pe mute, iar DCA9 e la -42.3 dB. Faderele DCA
-   pornesc totusi la 0 dB (unity): daca le aplicam cum sunt salvate, mixul
-   pornea mut. Membrii initiali sunt cei din scena. */
-const DCA_DEFS = [
-  {id:"DCA1", name:"COR", col:7, members:["CH1","CH2","CH3","CH4","CH5","CH6","CH7"]},
-  {id:"DCA2", name:"Amvon", col:1, members:["CH11","CH12"]},
-  {id:"DCA3", name:"Mics LEFT", col:2, members:["CH8","CH14","CH15","CH16","CH17"]},
-  {id:"DCA4", name:"MIC WRLS", col:3, members:["CH18","CH19","CH20","CH21","CH34","CH35"]},
-  {id:"DCA5", name:"MICS RIGHT", col:1, members:["CH22","CH36"]},
-  {id:"DCA6", name:"GTRS", col:8, members:["CH25","CH27"]},
-  {id:"DCA8", name:"BAND", col:3, members:["CH25","CH27","CH28","CH29","CH30","CH31"]},
-  {id:"DCA9", name:"ORCHESTRA", col:1, members:["CH13","CH23","CH24","CH37","CH38","CH39"]}
-];
-let dcas = DCA_DEFS.map(d=>({id:d.id, name:d.name, col:d.col, members:d.members.slice(), gain_db:0, muted:false}));
-function dcaOf(w){ return (w && w.dca) ? dcas.find(d=>d.id===w.dca) : null; }
-function defaultDcaFor(id){
-  const d = DCA_DEFS.find(x=>x.members.includes(id));
-  return d ? d.id : null;
+/* ---------- DCA-uri: grupurile din scena ---------------------------------- */
+/* DCA 1-16 din Multumirii.snap (generat cu gen-route-data.js). Faderele si
+   mute-urile pornesc cum sunt in scena, ca in WING Edit (in Multumirii DCA1
+   COR si DCA5 sunt pe mute, iar DCA9 ORCHESTRA e la -42 dB). */
+let DCA_DEFS = [{"id":"DCA1","name":"COR","col":7,"fader_db":-16.82,"muted":true,"members":["CH1","CH2","CH3","CH4","CH5","CH6","CH7"]},{"id":"DCA2","name":"Amvon","col":1,"fader_db":0.07,"muted":false,"members":["CH11","CH12"]},{"id":"DCA3","name":"Mics LEFT","col":2,"fader_db":-1.01,"muted":false,"members":["CH8","CH14","CH15","CH16","CH17"]},{"id":"DCA4","name":"MIC WRLS","col":3,"fader_db":1.37,"muted":false,"members":["CH18","CH19","CH20","CH21","CH34","CH35"]},{"id":"DCA5","name":"MICS RIGHT","col":1,"fader_db":-84.38,"muted":true,"members":["CH22","CH36"]},{"id":"DCA6","name":"GTRS","col":8,"fader_db":-4.92,"muted":false,"members":["CH25","CH27"]},{"id":"DCA7","name":"","col":1,"fader_db":"-inf","muted":true,"members":[]},{"id":"DCA8","name":"BAND","col":3,"fader_db":-12.85,"muted":false,"members":["CH25","CH27","CH28","CH29","CH30","CH31"]},{"id":"DCA9","name":"ORCHESTRA","col":1,"fader_db":-42.3,"muted":false,"members":["CH13","CH23","CH24","CH37","CH38","CH39"]},{"id":"DCA10","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA11","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA12","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA13","name":"","col":1,"fader_db":-42.9,"muted":false,"members":[]},{"id":"DCA14","name":"","col":1,"fader_db":-75,"muted":false,"members":[]},{"id":"DCA15","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA16","name":"FX","col":12,"fader_db":-5.28,"muted":false,"members":["AUX7","AUX8"]}];
+let dcaDefs = DCA_DEFS; // grupurile scenei curente
+const dcaDb = (v)=>{ const f = +v; return (v === "-inf" || v == null || !Number.isFinite(f) || f <= -60) ? -60 : f; };
+function dcaState(defs){ return defs.map(d=>({id:d.id, name:d.name, col:d.col, members:d.members.slice(),
+  gain_db:dcaDb(d.fader_db), muted:!!d.muted})); }
+let dcas = dcaState(DCA_DEFS);
+function defaultDcasFor(id){ return dcaDefs.filter(d=>d.members.includes(id)).map(d=>d.id); }
+/* DCA-urile unei fasii (canal, AUX, bus, main, matrice) */
+function dcasOf(w){ return ((w && w.dcaIds) || []).map(id=>dcas.find(d=>d.id === id)).filter(Boolean); }
+/* pe WING faderele DCA se aduna (in dB) peste faderul fasiei; un DCA pe mute
+   taie toate fasiile lui */
+function dcaGainOf(list){
+  if (list.some(d=>d.gain_db <= -60)) return 0;
+  return Math.pow(10, list.reduce((a, d)=>a + d.gain_db, 0) / 20);
 }
+const dcaMutedOf = (list)=> list.some(d=>d.muted);
+const dcaLabel = (w)=>{ const ids = (w && w.dcaIds) || []; return ids.length ? "DCA" + ids.map(x=>x.slice(3)).join("+") : ""; };
+function setScene_dcas(defs){ dcaDefs = defs && defs.length ? defs : DCA_DEFS; dcas = dcaState(dcaDefs); }
 function initDcaAssignments(){
-  for (const c of strips){ if (c.dca === undefined) c.dca = defaultDcaFor(c.id); }
+  for (const c of strips){ if (!Array.isArray(c.dcaIds)) c.dcaIds = defaultDcasFor(c.id); }
+  for (const r of [...busState, ...mtxState, ...mainState]) r.dcaIds = defaultDcasFor(r.id);
 }
-function dcaMembers(d){ return strips.filter(c=>workFor(c).dca===d.id); }
+function dcaMembers(d){
+  return [...strips.filter(c=>(workFor(c).dcaIds || []).includes(d.id)),
+    ...[...busState, ...mtxState, ...mainState].filter(r=>(r.dcaIds || []).includes(d.id))];
+}
+/* faderul sau mute-ul unui DCA s-a schimbat: canalele si busurile lui */
+function applyDcas(){
+  applyAllChannels();
+  for (const [k, list] of [["bus", busState], ["mtx", mtxState], ["main", mainState]])
+    for (const r of list) if ((r.dcaIds || []).length) applyRoute(k, r);
+}
 
 let BUS_DEFS = [{"id":"BUS1","name":"Monitor 1","fader_db":-17.5,"col":1,"eq":[{"band":"tilt","gain_db":-1.5,"type":"TILT"},{"band":"low","freq_hz":132.71,"gain_db":-14.5,"q":1,"type":"CUT"},{"band":"band1","freq_hz":257.28,"gain_db":-11.8,"q":1.21,"type":"PEQ"},{"band":"band2","freq_hz":520.78,"gain_db":-2.1,"q":2.14,"type":"PEQ"},{"band":"band3","freq_hz":1165.88,"gain_db":-1.7,"q":6.05,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":-1.1,"q":1.89,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":4811.49,"gain_db":-1.9,"q":1.29,"type":"PEQ"},{"band":"high","freq_hz":9327.81,"gain_db":-2.4,"q":4.67,"type":"PEQ"}],"mode":"PRE","dyn":{"model":"COMP","thr":-19,"ratio":3,"att":120,"rel":3791.44,"knee":3,"gain":0},"mono":true,"pol":true},{"id":"BUS2","name":"Monitor 2","fader_db":-9.59,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":127.1,"gain_db":-0.6,"q":1,"type":"CUT"},{"band":"band1","freq_hz":183.46,"gain_db":-2,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":358.22,"gain_db":0,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":6894.93,"gain_db":-1.9,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":13757.2,"gain_db":-3.1,"q":1,"type":"SHV"}],"mode":"PRE","dyn":{"model":"COMP","thr":-20,"ratio":3,"att":120,"rel":4000,"knee":3,"gain":0}},{"id":"BUS3","name":"Monitor 3","fader_db":-9.46,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":128.02,"gain_db":-3.7,"q":1,"type":"CUT"},{"band":"band1","freq_hz":161.17,"gain_db":-5.2,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":431.92,"gain_db":-5.1,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":6894.93,"gain_db":0,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":13658.56,"gain_db":3.5,"q":1,"type":"SHV"}],"mode":"PRE","dyn":{"model":"COMP","thr":-20,"ratio":3,"att":120,"rel":4000,"knee":3,"gain":0},"mono":true},{"id":"BUS4","name":"Monitor 4","fader_db":-13.8,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":118.28,"gain_db":0,"q":1,"type":"CUT"},{"band":"band1","freq_hz":163.5,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":431.92,"gain_db":-5.1,"q":3.36,"type":"PEQ"},{"band":"band3","freq_hz":1271.03,"gain_db":-2.8,"q":1.68,"type":"PEQ"},{"band":"band4","freq_hz":1694.94,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2804.82,"gain_db":-2.7,"q":4.35,"type":"PEQ"},{"band":"band6","freq_hz":7303.48,"gain_db":-3.7,"q":1.86,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","dyn":{"model":"COMP","thr":-20,"ratio":3,"att":120,"rel":4000,"knee":3,"gain":0}},{"id":"BUS5","name":"IEM Alb","fader_db":-1.67,"col":2,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS6","name":"IEM Rosu","fader_db":-1.03,"col":9,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS7","name":"IEM Verde","fader_db":-1.98,"col":5,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS8","name":"IEM Albastru","fader_db":0.25,"col":3,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS9","name":"IEM 5 Wrls","fader_db":-27.66,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS10","name":"IEM 6 Wrls","fader_db":-2.5,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS11","name":"IEM 7 Wrls","fader_db":-2.67,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS12","name":"IEM El Gtr 1","fader_db":-20.61,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS13","name":"IEM El Gtr 2","fader_db":-0.7,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS14","name":"IEM Acc Gtr","fader_db":-14.2,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"BUS15","name":"IEM Bass","fader_db":-8.12,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":20,"gain_db":-10.5,"q":1,"type":"SHV"},{"band":"band1","freq_hz":22.93,"gain_db":-3.2,"q":6.26,"type":"PEQ"},{"band":"band2","freq_hz":45.42,"gain_db":1.3,"q":1.13,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE"},{"id":"BUS16","name":"IEM Pian","fader_db":-10,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false}];
 let MTX_DEFS = [{"id":"MTX1","name":"IEM Tobe","fader_db":-16.53,"col":10,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX2","name":"IEM PIANINA","fader_db":-1.18,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX3","name":"IEM VIOARA","fader_db":-0.6,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX4","name":"IEM LEFT","fader_db":-4.3,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX5","name":"orchstra","fader_db":-4.76,"col":1,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":60.14,"gain_db":0,"q":1,"type":"SHV"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"PRE","eqOn":false},{"id":"MTX6","name":"Mama si Copil","fader_db":-0.7,"col":7,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":139.57,"gain_db":0,"q":1,"type":"LR48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":699.49,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band4","freq_hz":1588.66,"gain_db":-1,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2825.08,"gain_db":-2.2,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":11999.28,"gain_db":0,"q":1,"type":"SHV"}],"mode":"POST","delay_ms":34.99},{"id":"MTX7","name":"Reverb Send","fader_db":0.1,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":180.83,"gain_db":0,"q":1,"type":"LR48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":393.35,"gain_db":-4.2,"q":1.29,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":4288.25,"gain_db":-3.5,"q":1,"type":"SHV"}],"mode":"POST"},{"id":"MTX8","name":"Delay Send","fader_db":-4.1,"col":11,"eq":[{"band":"tilt","gain_db":0,"type":"TILT"},{"band":"low","freq_hz":204.36,"gain_db":0,"q":1,"type":"BW48"},{"band":"band1","freq_hz":129.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band2","freq_hz":299.25,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band3","freq_hz":454.23,"gain_db":-2.6,"q":1.27,"type":"PEQ"},{"band":"band4","freq_hz":1499.79,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band5","freq_hz":2992.47,"gain_db":0,"q":1,"type":"PEQ"},{"band":"band6","freq_hz":6013.88,"gain_db":0,"q":1,"type":"PEQ"},{"band":"high","freq_hz":5023.77,"gain_db":-3.9,"q":1,"type":"BW48"}],"mode":"POST"}];
@@ -1432,7 +1457,7 @@ function loadChannel(id){
   insModel = cur.insertModel || "off";
   insParams = cur.insertParams || defaultInsertParams(insModel);
   cur.insertModel = insModel; cur.insertParams = insParams;
-  if (cur.dca === undefined){ cur.dca = defaultDcaFor(cur.id); setChField(cur, "dca", cur.dca); }
+  if (!Array.isArray(cur.dcaIds)) setChField(cur, "dcaIds", defaultDcasFor(cur.id));
   chHeaderUI();
   $("topScene").textContent = sceneName;
   $("inSrc").textContent = cur.source || "—";
@@ -1453,7 +1478,7 @@ function loadChannel(id){
   $("revTapBtn").classList.toggle("pre", (cur.sendRevTap||"POST")==="PRE");
   $("dlyTapBtn").textContent = cur.sendDlyTap || "POST";
   $("dlyTapBtn").classList.toggle("pre", (cur.sendDlyTap||"POST")==="PRE");
-  $("dcaSel").value = cur.dca || "";
+  buildDcaGrid();
   refreshSendCtl();
   updateSurfaceSel(); syncMuteSoloUI();
   $("chSel").value = cur.id;
@@ -1481,7 +1506,7 @@ function updateSummary(){
   L.push("insert: " + (insModel==="off" ? "oprit" : INSERT_MODELS[insModel]+" "+JSON.stringify(insParams)));
   L.push("fader "+$("faderRange").value+" dB · pan "+$("panRange").value);
   L.push("send reverb "+(cur.sendRev??0)+" ("+(cur.sendRevTap||"POST")+") · send delay "+(cur.sendDly??0)+" ("+(cur.sendDlyTap||"POST")+")");
-  L.push("DCA: " + (cur.dca ? (cur.dca+" "+((dcas.find(d=>d.id===cur.dca)||{}).name||"")) : "—"));
+  L.push("DCA: " + (dcasOf(cur).map(d=>d.id + (d.name ? " " + d.name : "") + (d.muted ? " (mute)" : "")).join(", ") || "—"));
   const es = effChSends(cur);
   const sl = [];
   for (const kind of ["bus","mtx","main"])
@@ -1802,11 +1827,12 @@ function mkDcaStrip(d){
   const el = document.createElement("div");
   el.className = "dcastrip bstrip"; el.dataset.id = d.id;
   const n = dcaMembers(d).length;
-  el.innerHTML = scribHTML(wingColor(d.col), d.name, d.id)
-    + '<div class="cnt">'+n+' canal'+(n===1?'':'e')+'</div>';
-  bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyAllChannels(); syncDcaFaders(d); }, false);
+  el.innerHTML = scribHTML(wingColor(d.col), d.name || d.id, d.id)
+    + '<div class="cnt">' + (n ? n + ' fășii' : '—') + '</div>';
+  el.title = dcaMembers(d).map(x=>x.id + (x.name ? " " + x.name : "")).join(", ");
+  bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyDcas(); syncDcaFaders(d); }, false);
   el.appendChild(bankBtn("mute" + (d.muted ? " on" : ""), "MUTE", ()=>{
-    d.muted = !d.muted; applyAllChannels();
+    d.muted = !d.muted; applyDcas();
     document.querySelectorAll('.dcastrip[data-id="' + d.id + '"] .mute').forEach(b=>b.classList.toggle("on", d.muted));
   }));
   return el;
@@ -2272,8 +2298,8 @@ function refreshChain(){
     else if (k === "main"){ const f = (cur.fader_db === "-inf") ? -60 : (cur.fader_db ?? 0), pn = cur.pan ?? 0;
       cm.textContent = f <= -60 ? "−oo" : (f > 0 ? "+" : "") + (+f).toFixed(1);
       cvx.textContent = "PAN " + (pn === 0 ? "C" : (pn < 0 ? "L" : "R") + Math.abs(pn));
-      tag("mute", cur.muted); tag("solo", cur.solo); tag("dca", !!cur.dca, cur.dca || "");
-      const dt = d.querySelector('[data-i="dca"]'); if (dt) dt.style.display = cur.dca ? "" : "none"; }
+      tag("mute", cur.muted); tag("solo", cur.solo); tag("dca", !!dcaLabel(cur), dcaLabel(cur));
+      const dt = d.querySelector('[data-i="dca"]'); if (dt) dt.style.display = dcaLabel(cur) ? "" : "none"; }
     d.classList.toggle("act", on); d.classList.toggle("off", !on);
   }
   $("chColor").style.background = CH_COLOR(cur);
@@ -2336,7 +2362,7 @@ function refreshFlow(){
     else if (k === "I"){ const im = chainInsertModel(cur); on = im !== "off"; m = on ? INSERT_MODELS[im] : "—"; }
     else if (k === "main"){ const f = (cur.fader_db === "-inf") ? -60 : (cur.fader_db ?? 0);
       m = (f <= -60 ? "−oo" : (f > 0 ? "+" : "") + (+f).toFixed(1) + " dB") + " · PAN " + (cur.pan ?? 0);
-      sub = (cur.dca ? cur.dca : "fără DCA"); on = !cur.muted; tag('[data-b="solo"]', cur.solo); tag('[data-b="mute"]', cur.muted); }
+      sub = dcaLabel(cur) || "fără DCA"; on = !cur.muted; tag('[data-b="solo"]', cur.solo); tag('[data-b="mute"]', cur.muted); }
     else if (k === "sends"){
       const es = effChSends(cur), sl = [];
       for (const kind of ["bus", "mtx"]) for (const t of Object.keys(es[kind])){
@@ -2664,7 +2690,8 @@ function applyRoute(kind, r){
   n.eq.wet.gain.setTargetAtTime(eqOn ? mix : 0, t, 0.02);
   n.eq.dry.gain.setTargetAtTime(eqOn ? 1 - mix : 1, t, 0.02);
   const f = (r.fader_db === "-inf") ? -60 : (r.fader_db ?? 0);
-  n.fader.gain.setTargetAtTime((!r.muted && f > -60) ? Math.pow(10, f/20) : 0, t, 0.02);
+  const rdl = dcasOf(r);
+  n.fader.gain.setTargetAtTime((!r.muted && !dcaMutedOf(rdl) && f > -60) ? Math.pow(10, f/20) * dcaGainOf(rdl) : 0, t, 0.02);
   if (n.dyn){
     const dynOn = !!(r.dyn && r.dyn.on);
     n.dyn.port.postMessage({mode: dynOn ? "comp" : "off",
@@ -3170,10 +3197,10 @@ function applyChannel(c){
   const w = workFor(c);
   const s = run.chain, t = actx.currentTime;
   const f = (w.fader_db === "-inf") ? -60 : (w.fader_db ?? 0);
-  const dca = dcaOf(w);
-  const muted = !!w.muted || !!(dca && dca.muted); // mute pe DCA = mute pe canalele lui
+  const dl = dcasOf(w);
+  const muted = !!w.muted || dcaMutedOf(dl); // mute pe DCA = mute pe canalele lui
   const chGain = f <= -60 ? 0 : Math.pow(10, f/20);
-  const dcaGain = !dca ? 1 : (dca.gain_db <= -60 ? 0 : Math.pow(10, dca.gain_db/20));
+  const dcaGain = dcaGainOf(dl);
   s.muteG.gain.setTargetAtTime(muted ? 0 : 1, t, 0.02);
   s.fader.gain.setTargetAtTime(chGain * dcaGain, t, 0.02);
   const soloTap = soloTapOf("ch");
@@ -3762,6 +3789,7 @@ $("snapFile").addEventListener("change", async (e)=>{
     stopMix(); dropChains(); TAKES = {};
     sceneOrig = parsed; strips = clone(parsed); sceneName = f.name.replace(/\.snap$/i,"");
     setSceneLayers(parseLayers(JSON.parse(text)));
+    setScene_dcas(parseDcas(JSON.parse(text)));
     cardMap = parseCardMap(text);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -3774,7 +3802,9 @@ $("snapFile").addEventListener("change", async (e)=>{
     const nAux = parsed.filter(c=>c.kind === "aux").length;
     const mutedOf = (pre)=> parsed.filter(c=>c.muted && c.id.startsWith(pre)).map(c=>c.id.slice(pre.length));
     const mCh = mutedOf("CH"), mAux = mutedOf("AUX");
-    const mList = [mCh.length ? "CH " + mCh.join(", ") : "", mAux.length ? "AUX " + mAux.join(", ") : ""].filter(Boolean).join(" · ");
+    const mDca = dcas.filter(d=>d.muted && dcaMembers(d).length).map(d=>d.id.slice(3));
+    const mList = [mCh.length ? "CH " + mCh.join(", ") : "", mAux.length ? "AUX " + mAux.join(", ") : "",
+      mDca.length ? "DCA " + mDca.join(", ") : ""].filter(Boolean).join(" · ");
     $("status").textContent = "scena " + sceneName + ": " + (parsed.length - nAux) + " canale, " + (nAux ? nAux + " aux, " : "")
       + "16 busuri, 8 matrice, 4 mainuri, " + layers.length + " straturi."
       + (mList ? " Pe mute din scenă: " + mList + "." : "");
@@ -3784,7 +3814,7 @@ $("snapReset").addEventListener("click", ()=>{
   stopMix(); dropChains(); TAKES = {};
   sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
   setSceneLayers(null);
-  dcas.forEach(d=>{ d.gain_db = 0; d.muted = false; });
+  setScene_dcas(DCA_DEFS);
   cardMap = defaultCardMap();
   sceneSends = CH_SENDS;
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
@@ -3818,10 +3848,28 @@ function toggleTap(which){
 }
 $("revTapBtn").addEventListener("click", ()=>toggleTap("rev"));
 $("dlyTapBtn").addEventListener("click", ()=>toggleTap("dly"));
-$("dcaSel").addEventListener("change", ()=>{
-  setChField(cur, "dca", $("dcaSel").value || null);
-  updateSummary(); applyChannel(cur); buildDcaBank();
-});
+function buildDcaGrid(){
+  const g = $("dcaGrid"); if (!g || !cur) return;
+  g.innerHTML = "";
+  const mine = cur.dcaIds || [];
+  for (const d of dcas){
+    const on = mine.includes(d.id), b = document.createElement("button");
+    b.textContent = d.id.slice(3); b.dataset.id = d.id;
+    b.title = d.id + (d.name ? " · " + d.name : "") + (d.muted ? " (mute)" : "");
+    b.className = (on ? "on" : "") + (d.muted ? " dmute" : "");
+    if (on){ b.style.background = wingColor(d.col); b.style.color = inkOn(wingColor(d.col)); }
+    b.addEventListener("click", ()=>{
+      const ids = (cur.dcaIds || []).filter(x=>x !== d.id);
+      if (!on) ids.push(d.id);
+      ids.sort((a, b2)=>a.slice(3) - b2.slice(3));
+      setChField(cur, "dcaIds", ids);
+      updateSummary(); applyChannel(cur); buildDcaGrid(); buildDcaBank();
+      if (typeof redrawChannelPages === "function") redrawChannelPages();
+    });
+    g.appendChild(b);
+  }
+  $("dcaTxt").textContent = dcasOf(cur).map(d=>d.name || d.id).join(" + ") || "—";
+}
 $("faderRange").addEventListener("input", ()=>{
   setChField(cur, "fader_db", (+$("faderRange").value <= -60) ? "-inf" : +$("faderRange").value);
   updateLabels(); updateSummary(); applyChannel(cur);
@@ -3864,7 +3912,7 @@ $("resetStrip").addEventListener("click", ()=>{
   const id = cur.id, i = strips.findIndex(x=>x.id===id);
   const orig = sceneOrig.find(x=>x.id===id);
   if (i < 0 || !orig) return;
-  strips[i] = clone(orig); strips[i].dca = defaultDcaFor(id);
+  strips[i] = clone(orig); strips[i].dcaIds = defaultDcasFor(id);
   workStrips[id] = applyPreset(strips[i], preset);
   if (actx && nodes) buildChannelChain(strips[i]);
   buildSurface(); buildDcaBank(); loadChannel(id);
@@ -3916,7 +3964,7 @@ $("mainSolo").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); 
 $("loadBtn").addEventListener("click", ()=>{ $("snapFile").click(); });
 $("saveBtn").addEventListener("click", ()=>{
   const data = {scene: sceneName, preset,
-    dcas: dcas.map(d=>({id:d.id, name:d.name, gain_db:d.gain_db, muted:d.muted,
+    dcas: dcas.map(d=>({id:d.id, name:d.name, col:d.col, gain_db:d.gain_db, muted:d.muted,
       members: dcaMembers(d).map(c=>c.id)})),
     buses: busState.map(b=>({id:b.id, name:b.name, fader_db:b.fader_db,
       muted:!!b.muted, solo:!!b.solo, eq:b.eq, dyn:b.dyn||null,
@@ -3933,7 +3981,7 @@ $("saveBtn").addEventListener("click", ()=>{
         muted:!!w.muted, solo:!!w.solo, sendRev:w.sendRev??0, sendDly:w.sendDly??0,
         sendRevTap:w.sendRevTap||"POST", sendDlyTap:w.sendDlyTap||"POST",
         sends:effChSends(w),
-        dca:w.dca||null, insertModel:w.insertModel||"off", insertParams:w.insertParams||{},
+        dcas:(w.dcaIds || []).slice(), insertModel:w.insertModel||"off", insertParams:w.insertParams||{},
         take: takeLabel(w)}; })};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
   const a = document.createElement("a");

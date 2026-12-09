@@ -27,8 +27,16 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 - **Mute-urile din scenă**: canalele și AUX-urile care sunt pe mute în
   `.snap` pornesc pe mute, cu MUTE roșu, ca în WING Edit (în Multumirii:
   CH 10, 18, 20, 26, 28, 36–39). Bara de stare spune care sunt; le scoți de
-  pe mute cu un clic. Mute-ul și faderele DCA din scenă nu se aplică (vezi
-  DCA mai jos).
+  pe mute cu un clic.
+- **DCA-urile din scenă**: DCA 1–16 cu numele, culoarea, faderul și mute-ul
+  din `.snap`, iar membrii din etichetele canalelor (`#D1`, `#D6,#D8`…). Un
+  canal poate fi în mai multe DCA (CH25 e în GTRS și BAND): faderele DCA se
+  adună peste faderul canalului, iar un DCA pe mute taie tot grupul. Merge și
+  pentru AUX, busuri și matrice (în Tabor2, MTX7/8 sunt în DCA16 FX). În
+  pagina MAIN a canalului alegi DCA-urile din 16 butoane, ca pe WING.
+  Atenție: în Multumirii DCA1 COR e pe mute, iar în Tabor2 aproape toate
+  DCA-urile sunt pe mute, deci mixul pornește cum era consola când s-a salvat
+  scena.
 - **AUX-urile nu au sunet de pe card**: cardul înregistrează doar grupurile
   A și B, iar intrările AUX vin de la jack, laptop, server sau sunt retururile
   de efect (AUX7 Reverb Return, AUX8 Delay Return), care în simulator sunt
@@ -269,13 +277,8 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   buton PRE/POST. PRE ia semnalul după dinamică+insert, înainte de fader
   (faderul nu mai mișcă sendul); POST ia după fader (faderul mișcă sendul).
   Ca pe WING, sendurile POST țin cont și de DCA, cele PRE nu.
-- **DCA-uri**: 8 grupuri reale din scenă — DCA1 COR, DCA2 Amvon, DCA3 Mics
-  LEFT, DCA4 MIC WRLS, DCA5 MICS RIGHT, DCA6 GTRS, DCA8 BAND, DCA9
-  ORCHESTRA — fiecare cu fader vertical + MUTE + numărul de canale.
-  Faderul DCA înmulțește faderele canalelor din grup; DCA la −inf = tăcere
-  pentru tot grupul. Atribuirea canalului se face din panoul MAIN.
-  Faderele DCA pornesc la 0 dB (unity): în scenă DCA1 și DCA5 sunt pe mute,
-  iar DCA9 e la −42 dB — dacă le aplicam cum sunt salvate, mixul pornea mut.
+- **DCA-uri**: grupurile din scenă (vezi v5.3), fiecare cu fader vertical +
+  MUTE + numărul de fășii. DCA la −oo = tăcere pentru tot grupul.
 - **Rack FX complet**: toate cele 16 sloturi din scenă, cu numele reale —
   FX1 V-REV și FX5 ST-DL cu controale care chiar lucrează (send-uri),
   FX9/10/13/14 C5-CMB, FX12 SUB, FX15 EXCITER și FX4 *MASTER* (Tape) se pot
@@ -365,7 +368,7 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   Fairchild etc.) pentru toate modelele GATE și DYNAMICS.
 - `wing-edit.css` — aspectul WING Edit (coloana canalului, pagini, panouri).
 - `gen-route-data.js` — regenerează datele scenei incorporate (`BUS_DEFS`,
-  `MTX_DEFS`, `MAIN_DEFS`, `FX_DEFS`, `CH_SENDS`, `CH_WING`, `AUX_STRIPS`) direct din
+  `MTX_DEFS`, `MAIN_DEFS`, `FX_DEFS`, `CH_SENDS`, `CH_WING`, `AUX_STRIPS`, `DCA_DEFS`) direct din
   `.snap`, cu parserul din `index.html`:
   `node gen-route-data.js Multumirii.snap --write`
 
