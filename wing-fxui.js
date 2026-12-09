@@ -335,6 +335,16 @@ const WFX = (()=>{
     }
   }
 
+  /* TAP tempo pe delay-uri: ce parametru seteaza; apasarile vechi (> 3 s) se uita */
+  const TAP_KEY = {"ST-DL":"time", "TAP-DL":"time", "DEL/REV":"time", "TAPE-DL":"time"};
+  const taps = {};
+  function tapTempo(slot, now){
+    now = now ?? performance.now();
+    const t = (taps[slot] || []).filter(x=>now - x < 3000); t.push(now); taps[slot] = t.slice(-5);
+    if (taps[slot].length < 2) return null;
+    const a = taps[slot]; let s = 0; for (let i = 1; i < a.length; i++) s += a[i] - a[i - 1];
+    return s / (a.length - 1);
+  }
   /* ---------- pagina de editare a unui slot ----------
      ctx: {slot, data()->{model, p}, setModel(m), setParam(k, v), usedAt()->text, meter()->{inp,out,gr,grB,f0}} */
   function render(box, ctx){
@@ -353,6 +363,20 @@ const WFX = (()=>{
     let cv = null;
     const redraw = ()=>{ if (cv) draw(cv, d.model, ctx.data().p, ctx.meter && ctx.meter()); };
     if (def) hdr.appendChild(WP.hring(MIXP, +(d.p.fxmix ?? 100), (v)=>{ ctx.setParam("fxmix", v); redraw(); }, {label:"MIX"}));
+    const parW = {}; // widgeturile parametrilor (TAP le actualizeaza)
+    const tapP = def && TAP_KEY[d.model] && def.sections.flatMap(x=>x[1]).find(p=>p.key === TAP_KEY[d.model]);
+    if (tapP){ // TAP tempo, ca pe WING: timpul delay-ului = intervalul dintre apasari
+      const tb = el("button", "wfxtap", "TAP"); tb.title = "apasă în ritm: TIME = intervalul dintre apăsări (media ultimelor 4)";
+      tb.addEventListener("pointerdown", (e)=>{
+        e.preventDefault();
+        const ms = tapTempo(ctx.slot); tb.classList.add("hit"); setTimeout(()=>tb.classList.remove("hit"), 90);
+        if (ms == null) return;
+        const v = Math.round(Math.min(+tapP.b, Math.max(+tapP.a, ms)));
+        ctx.setParam(tapP.key, v); if (parW[tapP.key] && parW[tapP.key].setValue) parW[tapP.key].setValue(v);
+        tb.textContent = "TAP " + v + " ms" + (v > 0 ? " · " + Math.round(60000 / v) + " BPM" : ""); redraw();
+      });
+      hdr.appendChild(tb);
+    }
     hdr.appendChild(el("span", "sp"));
     const used = WP.hfield("INSERT ÎN", ctx.usedAt() || "— (nefolosit)"); used.classList.add("wfxused"); hdr.appendChild(used);
     pg.appendChild(hdr);
@@ -395,7 +419,7 @@ const WFX = (()=>{
       const row = el("div", "wparams wfxrow" + (ps.length > 6 ? " many" : ""));
       row.appendChild(el("div", "whst", title));
       for (const p of ps){
-        const w = WP.wpar(p, d.p[p.key] ?? p.def, (v)=>{ ctx.setParam(p.key, v); redraw(); });
+        const w = WP.wpar(p, d.p[p.key] ?? p.def, (v)=>{ ctx.setParam(p.key, v); redraw(); }); parW[p.key] = w;
         if (ns.includes(p.key)){ w.classList.add("ns"); w.title = "din scenă — încă nu se aude"; }
         row.appendChild(w);
       }
@@ -405,5 +429,5 @@ const WFX = (()=>{
     requestAnimationFrame(redraw);
     return {redraw, meter(){ redraw(); }};
   }
-  return {DEFS, LIST, defaults, simulated, fxName, render, draw};
+  return {DEFS, LIST, defaults, simulated, fxName, render, draw, tapTempo, TAP_KEY};
 })();

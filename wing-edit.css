@@ -792,3 +792,10 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .rtabar .rtactl{margin:0}
 /* MAIN METER */
 .mainmtrlab{text-align:center;font:800 9px var(--wfont);letter-spacing:.12em;color:#8a8a8a;margin-top:2px}
+/* PRE / POST pe trimiterile spre matrice; SOLO SAFE */
+.rspre{margin-left:8px;padding:1px 7px;font:800 9px var(--wfont);background:#1b1b1b;border:1px solid #3a3a3a;color:#999}
+.rspre.on{background:#4a86e8;border-color:#4a86e8;color:#fff}
+#soloSafe.on{background:#f5c400;border-color:#f5c400;color:#000}
+/* TAP tempo pe delay-uri */
+.wfxtap{margin-left:10px;padding:6px 14px;font:800 11px var(--wfont);letter-spacing:.1em;background:#1b1b1b;border:1px solid #f5c400;color:#f5c400}
+.wfxtap.hit{background:#f5c400;color:#000}

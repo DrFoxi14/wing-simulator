@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v7.2 — MATRIX DIRECT IN, MAIN → MATRICE, SOLO SAFE, TAP)
+
+- **MATRIX DIRECT IN:** pe pagina INPUT a unei matrice. Matricea ia direct,
+  pe lângă senduri, PHONES sau SPEAKERS (după LEVEL), MON BUS sau AES, cu
+  ON, nivel și Ø. AES nu e pe card, deci e liniște.
+- **MAIN → MATRICE:** mainurile au acum trimiteri spre matrice pe pagina
+  SENDS.
+  - Fiecare trimitere spre matrice, de pe bus sau de pe main, are **PRE /
+    POST**. PRE = după procesare și inserturi, înainte de fader.
+- **SOLO SAFE** (butonul din HOME-ul canalului): în modul SIP, canalul rămâne
+  în mix când alte canale sunt pe SOLO, de exemplu returul de reverb.
+- **TAP** pe delay-uri (ST-DL, TAP-DL, DEL/REV, TAPE-DL): apeși în ritm, iar
+  TIME devine intervalul dintre apăsări (media ultimelor 4). Arată și BPM.
+- Toate se citesc din scenă și se scriu la EXPORT.
+
 ## Ce face (v7.1 — METERS: PRE / POST și MAIN METER)
 
 - Meterele urmează scena (cfg/mtr). Ce e PRE arată semnalul după procesare,

@@ -494,6 +494,7 @@
             <div class="whtabs" id="homeTabs"><button data-h="ov" class="on">OVERVIEW</button><button data-h="col">ICON / COLOR</button><button data-h="name">NAME</button><button data-h="info">INFO</button><button data-h="lib">LIBRARY</button></div>
             <span class="sp"></span>
             <div class="whf dd" id="procBox" title="ordinea blocurilor GATE / EQ / DYNAMICS / INSERT, ca pe WING (filtrul e mereu primul)"><small>PROCESS ORDER</small><b id="procTxt">G E D I</b><select id="procSel"></select><em class="ddarr"></em></div>
+            <button id="soloSafe" class="libhb" title="SOLO SAFE: în modul SIP canalul rămâne în mix când altele sunt pe SOLO (ex. returul de reverb)">SOLO SAFE</button>
             <button id="chCopy" class="libhb" title="COPY: ia setările fâșiei (ca pe WING)">COPY</button>
             <button id="chPaste" class="libhb" disabled title="întâi COPY pe alt canal">PASTE</button>
             <button id="resetStrip" title="pune canalul înapoi cum e în scenă">RESET</button>
@@ -874,6 +875,7 @@ function parseSnap(text){
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
       eq:bands, dynamics:dynamics, sends:sends, col:c.col || 1,
       muted:!!c.mute, // mute-ul canalului din scena, ca in WING Edit
+      solosafe:!!c.solosafe, // SOLO SAFE: in SIP canalul nu se taie
       source: conn.grp ? (conn.grp + conn.in) : null,
       input_gain_db: ioe ? ioe.g : null, phantom_48v: ioe ? !!ioe.vph : null,
       input_mode: ioe ? ioe.mode : null, stereo: srcStereo(conn),
@@ -896,7 +898,7 @@ function parseSnap(text){
       ingain:nv(dy.ingain, 50), cpeak:nv(dy.cpeak, 50), cmode:dy.cmode || "COMP"};
     out.push({id:"AUX"+n, kind:"aux", name:(a.name || tag || ""), fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
       pan:a.pan||0, low_cut_hz:null, eq:[], dynamics:null, sends:snapSends(a), col:a.col || 1,
-      muted:!!a.mute, source:src, input_gain_db:null, phantom_48v:null,
+      muted:!!a.mute, solosafe:!!a.solosafe, source:src, input_gain_db:null, phantom_48v:null,
       input_mode:(conn.grp && inGroups[conn.grp] && inGroups[conn.grp][String(conn.in)] || {}).mode || null, stereo:srcStereo(conn),
       trim_db:(a.in && a.in.set && a.in.set.trim != null) ? +(+a.in.set.trim).toFixed(1) : null,
       gate:null, wing:w});
@@ -1104,6 +1106,7 @@ function parseRoutes(ae){
         if (x && x.ins && x.ins !== "NONE") ins.push({pos, fx:x.ins, on:x.on !== false});
       if (ins.length) d.ins = ins;
       if (o.busmono) d.mono = true;
+      if (kind === "mtx" && o.dir) d.dir = {on:!!o.dir.on, lvl:(o.dir.lvl == null ? -144 : +o.dir.lvl), inv:!!o.dir.inv, in:o.dir.in || "OFF"}; // DIRECT IN
       if (set.inv) d.pol = true;
       if (set.trim) d.trim_db = +(+set.trim).toFixed(2);
       const dl = wingDelayMs(o.dly);
@@ -1399,6 +1402,7 @@ function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name
   fader_db:d.fader_db, pan:d.pan || 0, muted:!!d.muted, solo:false,
   wing:JSON.parse(JSON.stringify(d.wing || {})), ins:(d.ins || []).map(x=>Object.assign({}, x)),
   mono:!!d.mono, pol:!!d.pol, trim_db:d.trim_db ?? null, delay_ms:d.delay_ms || 0, mode:d.mode || null,
+  dir:d.dir ? Object.assign({}, d.dir) : (kind === "mtx" ? {on:false, lvl:-144, inv:false, in:"OFF"} : null),
   mtxSends: Object.assign({}, d.mtxSends||{}), mtxPre:(d.mtxPre || []).slice(), mainSends: Object.assign({}, d.mainSends||{})})); }
 let busState = routeState(BUS_DEFS, "bus");
 let mtxState = routeState(MTX_DEFS, "mtx");
@@ -1723,6 +1727,45 @@ function usrTapNode(n){
   const kind = {BUS:"bus", MAIN:"main", MTX:"mtx"}[u.grp], r = kind && routeNode(kind, u.grp + u.in);
   return r ? (u.tap === "POST" ? r.out : r.procOut) : null;
 }
+/* MATRIX DIRECT IN, ca pe WING: matricea primeste direct, pe langa senduri,
+   un monitor (PHONES / SPEAKERS dupa LEVEL; MON.BUS = suma monitorului 1,
+   inainte de EQ si LEVEL) sau intrarea AES, cu ON, nivel si Ø. */
+const MTX_DIR_IN = ["OFF", "AES", "MON.PH", "MON.SPK", "MON.BUS"];
+let mtxDirLinks = [];
+function mtxDirSrc(v){
+  if (!nodes || !nodes.mon) return null;
+  if (v === "MON.PH") return nodes.mon["1"].lvl;
+  if (v === "MON.SPK") return nodes.mon["2"].lvl;
+  if (v === "MON.BUS") return nodes.mon["1"].inv;
+  return null; // AES: intrarea AES nu e pe card -> liniste
+}
+function wireMtxDir(){
+  for (const l of mtxDirLinks){ try{ l.from.disconnect(l.dl); }catch(_){} try{ l.dl.disconnect(); }catch(_){} try{ l.g.disconnect(); }catch(_){} }
+  mtxDirLinks = [];
+  if (!actx || !nodes) return;
+  for (const r of mtxState){
+    const d = r.dir; if (!d || d.in === "OFF") continue;
+    const from = mtxDirSrc(d.in), n = routeNode("mtx", r.id); if (!from || !n || !n.sum) continue;
+    const dl = actx.createDelay(0.01); dl.delayTime.value = 0; // bucla (MTX -> monitor -> MTX) ramane cu 128 de probe
+    const g = actx.createGain(); from.connect(dl); dl.connect(g); g.connect(n.sum);
+    mtxDirLinks.push({id:r.id, from, dl, g});
+  }
+  applyMtxDir();
+}
+function applyMtxDir(){
+  if (!actx) return;
+  for (const l of mtxDirLinks){
+    const r = routeEntry("mtx", l.id), d = (r && r.dir) || {};
+    l.g.gain.setTargetAtTime(d.on ? (d.inv ? -1 : 1) * dbG(d.lvl) : 0, actx.currentTime, 0.02);
+  }
+}
+function setMtxDir(r, key, v){
+  if (!r.dir) r.dir = {on:false, lvl:-144, inv:false, in:"OFF"};
+  r.dir[key] = v;
+  if (key === "in") wireMtxDir(); else applyMtxDir();
+  if (typeof refreshFlow === "function" && cur) refreshFlow();
+  if (typeof updateSummary === "function" && cur) updateSummary();
+}
 function wireUsr(){
   for (const l of usrLinks){ try{ l.from.disconnect(l.all[0]); }catch(_){} l.all.forEach(x=>{ try{ x.disconnect(); }catch(_){} }); }
   usrLinks = [];
@@ -1737,6 +1780,7 @@ function wireUsr(){
     else { const sp = actx.createChannelSplitter(2); dl.connect(sp); sp.connect(o.out, u.lr === "L" ? 0 : 1); all.push(sp); }
     usrLinks.push({n, from, all});
   }
+  wireMtxDir();
 }
 function setUsrField(n, key, v){
   const e = rtInEntry("USR", n, true);
@@ -1871,6 +1915,20 @@ function buildRouteInput(){
   pb.addEventListener("click", ()=>{ r.pol = !r.pol; pb.classList.toggle("on", r.pol); routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); });
   box.appendChild(pb);
   row("Delay de ieșire", r.delay_ms ? (+r.delay_ms).toFixed(1) + " ms (" + (r.delay_ms * 0.343).toFixed(1) + " m)" : "oprit");
+  if (r.kind === "mtx"){ // DIRECT IN
+    const d = r.dir || (r.dir = {on:false, lvl:-144, inv:false, in:"OFF"});
+    const h = document.createElement("h3"); h.textContent = "DIRECT IN"; h.style.marginTop = "10px"; box.appendChild(h);
+    box.appendChild(WP.wseg("SURSA", MTX_DIR_IN, d.in || "OFF", (v)=>setMtxDir(r, "in", v), ["OFF", "AES", "PHONES", "SPEAKERS", "MON BUS"]));
+    const on = document.createElement("button"); on.textContent = "ON"; on.className = d.on ? "on" : "";
+    on.addEventListener("click", ()=>{ setMtxDir(r, "on", !r.dir.on); on.classList.toggle("on", r.dir.on); });
+    const iv = document.createElement("button"); iv.textContent = "Ø"; iv.className = d.inv ? "on" : "";
+    iv.addEventListener("click", ()=>{ setMtxDir(r, "inv", !r.dir.inv); iv.classList.toggle("on", r.dir.inv); });
+    const bb = document.createElement("div"); bb.className = "row"; bb.style.gap = "6px"; bb.append(on, iv); box.appendChild(bb);
+    box.appendChild(sliderRow("NIVEL DIRECT IN (dB)", -60, 10, 0.5, d.lvl <= -60 ? -60 : +d.lvl, (v)=>setMtxDir(r, "lvl", v <= -60 ? -144 : v)));
+    const nt = document.createElement("p"); nt.className = "note";
+    nt.textContent = "Matricea ia direct un monitor (PHONES / SPEAKERS după LEVEL, MON BUS = suma monitorului 1) pe lângă senduri. AES nu e pe card: e liniște.";
+    box.appendChild(nt);
+  }
 }
 function reloadCur(){ if (isRoute(cur)) loadRoute(cur.kind, cur.id); else if (cur) loadChannel(cur.id); }
 /* SENDS pe pagina MAIN a unui bus: trimiterile spre matrice si mainuri */
@@ -1878,16 +1936,19 @@ function routeSendsUI(){
   const box = $("routeSendsBox"); if (!box || !isRoute(cur)) return;
   box.innerHTML = "";
   const r = cur, kind = r.kind;
-  if (kind !== "bus"){
-    box.innerHTML = '<p class="note">' + (kind === "mtx" ? "Matricea e o ieșire — nu trimite mai departe."
-      : "Trimiterile main → matrice nu sunt încă în simulator.") + "</p>";
+  if (kind === "mtx"){
+    box.innerHTML = '<p class="note">Matricea e o ieșire — nu trimite mai departe (DIRECT IN e pe pagina INPUT).</p>';
     return;
   }
   const h = (t)=>{ const e = document.createElement("h3"); e.textContent = t; e.style.marginTop = "8px"; box.appendChild(e); };
   h("→ MATRICE");
-  for (const m of MTX_DEFS) box.appendChild(routeSendRow(m, (r.mtxSends||{})[m.id], (v)=>{ r.mtxSends[m.id] = v; applyRoute(kind, r); updateSummary(); }));
+  const preOf = (id)=> (r.mtxPre || []).includes(id);
+  const setPre = (id, v)=>{ r.mtxPre = (r.mtxPre || []).filter(x=>x !== id); if (v) r.mtxPre.push(id); applyRoute(kind, r); updateSummary(); };
+  for (const m of MTX_DEFS) box.appendChild(routeSendRow(m, (r.mtxSends||{})[m.id], (v)=>{ if (!r.mtxSends) r.mtxSends = {}; r.mtxSends[m.id] = v; applyRoute(kind, r); updateSummary(); },
+    {on:preOf(m.id), set:(v)=>setPre(m.id, v)}));
+  if (kind !== "bus") return; // mainurile trimit doar spre matrice
   h("→ MAIN");
-  for (const m of MAIN_DEFS) box.appendChild(routeSendRow(m, (r.mainSends||{})[m.id], (v)=>{ r.mainSends[m.id] = v; applyRoute(kind, r); updateSummary(); }));
+  for (const m of MAIN_DEFS) box.appendChild(routeSendRow(m, (r.mainSends||{})[m.id], (v)=>{ if (!r.mainSends) r.mainSends = {}; r.mainSends[m.id] = v; applyRoute(kind, r); updateSummary(); }));
 }
 function updateLabels(){
   const f = +$("faderRange").value;
@@ -1899,7 +1960,14 @@ function updateLabels(){
   if (homePar.pan) homePar.pan.setValue(pn);
   if (homePar.fdr) homePar.fdr.setValue(f);
 }
+function syncSoloSafeBtn(){
+  const b = $("soloSafe"); if (!b) return;
+  const ch = cur && !isRoute(cur);
+  b.style.display = ch ? "" : "none";
+  b.classList.toggle("on", !!(ch && workFor(cur).solosafe));
+}
 function updateSummary(){
+  syncSoloSafeBtn();
   const L = [];
   if (isRoute(cur)){
     L.push(cur.id + " " + (cur.name || "") + " — scena " + sceneName);
@@ -2365,7 +2433,7 @@ function syncRouteUI(){
   });
 }
 function selectRoute(kind, id){ loadRoute(kind, id); }
-function routeSendRow(m, lvl, oninput){
+function routeSendRow(m, lvl, oninput, pre){
   const row = document.createElement("div"); row.className = "ctl"; row.dataset.tgt = m.id;
   const v = (lvl == null) ? -60 : lvl;
   row.innerHTML = "<label><span>" + m.id + " · " + m.name + "</span><b>" + ((v <= -60) ? "−inf" : (+v).toFixed(1) + " dB") + "</b></label>";
@@ -2377,6 +2445,12 @@ function routeSendRow(m, lvl, oninput){
     oninput(val <= -60 ? "-inf" : val);
   });
   row.appendChild(inp);
+  if (pre){ // PRE = dupa procesare si inserturi, inainte de fader
+    const b = document.createElement("button"); b.className = "rspre" + (pre.on ? " on" : ""); b.textContent = pre.on ? "PRE" : "POST";
+    b.title = "PRE: înainte de fader · POST: după fader";
+    b.addEventListener("click", ()=>{ const v = !b.classList.contains("on"); b.classList.toggle("on", v); b.textContent = v ? "PRE" : "POST"; pre.set(v); });
+    row.querySelector("label").appendChild(b);
+  }
   return row;
 }
 /* ---------- EFFECTS: rack-ul FX1-FX16, ca in WING Edit -------------------- */
@@ -3093,7 +3167,13 @@ function startOutListen(g, i){
 /* SOLO activ in monitor: SIP tine solo-ul canalelor in mix (nu in monitor) */
 function soloActive(){ return (anyChSolo() && SOLO_CFG.mode !== "SIP") || anyRouteSolo() || !!outListen; }
 function monGetsSolo(k){ const d = SOLO_CFG.mon || "PH"; return d === "PH+SPK" || (d === "PH" ? +k === 1 : +k === 2); }
-const sipMuted = (w)=> SOLO_CFG.mode === "SIP" && !!w && !w.solo && anyChSolo();
+const sipMuted = (w)=> SOLO_CFG.mode === "SIP" && !!w && !w.solo && !w.solosafe && anyChSolo(); // SOLO SAFE ramane in mix
+document.addEventListener("click", (e)=>{ if (e.target && e.target.id === "soloSafe" && cur && !isRoute(cur)) setSoloSafe(cur, !workFor(cur).solosafe); });
+function setSoloSafe(c, v){
+  setChField(c, "solosafe", !!v);
+  for (const x of strips) applyChannel(x);
+  const b = $("soloSafe"); if (b && cur && cur.id === c.id) b.classList.toggle("on", !!v);
+}
 /* STUDIO: un singur SOLO odata — noul solo le stinge pe celelalte */
 function soloExclusive(keep){
   for (const c of strips) if (c.id !== keep && (workFor(c).solo || c.solo)){ setChField(c, "solo", false); if (cur && cur.id === c.id) cur.solo = false; }

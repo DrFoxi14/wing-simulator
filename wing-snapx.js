@@ -142,6 +142,7 @@ function buildSnapExport(){
     sxSet(o, "fdr", sxFdr(w.fader_db), sxFdr(b.fader_db));
     sxSet(o, "pan", +(w.pan || 0), +(b.pan || 0));
     sxSet(o, "mute", !!w.muted, !!b.muted);
+    if ("solosafe" in o) sxSet(o, "solosafe", !!w.solosafe, !!b.solosafe); // SOLO SAFE
     sxSet(o, "col", c.col || 1, b.col || 1);
     if (c.name !== b.name) o.name = c.name || "";
     if ("wid" in o) sxSet(o, "wid", +(W.wid ?? 100), +(BW.wid ?? 100));
@@ -199,6 +200,11 @@ function buildSnapExport(){
         dl.on = ms > 0;
         const v = mode === "MS" ? ms : mode === "SMP" ? ms * 48 : mode === "FT" ? ms / 1000 * 343 / 0.3048 : ms / 1000 * 343;
         if ("dly" in dl || !("m" in dl)) dl.dly = +v.toFixed(3); else dl.m = +v.toFixed(3);
+      }
+      if (kind === "mtx" && o.dir && r.dir){ // DIRECT IN
+        const bd = b.dir || {on:false, lvl:-144, inv:false, in:"OFF"};
+        sxSet(o.dir, "on", !!r.dir.on, !!bd.on); sxSet(o.dir, "inv", !!r.dir.inv, !!bd.inv);
+        sxSet(o.dir, "in", r.dir.in || "OFF", bd.in || "OFF"); sxSet(o.dir, "lvl", +r.dir.lvl, +bd.lvl);
       }
       if (kind !== "mtx"){
         if (!o.send) o.send = {};
