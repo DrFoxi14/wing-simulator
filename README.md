@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.1 — MUTE OVERRIDE și BUS SOF → SOLO)
+
+- **SETUP → Surface** are două setări noi din scenă (`ce_data.cfg`), scrise
+  la EXPORT:
+  - **MUTE OVERRIDE** (`muteovr`): pe o fâșie oprită doar de un mute group,
+    butonul MUTE o lasă să cânte, ca pe consolă. Butonul are un contur roșu
+    cât timp override-ul e activ. A doua apăsare o dă înapoi grupului.
+    Când grupul se schimbă, override-urile membrilor se șterg.
+  - **BUS SOF → SOLO** (`sof2solo`): cât stai în SENDS, busul țintă e pe
+    SOLO, deci auzi mixul pe care îl faci (de exemplu monitorul cuiva).
+    SOLO-ul se mută când schimbi ținta și pleacă atunci când ieși din SENDS.
+- DCA mute rămâne separat de mute group, ca pe WING.
+
 ## Ce face (v8.0 — RTA-ul de pe EQ ca pe consolă: EQ TAP, MODE, COLOR)
 
 - Pagina **EQ → RTA** are acum și setările din scenă (`ce_data.cfg.rta`),

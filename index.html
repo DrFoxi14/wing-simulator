@@ -1384,10 +1384,29 @@ let mgrpDefs = MGRP_DEFS, mgrps = clone(MGRP_DEFS), dcaMuteGroups = true;
 function setScene_mgrps(defs, cfg){ mgrpDefs = defs || MGRP_DEFS; mgrps = clone(mgrpDefs); dcaMuteGroups = !cfg || cfg.dcamgrp !== false; }
 function defaultMgsFor(id){ return mgrpDefs.filter(m=>m.members.includes(id)).map(m=>m.id); }
 const mgIdsOf = (w)=> (w && Array.isArray(w.mgIds)) ? w.mgIds : [];
-const mgMutedOf = (w)=> mgIdsOf(w).some(id=>{ const m = mgrps.find(x=>x.id === id); return !!(m && m.muted); });
+const mgMutedRaw = (w)=> mgIdsOf(w).some(id=>{ const m = mgrps.find(x=>x.id === id); return !!(m && m.muted); });
+const mgMutedOf = (w)=> !(w && w.muteovr) && mgMutedRaw(w); // MUTE OVERRIDE: fasia a trecut peste mute group
 function setMgrpMute(id, v){
   const m = mgrps.find(x=>x.id === id); if (!m) return;
-  m.muted = !!v; applyDcas(); buildMgrpPanel(); buildMgGrid(); syncMuteSoloUI(); syncRouteUI();
+  m.muted = !!v;
+  // grupul se schimba: override-urile membrilor se sterg (grupul ii prinde din nou)
+  for (const c of strips){ const w = workFor(c); if (w.muteovr && mgIdsOf(w).includes(id)){ setChField(c, "muteovr", false); } }
+  for (const r of [...busState, ...mtxState, ...mainState]) if (r.muteovr && mgIdsOf(r).includes(id)) r.muteovr = false;
+  applyDcas(); buildMgrpPanel(); buildMgGrid(); syncMuteSoloUI(); syncRouteUI();
+}
+/* butonul MUTE al unei fasii (ca pe WING): cu MUTE OVERRIDE (surfCfg.muteovr),
+   pe o fasie oprita doar de mute group apasarea o lasa sa cante (override),
+   iar a doua apasare o da inapoi grupului */
+function muteToggle(o){
+  if (!o) return;
+  const w = isRoute(o) ? o : workFor(o);
+  if (surfCfg.muteovr && !o.muted && mgMutedRaw(w)){
+    if (isRoute(o)){ o.muteovr = !o.muteovr; applyRoute(o.kind, o); syncRouteUI(); }
+    else { setChField(o, "muteovr", !w.muteovr); if (cur && cur.id === o.id) cur.muteovr = !!w.muteovr; applyChannel(o); }
+    syncMuteSoloUI(); updateSummary();
+    return;
+  }
+  setMute(o, !o.muted);
 }
 function initDcaAssignments(){
   for (const c of strips){ if (!Array.isArray(c.dcaIds)) c.dcaIds = defaultDcasFor(c.id); if (!Array.isArray(c.mgIds)) c.mgIds = defaultMgsFor(c.id); }
@@ -1408,11 +1427,11 @@ function applyDcas(){
 function syncGroupMute(){
   document.querySelectorAll(".ministrip").forEach(m=>{
     const c = strips.find(x=>x.id === m.dataset.id), mu = m.querySelector(".mute"); if (!c || !mu) return;
-    const w = workFor(c); mu.classList.toggle("gmute", !c.muted && (dcaMutedOf(dcasOf(w)) || mgMutedOf(w)));
+    const w = workFor(c); mu.classList.toggle("gmute", !c.muted && (dcaMutedOf(dcasOf(w)) || mgMutedOf(w))); mu.classList.toggle("movr", !!w.muteovr && mgMutedRaw(w));
   });
   document.querySelectorAll(".routestrip").forEach(m=>{
     const r = routeEntry(m.dataset.kind, m.dataset.id), mu = m.querySelector(".mute"); if (!r || !mu) return;
-    mu.classList.toggle("gmute", !r.muted && (dcaMutedOf(dcasOf(r)) || mgMutedOf(r)));
+    mu.classList.toggle("gmute", !r.muted && (dcaMutedOf(dcasOf(r)) || mgMutedOf(r))); mu.classList.toggle("movr", !!r.muteovr && mgMutedRaw(r));
   });
 }
 
@@ -2059,7 +2078,7 @@ function syncMuteSoloUI(){
     if (so) so.classList.toggle("on", !!c.solo);
     if (mu) mu.classList.toggle("on", !!c.muted);
     // taiat de un DCA sau de un MUTE GROUP (nu de butonul lui): MUTE clipeste ca pe WING
-    if (mu){ const w = workFor(c); mu.classList.toggle("gmute", !c.muted && (dcaMutedOf(dcasOf(w)) || mgMutedOf(w))); }
+    if (mu){ const w = workFor(c); mu.classList.toggle("gmute", !c.muted && (dcaMutedOf(dcasOf(w)) || mgMutedOf(w))); mu.classList.toggle("movr", !!w.muteovr && mgMutedRaw(w)); }
   });
   updateSoloState();
 }
@@ -2218,7 +2237,7 @@ function mkChStrip(c){
     if (cur && cur.id === c.id){ $("faderRange").value = v; $("faderRange").dispatchEvent(new Event("input")); }
     else { setChField(c, "fader_db", v <= -60 ? "-inf" : v); applyChannel(c); }
   }, true);
-  d.appendChild(bankBtn("mute", "MUTE", ()=>setMute(c, !c.muted)));
+  d.appendChild(bankBtn("mute", "MUTE", ()=>muteToggle(c)));
   d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); surfOnSelect(c.id); });
   return d;
 }
@@ -2487,7 +2506,7 @@ function mkRouteStrip(kind, r){
     applyRoute(kind, r); syncRouteFaderUI(kind, r, el);
     if (cur === r){ $("faderRange").value = fdrNum(r.fader_db); updateLabels(); refreshChain(); refreshFlow(); }
   }, true);
-  el.appendChild(bankBtn("mute", "MUTE", ()=>setRouteMute(kind, r, !r.muted)));
+  el.appendChild(bankBtn("mute", "MUTE", ()=>muteToggle(r)));
   el.addEventListener("click", ()=>{ loadRoute(kind, r.id); showHome(); surfOnSelect(r.id); });
   return el;
 }
@@ -2520,7 +2539,7 @@ function syncRouteUI(){
     const so = m.querySelector(".solo"), mu = m.querySelector(".mute");
     if (so) so.classList.toggle("on", !!r.solo);
     if (mu) mu.classList.toggle("on", !!r.muted);
-    if (mu) mu.classList.toggle("gmute", !r.muted && (dcaMutedOf(dcasOf(r)) || mgMutedOf(r)));
+    if (mu){ mu.classList.toggle("gmute", !r.muted && (dcaMutedOf(dcasOf(r)) || mgMutedOf(r))); mu.classList.toggle("movr", !!r.muteovr && mgMutedRaw(r)); }
     m.classList.toggle("sel", !!cur && cur.id === m.dataset.id);
   });
 }
@@ -2888,7 +2907,7 @@ function buildFlow(){
       }
       if (b){
         const w = b.dataset.b;
-        if (w === "mute") setMute(cur, !cur.muted);
+        if (w === "mute") muteToggle(cur);
         else if (w === "solo") setSolo(cur, !cur.solo);
         else { chEdit("flt", w, !wingOf(cur).flt[w]); buildFltPage(); }
         refreshFlow(); refreshChain(); return;
@@ -3003,7 +3022,7 @@ const chFader = WP.fader($("chFader"), ()=>+$("faderRange").value, (db)=>{
 });
 document.querySelector("#chTabs .cb.home").addEventListener("click", ()=>showChTab("home"));
 $("chSoloBtn").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); });
-$("chMuteBtn").addEventListener("click", ()=>{ if (cur) setMute(cur, !cur.muted); });
+$("chMuteBtn").addEventListener("click", ()=>{ if (cur) muteToggle(cur); });
 /* rezumatul unui bus / unei matrice / unui main */
 function eqBandText(eq, b){
   if (b.pia) return b.lab + " Hz " + (numv(eq[b.gk], 0) >= 0 ? "+" : "") + numv(eq[b.gk], 0).toFixed(1) + " dB";
@@ -4576,7 +4595,7 @@ $("sendTapBtn").addEventListener("click", ()=>{
 });
 $("sendTargetSel").addEventListener("change", ()=>{
   sendTarget = $("sendTargetSel").value;
-  buildSendsSurface();
+  buildSendsSurface(); sofSync();
 });
 $("resetStrip").addEventListener("click", ()=>{
   if (isRoute(cur)){
@@ -4809,8 +4828,8 @@ function buildMonSetup(){
     box.appendChild(c);
   }
 }
-$("inMute").addEventListener("click", ()=>{ if (cur) setMute(cur, !cur.muted); });
-$("mainMute").addEventListener("click", ()=>{ if (cur) setMute(cur, !cur.muted); });
+$("inMute").addEventListener("click", ()=>{ if (cur) muteToggle(cur); });
+$("mainMute").addEventListener("click", ()=>{ if (cur) muteToggle(cur); });
 $("mainSolo").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); });
 
 /* ---------- LOAD / SAVE / nav / banci ------------------------------------- */
@@ -4860,6 +4879,7 @@ function showView(v){
   if (v === "home") setTimeout(drawEqGraph, 0);
   if (v === "meters") buildMeterBridge();
   if (v === "routing" && typeof buildRouting === "function") buildRouting();
+  if (typeof sofSync === "function") sofSync(); // BUS SOF -> SOLO
 }
 function showHome(){ // canalul, busul, matricea sau mainul selectat: acelasi ecran, ca in WING Edit
   $("stripCard").style.display = "";

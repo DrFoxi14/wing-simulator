@@ -6,10 +6,12 @@ const SURF_KEYS = [
   ["soloexcl", "SOLO EXCLUSIVE", "un SOLO nou le stinge pe celelalte"],
   ["selfsolo", "SELECT FOLLOWS SOLO", "SOLO pe o fâșie o și selectează"],
   ["solofsel", "SOLO FOLLOWS SELECT", "cu un SOLO aprins, fâșia aleasă ia SOLO-ul"],
-  ["dcaspill", "DCA SPILL", "clic pe numele unui DCA îi întinde membrii pe fadere"]];
+  ["dcaspill", "DCA SPILL", "clic pe numele unui DCA îi întinde membrii pe fadere"],
+  ["sof2solo", "BUS SOF → SOLO", "în SENDS, busul țintă intră pe SOLO: auzi mixul pe care îl faci"],
+  ["muteovr", "MUTE OVERRIDE", "MUTE-ul fâșiei trece peste mute group: o lași să cânte"]];
 function parseSurf(raw){
   const c = ((raw && raw.ce_data) || {}).cfg || {};
-  return {soloexcl:!!c.soloexcl, selfsolo:!!c.selfsolo, solofsel:!!c.solofsel, dcaspill:c.dcaspill !== false};
+  return {soloexcl:!!c.soloexcl, selfsolo:!!c.selfsolo, solofsel:!!c.solofsel, dcaspill:c.dcaspill !== false, sof2solo:!!c.sof2solo, muteovr:!!c.muteovr};
 }
 let surfCfg = parseSurf(null), dcaSpill = null, surfBusy = false;
 /* stratul de SPILL: membrii DCA-ului, apoi DCA-ul */
@@ -46,7 +48,18 @@ function buildSurfSetup(){
   for (const [k, lab, help] of SURF_KEYS){
     const b = document.createElement("button"); b.className = "surft" + (surfCfg[k] ? " on" : ""); b.dataset.k = k;
     b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = lab; b.querySelector("small").textContent = help;
-    b.addEventListener("click", ()=>{ surfCfg[k] = !surfCfg[k]; b.classList.toggle("on", surfCfg[k]); });
+    b.addEventListener("click", ()=>{ surfCfg[k] = !surfCfg[k]; b.classList.toggle("on", surfCfg[k]); if (k === "sof2solo") sofSync(); });
     box.appendChild(b);
   }
+}
+/* BUS SOF -> SOLO (sof2solo): cat stai in SENDS (sends on fader), busul /
+   matricea tinta e pe SOLO; iesi din SENDS sau schimbi tinta: SOLO-ul pleaca */
+let sofSolo = null;
+function sofSync(){
+  const view = document.querySelector('.view[data-view="mixview"]');
+  const want = surfCfg.sof2solo && view && view.classList.contains("on") ? sendTarget : null;
+  if (sofSolo === want) return;
+  if (sofSolo){ const r = anyById(sofSolo); if (r && isRoute(r) && r.solo) setSolo(r, false); }
+  sofSolo = null;
+  if (want){ const r = anyById(want); if (r && isRoute(r) && r.kind !== "main"){ if (!r.solo) setSolo(r, true); sofSolo = want; } }
 }
