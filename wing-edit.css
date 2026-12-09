@@ -578,3 +578,8 @@
   .wlayers{flex-basis:70px}
   .wlayers button{font-size:10px}
 }
+
+/* bus / matrice / main deschis in ecranul canalului */
+#stripCard.isroute .chonly{display:none!important}
+#stripCard:not(.isroute) .rtonly{display:none!important}
+#routeSendsBox .ctl{margin:4px 0}

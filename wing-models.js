@@ -212,6 +212,23 @@ const WM = (()=>{
     {k:"4", name:"4", f:G("4f", "FREQ", 20, 20000, 961, "Hz", 6000)},
     {k:"h", name:"HIGH", f:G("hf", "FREQ", 50, 20000, 833, "Hz", 12000), type:"heq"}];
   const BAND_COLORS = ["#e5484d", "#f5a524", "#e2d21d", "#3fb96b", "#3d8bfd", "#b46bff"];
+  const BAND_COLORS8 = ["#e5484d", "#f5a524", "#e2d21d", "#3fb96b", "#1fb5b5", "#3d8bfd", "#7a6bff", "#c46bff"];
+  /* benzile EQ-ului, dupa cum arata nodul "eq": canal L 1-4 H, bus / main /
+     matrice L 1-6 H, PIA 560 cu 10 benzi fixe. k = cheia benzii, gk = cheia
+     gain-ului, lab = eticheta de pe grafic. */
+  const EQB6 = {"5":{k:"5", name:"5", f:G("5f", "FREQ", 20, 20000, 961, "Hz", 4000)},
+    "6":{k:"6", name:"6", f:G("6f", "FREQ", 20, 20000, 961, "Hz", 8000)}};
+  const PIA_B = [["31", 31], ["63", 63], ["125", 125], ["250", 250], ["500", 500], ["1k", 1000], ["2k", 2000], ["4k", 4000], ["8k", 8000], ["16k", 16000]];
+  function eqBands(eq){
+    eq = eq || {};
+    if (eq.mdl === "PIA")
+      return PIA_B.map(([k, f], i)=>({k, name:k, lab:k, gk:k, pia:true, f:{key:null, def:f}, color:BAND_COLORS8[i % 8]}));
+    const six = eq["5f"] != null || eq["5g"] != null || eq["6f"] != null;
+    const list = six ? [EQB[0], EQB[1], EQB[2], EQB[3], EQB[4], EQB6["5"], EQB6["6"], EQB[5]] : EQB;
+    const cols = six ? BAND_COLORS8 : BAND_COLORS;
+    return list.map((b, i)=>Object.assign({}, b, {gk:b.k + "g", lab:b.k === "l" ? "L" : b.k === "h" ? "H" : b.k, color:cols[i]}));
+  }
+  const isCutType = (t)=> t === "CUT" || /^(LR|BW)(12|24|48)$/.test(t || "");
   const eqG = (k)=>L(k + "g", "GAIN", -15, 15, 301, "dB", 0), eqQ = (k)=>G(k + "q", "Q", 0.44, 10, 181, "", 1);
   const EQ_MIX = L("mix", "MIX", 0, 125, 126, "%", 100);
   const PROC_ORDERS = ["GEDI", "GEID", "GIED", "IGED", "GDEI", "GDIE", "GIDE", "IGDE", "EGDI", "EGID", "EIGD", "IEGD",
@@ -358,7 +375,7 @@ const WM = (()=>{
     const m = Math.sqrt(re * re + im * im);
     return m > 1e-6 ? 20 * Math.log10(m) : -120;
   }
-  const eqActive = (eq)=> eq && eq.on !== false && (!eq.mdl || eq.mdl === "STD");
+  const eqActive = (eq)=> eq && eq.on !== false && (!eq.mdl || eq.mdl === "STD" || eq.mdl === "PIA");
   /* raspunsul total: FILTER + EQ (cu MIX), cum il aude canalul */
   /* raspunsul (dB) la frecventa f; prep() calculeaza o data biquad-urile */
   function chanPrep(wing, what){
@@ -395,11 +412,12 @@ const WM = (()=>{
     const N = Math.max(2, Math.round(W / (mini ? 2 : 1)));
     // curbele fiecarei benzi (slab, colorate)
     if (opts.bands && eqActive(wing.eq)){
-      const st = eqStages(wing.eq), mix = numv(wing.eq.mix, 100) / 100;
-      st.forEach((s, i)=>{
-        if (Math.abs(s[3]) < 0.05) return;
-        const b = [mkBQ(s)];
-        g.strokeStyle = BAND_COLORS[i] + "66"; g.lineWidth = 1; g.beginPath();
+      const mix = numv(wing.eq.mix, 100) / 100;
+      eqBands(wing.eq).forEach((bd, i)=>{
+        const st = eqBandStages(wing.eq, bd.k);
+        if (!st.length || (st.length === 1 && Math.abs(st[0][3]) < 0.05)) return;
+        const b = st.map(mkBQ);
+        g.strokeStyle = bd.color + "66"; g.lineWidth = 1; g.beginPath();
         for (let k = 0; k <= N; k++){ const f = 20 * Math.pow(1000, k / N), y = fy(Math.max(Math.min(respDb(b, f, mix), R), -R)); k ? g.lineTo(k / N * W, y) : g.moveTo(0, y); }
         g.stroke();
       });
@@ -418,12 +436,12 @@ const WM = (()=>{
     const dots = [];
     if (opts.bands && wing && wing.eq){
       const eq = wing.eq;
-      EQB.forEach((b, i)=>{
-        const f = numv(eq[b.k + "f"], 1000), gn = numv(eq[b.k + "g"], 0), x = fx(f), y = fy(Math.max(Math.min(gn, R), -R));
+      eqBands(eq).forEach((b, i)=>{
+        const f = numv(eq[b.f.key], b.f.def), gn = numv(eq[b.gk], 0), x = fx(f), y = fy(Math.max(Math.min(gn, R), -R));
         dots.push({i, x, y, b});
-        g.fillStyle = BAND_COLORS[i]; g.beginPath(); g.arc(x, y, opts.sel === i ? 8 : 6.5, 0, 7); g.fill();
+        g.fillStyle = b.color; g.beginPath(); g.arc(x, y, opts.sel === i ? 8 : 6.5, 0, 7); g.fill();
         g.fillStyle = "#000"; g.font = "bold 9px sans-serif"; g.textAlign = "center";
-        g.fillText(b.k === "l" ? "L" : b.k === "h" ? "H" : b.k, x, y + 3); g.textAlign = "left";
+        g.fillText(b.lab, x, y + 3); g.textAlign = "left";
       });
     }
     return {fx, fy, W, H, R, dots};
@@ -713,6 +731,6 @@ const WM = (()=>{
   }
 
   return {MODELS, modelOf, defaults, knob, enumCtl, boolCtl, control, onBtn, renderSlot, renderFilter, renderEq,
-    fmt, L, G, E, B, I, FLT, EQB, BAND_COLORS, PROC_ORDERS, TOOL_NAMES, TOOL_PARAMS, drawVU, drawTransfer, drawResp, drawSlotMini,
+    fmt, L, G, E, B, I, FLT, EQB, BAND_COLORS, eqBands, isCutType, PROC_ORDERS, TOOL_NAMES, TOOL_PARAMS, drawVU, drawTransfer, drawResp, drawSlotMini,
     transferOut, hasCurve, chanResp, chanPrep, respDb, mkBQ, eqActive, toU, fromU, prepCanvas, slotStages, eqG, eqQ, EQ_MIX, arcPath};
 })();

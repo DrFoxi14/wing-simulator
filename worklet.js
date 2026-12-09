@@ -183,6 +183,7 @@ class BQ {
   set(type, f, q, g){
     const fs = sampleRate;
     f = Math.min(Math.max(f || 1000, 10), fs * 0.45); q = Math.max(q || Math.SQRT1_2, 0.05); g = g || 0;
+    if (type === "gain"){ this.b0 = Math.pow(10, g / 20); this.b1 = 0; this.b2 = 0; this.a1 = 0; this.a2 = 0; return this; }
     if (type === "lp1" || type === "hp1" || type === "ap1"){
       const K = Math.tan(Math.PI * f / fs), n = 1 / (1 + K);
       if (type === "lp1"){ this.b0 = K * n; this.b1 = K * n; }
@@ -448,6 +449,9 @@ class WingProc extends AWP_BASE {
     const inp = inputs[0], out = outputs[0];
     if (!inp || !inp.length){ return true; }
     const x = inp[0], y = out[0], m = this.m;
+    /* a doua intrare (optionala) = cheia din afara: la mainuri (stereo) ambele
+       jumatati primesc aceeasi cheie (L+R)/2, ca dinamica sa fie legata */
+    const kx = inputs[1] && inputs[1][0];
     if (!this.on || m.kind === "none"){
       if (this.solo === "key" && this.sc) for (let i = 0; i < x.length; i++) y[i] = this.sc.run(x[i]);
       else if (this.solo === "xo" && this.xo) for (let i = 0; i < x.length; i++) y[i] = this.xo.f.run(x[i]);
@@ -459,7 +463,8 @@ class WingProc extends AWP_BASE {
     for (let i = 0; i < x.length; i++){
       const dry = x[i];
       let s = dry * m.preL, g = 0, wet;
-      let d = this.sc ? this.sc.run(s) : s;
+      const ks = kx ? kx[i] * m.preL : s;
+      let d = this.sc ? this.sc.run(ks) : ks;
       let band = 0;
       if (this.xo){ band = this.xo.f.run(s); d = this.sc ? d : band; }
       switch (m.kind){
@@ -509,7 +514,7 @@ class WingProc extends AWP_BASE {
           // trepte compresor / expander / gate in serie
           let sig = s, gt = 0;
           for (const st of m.stages){
-            const gs = this.stage(st, this.xo ? band : (this.sc ? d : sig) * linOf(gt));
+            const gs = this.stage(st, this.xo ? band : ((this.sc || kx) ? d : sig) * linOf(gt));
             gt += gs;
           }
           g = gt;
@@ -556,12 +561,52 @@ function fltStages(p){
   }
   return want;
 }
-/* benzile EQ-ului STD din nodul "eq" al .snap: [tip, f, q, g] x 6 */
+/* benzile EQ-ului din nodul "eq" al .snap, ca trepte [tip, f, q, g].
+   STD pe canal: LOW, 1-4, HIGH. Pe bus / main / matrice: LOW, 1-6, HIGH si
+   TILT, iar LOW / HIGH pot fi si filtre de taiere (CUT = 12 dB/oct, LR12 /
+   LR24 / LR48 Linkwitz-Riley, BW = Butterworth). PIA = PIA 560, EQ grafic cu
+   10 benzi (31 Hz - 16 kHz) si OUTPUT. */
+const CUT_Q = {2:[Math.SQRT1_2], 4:[0.5412, 1.3066], 8:[0.5098, 0.6013, 0.9000, 2.5629]};
+function cutQs(type){
+  if (type === "CUT") return CUT_Q[2];
+  const m = /^(LR|BW)(12|24|48)$/.exec(type || ""); if (!m) return null;
+  const order = (+m[2]) / 6;
+  if (m[1] === "BW") return CUT_Q[order];
+  if (order === 2) return [0.5];
+  return [...CUT_Q[order / 2], ...CUT_Q[order / 2]];
+}
+const PIA_BANDS = [["31", 31], ["63", 63], ["125", 125], ["250", 250], ["500", 500], ["1k", 1000], ["2k", 2000], ["4k", 4000], ["8k", 8000], ["16k", 16000]];
+function eqBandKeys(eq){
+  eq = eq || {};
+  if (eq.mdl === "PIA") return PIA_BANDS.map(x=>x[0]);
+  const n = (eq["5f"] != null || eq["5g"] != null || eq["6f"] != null) ? 6 : 4;
+  return ["l", ...Array.from({length:n}, (_, i)=>String(i + 1)), "h"];
+}
+/* treptele unei singure benzi (k = "l", "1".."6", "h", "tilt" sau banda PIA) */
+function eqBandStages(eq, k){
+  eq = eq || {};
+  if (eq.mdl === "PIA"){
+    const b = PIA_BANDS.find(x=>x[0] === k); if (!b) return [];
+    const g = numv(eq[k], 0);
+    return [["peak", b[1], 0.6 + Math.min(Math.abs(g), 12) * 0.07, g]]; // Q proportional, ca la 560
+  }
+  if (k === "tilt"){ const t = numv(eq.tilt, 0); return t ? [["ls", 1000, 0.4, -t], ["hs", 1000, 0.4, t]] : []; }
+  const f = numv(eq[k + "f"], 1000), q = numv(eq[k + "q"], 1), g = numv(eq[k + "g"], 0);
+  if (k === "l" || k === "h"){
+    const typ = eq[k === "l" ? "leq" : "heq"] || "PEQ";
+    if (typ === "SHV") return [[k === "l" ? "ls" : "hs", f, q, g]];
+    const cq = cutQs(typ);
+    if (cq) return cq.map(x=>[k === "l" ? "hp" : "lp", f, x, 0]);
+  }
+  return [["peak", f, q, g]];
+}
 function eqStages(eq){
   eq = eq || {};
-  const b = (k, type)=>[type, numv(eq[k + "f"], 1000), numv(eq[k + "q"], 1), numv(eq[k + "g"], 0)];
-  return [b("l", eq.leq === "SHV" ? "ls" : "peak"), b("1", "peak"), b("2", "peak"), b("3", "peak"), b("4", "peak"),
-    b("h", eq.heq === "SHV" ? "hs" : "peak")];
+  const out = [];
+  for (const k of eqBandKeys(eq)) out.push(...eqBandStages(eq, k));
+  if (eq.mdl === "PIA"){ const g = numv(eq.g, 0); if (g) out.push(["gain", 1000, 1, g]); }
+  else out.push(...eqBandStages(eq, "tilt"));
+  return out;
 }
 
 /* ======================= wing-filter: sectiunea FILTER a canalului =========
@@ -610,7 +655,7 @@ class WingEq extends AWP_BASE {
         if (sig !== this.sig){ this.b = d.bands.map(()=>new BQ()); this.sig = sig; }
         d.bands.forEach((x, i)=>{ const q = this.b[i], z1 = q.z1, z2 = q.z2; q.set(x[0], x[1], x[2], x[3]); q.z1 = z1; q.z2 = z2; });
         // o banda la 0 dB e exact neutra: nu o mai calculam
-        this.act = this.b.filter((q, i)=>Math.abs(numv(d.bands[i][3], 0)) > 1e-4);
+        this.act = this.b.filter((q, i)=>!["peak", "ls", "hs", "gain"].includes(d.bands[i][0]) || Math.abs(numv(d.bands[i][3], 0)) > 1e-4);
       }
     };
   }

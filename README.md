@@ -6,6 +6,34 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v5.4 — busuri, matrice și mainuri ca în WING Edit)
+
+- **Busul, matricea și mainul se deschid în același ecran ca un canal**:
+  clic pe fășia lui și ai coloana din stânga (INPUT, EQ, DYN, INS, MAIN,
+  SENDS), HOME cu blocurile mari, fader-ul din dreapta, SOLO / MUTE, nume,
+  culoare și DCA. În bara de sus apare B1, MX6, M1… Cardul vechi de detalii
+  a dispărut.
+- **EQ-ul de pe busuri e cel din scenă, întreg**: WING EQ cu 8 benzi (LOW,
+  1–6, HIGH) și TILT. LOW și HIGH pot fi și filtre de tăiere: CUT
+  (12 dB/oct), LR12, LR24 și LR48. Se trag din puncte, ca la canal.
+  **PIA 560** (EQ-ul grafic cu 10 benzi de pe BUS3 din Tabor2) are pagina lui,
+  cu OUTPUT. Poți schimba modelul între WING EQ și PIA 560.
+- **DYNAMICS pe busuri cu toate modelele WING**, ca pe canale: WING COMP,
+  LA Leveler (MAIN1 din Tabor2), Soul G Bus, Fair Kid 670, 76 Limiter Amp,
+  BDX 160, Even Comp/Lim și celelalte, cu panourile
+  lor, KEY SOLO și XOVER SOLO. Vechiul compresor de pe busuri nu mai e
+  folosit.
+- **Mainurile sunt stereo, cu dinamica legată**: stânga și dreapta au EQ
+  separat, dar compresorul ascultă amândouă părțile, deci reduce la fel pe
+  ambele, ca pe WING. PAN-ul pe main e balansul L/R.
+- **INPUT pe busuri**: TRIM-ul și polaritatea din scenă se aplică în sunet
+  (BUS1 din Multumirii e cu polaritatea inversată, MAIN4 are TRIM +5,5 dB) și
+  se pot schimba din pagina INPUT.
+- **INSERT pe busuri**: arată inserturile din scenă (ex. MAIN1 → FX16 GEQ,
+  MAIN3 → FX11 SPKMAN), cu ce se aplică și ce nu.
+- **SENDS pe bus**: trimiterile spre MTX 1–8 și MAIN 1–4 sunt în pagina MAIN
+  a busului. BAND SOLO, KEY SOLO și XOVER SOLO merg și pe busuri.
+
 ## Ce face (v5.3 — straturile din scenă și AUX 1–8)
 
 - **Straturile din scenă, ca în WING Edit**: butoanele din stânga băncii de
@@ -375,11 +403,14 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 ## Ce NU face (încă)
 
 - Fără RACKAMP / SUB real (generator de octavă) — vine în pasul următor.
-- Dinamica de pe busuri și MAIN4 folosește încă vechiul compresor COMP
-  (nu toate modelele WING ca pe canale).
-- EQ-ul canalului are doar modelul STD; celelalte modele de EQ ale WING
-  (SOUL, E88, E84, F110, PULSAR, MACH4) și PRE-SEND EQ nu sunt încă
-  simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit și scrie asta.
+- Pe canale e doar WING EQ (STD); pe busuri WING EQ și PIA 560. Celelalte
+  modele de EQ ale WING (SOUL, E88, E84, F110, PULSAR, MACH4) și PRE-SEND EQ
+  nu sunt încă simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit
+  și scrie asta.
+- Inserturile de pe busuri în afară de GEQ (MAIN1) și SPKMAN (MAIN3) —
+  de exemplu C5-CMB pe MAIN4 în Tabor2 — doar se afișează, nu se aplică.
+- Busurile și matricele sunt mono în simulator; balansul (BAL) de la
+  intrarea mainurilor nu e aplicat.
 - Sidechain din alt canal (SOURCE CH.x) și tap-ul sidechain-ului nu sunt
   simulate; MAXER, AP 90 și AP 180 din TOOL FILTER sunt aproximări.
 - Straturile consolei (secțiunile L / C / R ale WING-ului fizic) nu sunt

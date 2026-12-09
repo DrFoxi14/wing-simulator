@@ -480,15 +480,15 @@ const WP = (()=>{
       g.lineTo(W, gh); g.closePath(); g.fill();
     }
     // benzile: linie verticala + eticheta (L 1 2 3 4 H)
-    const eq = wing.eq || {}, bands = EQB;
+    const eq = wing.eq || {}, bands = WM.eqBands(eq);
     const dots = [];
     if (!mini && o.showBands !== false){
       g.font = "11px " + FONT; g.textAlign = "center";
       bands.forEach((b, i)=>{
-        const f = +(eq[b.k + "f"] ?? b.f.def), x = Math.round(fx(f)) + 0.5;
+        const f = +(eq[b.f.key] ?? b.f.def), x = Math.round(fx(f)) + 0.5;
         g.strokeStyle = o.sel === i ? "#4a86e8" : "#7a7a7a"; g.lineWidth = o.sel === i ? 2 : 1;
         g.beginPath(); g.moveTo(x, 14); g.lineTo(x, gh); g.stroke();
-        g.fillStyle = "#e8e8e8"; g.fillText(b.k === "l" ? "L" : b.k === "h" ? "H" : b.k, x, 11);
+        g.fillStyle = "#e8e8e8"; g.fillText(b.lab, x, 11);
       });
       g.textAlign = "left";
     }
@@ -500,7 +500,7 @@ const WP = (()=>{
     g.strokeStyle = col; g.lineWidth = mini ? 1.5 : 2; g.beginPath(); pts.forEach((p, k)=> k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
     // manerele: cercuri goale (in miniatura: cruciulite, ca pe ecranul HOME)
     bands.forEach((b, i)=>{
-      const f = +(eq[b.k + "f"] ?? b.f.def), gn = +(eq[b.k + "g"] ?? 0), x = fx(f), y = fy(clampN(gn, -R, R));
+      const f = +(eq[b.f.key] ?? b.f.def), gn = +(eq[b.gk] ?? 0), x = fx(f), y = fy(clampN(WM.isCutType(eq[b.type]) ? 0 : gn, -R, R));
       dots.push({i, x, y, b});
       if (o.dots === false) return;
       if (mini){ g.strokeStyle = "#f2f2f2"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x + 3, y); g.moveTo(x, y - 3); g.lineTo(x, y + 3); g.stroke(); return; }
@@ -518,16 +518,22 @@ const WP = (()=>{
     const pg = el("div", "wpg"); box.appendChild(pg);
     const hdr = el("div", "whdr");
     const tog = wtog(eq.on !== false, (v)=>{ set("on", v); pg.classList.toggle("off", !v); });
-    const nonStd = eq.mdl && eq.mdl !== "STD";
-    const mf = hfield("EQ MODEL", nonStd ? eq.mdl + " (NESIMULAT)" : "WING EQ", {cls:"model",
-      options:[["STD", "WING EQ"], ["SOUL", "SOUL ANALOGUE (încă nu)", true], ["E88", "EVEN 88 FORMANT (încă nu)", true],
+    const pia = eq.mdl === "PIA";
+    const nonStd = eq.mdl && eq.mdl !== "STD" && !pia;
+    const MNAME = {STD:"WING EQ", PIA:"PIA 560"};
+    const mf = hfield("EQ MODEL", nonStd ? eq.mdl + " (NESIMULAT)" : MNAME[eq.mdl || "STD"], {cls:"model",
+      options:[["STD", "WING EQ"], ...(ctx.setModel ? [["PIA", "PIA 560"]] : []), ["SOUL", "SOUL ANALOGUE (încă nu)", true], ["E88", "EVEN 88 FORMANT (încă nu)", true],
         ["E84", "EVEN 84 (încă nu)", true], ["F110", "FORTISSIMO 110 (încă nu)", true], ["PULSAR", "PULSAR (încă nu)", true],
-        ["MACH4", "MACH EQ4 (încă nu)", true]], value:"STD", onSelect:()=>{}});
-    if (nonStd) mf.title = "În scenă e modelul " + eq.mdl + "; simulatorul are doar WING EQ (STD) deocamdată, deci EQ-ul e ocolit.";
+        ["MACH4", "MACH EQ4 (încă nu)", true]], value:eq.mdl || "STD",
+      onSelect:(v)=>{ if (ctx.setModel && v !== (ctx.data().mdl || "STD")) ctx.setModel(v); }});
+    if (nonStd) mf.title = "În scenă e modelul " + eq.mdl + "; simulatorul are WING EQ (STD) și PIA 560 deocamdată, deci EQ-ul e ocolit.";
     const mix = hring(WM.EQ_MIX, +(eq.mix ?? 100), (v)=>set("mix", v));
+    const extra = [];
+    if (pia) extra.push(hring(L("g", "OUTPUT", -12, 12, 49, "dB", 0), +(eq.g ?? 0), (v)=>set("g", v)));
+    else if (eq.tilt != null) extra.push(hring(L("tilt", "TILT", -6, 6, 49, "dB", 0), +(eq.tilt ?? 0), (v)=>set("tilt", v)));
     let frozen = null;
     const frz = obtn("FREEZE", false, (v)=>{ frozen = v ? (lastFft ? {db:lastFft.db.slice(), binHz:lastFft.binHz} : null) : null; redraw(); });
-    hdr.append(tog, mf, mix, el("span", "sp"), frz);
+    hdr.append(tog, mf, mix, ...extra, el("span", "sp"), frz);
     if (ctx.goFilter) hdr.append(hfield("FILTER", "LC/HC/TILT", {onArrow:()=>ctx.goFilter()}));
     pg.appendChild(hdr);
 
@@ -535,8 +541,10 @@ const WP = (()=>{
     const gwrap = el("div", "weqg"); const cv = el("canvas", "respgraph eqgraph"); gwrap.appendChild(cv);
     const col = el("div", "weqc");
     let sel = 0, geo = null, lastFft = null, solo = -1;
-    const bbtn = [];
-    EQB.forEach((b, i)=>{
+    const bbtn = [], bands = WM.eqBands(eq);
+    const edgeTypes = ctx.edgeTypes || ["PEQ", "SHV"];
+    const isCut = (b)=> !!b.type && WM.isCutType(ctx.data()[b.type]);
+    bands.forEach((b, i)=>{
       const btn = el("button", "wbandb");
       btn.addEventListener("click", ()=>select(i));
       bbtn.push(btn); col.appendChild(btn);
@@ -549,8 +557,10 @@ const WP = (()=>{
     pg.classList.toggle("off", eq.on === false);
 
     const bandLabel = (i)=>{
-      const b = EQB[i], e = ctx.data();
+      const b = bands[i], e = ctx.data();
+      if (b.pia) return '<em>' + b.lab + '</em><span>' + (+(e[b.gk] ?? 0) > 0 ? "+" : "") + (+(e[b.gk] ?? 0)).toFixed(1) + '</span>';
       if (!b.type) return '<em>' + b.name + '</em><span>PEQ</span>';
+      if (isCut(b)) return '<em>' + (b.k === "l" ? "L" : "H") + '</em><span>' + e[b.type] + '</span><span>' + b.name + '</span>';
       const shv = (e[b.type] || "PEQ") === "SHV";
       const icon = b.k === "l" ? '<svg viewBox="0 0 20 12"><path d="M1 3h5l5 6h8"/></svg>' : '<svg viewBox="0 0 20 12"><path d="M1 9h8l5-6h5"/></svg>';
       return (shv ? icon : '<em>' + (b.k === "l" ? "L" : "H") + '</em><span>PEQ</span>') + '<span>' + b.name + '</span>';
@@ -558,8 +568,17 @@ const WP = (()=>{
     const parCtl = {};
     function fillParams(){
       prow.innerHTML = ""; for (const k in parCtl) delete parCtl[k];
-      const b = EQB[sel], e = ctx.data(), nm = b.k === "l" ? "L" : b.k === "h" ? "H" : b.k;
-      if (b.type) prow.appendChild(parCtl[b.type] = wpar(E(b.type, "TYPE " + nm, ["PEQ", "SHV"], "PEQ"), e[b.type] || "PEQ", (v)=>set(b.type, v)));
+      const b = bands[sel], e = ctx.data(), nm = b.lab;
+      if (b.pia){
+        const gp = L(b.gk, "GAIN", -12, 12, 49, "dB", 0);
+        prow.appendChild(parCtl[b.gk] = wpar(gp, +(e[b.gk] ?? 0), (v)=>set(b.gk, v), {label:"GAIN " + nm + " Hz"}));
+        return;
+      }
+      if (b.type){
+        const types = edgeTypes.includes(e[b.type] || "PEQ") ? edgeTypes : [...edgeTypes, e[b.type]];
+        prow.appendChild(parCtl[b.type] = wpar(E(b.type, "TYPE " + nm, types, "PEQ"), e[b.type] || "PEQ", (v)=>{ set(b.type, v); fillParams(); }));
+      }
+      if (isCut(b)){ prow.appendChild(parCtl[b.f.key] = wpar(b.f, +(e[b.f.key] ?? b.f.def), (v)=>set(b.f.key, v), {label:"FREQ " + nm})); return; }
       const pg2 = WM.eqG(b.k), pq = WM.eqQ(b.k);
       prow.appendChild(parCtl[pg2.key] = wpar(pg2, +(e[pg2.key] ?? 0), (v)=>set(pg2.key, v), {label:"GAIN " + nm}));
       prow.appendChild(parCtl[b.f.key] = wpar(b.f, +(e[b.f.key] ?? b.f.def), (v)=>set(b.f.key, v), {label:"FREQ " + nm}));
@@ -575,7 +594,7 @@ const WP = (()=>{
       if (parCtl[k] && parCtl[k].setValue) parCtl[k].setValue(v);
       if (k === "mix") mix.setValue(v);
       if (k === "on") tog.setOn(v);
-      if (k === "leq" || k === "heq") bbtn.forEach((x, n)=>{ x.innerHTML = bandLabel(n); });
+      if (k === "leq" || k === "heq" || (bands[sel] && bands[sel].pia)) bbtn.forEach((x, n)=>{ x.innerHTML = bandLabel(n); });
       if (solo >= 0 && ctx.bandSolo) ctx.bandSolo(solo);
       redraw();
     }
@@ -598,21 +617,21 @@ const WP = (()=>{
     cv.addEventListener("pointermove", (e)=>{
       if (!drag || !geo) return;
       const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      const b = drag.b, fp = b.f, gp = WM.eqG(b.k);
-      const f = fromU(fp, toU(fp, 20 * Math.pow(1000, clampN(x / geo.W, 0, 1))));
+      const b = drag.b, fp = b.f, gp = b.pia ? L(b.gk, "GAIN", -12, 12, 49, "dB", 0) : WM.eqG(b.k);
       const gdb = fromU(gp, toU(gp, -(y - (geo.top + (geo.gh - geo.top) / 2)) / ((geo.gh - geo.top) / 2 - 4) * geo.R));
-      if (f !== +ctx.data()[fp.key]) set(fp.key, f);
-      if (gdb !== +ctx.data()[gp.key]) set(gp.key, gdb);
+      if (fp.key){ const f = fromU(fp, toU(fp, 20 * Math.pow(1000, clampN(x / geo.W, 0, 1)))); if (f !== +ctx.data()[fp.key]) set(fp.key, f); }
+      if (!isCut(b) && gdb !== +ctx.data()[gp.key]) set(gp.key, gdb);
     });
     const end = ()=>{ drag = null; };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
     cv.addEventListener("wheel", (e)=>{
       const best = hit(e); const i = best ? best.i : sel;
       e.preventDefault(); if (i !== sel) select(i);
-      const qp = WM.eqQ(EQB[i].k), cur = +(ctx.data()[qp.key] ?? 1);
+      if (bands[i].pia || isCut(bands[i])) return;
+      const qp = WM.eqQ(bands[i].k), cur = +(ctx.data()[qp.key] ?? 1);
       set(qp.key, fromU(qp, toU(qp, cur) + (e.deltaY < 0 ? 3 : -3) / 180));
     }, {passive:false});
-    cv.addEventListener("dblclick", (e)=>{ const best = hit(e); if (best) set(best.b.k + "g", 0); });
+    cv.addEventListener("dblclick", (e)=>{ const best = hit(e); if (best && !isCut(best.b)) set(best.b.gk, 0); });
     select(0);
     return {
       redraw,
