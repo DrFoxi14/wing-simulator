@@ -6,7 +6,27 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
-## Ce face (v3 — inserturi, tap PRE/POST, DCA-uri, rack FX complet)
+## Ce face (v4 — înregistrarea de pe card trece prin mixer)
+
+- **Înregistrarea de la repetiție, de pe cardurile SD (WING-LIVE)**: copiezi
+  pe Mac folderul sesiunii de pe fiecare card și îl alegi în pagină (Card 1 ·
+  A1–A32, Card 2 · B1–B32). Pistele se pun singure pe canale după scenă
+  (`io.out.CRD` din `.snap`: ce intrare merge pe fiecare pistă de card), apoi
+  fiecare pistă trece prin strip-ul canalului ei: low-cut, EQ, dinamică,
+  insert, fader, pan, DCA, mute/solo, send-uri. Muți faderul, se aude mai
+  încet.
+- **Fără limită de durată**: fișierele nu se încarcă în memorie. Se citesc
+  de pe disc în bucăți de 0,5 s, cu ~4 s înainte, așa că merge și o repetiție
+  de o oră (~15–22 GB pe card). Sesiunea poate fi tăiată în mai multe
+  fișiere (FAT32 = max 4 GB pe fișier): se cântă una după alta, fără gaură.
+- **Transport**: ▶/⏸ (și tasta Space), la început, −10 s / +10 s, bara de
+  timp, decalaj pentru cardul 2 dacă cele două carduri nu sunt sincron.
+- **Formate WAV**: PCM 16/24/32-bit și float 32, RIFF / RF64 / BW64,
+  WAVE_FORMAT_EXTENSIBLE; antetul greșit al unei înregistrări oprite brusc
+  e tolerat. Testat pe o sesiune generată (32 de piste × 2 carduri, fișiere
+  de până la 4 GB). **Încă netestat pe un card WING-LIVE real.**
+
+### Din v3
 
 - **Insert pe canal**: după dinamică, înainte de fader — ca pe WING.
   Modele din rack-ul scenei: C5-CMB (multiband: 3 benzi cu crossover la
@@ -87,8 +107,9 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 
 ## Fișiere
 
-- `index.html` — toată aplicația (UI + graf audio + parser .snap)
-- `worklet.js` — procesorul de dinamică (AudioWorklet)
+- `index.html` — toată aplicația (UI + graf audio + parser .snap + cititorul de card)
+- `worklet.js` — procesoarele AudioWorklet: dinamica (`wing-dynamics`) și
+  playerul pistelor de pe card (`wing-player`)
 
 ## Ce NU face (încă)
 

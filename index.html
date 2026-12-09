@@ -28,7 +28,7 @@
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .row>*{flex:0 0 auto}
   .row .note{flex:1 1 160px;min-width:0}
-  select,input[type=file]{background:var(--panel2);color:var(--ink);
+  select,input[type=file],input[type=number]{background:var(--panel2);color:var(--ink);
     border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}
   button{background:var(--acc);color:#fff;border:0;border-radius:999px;
     padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
@@ -108,6 +108,8 @@
     padding:10px 10px 4px}
   .center{min-width:0;display:flex;flex-direction:column}
   .center .card{margin-top:0;margin-bottom:14px}
+  #recCard{order:0}
+  #recCard a{color:var(--blu)}
   #transportCard{order:1}
   #stripCard{order:2}
   #surfaceCard{order:3}
@@ -203,6 +205,46 @@
       <button data-bank="all">CH 1–40</button>
     </nav>
     <div class="center">
+  <div class="card" id="recCard">
+    <h2>Înregistrarea de pe card (WING-LIVE)</h2>
+    <p class="note" style="margin:0 0 10px">Copiezi pe Mac folderul sesiunii de pe
+    fiecare card SD și îl alegi aici. Pistele se pun singure pe canale, după
+    scenă: în scena ta cardul 1 are intrările A1–A32, cardul 2 are B1–B32.
+    Fișierele nu se încarcă în memorie, se citesc de pe disc pe măsură ce
+    cântă, așa că merge și o repetiție de o oră.</p>
+    <div class="row">
+      <button id="card1Btn" class="ghost">Card 1 · A1–A32</button>
+      <button id="card2Btn" class="ghost">Card 2 · B1–B32</button>
+      <select id="card1Session" style="display:none"></select>
+      <select id="card2Session" style="display:none"></select>
+      <span class="note">sau fișiere WAV: <a href="#" id="card1FilesLink">card 1</a> ·
+        <a href="#" id="card2FilesLink">card 2</a></span>
+      <input type="file" id="card1Dir" webkitdirectory multiple style="display:none">
+      <input type="file" id="card2Dir" webkitdirectory multiple style="display:none">
+      <input type="file" id="card1Files" accept=".wav,.WAV,audio/wav" multiple style="display:none">
+      <input type="file" id="card2Files" accept=".wav,.WAV,audio/wav" multiple style="display:none">
+    </div>
+    <div id="cardInfo" class="note" style="margin-top:8px;white-space:pre-wrap"></div>
+    <div id="recTransport" style="display:none;margin-top:12px">
+      <div class="row">
+        <button id="recStartBtn" class="ghost" title="La început">⏮</button>
+        <button id="recBackBtn" class="ghost">−10 s</button>
+        <button id="recPlayBtn">▶ Ascultă</button>
+        <button id="recFwdBtn" class="ghost">+10 s</button>
+        <b id="recTime" style="font-variant-numeric:tabular-nums">00:00 / 00:00</b>
+        <span style="flex:1"></span>
+        <button id="demoModeBtn" class="ghost">Înapoi la take-urile demo</button>
+      </div>
+      <input type="range" id="recSeekRange" min="0" max="1000" step="1" value="0" style="margin-top:10px">
+      <div class="row" style="margin-top:6px">
+        <label style="color:var(--mut);font-size:13px" for="card2Offset">Decalaj card 2</label>
+        <input type="number" id="card2Offset" value="0" step="1" style="width:96px">
+        <span class="note">ms. Pune un număr doar dacă cardul 2 nu e sincron cu
+        cardul 1 (+ îl mută mai târziu, − mai devreme).</span>
+      </div>
+    </div>
+  </div>
+
   <div class="card" id="transportCard">
     <h2>Scenă &amp; sunet</h2>
     <div class="row">
@@ -219,7 +261,7 @@
       <input type="file" id="snapFile" accept=".snap,application/json">
       <button id="snapReset" class="ghost">Înapoi la Multumirii</button>
     </div>
-    <div class="row" style="margin-top:10px">
+    <div class="row" style="margin-top:10px" id="srcRow">
       <label style="color:var(--mut);font-size:13px">Sunet pe canal</label>
       <span class="seg" id="srcSeg">
         <button data-s="demo" class="ghost on">Take demo</button>
@@ -626,7 +668,10 @@ const FX_SLOTS = [
 
 const $ = (id)=>document.getElementById(id);
 const esc = (s)=>String(s ?? "").replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-function takeLabel(c){ const t = takeOf(c); return t.fileBuf ? (t.takeName || "WAV") : ("demo · " + takeKindFor(c)); }
+function takeLabel(c){
+  if (REC.mode === "card") return cardTrackLabel(c);
+  const t = takeOf(c); return t.fileBuf ? (t.takeName || "WAV") : ("demo · " + takeKindFor(c));
+}
 function eqType(b){
   if (b.type === "SHV") return b.band === "low" ? "lowshelf" : "highshelf";
   return "peaking";
@@ -1058,7 +1103,8 @@ function pushInsertParams(){
 /* ---------- audio: mixer intreg ---------- */
 async function ensureAudio(){
   if (actx) return;
-  actx = new (window.AudioContext || window.webkitAudioContext)();
+  // 48 kHz: rata WING-ului; inregistrarea de pe card trebuie redata la aceeasi rata
+  actx = new (window.AudioContext || window.webkitAudioContext)({sampleRate:48000});
   await loadWorklet(actx);
   const mixBus = actx.createGain();
   const master = actx.createGain();
@@ -1329,6 +1375,10 @@ function buildChannelChain(c){
   const w = workFor(c);
   const run = chRun[c.id] || (chRun[c.id] = {});
   if (run.chain && run.chain.all){
+    if (REC.player){
+      try{ REC.player.disconnect(run.chain.wetIn); }catch(e){}
+      try{ REC.player.disconnect(run.chain.dryIn); }catch(e){}
+    }
     run.chain.all.forEach(n=>{ if (n) { try{ n.disconnect(); }catch(e){} } });
     if (run.src){ try{ run.src.disconnect(); }catch(e){} }
   }
@@ -1390,6 +1440,10 @@ function buildChannelChain(c){
   run.chain = {hp, eq:eqNodes, dyn, ins, fader, panner, wetIn, dryIn,
     sendRevPre, sendRevPost, sendDlyPre, sendDlyPost, an, all};
   if (run.src){ run.src.connect(wetIn); run.src.connect(dryIn); }
+  if (REC.mode === "card" && REC.player){
+    const k = REC.outs.findIndex(o=>o.id === c.id);
+    if (k >= 0){ REC.player.connect(wetIn, k); REC.player.connect(dryIn, k); }
+  }
   applyChannel(c);
 }
 function applyChannel(c){
@@ -1459,6 +1513,7 @@ function meterLoop(){
   meterRaf = requestAnimationFrame(meterLoop);
 }
 async function togglePlay(){
+  if (REC.mode === "card") return recToggle();
   if (playing){ stopMix(); return; }
   $("status").textContent = "pornesc audio…";
   try { await ensureAudio(); }
@@ -1487,6 +1542,7 @@ function startMix(){
   meterLoop();
 }
 function stopMix(){
+  if (REC.mode === "card" && REC.playing) recPause();
   for (const id in chRun){
     const run = chRun[id];
     if (run && run.src){ try{ run.src.stop(); }catch(e){} try{ run.src.disconnect(); }catch(e){} run.src = null; }
@@ -1496,6 +1552,345 @@ function stopMix(){
   if (meterRaf) cancelAnimationFrame(meterRaf);
   $("status").textContent = "";
 }
+
+/* ================= inregistrarea de pe card (WING-LIVE) =================
+   WING-LIVE scrie pe fiecare card WAV-uri multicanal (cate o pista pe canal
+   in fisier), taiate in mai multe fisiere consecutive (FAT32: max 4 GB pe
+   fisier). Cardul 1 = iesirile CRD 1-32, cardul 2 = CRD 33-64; in scena se
+   vede ce intrare merge pe fiecare (la Multumirii: A1-A32 si B1-B32).
+   Pistele se citesc de pe disc in bucati de 0.5 s, cu ~4 s inainte, si se
+   trimit procesorului wing-player (worklet.js), care le canta sincron. */
+const REC = {mode:"demo", cards:{1:null, 2:null}, groups:{1:null, 2:null},
+  len:0, rate:48000, pos:0, pumpFrame:0, gen:0, playing:false, startPending:false,
+  player:null, outs:[], offset2Ms:0, underruns:0, lastUi:0};
+const REC_CHUNK_S = 0.5, REC_AHEAD_S = 4;
+
+function defaultCardMap(){
+  const m = {};
+  for (let i=1;i<=32;i++){ m["A"+i] = {card:1, track:i}; m["B"+i] = {card:2, track:i}; }
+  return m;
+}
+let cardMap = defaultCardMap(); // sursa ("A5") -> {card, track}
+/* din .snap: io.out.CRD spune ce intrare merge pe fiecare pista de card */
+function parseCardMap(text){
+  try{
+    const ae = JSON.parse(text).ae_data || {};
+    const crd = ((ae.io || {}).out || {}).CRD;
+    if (!crd) return defaultCardMap();
+    const wl = (ae.cards || {}).wlive || {};
+    const tracks = (n)=> +(((wl[String(n)] || {}).cfg || {}).rectracks) || 32;
+    const m = {};
+    for (const [k, v] of Object.entries(crd)){
+      const n = +k; if (!v || !v.grp || v.grp === "OFF" || !n) continue;
+      const card = n <= 32 ? 1 : 2, track = n <= 32 ? n : n - 32;
+      if (track > tracks(card)) continue;
+      const src = v.grp + v.in;
+      if (!m[src]) m[src] = {card, track};
+    }
+    return m;
+  }catch(e){ return defaultCardMap(); }
+}
+
+/* ---- WAV: antet (RIFF / RF64 / BW64, PCM 16/24/32, float 32) ---- */
+async function wavInfo(file){
+  const head = await file.slice(0, Math.min(file.size, 1<<20)).arrayBuffer();
+  const dv = new DataView(head), u8 = new Uint8Array(head);
+  const id = (o)=>String.fromCharCode(u8[o], u8[o+1], u8[o+2], u8[o+3]);
+  if (head.byteLength < 12 || !["RIFF","RF64","BW64"].includes(id(0)) || id(8) !== "WAVE")
+    throw new Error(file.name + " nu e un fișier WAV");
+  let pos = 12, fmt = null, dataOff = -1, dataSize = 0, ds64 = null;
+  while (pos + 8 <= head.byteLength){
+    const cid = id(pos), size = dv.getUint32(pos+4, true);
+    if (cid === "ds64" && pos + 24 <= head.byteLength){
+      ds64 = Number(dv.getBigUint64(pos+16, true));
+    } else if (cid === "fmt " && pos + 24 <= head.byteLength){
+      let tag = dv.getUint16(pos+8, true);
+      if (tag === 0xFFFE && size >= 40 && pos + 34 <= head.byteLength) tag = dv.getUint16(pos+32, true);
+      fmt = {tag, ch:dv.getUint16(pos+10, true), rate:dv.getUint32(pos+12, true),
+             blockAlign:dv.getUint16(pos+20, true), bits:dv.getUint16(pos+22, true)};
+    } else if (cid === "data"){
+      dataOff = pos + 8;
+      dataSize = (size === 0xFFFFFFFF && ds64 != null) ? ds64 : size;
+      break;
+    }
+    pos += 8 + size + (size & 1);
+  }
+  if (!fmt || dataOff < 0) throw new Error(file.name + ": n-am găsit audio în fișier");
+  const okFmt = (fmt.tag === 1 && [16,24,32].includes(fmt.bits)) || (fmt.tag === 3 && fmt.bits === 32);
+  if (!okFmt) throw new Error(file.name + ": format nesuportat (" + fmt.bits + "-bit, tip " + fmt.tag + ")");
+  if (fmt.blockAlign !== fmt.ch * fmt.bits / 8) throw new Error(file.name + ": antet WAV ciudat (blockAlign)");
+  // o inregistrare oprita brusc (curent, card scos) poate avea dimensiunea gresita in antet
+  const avail = file.size - dataOff;
+  if (!dataSize || dataSize > avail) dataSize = avail;
+  return {file, name:file.name, ...fmt, dataOff, frames:Math.floor(dataSize / fmt.blockAlign)};
+}
+function decodeInto(out, tracks, bytes, info, k, at){
+  const ch = info.ch;
+  if (info.bits === 24){
+    const u = new Uint8Array(bytes);
+    tracks.forEach((tr, j)=>{
+      const o = out[j]; if (!o) return;
+      for (let i=0;i<k;i++){
+        const b = (i*ch + tr)*3;
+        let v = u[b] | (u[b+1]<<8) | (u[b+2]<<16);
+        if (v & 0x800000) v -= 0x1000000;
+        o[at+i] = v / 8388608;
+      }
+    });
+    return;
+  }
+  const a = info.tag === 3 ? new Float32Array(bytes, 0, k*ch)
+          : info.bits === 32 ? new Int32Array(bytes, 0, k*ch) : new Int16Array(bytes, 0, k*ch);
+  const sc = info.tag === 3 ? 1 : (info.bits === 32 ? 1/2147483648 : 1/32768);
+  tracks.forEach((tr, j)=>{
+    const o = out[j]; if (!o) return;
+    for (let i=0;i<k;i++) o[at+i] = a[i*ch + tr] * sc;
+  });
+}
+/* citeste n cadre de la f0 (poate fi negativ / dupa sfarsit: liniste) */
+async function readCard(card, f0, n, tracks){
+  const out = tracks.map(()=>new Float32Array(n));
+  let done = 0;
+  while (done < n){
+    const g = f0 + done;
+    if (g < 0){ done += Math.min(n - done, -g); continue; }
+    if (g >= card.frames) break;
+    let fi = card.starts.length - 1;
+    while (card.starts[fi] > g) fi--;
+    const info = card.files[fi], lf = g - card.starts[fi];
+    const k = Math.min(n - done, info.frames - lf);
+    const b0 = info.dataOff + lf*info.blockAlign;
+    const bytes = await info.file.slice(b0, b0 + k*info.blockAlign).arrayBuffer();
+    decodeInto(out, tracks, bytes, info, k, done);
+    done += k;
+  }
+  return out;
+}
+
+const fmtTime = (frames)=>{
+  const s = Math.max(0, Math.floor(frames / REC.rate)), h = Math.floor(s/3600);
+  const mm = String(Math.floor(s/60)%60).padStart(2,"0"), ss = String(s%60).padStart(2,"0");
+  return (h ? h + ":" : "") + mm + ":" + ss;
+};
+function recOutputs(){
+  const outs = [];
+  for (const c of strips){
+    const m = cardMap[c.source], card = m && REC.cards[m.card];
+    if (card && m.track <= card.ch) outs.push({id:c.id, card:m.card, track:m.track - 1});
+  }
+  return outs;
+}
+function cardTrackLabel(c){
+  const m = cardMap[c.source];
+  return (m && REC.cards[m.card] && m.track <= REC.cards[m.card].ch)
+    ? ("card " + m.card + " · pista " + m.track) : "nicio pistă pe card";
+}
+function updateCardInfo(){
+  const L = [];
+  for (const cn of [1,2]){
+    const c = REC.cards[cn];
+    if (!c){ L.push("Card " + cn + ": —"); continue; }
+    L.push("Card " + cn + ": " + c.label + " · " + c.files.length + " fișier" + (c.files.length===1?"":"e")
+      + " · " + c.ch + " piste · " + (c.rate/1000) + " kHz · " + c.bits + "-bit" + (c.tag===3?" float":"")
+      + " · " + fmtTime(c.frames));
+  }
+  if (REC.mode === "card"){
+    const outs = REC.outs.length ? REC.outs : recOutputs();
+    const miss = strips.filter(c=>!outs.some(o=>o.id===c.id)).map(c=>c.id);
+    L.push(outs.length + " din " + strips.length + " canale au pistă pe card"
+      + (miss.length ? " (fără: " + miss.join(", ") + ")" : "") + ".");
+  }
+  $("cardInfo").textContent = L.join("\n");
+}
+function updateTransportUI(force){
+  const now = performance.now();
+  if (!force && now - REC.lastUi < 100) return;
+  REC.lastUi = now;
+  $("recTime").textContent = fmtTime(REC.pos) + " / " + fmtTime(REC.len);
+  const sr = $("recSeekRange");
+  if (document.activeElement !== sr) sr.value = REC.len ? Math.round(REC.pos / REC.len * 1000) : 0;
+  const lbl = REC.playing ? "⏸ Pauză" : "▶ Ascultă";
+  $("recPlayBtn").textContent = lbl;
+  if (REC.mode === "card") $("playBtn").textContent = REC.playing ? "⏸ Pauză" : "▶ Ascultă înregistrarea";
+}
+
+async function setupPlayer(){
+  await ensureAudio();
+  if (REC.player){ try{ REC.player.disconnect(); }catch(e){} REC.player.port.onmessage = null; REC.player = null; }
+  REC.outs = recOutputs();
+  if (REC.outs.length){
+    REC.player = new AudioWorkletNode(actx, "wing-player", {numberOfInputs:0,
+      numberOfOutputs:REC.outs.length, outputChannelCount:REC.outs.map(()=>1)});
+    REC.player.port.onmessage = onPlayerMsg;
+  }
+  for (const c of strips) buildChannelChain(c); // leaga pistele de canale
+  recSeek(REC.pos);
+  updateCardInfo();
+}
+function onPlayerMsg(e){
+  const d = e.data;
+  if (!d || d.type !== "pos" || d.gen !== REC.gen) return;
+  REC.pos = d.frame; REC.underruns = d.underruns;
+  if (REC.playing && REC.pos >= REC.len){ recPause(); REC.pos = REC.len; }
+  updateTransportUI();
+  if (REC.playing) pump();
+}
+let pumping = false;
+async function pump(){
+  if (pumping || !REC.player) return;
+  pumping = true;
+  try{
+    while (REC.playing && REC.pumpFrame < REC.len
+           && REC.pumpFrame - REC.pos < REC_AHEAD_S*REC.rate){
+      const gen = REC.gen, start = REC.pumpFrame;
+      const n = Math.min(Math.round(REC_CHUNK_S*REC.rate), REC.len - start);
+      const data = new Array(REC.outs.length).fill(null);
+      for (const cn of [1,2]){
+        const card = REC.cards[cn]; if (!card) continue;
+        const idx = []; REC.outs.forEach((o,k)=>{ if (o.card === cn) idx.push(k); });
+        if (!idx.length) continue;
+        const off = cn === 2 ? Math.round(REC.offset2Ms/1000*REC.rate) : 0;
+        const arrs = await readCard(card, start - off, n, idx.map(k=>REC.outs[k].track));
+        idx.forEach((k, j)=>{ data[k] = arrs[j]; });
+      }
+      if (gen !== REC.gen) continue; // a sarit intre timp in alta parte
+      REC.player.port.postMessage({type:"chunk", gen, start, frames:n, data},
+        data.filter(Boolean).map(a=>a.buffer));
+      REC.pumpFrame = start + n;
+      if (REC.startPending){ REC.startPending = false; REC.player.port.postMessage({type:"play"}); }
+    }
+    if (REC.startPending && REC.playing){ REC.startPending = false; REC.player.port.postMessage({type:"play"}); }
+  }catch(err){
+    $("status").textContent = "nu pot citi de pe card: " + err.message;
+    recPause();
+  }finally{ pumping = false; }
+}
+function recSeek(frame){
+  frame = clamp(Math.round(frame || 0), 0, REC.len);
+  REC.gen++; REC.pos = frame; REC.pumpFrame = frame;
+  if (REC.player) REC.player.port.postMessage({type:"seek", gen:REC.gen, frame});
+  updateTransportUI(true);
+  if (REC.playing) pump();
+}
+async function recPlay(){
+  if (!REC.len) return;
+  if (REC.mode !== "card") await enterCardMode();
+  await ensureAudio();
+  if (actx.state === "suspended") await actx.resume();
+  if (!REC.player) await setupPlayer();
+  if (!REC.player){ $("status").textContent = "niciun canal din scenă nu are pistă pe card."; return; }
+  if (REC.pos >= REC.len) recSeek(0);
+  REC.playing = true; playing = true; REC.startPending = true;
+  pump(); meterLoop();
+  $("status").textContent = "cântă înregistrarea: " + REC.outs.length + " canale.";
+  updateTransportUI(true);
+}
+function recPause(){
+  REC.playing = false; REC.startPending = false; playing = false;
+  if (REC.player) REC.player.port.postMessage({type:"pause"});
+  if (meterRaf) cancelAnimationFrame(meterRaf);
+  updateTransportUI(true);
+}
+function recToggle(){ return REC.playing ? recPause() : recPlay(); }
+
+async function enterCardMode(){
+  if (REC.mode !== "card"){
+    stopMix();
+    for (const id in chRun){ const r = chRun[id]; if (r && r.src){ try{ r.src.disconnect(); }catch(e){} r.src = null; } }
+    REC.mode = "card";
+  }
+  REC.len = Math.max(...[1,2].map(cn=>REC.cards[cn] ? REC.cards[cn].frames : 0));
+  REC.rate = (REC.cards[1] || REC.cards[2]).rate;
+  await ensureAudio();
+  if (REC.rate !== actx.sampleRate)
+    $("status").textContent = "atenție: înregistrarea e la " + REC.rate + " Hz, simulatorul la "
+      + actx.sampleRate + " Hz — ar cânta cu altă viteză.";
+  $("recTransport").style.display = "";
+  $("srcRow").style.display = "none"; // in modul card fiecare canal ia pista lui de pe card
+  await setupPlayer();
+  if (cur) loadChannel(cur.id);
+}
+function exitCardMode(){
+  recPause();
+  if (REC.player){ try{ REC.player.disconnect(); }catch(e){} REC.player = null; }
+  REC.mode = "demo";
+  $("srcRow").style.display = "";
+  $("playBtn").textContent = "▶ Ascultă mixul";
+  if (actx && nodes) for (const c of strips) buildChannelChain(c);
+  updateCardInfo();
+  if (cur) loadChannel(cur.id);
+  $("status").textContent = "take-urile demo. Înregistrarea rămâne aleasă: ▶ Ascultă de la card te duce înapoi la ea.";
+}
+
+async function loadCardGroup(cn, files, label){
+  files = files.slice().sort((a,b)=>a.name.localeCompare(b.name, undefined, {numeric:true}));
+  $("status").textContent = "citesc cardul " + cn + "…";
+  const infos = [];
+  for (const f of files) infos.push(await wavInfo(f));
+  const a = infos[0];
+  for (const i of infos)
+    if (i.ch !== a.ch || i.rate !== a.rate || i.bits !== a.bits || i.tag !== a.tag)
+      throw new Error("fișierele din " + label + " nu au același format (" + i.name + ")");
+  const starts = []; let t = 0;
+  for (const i of infos){ starts.push(t); t += i.frames; }
+  if (REC.playing) recPause();
+  REC.cards[cn] = {files:infos, starts, frames:t, ch:a.ch, rate:a.rate, bits:a.bits, tag:a.tag, label};
+  await enterCardMode();
+  $("status").textContent = "cardul " + cn + " e gata: " + fmtTime(t) + ".";
+}
+async function onCardFiles(cn, fileList){
+  try{
+    const wavs = [...fileList].filter(f=>/\.wav$/i.test(f.name));
+    if (!wavs.length) throw new Error("n-am găsit fișiere .WAV acolo");
+    const groups = {};
+    for (const f of wavs){
+      const p = f.webkitRelativePath || f.name;
+      const dir = p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "(fișiere alese)";
+      (groups[dir] = groups[dir] || []).push(f);
+    }
+    const dirs = Object.keys(groups).sort();
+    REC.groups[cn] = groups;
+    const sel = $("card" + cn + "Session");
+    sel.innerHTML = "";
+    for (const d of dirs){
+      const o = document.createElement("option");
+      o.value = d; o.textContent = d + " (" + groups[d].length + " fișiere)";
+      sel.appendChild(o);
+    }
+    sel.value = dirs[dirs.length - 1]; // cea mai recenta sesiune
+    sel.style.display = dirs.length > 1 ? "" : "none";
+    await loadCardGroup(cn, groups[sel.value], sel.value);
+  }catch(err){ $("status").textContent = "cardul " + cn + ": " + err.message; }
+}
+for (const cn of [1,2]){
+  $("card" + cn + "Btn").addEventListener("click", ()=>$("card" + cn + "Dir").click());
+  $("card" + cn + "FilesLink").addEventListener("click", (e)=>{ e.preventDefault(); $("card" + cn + "Files").click(); });
+  for (const kind of ["Dir", "Files"])
+    $("card" + cn + kind).addEventListener("change", (e)=>{
+      if (e.target.files.length) onCardFiles(cn, e.target.files);
+      e.target.value = "";
+    });
+  $("card" + cn + "Session").addEventListener("change", async (e)=>{
+    try{ await loadCardGroup(cn, REC.groups[cn][e.target.value], e.target.value); }
+    catch(err){ $("status").textContent = "cardul " + cn + ": " + err.message; }
+  });
+}
+$("recPlayBtn").addEventListener("click", recToggle);
+$("recStartBtn").addEventListener("click", ()=>recSeek(0));
+$("recBackBtn").addEventListener("click", ()=>recSeek(REC.pos - 10*REC.rate));
+$("recFwdBtn").addEventListener("click", ()=>recSeek(REC.pos + 10*REC.rate));
+$("recSeekRange").addEventListener("input", ()=>recSeek($("recSeekRange").value/1000*REC.len));
+$("demoModeBtn").addEventListener("click", exitCardMode);
+$("card2Offset").addEventListener("change", ()=>{
+  REC.offset2Ms = +$("card2Offset").value || 0;
+  recSeek(REC.pos); // reciteste de unde canta, cu noul decalaj
+});
+document.addEventListener("keydown", (e)=>{
+  if (e.code !== "Space" || REC.mode !== "card") return;
+  const t = e.target.tagName;
+  if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA" || t === "BUTTON") return;
+  e.preventDefault(); recToggle();
+});
 
 /* ---------- evenimente ---------- */
 $("playBtn").addEventListener("click", togglePlay);
@@ -1595,12 +1990,15 @@ $("chDemoBtn").addEventListener("click", ()=>{
 $("snapFile").addEventListener("change", async (e)=>{
   const f = e.target.files[0]; if (!f) return;
   try{
-    const parsed = parseSnap(await f.text());
+    const text = await f.text();
+    const parsed = parseSnap(text);
     if (!parsed.length) throw new Error("n-am găsit canale în fișier");
     stopMix(); dropChains(); TAKES = {};
     sceneOrig = parsed; strips = clone(parsed); sceneName = f.name.replace(/\.snap$/i,"");
+    cardMap = parseCardMap(text);
     initDcaAssignments(); rebuildWork();
     buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel(strips[0].id);
+    if (REC.mode === "card") await setupPlayer();
     $("status").textContent = "scena " + sceneName + ": " + parsed.length + " canale.";
   }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; }
 });
@@ -1608,8 +2006,10 @@ $("snapReset").addEventListener("click", ()=>{
   stopMix(); dropChains(); TAKES = {};
   sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
   dcas.forEach(d=>{ d.gain_db = 0; d.muted = false; });
+  cardMap = defaultCardMap();
   initDcaAssignments(); rebuildWork();
   buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel("CH1");
+  if (REC.mode === "card") setupPlayer();
   $("status").textContent = "înapoi la scena Multumirii.";
 });
 $("dynSel").addEventListener("change", ()=>{
