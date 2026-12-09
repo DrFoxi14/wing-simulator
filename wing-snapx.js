@@ -124,6 +124,8 @@ function buildSnapExport(){
   if (!sceneRaw || !sceneBase) return null;
   const d = JSON.parse(JSON.stringify(sceneRaw)), ae = d.ae_data || (d.ae_data = {});
   const baseOf = (id)=> sceneBase.strips.find(x=>x.id === id);
+  // AUTOMIX X / Y (cfg/amix)
+  if (ae.cfg && ae.cfg.amix && typeof amixCfg !== "undefined"){ ae.cfg.amix.x = sxTyped(ae.cfg.amix.x, !!amixCfg.x); ae.cfg.amix.y = sxTyped(ae.cfg.amix.y, !!amixCfg.y); }
   /* ---- canale si AUX */
   for (const c of strips){
     const isAux = c.kind === "aux", n = c.id.replace(/\D/g, ""), o = (ae[isAux ? "aux" : "ch"] || {})[n];
@@ -150,6 +152,8 @@ function buildSnapExport(){
     for (const [n2, key] of [["1", "preins"], ["2", "postins"]]){
       const x = (W.ins || {})[n2], y = (BW.ins || {})[n2]; if (!x || sxEq(x, y)) continue;
       if (!o[key]) o[key] = {}; o[key].ins = x.fx || "NONE"; o[key].on = !!x.on;
+      if (key === "postins" && (x.mode || (y && y.mode) || "mode" in o[key])) o[key].mode = x.mode || "FX"; // AUTOMIX: AUTO_X / AUTO_Y
+      if (key === "postins" && (x.w || (y && y.w) || "w" in o[key])) o[key].w = +x.w || 0;
     }
     // INPUT
     if (!o.in) o.in = {};

@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.2 — AUTOMIX, ca pe WING)
+
+- **AUTOMIX:** pe pagina INSERT a canalului, INSERT 2 are **MODE**: FX,
+  AUTO X sau AUTO Y.
+  - În AUTO X / Y, canalul intră în automixerul grupului X sau Y (cel mult 16
+    canale pe grup).
+  - Grupul împarte câștigul: cine vorbește rămâne aproape de 0 dB, celelalte
+    microfoane coboară. Doi vorbitori la fel de tare primesc câte −3 dB.
+  - Când nu vorbește nimeni, toate coboară la fel, așa că zgomotul total
+    rămâne același.
+  - **WEIGHT** (−12…+12 dB) dă unui canal prioritate.
+  - **GRUP ON** pornește sau oprește tot grupul (cfg/amix din scenă).
+  - Pe pagină se văd câștigurile tuturor canalelor din grup, live.
+- Modul, WEIGHT-ul și grupurile X / Y se citesc din scenă și se scriu la
+  EXPORT.
+
 ## Ce face (v6.1 — KEY SOURCE și priza sendurilor PRE)
 
 - **KEY SOURCE (sidechain):**

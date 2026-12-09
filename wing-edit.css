@@ -711,3 +711,6 @@
 /* PRE ALWAYS ON pe send; GRP fara nivel */
 .wsndb .wob.wpon{font-size:9px;padding:2px 4px}
 .wsndb .wob.ns, .wsnd .wpar.ns{opacity:.45}
+/* AUTOMIX pe INSERT 2 */
+#insPage .amixcv{width:100%;height:190px;display:block;background:#050505;border:1px solid #222;margin:6px 0}
+#insPage .whf.insmode b{color:#58a6ff}

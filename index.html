@@ -973,7 +973,12 @@ function wingFromRaw(c){
      (postins, dupa procesare, inainte de fader); pe busuri PRE / POST */
   const insOf = (x)=>({fx:(x && x.ins) || "NONE", on:!!(x && x.on)});
   w.ins = {"1":insOf(c.preins)};
-  if (c.postins !== undefined || !("preins" in c)) w.ins["2"] = insOf(c.postins);
+  if (c.postins !== undefined || !("preins" in c)){
+    w.ins["2"] = insOf(c.postins);
+    // INSERT 2 pe canal: FX sau AUTOMIX (grupul X / Y, cu WEIGHT in dB)
+    if (c.postins && c.postins.mode && c.postins.mode !== "FX") w.ins["2"].mode = c.postins.mode;
+    if (c.postins && +c.postins.w) w.ins["2"].w = +(+c.postins.w).toFixed(1);
+  }
   if (c.wid != null && Number.isFinite(+c.wid)) w.wid = +(+c.wid).toFixed(1); // WIDTH (stereo), %
   /* sendurile PRE: de unde pleaca (PRE TAP), EQ-ul lor (PRE-SEND EQ, 3 benzi) si
      latimea stereo a prizei (TAP WIDTH) */
@@ -1089,7 +1094,8 @@ function parseRoutes(ae){
   const s = (ae.cfg && ae.cfg.solo) || {};
   return {bus:sec("bus", "BUS", 16), mtx:sec("mtx", "MTX", 8), main:sec("main", "MAIN", 4),
     fx:parseFx(ae),
-    solo:{chtap:s.chtap || "PFL", bustap:s.bustap || "AFL", mtxtap:s.mtxtap || "PFL", maintap:s.maintap || "PFL"}};
+    solo:{chtap:s.chtap || "PFL", bustap:s.bustap || "AFL", mtxtap:s.mtxtap || "PFL", maintap:s.maintap || "PFL"},
+    amix:{x:!ae.cfg || !ae.cfg.amix || ae.cfg.amix.x !== false, y:!ae.cfg || !ae.cfg.amix || ae.cfg.amix.y !== false}};
 }
 /* @parse-routes-end */
 
@@ -1287,10 +1293,12 @@ const BUILTIN_ROUTES = {bus:BUS_DEFS, mtx:MTX_DEFS, main:MAIN_DEFS, sends:CH_SEN
    fader, AFL = dupa fader. In Multumirii: canale PFL, busuri AFL, matrice si
    mainuri PFL. */
 let SOLO_CFG = {chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL"};
+let amixCfg = {x:true, y:true}; // cfg/amix: grupurile AUTOMIX X / Y pornite
 function loadRoutes(R){
   BUS_DEFS = R.bus; MTX_DEFS = R.mtx; MAIN_DEFS = R.main;
   busState = routeState(BUS_DEFS, "bus"); mtxState = routeState(MTX_DEFS, "mtx"); mainState = routeState(MAIN_DEFS, "main");
   if (R.solo) SOLO_CFG = R.solo;
+  if (R.amix) amixCfg = R.amix;
   if (R.fx){ FX_DEFS = R.fx; fxRack = rackFrom(FX_DEFS); pushAllFx(); }
   window.__wingRoutes = {busState, mtxState, mainState};
 }
@@ -1416,23 +1424,54 @@ function mkInsPoint(owner, n, nch){
   return pt;
 }
 function insOrder(){ return [...strips.map(c=>c.id), ...allRoutes().map(r=>r.id)]; }
+/* AUTOMIX, ca pe WING: INSERT 2 al unui canal in modul AUTO_X / AUTO_Y intra
+   in grupul X / Y (cate 16 canale). Un nod wing-amix pe grup; cfg/amix x / y
+   din scena il pornesc / opresc pentru tot grupul. */
+let amixNodes = {}, amixMap = {X:[], Y:[]}, amixGr = {};
+const amixModeOf = (x)=> (x && /^AUTO_[XY]$/.test(x.mode || "")) ? x.mode.slice(5) : "";
+function amixNode(g){
+  if (!amixNodes[g]){
+    const n = new AudioWorkletNode(actx, "wing-amix", {numberOfInputs:16, numberOfOutputs:16, outputChannelCount:Array(16).fill(2)});
+    n.channelCount = 2; n.channelCountMode = "explicit";
+    n.port.onmessage = (e)=>{ const gr = (e.data && e.data.gr) || []; (amixMap[g] || []).forEach((key, i)=>{ if (key) amixGr[key] = gr[i]; }); };
+    amixNodes[g] = n;
+  }
+  return amixNodes[g];
+}
+function pushAmix(){
+  for (const g of ["X", "Y"]){
+    if (!amixNodes[g]) continue;
+    const list = amixMap[g], act = [], w = [];
+    list.forEach((key, i)=>{ const [id, n] = key.split(":"), x = (insCfgOf(id) || {})[n] || {}; act[i] = !!x.on; w[i] = +x.w || 0; });
+    amixNodes[g].port.postMessage({on:!!amixCfg[g.toLowerCase()], act, w});
+  }
+}
 /* leaga sloturile FX in punctele de insert, dupa configuratia curenta */
 function resolveInserts(){
   if (!actx || !nodes) return;
-  const want = {}; fxOwner = {};
+  const want = {}, am = {}, newMap = {X:[], Y:[]}; fxOwner = {};
   for (const id of insOrder()){
     const cfg = insCfgOf(id); if (!cfg) continue;
     for (const n of Object.keys(cfg).sort()){
-      const key = id + ":" + n, k = slotNum(cfg[n].fx);
+      const key = id + ":" + n, g = n === "2" && !isRoute(anyById(id) || {}) ? amixModeOf(cfg[n]) : "";
+      if (g && insPoints[key]){ if (newMap[g].length < 16){ am[key] = g + newMap[g].length; newMap[g].push(key); } continue; }
+      const k = slotNum(cfg[n].fx);
       if (!insPoints[key] || !k || fxOwner[k] || !fxRack[k] || fxRack[k].model === "NONE") continue;
       fxOwner[k] = key; want[key] = k;
     }
   }
+  for (const g of ["X", "Y"]) if (amixNodes[g]){ try{ amixNodes[g].disconnect(); }catch(_){} }
   for (const [key, pt] of Object.entries(insPoints)){
-    const k = want[key] || 0;
+    const k = want[key] || 0, a = am[key] || "";
+    if (a){ // automix: inN -> wing-amix (intrarea i) -> outN; se reface la fiecare rezolvare
+      try{ pt.inN.disconnect(); }catch(_){}
+      if (pt.fx > 0 && fxWire[pt.fx] === pt){ try{ fxNodes[pt.fx].disconnect(); }catch(_){} delete fxWire[pt.fx]; }
+      const g = a[0], i = +a.slice(1), n = amixNode(g); pt.inN.connect(n, 0, i); n.connect(pt.outN, i); pt.amix = a; pt.fx = 0; continue;
+    }
+    if (pt.amix){ try{ pt.inN.disconnect(); }catch(_){} pt.amix = ""; pt.fx = -1; } // iese din automix: se leaga din nou mai jos
     if (pt.fx !== k || (k && fxWire[k] !== pt)){
       try{ pt.inN.disconnect(); }catch(_){}
-      if (pt.fx && fxWire[pt.fx] === pt){ try{ fxNodes[pt.fx].disconnect(); }catch(_){} delete fxWire[pt.fx]; }
+      if (pt.fx > 0 && fxWire[pt.fx] === pt){ try{ fxNodes[pt.fx].disconnect(); }catch(_){} delete fxWire[pt.fx]; }
       if (k){
         const old = fxWire[k];
         if (old && old !== pt){ try{ old.inN.disconnect(); }catch(_){} try{ old.inN.connect(old.outN); }catch(_){} old.fx = 0; }
@@ -1443,8 +1482,19 @@ function resolveInserts(){
     }
     if (k){ const cfg = insCfgOf(pt.owner); fxNodes[k].port.postMessage({bypass:!(cfg && cfg[pt.n] && cfg[pt.n].on)}); }
   }
-  window.__wingIns = {fxOwner, insPoints, fxWire};
+  amixMap = newMap; pushAmix();
+  window.__wingIns = {fxOwner, insPoints, fxWire, amixMap};
   if (typeof refreshFxTiles === "function") refreshFxTiles();
+}
+/* INSERT 2 pe canal: FX / AUTO_X / AUTO_Y si WEIGHT */
+function setInsMode(o, mode){
+  const cfg = insCfgOf(o.id) || {}, x = Object.assign({fx:"NONE", on:false}, cfg["2"] || {});
+  if (mode === "FX") delete x.mode; else { x.mode = mode; x.fx = "NONE"; if (!cfg["2"] || !amixModeOf(cfg["2"])) x.on = true; }
+  setWing(o, "ins", "2", x); resolveInserts(); updateSummary();
+}
+function setInsWeight(o, v){
+  const cfg = insCfgOf(o.id) || {}, x = Object.assign({fx:"NONE", on:false}, cfg["2"] || {}); x.w = v;
+  setWing(o, "ins", "2", x); pushAmix();
 }
 /* pune un slot ca insert (din pagina INSERT). Ca pe WING, un FX sta intr-un
    singur loc: daca era pus in alta parte, de acolo se scoate. */
@@ -1457,10 +1507,11 @@ function assignIns(o, n, fx){
     }
   }
   const cfg = insCfgOf(o.id) || {};
-  setWing(o, "ins", n, {fx, on:k ? (cfg[n] && cfg[n].fx === fx ? !!cfg[n].on : true) : !!(cfg[n] && cfg[n].on)});
+  const keepW = cfg[n] && cfg[n].w ? {w:cfg[n].w} : {}; // alegerea unui FX scoate INSERT 2 din automix (modul FX)
+  setWing(o, "ins", n, Object.assign({fx, on:k ? (cfg[n] && cfg[n].fx === fx ? !!cfg[n].on : true) : !!(cfg[n] && cfg[n].on)}, keepW));
   resolveInserts(); afterInsChange();
 }
-function setInsOn(o, n, on){ const cfg = insCfgOf(o.id) || {}; setWing(o, "ins", n, {fx:(cfg[n] || {}).fx || "NONE", on}); resolveInserts(); afterInsChange(); }
+function setInsOn(o, n, on){ const cfg = insCfgOf(o.id) || {}; setWing(o, "ins", n, Object.assign({fx:"NONE"}, cfg[n] || {}, {on})); resolveInserts(); afterInsChange(); }
 function setFxModel(k, m){
   fxRack[k] = {model:m, p:WFX.defaults(m)};
   pushFx(k); resolveInserts(); afterInsChange();
@@ -2132,6 +2183,7 @@ function fxMeterTick(){
   if (++fxTick % 4) return;
   if (fxPage && $("fxEdit") && $("fxEdit").offsetParent !== null) fxPage.meter();
   if (insFxPage && $("insPage") && $("insPage").offsetParent !== null) insFxPage.meter();
+  if (amixUi && $("insPage") && $("insPage").offsetParent !== null) drawAmix();
   document.querySelectorAll("#fxRack .fxtile").forEach(t=>{
     const m = fxMeters[t.dataset.k], i = t.querySelector(".fxm s"); if (!i) return;
     const db = m && fxOwner[t.dataset.k] ? m.out : -120;
@@ -2632,6 +2684,38 @@ $("procSel").addEventListener("change", ()=>{
   buildChain(); buildFlow();
 });
 
+/* ---------- UI: automix (INSERT 2 in modul AUTO_X / AUTO_Y) ---------- */
+let amixUi = null;
+function buildAmixPage(body, c, g, x){
+  const key = c.id + ":2", list = amixMap[g] || [];
+  const top = WP.el("div", "wparams wfxrow");
+  top.appendChild(WP.el("div", "whst", "AUTOMIX " + g));
+  const gon = WP.obtn("GRUP " + g + " ON", !!amixCfg[g.toLowerCase()], (v)=>{ amixCfg[g.toLowerCase()] = v; pushAmix(); });
+  gon.title = "cfg/amix: pornește / oprește tot grupul " + g + " (pe WING: SETUP → AUDIO)";
+  top.appendChild(gon);
+  top.appendChild(WP.wpar(WM.L("w", "WEIGHT", -12, 12, 241, "dB", 0), +(x.w || 0), (v)=>setInsWeight(c, v)));
+  body.appendChild(top);
+  const cv = WP.el("canvas", "amixcv"); cv.width = 900; cv.height = 190; body.appendChild(cv);
+  body.appendChild(WP.el("p", "note wfxnote", "Automix ca pe WING (gain sharing): fiecare canal din grup primește partea lui din puterea totală a grupului. Cine vorbește rămâne aproape de 0 dB, celelalte microfoane coboară; când nu vorbește nimeni, toate coboară la fel (−10·log10(N) dB), așa că zgomotul total rămâne același. WEIGHT dă unui canal prioritate. ON-ul insertului scoate canalul din calcul (trece la 0 dB). Grupul are cel mult 16 canale."));
+  amixUi = {cv, g, key};
+  drawAmix();
+}
+function drawAmix(){
+  if (!amixUi || !amixUi.cv.isConnected) return;
+  const {cv, g, key} = amixUi, x = cv.getContext("2d"), list = amixMap[g] || [], W = cv.width, H = cv.height;
+  x.fillStyle = "#050505"; x.fillRect(0, 0, W, H);
+  x.font = "11px system-ui"; x.textAlign = "center";
+  const n = Math.max(list.length, 1), bw = Math.min(70, (W - 40) / n);
+  for (let db = 0; db >= -30; db -= 10){ const y = 20 + (-db / 30) * (H - 60); x.fillStyle = "#333"; x.fillRect(30, y, W - 40, 1); x.fillStyle = "#777"; x.textAlign = "right"; x.fillText(db, 26, y + 4); }
+  list.forEach((k, i)=>{
+    const id = k.split(":")[0], c = anyById(id), gr = Math.max(-30, Math.min(0, amixGr[k] ?? 0));
+    const cx = 40 + i * bw, h = (-gr / 30) * (H - 60);
+    x.fillStyle = k === key ? "#f5a623" : "#58a6ff"; x.fillRect(cx + 6, 20, bw - 12, h);
+    x.fillStyle = "#ddd"; x.textAlign = "center"; x.fillText(id, cx + bw / 2, H - 24); x.fillStyle = "#888"; x.fillText(((c && c.name) || "").slice(0, 9), cx + bw / 2, H - 10);
+    x.fillStyle = "#fff"; x.fillText(gr.toFixed(1), cx + bw / 2, Math.min(H - 40, 34 + h));
+  });
+  if (!list.length){ x.fillStyle = "#777"; x.textAlign = "left"; x.fillText("niciun canal în grupul " + g, 40, 40); }
+}
 /* ---------- UI: insert ---------- */
 /* pagina INSERT, ca in WING Edit: sus INSERT 1 / INSERT 2 (pe bus PRE / POST)
    cu slotul FX ales si ON; dedesubt pagina FX-ului deschis (EDIT). */
@@ -2654,15 +2738,24 @@ function buildInsertUI(){
       opts.push(["FX" + j, "FX" + j + " · " + (m === "NONE" ? "gol" : m) + (own && !mine ? " (la " + own.split(":")[0] + ")" : ""), m === "NONE"]);
     }
     const busy = k && fxOwner[k] && fxOwner[k] !== cur.id + ":" + n;
-    const f = WP.hfield(insLabel(cur, n), k ? x.fx + " " + (fxRack[k] ? fxRack[k].model : "") + (busy ? " · OCUPAT" : "") : "NONE",
+    const ag = n === "2" && !isRoute(cur) ? amixModeOf(x) : "";
+    const f = WP.hfield(insLabel(cur, n), ag ? "AUTOMIX " + ag : k ? x.fx + " " + (fxRack[k] ? fxRack[k].model : "") + (busy ? " · OCUPAT" : "") : "NONE",
       {options:opts, value:x.fx || "NONE", onSelect:(v)=>assignIns(cur, n, v), cls:"model"});
     const ed = WP.obtn("EDIT", n === insView, ()=>{ insView = n; buildInsertUI(); });
-    grp.append(tog, f, ed); hdr.appendChild(grp);
+    grp.append(tog);
+    if (n === "2" && !isRoute(cur)){ // ca pe WING: INSERT 2 al canalului = FX sau AUTOMIX X / Y
+      const md = WP.hfield("MODE", ag ? "AUTO " + ag : "FX", {options:[["FX", "FX"], ["AUTO_X", "AUTO X"], ["AUTO_Y", "AUTO Y"]], value:ag ? "AUTO_" + ag : "FX",
+        onSelect:(v)=>{ insView = "2"; setInsMode(cur, v); buildInsertUI(); }, cls:"insmode"});
+      grp.appendChild(md);
+    }
+    grp.append(f, ed); hdr.appendChild(grp);
   }
   hdr.appendChild(WP.el("span", "sp"));
   pg.appendChild(hdr);
   const body = WP.el("div", "wfxwrap"); pg.appendChild(body);
   const x = cfg[insView] || {}, k = slotNum(x.fx);
+  const ag = insView === "2" && !isRoute(cur) ? amixModeOf(x) : "";
+  if (ag){ buildAmixPage(body, cur, ag, x); return; }
   if (!k){
     body.appendChild(WP.el("p", "note", "Niciun FX pe " + insLabel(cur, insView) + ". Alege un slot FX1–FX16 din listă: "
       + (isRoute(cur) ? (insView === "1" ? "PRE stă înainte de EQ." : "POST stă după dinamică, înainte de fader.")

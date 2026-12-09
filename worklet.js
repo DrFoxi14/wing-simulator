@@ -2057,3 +2057,52 @@ class WingFx extends AWP_BASE {
   }
 }
 REGISTER("wing-fx", WingFx);
+
+/* ---------- AUTOMIX (WING: INSERT 2 in modul AUTO_X / AUTO_Y, grupurile X si Y,
+   cate 16 canale). Gain sharing in stilul Dugan: fiecare canal primeste partea
+   lui din puterea totala a grupului, P_i / suma(P), ponderata cu WEIGHT (dB).
+   Cine vorbeste ramane la ~0 dB, celelalte microfoane coboara; cand nu vorbeste
+   nimeni, toate stau la -10*log10(N) dB, deci zgomotul total ramane constant.
+   Un nod pentru tot grupul: intrarea / iesirea i = canalul i din grup. */
+const AMIX_N = 16;
+class WingAmix extends AWP_BASE {
+  constructor(){
+    super();
+    this.on = true; this.w = new Float32Array(AMIX_N).fill(1); this.act = new Uint8Array(AMIX_N);
+    this.env = new Float64Array(AMIX_N).fill(1e-9); this.g = new Float32Array(AMIX_N).fill(1); this.n = 0;
+    this.port.onmessage = (e)=>{
+      const d = e.data || {};
+      if ("on" in d) this.on = !!d.on;
+      if (d.w) d.w.forEach((v, i)=>{ if (i < AMIX_N) this.w[i] = Math.pow(10, (+v || 0) / 10); });
+      if (d.act) d.act.forEach((v, i)=>{ if (i < AMIX_N) this.act[i] = v ? 1 : 0; });
+    };
+  }
+  process(inputs, outputs){
+    const N = 128, cA = Math.exp(-N / (sampleRate * 0.005)), cR = Math.exp(-N / (sampleRate * 0.12));
+    let sum = 0;
+    const ms = new Float64Array(AMIX_N);
+    for (let i = 0; i < AMIX_N; i++){
+      const inp = inputs[i]; if (!this.act[i] || !inp || !inp.length) continue;
+      let q = 0, c = 0;
+      for (const ch of inp){ for (let k = 0; k < ch.length; k++) q += ch[k] * ch[k]; c += ch.length; }
+      const m = c ? q / c : 0, e = this.env[i], cc = m > e ? cA : cR;
+      this.env[i] = Math.max(cc * e + (1 - cc) * m, 1e-12);
+      ms[i] = this.env[i] * this.w[i]; sum += ms[i];
+    }
+    const gr = [];
+    for (let i = 0; i < AMIX_N; i++){
+      const inp = inputs[i], out = outputs[i]; if (!out || !out.length) continue;
+      const tgt = (!this.on || !this.act[i] || !inp || !inp.length) ? 1 : Math.sqrt(ms[i] / (sum + 1e-20));
+      const g0 = this.g[i], dg = (tgt - g0) / N;
+      for (let c = 0; c < out.length; c++){
+        const x = inp && inp.length ? inp[Math.min(c, inp.length - 1)] : null, y = out[c];
+        if (!x){ y.fill(0); continue; }
+        for (let k = 0; k < N; k++) y[k] = x[k] * (g0 + dg * (k + 1));
+      }
+      this.g[i] = tgt; gr[i] = 20 * Math.log10(Math.max(tgt, 1e-6));
+    }
+    if (++this.n % 12 === 0) this.port.postMessage({gr});
+    return true;
+  }
+}
+REGISTER("wing-amix", WingAmix);
