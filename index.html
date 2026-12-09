@@ -491,9 +491,11 @@
       <section class="chpage on" data-page="home">
         <div class="whome">
           <div class="whdr">
-            <div class="whtabs" id="homeTabs"><button data-h="ov" class="on">OVERVIEW</button><button data-h="col">ICON / COLOR</button><button data-h="name">NAME</button><button data-h="info">INFO</button></div>
+            <div class="whtabs" id="homeTabs"><button data-h="ov" class="on">OVERVIEW</button><button data-h="col">ICON / COLOR</button><button data-h="name">NAME</button><button data-h="info">INFO</button><button data-h="lib">LIBRARY</button></div>
             <span class="sp"></span>
             <div class="whf dd" id="procBox" title="ordinea blocurilor GATE / EQ / DYNAMICS / INSERT, ca pe WING (filtrul e mereu primul)"><small>PROCESS ORDER</small><b id="procTxt">G E D I</b><select id="procSel"></select><em class="ddarr"></em></div>
+            <button id="chCopy" class="libhb" title="COPY: ia setările fâșiei (ca pe WING)">COPY</button>
+            <button id="chPaste" class="libhb" disabled title="întâi COPY pe alt canal">PASTE</button>
             <button id="resetStrip" title="pune canalul înapoi cum e în scenă">RESET</button>
           </div>
           <div class="whsec on" data-h="ov"><div class="chflow" id="chFlow"></div><div class="wparams" id="homePars"></div></div>
@@ -506,6 +508,7 @@
             <p class="note">Tot ce e pe canal vine din scenă: filtru, gate, EQ, dinamică, ordinea.
             Preset <b>Rețeta</b> aplică rețeta cinematică (low-cut 120 Hz pe cor, tăietura cea mai adâncă
             înjumătățită, vioara scoasă din EQ); <b>Bypass</b> oprește filtrul, gate-ul, EQ-ul și dinamica.</p></div>
+          <div class="whsec" data-h="lib"><div id="chLib" class="chlib"></div></div>
         </div>
       </section>
       <section class="chpage" data-page="input"><div class="wpgx">
@@ -696,6 +699,8 @@
         <code>.snap</code>-ul original nu se modifică. <b>Testează scena nouă pe consolă înainte
         de slujbă.</b> Fără <code>.snap</code> încărcat, SAVE salvează setările ca JSON.</p>
       </div>
+      <div class="card" id="fxLibCard"><h2>Library — FX presets</h2><div id="fxLib" class="chlib"></div>
+        <p class="note">Preset-urile de canal sunt pe pagina canalului: HOME → LIBRARY (cu SCOPE, COPY / PASTE).</p></div>
     </section>
     <section class="view" data-view="layers">
       <div class="card wlyr" id="layerCard">
@@ -791,6 +796,7 @@
 <script src="wing-routing.js"></script>
 <script src="wing-snapx.js"></script>
 <script src="wing-sends.js"></script>
+<script src="wing-lib.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -4476,6 +4482,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI();</script>
+<script>buildMonSetup(); syncMonUI(); libInit();</script>
 </body>
 </html>

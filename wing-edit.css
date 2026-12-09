@@ -754,3 +754,21 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 @media (max-width:1100px){.monsetup{grid-template-columns:1fr}}
 /* ROUTING -> OSC */
 .rtosc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+/* LIBRARY + COPY / PASTE */
+.libhb{margin-left:4px}
+.libhb:disabled{opacity:.4}
+.chlib{display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.libscope{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.libscope b,.librow b{font:800 10px var(--wfont);letter-spacing:.12em;color:#9a9a9a;margin-right:6px}
+.libsc{padding:5px 9px;background:#1b1b1b;border:1px solid #3a3a3a;color:#aaa;font:700 10px var(--wfont);letter-spacing:.06em}
+.libsc.on{background:#f5c400;border-color:#f5c400;color:#000}
+.librow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.libbtn{padding:5px 12px;font:700 10px var(--wfont);letter-spacing:.08em}
+.libbtn:disabled{opacity:.4}
+.libname{background:#141414;border:1px solid #333;color:#eee;padding:5px 8px;min-width:220px}
+.libslot{background:#141414;border:1px solid #333;color:#eee;padding:4px}
+.liblist{display:flex;flex-direction:column;gap:3px;max-height:320px;overflow:auto}
+.libitem{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;background:#131313;border:1px solid #262626;padding:4px 8px}
+.libitem b{font-size:12px;color:#eee}
+.libitem small{font-size:10px;color:#777}
+.libdel{padding:3px 8px;background:#1b1b1b;border:1px solid #3a3a3a;color:#d55}

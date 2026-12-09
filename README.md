@@ -6,6 +6,25 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v6.7 — LIBRARY și COPY / PASTE, ca pe WING)
+
+- **COPY / PASTE** sunt în HOME-ul canalului, lângă RESET, și merg și pe
+  busuri, matrice și mainuri.
+  - COPY ia tot de pe fâșie. PASTE pune doar ce e aprins în **SCOPE**: INPUT,
+    FILTER, GATE, EQ, DYNAMICS, INSERTS, SENDS, NAME / COLOR.
+  - Sursa ALT rămâne a canalului.
+  - La INSERTS, FX-ul (model și parametri) se pune pe slotul pe care îl are
+    deja canalul. Slotul nu se mută: un FX stă pe un singur insert.
+- **HOME → LIBRARY:** salvezi setările canalului ca preset și le pui pe alt
+  canal cu LOAD, în SCOPE-ul ales.
+  - Un preset de canal merge pe canale și AUX-uri. Unul de bus merge pe
+    busuri, matrice și mainuri.
+- **LIBRARY → FX presets:** salvezi un FX (model și parametri) și îl pui pe
+  alt slot. FX-urile PREMIUM merg doar pe FX1–FX8, ca pe WING.
+- Preset-urile stau în browser. **EXPORT LIBRARY** le duce într-un
+  wing-library.json, iar **IMPORT** le aduce pe alt calculator.
+- Ce lipești ajunge în .snap doar la EXPORT.
+
 ## Ce face (v6.6 — OSCILATORUL WING)
 
 - **OSC 1 / OSC 2** (io/in/OSC) sunt surse ca oricare altele.
