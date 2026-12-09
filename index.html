@@ -270,7 +270,7 @@
         <div class="ctl"><label><span>Return</span><b id="dlyRetVal">-9 dB</b></label>
           <input type="range" id="dlyRetRange" min="-60" max="0" step="0.5" value="-9"></div>
         <div class="ctl"><label><span>Timp</span><b id="dlyTimeVal">375 ms</b></label>
-          <input type="range" id="dlyTimeRange" min="100" max="800" step="25" value="375"></div>
+          <input type="range" id="dlyTimeRange" min="100" max="1500" step="25" value="375"></div>
         <div class="row2"><span>Tempo (tap)</span><b id="dlyBpmVal">160 BPM · 375 ms</b></div>
         <button id="dlyTapTempo" class="on">TAP — bate în ritm</button>
         <p class="note">Bate TAP pe bătaia piesei (bum bum bum) și timpul de
@@ -460,7 +460,7 @@ function parseSnap(text){
     const bands = [];
     function addBand(key, f, g, q, type){
       if (g === undefined || g === null || Math.abs(g) < 0.001) return;
-      bands.push({gain_db:+g.toFixed(2), freq_hz:+f, q:+(q||1).toFixed(2), type:type||"PEQ"});
+      bands.push({band:key, gain_db:+g.toFixed(2), freq_hz:+f, q:+(q||1).toFixed(2), type:type||"PEQ"});
     }
     if (eq.on !== false){
       addBand("low", eq.lf, eq.lg, eq.lq, eq.leq);
@@ -494,7 +494,7 @@ const RECIPE = {
   "CH6":[["lowcut",120.0]], "CH7":[["lowcut",120.0]]
 };
 function applyPreset(ch, preset){
-  const c = JSON.parse(JSON.stringify(ch));
+  const c = clone(ch);
   if (preset === "actual") return c;
   if (preset === "bypass"){ c.eq = []; c.low_cut_hz = null; c.dynamics = null; c.gate = null; return c; }
   if (preset === "reteta"){
@@ -516,7 +516,14 @@ async function loadWorklet(ctx){
 };
 
 /* ================= aplicatia ================= */
-let strips = BUILTIN_STRIPS, sceneName = "Multumirii";
+/* JSON nu poate copia AudioBuffer-e (le face {}), de aceea sunetul fiecarui
+   canal sta in TAKES, nu in strip. sceneOrig = scena cum e in fisier, nu se
+   modifica niciodata (din ea vin "Reseteaza strip-ul" si "Inapoi la Multumirii"). */
+const clone = (o)=>JSON.parse(JSON.stringify(o));
+let sceneOrig = clone(BUILTIN_STRIPS);
+let strips = clone(sceneOrig), sceneName = "Multumirii";
+let TAKES = {}; // id -> {fileBuf, takeName, demoBuf}
+function takeOf(c){ return TAKES[c.id] || (TAKES[c.id] = {}); }
 let cur = null, preset = "reteta", dynModel = "off", dynParams = {};
 let bank = "1-16";
 let monState = {dim:false, mute:false, mono:false, phones:true};
@@ -528,6 +535,21 @@ let chRun = {}; // id -> {src, chain}
 let fx = null; // {rev, revIn, revRet, revOn, dly, dlyIn, dlyFb, dlyRet, dlyOn}
 let workStrips = {}; // id -> copia de lucru a strip-ului (cu preset + editari)
 function workFor(c){ return workStrips[c.id] || c; }
+/* copia de lucru pentru TOATE canalele, cu preset-ul curent — nu doar pentru
+   canalele deschise. Lanturile audio se refac, pentru ca preset-ul poate
+   schimba numarul de benzi EQ si dinamica. */
+function rebuildWork(){
+  workStrips = {};
+  for (const c of strips) workStrips[c.id] = applyPreset(c, preset);
+  if (actx && nodes) for (const c of strips) buildChannelChain(c);
+}
+function dropChains(){
+  for (const id in chRun){
+    const r = chRun[id];
+    if (r && r.chain) r.chain.all.forEach(n=>{ try{ n.disconnect(); }catch(e){} });
+  }
+  chRun = {};
+}
 
 /* ---------- DCA-uri (grupurile reale din scena Multumirii) --------------- */
 /* In scena, DCA1 si DCA5 sunt pe mute, iar DCA9 e la -42.3 dB. Faderele DCA
@@ -603,6 +625,12 @@ const FX_SLOTS = [
 ];
 
 const $ = (id)=>document.getElementById(id);
+const esc = (s)=>String(s ?? "").replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function takeLabel(c){ const t = takeOf(c); return t.fileBuf ? (t.takeName || "WAV") : ("demo · " + takeKindFor(c)); }
+function eqType(b){
+  if (b.type === "SHV") return b.band === "low" ? "lowshelf" : "highshelf";
+  return "peaking";
+}
 const fmtHz = (f)=> f>=1000 ? (f/1000).toFixed(2).replace(/0$/,"")+" kHz" : Math.round(f)+" Hz";
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -621,7 +649,7 @@ function defaultDynParams(model, ch){
   const d = ch.dynamics || {};
   if (model==="gate") return {thr:-45, ratio:2, range:12, att:2, rel:250};
   if (model==="la") return {peak:(d.model==="LA" ? (d.peak ?? 50) : 50)};
-  if (model==="comp") return {thr:(d.model==="COMP" ? (d.thr ?? -28) : -28),
+  if (model==="comp") return {thr:(d.thr ?? -28),
     ratio:(d.ratio ?? 3), att:(d.att ?? 30), rel:(d.rel ?? 100)};
   if (model==="fet") return {thr:-18, ratio:8, att:0.2, rel:100};
   return {};
@@ -653,7 +681,8 @@ function loadChannel(id){
   $("inGain").textContent = (cur.input_gain_db == null) ? "—" : ("+" + cur.input_gain_db + " dB");
   $("inPhantom").textContent = cur.phantom_48v ? "ON" : "off";
   $("inMode").textContent = cur.input_mode || "—";
-  $("chTakeName").textContent = cur.fileBuf ? (cur.takeName || "WAV") : ("demo · " + takeKindFor(cur));
+  $("chTakeName").textContent = takeLabel(cur);
+  $("grDb").textContent = "0 dB"; $("grBar").style.width = "0%";
   $("revSendRange").value = cur.sendRev ?? 0;
   $("dlySendRange").value = cur.sendDly ?? 0;
   $("revTapBtn").textContent = cur.sendRevTap || "POST";
@@ -683,14 +712,14 @@ function updateSummary(){
   L.push("low-cut: " + (cur.low_cut_hz ? fmtHz(cur.low_cut_hz) : "oprit"));
   if (cur.eq && cur.eq.length){
     for (const b of cur.eq)
-      L.push("EQ "+fmtHz(b.freq_hz)+" "+(b.gain_db>=0?"+":"")+b.gain_db.toFixed(1)+" dB Q "+b.q+(b.type==="SHV"?" (shelf)":""));
+      L.push("EQ "+fmtHz(b.freq_hz)+" "+(b.gain_db>=0?"+":"")+b.gain_db.toFixed(1)+" dB Q "+b.q+(b.type==="SHV"?(b.band==="low"?" (low shelf)":" (high shelf)"):""));
   } else L.push("EQ: plat");
   L.push("dinamică: " + (dynModel==="off" ? "oprită" : dynModel.toUpperCase()+" "+JSON.stringify(dynParams)));
   L.push("insert: " + (insModel==="off" ? "oprit" : INSERT_MODELS[insModel]+" "+JSON.stringify(insParams)));
   L.push("fader "+$("faderRange").value+" dB · pan "+$("panRange").value);
   L.push("send reverb "+(cur.sendRev??0)+" ("+(cur.sendRevTap||"POST")+") · send delay "+(cur.sendDly??0)+" ("+(cur.sendDlyTap||"POST")+")");
   L.push("DCA: " + (cur.dca ? (cur.dca+" "+((dcas.find(d=>d.id===cur.dca)||{}).name||"")) : "—"));
-  L.push("take: " + (cur.fileBuf ? (cur.takeName||"WAV") : ("demo · "+takeKindFor(cur))));
+  L.push("take: " + takeLabel(cur));
   $("stripSummary").textContent = L.join("\n");
 }
 
@@ -701,6 +730,11 @@ function rbj(type, f, q, gain, fs){
   let b0,b1,b2,a0,a1,a2;
   if (type === "highpass"){
     b0=(1+c)/2; b1=-(1+c); b2=(1+c)/2; a0=1+a; a1=-2*c; a2=1-a;
+  } else if (type === "lowshelf"){
+    const rt = 2*Math.sqrt(A)*a;
+    b0=A*((A+1)-(A-1)*c+rt); b1=2*A*((A-1)-(A+1)*c);
+    b2=A*((A+1)-(A-1)*c-rt); a0=(A+1)+(A-1)*c+rt;
+    a1=-2*((A-1)+(A+1)*c); a2=(A+1)+(A-1)*c-rt;
   } else if (type === "highshelf"){
     const rt = 2*Math.sqrt(A)*a;
     b0=A*((A+1)+(A-1)*c+rt); b1=-2*A*((A-1)+(A+1)*c);
@@ -737,7 +771,8 @@ function drawEqGraph(){
   const cfs = [];
   if (cur.low_cut_hz) cfs.push(rbj("highpass", cur.low_cut_hz, 0.7071, 0, fs));
   for (const b of (cur.eq || []))
-    cfs.push(rbj(b.type==="SHV" ? "highshelf" : "peaking", b.freq_hz, b.q, b.gain_db, fs));
+  { const t = eqType(b);
+    cfs.push(rbj(t, b.freq_hz, t === "peaking" ? b.q : Math.SQRT1_2, b.gain_db, fs)); }
   g.strokeStyle = "#f5b83d"; g.lineWidth = 2; g.beginPath();
   for (let x=0; x<=W; x++){
     const f = 20*Math.pow(1000, x/W);
@@ -794,7 +829,7 @@ function setSolo(ch, v){
   setChField(ch, "solo", v);
   if (cur && cur.id === ch.id) cur.solo = v;
   syncMuteSoloUI();
-  applyChannel(ch);
+  applyAllChannels(); // un SOLO opreste celelalte canale, deci se recalculeaza toate
 }
 
 /* ---------- suprafata mixerului: toate canalele unul langa altul -------- */
@@ -810,7 +845,7 @@ function buildSurface(){
   const list = strips.filter(inBank);
   if (!list.length){
     s.innerHTML = '<p class="note">Niciun canal în banca asta în scena '
-      + sceneName + '.</p>';
+      + esc(sceneName) + '.</p>';
     return;
   }
   for (const c of list){
@@ -818,8 +853,8 @@ function buildSurface(){
     d.className = "ministrip"; d.dataset.id = c.id;
     const f = (c.fader_db === "-inf") ? -60 : (c.fader_db ?? 0);
     d.innerHTML = '<div class="sw" style="background:' + CH_COLOR(c.name) + '"></div>'
-      + '<div class="id">' + c.id + '</div>'
-      + '<div class="nm">' + (c.name || "") + '</div>';
+      + '<div class="id">' + esc(c.id) + '</div>'
+      + '<div class="nm">' + esc(c.name) + '</div>';
     const inp = document.createElement("input");
     inp.type = "range"; inp.min = -60; inp.max = 10; inp.step = 0.1; inp.value = f;
     inp.addEventListener("input", ()=>{
@@ -937,7 +972,7 @@ function buildEqUI(){
   cur.eq.forEach((b, i)=>{
     const wrap = document.createElement("div"); wrap.className = "eqband";
     const t = document.createElement("div"); t.className = "t";
-    t.innerHTML = fmtHz(b.freq_hz) + ' <span>Q ' + b.q + (b.type==="SHV" ? " · shelf" : "") + "</span>";
+    t.innerHTML = fmtHz(b.freq_hz) + ' <span>Q ' + b.q + (b.type==="SHV" ? (b.band==="low" ? " · low shelf" : " · high shelf") : "") + "</span>";
     wrap.appendChild(t);
     wrap.appendChild(sliderRow("Gain", -15, 15, 0.1, b.gain_db, (v)=>{
       b.gain_db = v; updateSummary(); drawEqGraph();
@@ -991,7 +1026,7 @@ const INSERT_FIELDS = {
   exciter:[["mix","Mix",0,100,1,"%"]],
   sub:[["mix","Mix",0,100,1,"%"]],
   tape:[["amount","Drive",0,100,1,""]],
-  delay:[["mix","Mix",0,100,1,"%"],["time","Timp",100,800,25," ms"]],
+  delay:[["mix","Mix",0,100,1,"%"],["time","Timp",100,1500,25," ms"]],
   reverb:[["mix","Mix",0,100,1,"%"]]
 };
 function buildInsertUI(){
@@ -1039,7 +1074,7 @@ async function ensureAudio(){
   const revIn = actx.createGain(); const revRet = actx.createGain();
   revRet.gain.value = Math.pow(10, -6/20);
   revIn.connect(rev); rev.connect(revRet); revRet.connect(mixBus);
-  const dly = actx.createDelay(1.5); dly.delayTime.value = 0.375;
+  const dly = actx.createDelay(2); dly.delayTime.value = 0.375;
   const dlyFb = actx.createGain(); dlyFb.gain.value = 0.35;
   const dlyIn = actx.createGain(); const dlyRet = actx.createGain();
   dlyRet.gain.value = Math.pow(10, -9/20);
@@ -1155,9 +1190,10 @@ function synthTake(kind){
   return buf;
 }
 function takeBufferFor(c){
-  if (c.fileBuf) return c.fileBuf;
-  if (!c.demoBuf) c.demoBuf = synthTake(takeKindFor(c));
-  return c.demoBuf;
+  const t = takeOf(c);
+  if (t.fileBuf) return t.fileBuf;
+  if (!t.demoBuf) t.demoBuf = synthTake(takeKindFor(c));
+  return t.demoBuf;
 }
 function chainDynModel(c){
   const w = workFor(c);
@@ -1189,25 +1225,44 @@ function buildInsert(model, params){
   nodes.push(wet, dry);
   let apply = null;
   if (model === "cmb"){
-    const xLow = actx.createBiquadFilter(); xLow.type="lowpass"; xLow.frequency.value=250;
-    const xMidHp = actx.createBiquadFilter(); xMidHp.type="highpass"; xMidHp.frequency.value=250;
-    const xMidLp = actx.createBiquadFilter(); xMidLp.type="lowpass"; xMidLp.frequency.value=2500;
-    const xHigh = actx.createBiquadFilter(); xHigh.type="highpass"; xHigh.frequency.value=2500;
+    /* Crossover Linkwitz-Riley 24 dB/oct la 250 Hz si 2.5 kHz: cele 3 benzi
+       insumate dau inapoi semnalul plat (cu filtre simple ieseau gauri de
+       ~20 dB fix la 250 Hz si 2.5 kHz). Q = -3.01 = Butterworth, pentru ca
+       Web Audio da Q-ul lowpass/highpass in dB. Banda de jos si calea uscata
+       trec prin aceleasi allpass-uri, ca fazele sa se potriveasca. */
+    const lr = (type, f)=>{
+      const a = actx.createBiquadFilter(), b = actx.createBiquadFilter();
+      a.type = b.type = type; a.frequency.value = b.frequency.value = f;
+      a.Q.value = b.Q.value = -3.0103; a.connect(b); nodes.push(a, b);
+      return {in:a, out:b};
+    };
+    const allpass = (f)=>{
+      const n = actx.createBiquadFilter(); n.type = "allpass";
+      n.frequency.value = f; n.Q.value = Math.SQRT1_2; nodes.push(n); return n;
+    };
+    const lo = lr("lowpass", 250), up = lr("highpass", 250);
+    const mid = lr("lowpass", 2500), hi = lr("highpass", 2500);
+    const loAp = allpass(2500);
+    const dryAp1 = allpass(250), dryAp2 = allpass(2500);
+    input.disconnect(dry); input.connect(dryAp1); dryAp1.connect(dryAp2); dryAp2.connect(dry);
+    /* compresoarele = acelasi model ca dinamica de canal (DynamicsCompressor
+       din browser adauga singur ~+5 dB makeup, si nu se poate opri) */
+    const cmbParams = (p)=>({thr:p.thr ?? -20, ratio:2.5, att:5, rel:250});
     const comps = [0,1,2].map(()=>{
-      const c = actx.createDynamicsCompressor();
-      c.threshold.value = params.thr ?? -20; c.ratio.value = 2.5;
-      c.attack.value = 0.005; c.release.value = 0.25; c.knee.value = 6;
+      const c = new AudioWorkletNode(actx, "wing-dynamics", {outputChannelCount:[1]});
+      c.port.postMessage({mode:"comp", params:cmbParams(params)});
       return c;
     });
     const sum = actx.createGain();
-    input.connect(xLow); xLow.connect(comps[0]); comps[0].connect(sum);
-    input.connect(xMidHp); xMidHp.connect(xMidLp); xMidLp.connect(comps[1]); comps[1].connect(sum);
-    input.connect(xHigh); xHigh.connect(comps[2]); comps[2].connect(sum);
+    input.connect(lo.in); lo.out.connect(loAp); loAp.connect(comps[0]);
+    input.connect(up.in); up.out.connect(mid.in); up.out.connect(hi.in);
+    mid.out.connect(comps[1]); hi.out.connect(comps[2]);
+    comps.forEach(c=>c.connect(sum));
     sum.connect(wet); wet.connect(output);
-    nodes.push(xLow, xMidHp, xMidLp, xHigh, comps[0], comps[1], comps[2], sum);
+    nodes.push(...comps, sum);
     apply = (p)=>{
       const t = actx.currentTime;
-      comps.forEach(c=>c.threshold.setTargetAtTime(p.thr ?? -20, t, 0.02));
+      comps.forEach(c=>c.port.postMessage({mode:"comp", params:cmbParams(p)}));
       wet.gain.setTargetAtTime((p.mix ?? 100)/100, t, 0.02);
       dry.gain.setTargetAtTime(1-(p.mix ?? 100)/100, t, 0.02);
     };
@@ -1217,10 +1272,11 @@ function buildInsert(model, params){
     const g = actx.createGain(); g.gain.value = 0.5;
     input.connect(hp); hp.connect(sh); sh.connect(g); g.connect(wet); wet.connect(output);
     nodes.push(hp, sh, g);
+    dry.gain.value = 1; // exciter-ul adauga inalte peste semnal, nu-l inlocuieste
     apply = (p)=>{
       const t = actx.currentTime;
       wet.gain.setTargetAtTime((p.mix ?? 30)/100, t, 0.02);
-      dry.gain.setTargetAtTime(1-(p.mix ?? 30)/100, t, 0.02);
+      dry.gain.setTargetAtTime(1, t, 0.02);
       sh.curve = shaperCurve("exciter", p.mix);
     };
   } else if (model === "sub"){
@@ -1230,10 +1286,11 @@ function buildInsert(model, params){
     const g = actx.createGain(); g.gain.value = 1.2;
     input.connect(lp1); lp1.connect(sh); sh.connect(lp2); lp2.connect(g); g.connect(wet); wet.connect(output);
     nodes.push(lp1, sh, lp2, g);
+    dry.gain.value = 1; // sub-ul adauga joase sub semnal, nu-l inlocuieste
     apply = (p)=>{
       const t = actx.currentTime;
       wet.gain.setTargetAtTime((p.mix ?? 45)/100, t, 0.02);
-      dry.gain.setTargetAtTime(1-(p.mix ?? 45)/100, t, 0.02);
+      dry.gain.setTargetAtTime(1, t, 0.02);
     };
   } else if (model === "tape"){
     const sh = actx.createWaveShaper(); sh.curve = shaperCurve("tape", params.amount ?? 30);
@@ -1245,7 +1302,7 @@ function buildInsert(model, params){
       dry.gain.setTargetAtTime(0, actx.currentTime, 0.02);
     };
   } else if (model === "delay"){
-    const dl = actx.createDelay(1.5); dl.delayTime.value = (params.time ?? 375)/1000;
+    const dl = actx.createDelay(2); dl.delayTime.value = (params.time ?? 375)/1000;
     const fb = actx.createGain(); fb.gain.value = 0.35;
     input.connect(dl); dl.connect(fb); fb.connect(dl);
     dl.connect(wet); wet.connect(output);
@@ -1277,11 +1334,12 @@ function buildChannelChain(c){
   }
   const hp = actx.createBiquadFilter(); hp.type = "highpass";
   hp.frequency.value = w.low_cut_hz || 20;
+  hp.Q.value = -3.0103; // Butterworth (Web Audio: Q in dB) — ca pe graficul EQ
   let prev = hp;
   const eqNodes = [];
   for (const b of (w.eq || [])){
     const n = actx.createBiquadFilter();
-    n.type = (b.type === "SHV") ? "highshelf" : "peaking";
+    n.type = eqType(b);
     n.frequency.value = b.freq_hz; n.gain.value = b.gain_db; n.Q.value = b.q;
     prev.connect(n); prev = n; eqNodes.push(n);
   }
@@ -1348,7 +1406,7 @@ function applyChannel(c){
   const audible = !w.muted && (!anySolo || w.solo);
   const chGain = audible ? (f <= -60 ? 0 : Math.pow(10, f/20)) : 0;
   const dca = dcaOf(w);
-  const dcaGain = (!dca || dca.muted || dca.gain_db <= -60) ? 0 : Math.pow(10, dca.gain_db/20);
+  const dcaGain = !dca ? 1 : ((dca.muted || dca.gain_db <= -60) ? 0 : Math.pow(10, dca.gain_db/20));
   s.fader.gain.setTargetAtTime(chGain * dcaGain, t, 0.02);
   s.panner.pan.setTargetAtTime((w.pan ?? 0)/100, t, 0.02);
   s.wetIn.gain.setTargetAtTime(bypassed ? 0 : 1, t, 0.02);
@@ -1478,7 +1536,7 @@ $("presetSeg").addEventListener("click", (e)=>{
   const b = e.target.closest("button"); if (!b) return;
   preset = b.dataset.p;
   document.querySelectorAll("#presetSeg button").forEach(x=>x.classList.toggle("on", x===b));
-  workStrips = {};
+  rebuildWork();
   loadChannel();
 });
 $("srcSeg").addEventListener("click", (e)=>{
@@ -1486,7 +1544,7 @@ $("srcSeg").addEventListener("click", (e)=>{
   document.querySelectorAll("#srcSeg button").forEach(x=>x.classList.toggle("on", x===b));
   if (b.dataset.s === "file"){ $("wavFile").click(); }
   else if (cur){
-    cur.fileBuf = null; cur.takeName = null;
+    takeOf(cur).fileBuf = null; takeOf(cur).takeName = null;
     if (playing && chRun[cur.id]){ // reporneste doar canalul asta cu take demo
       const run = chRun[cur.id];
       if (run.src){ try{ run.src.stop(); }catch(err){} run.src.disconnect(); }
@@ -1516,7 +1574,7 @@ $("wavFile").addEventListener("change", async (e)=>{
     }
     buf = mix;
   }
-  cur.fileBuf = buf; cur.takeName = f.name;
+  takeOf(cur).fileBuf = buf; takeOf(cur).takeName = f.name;
   if (playing && chRun[cur.id]){
     const run = chRun[cur.id];
     if (run.src){ try{ run.src.stop(); }catch(err){} run.src.disconnect(); }
@@ -1539,17 +1597,18 @@ $("snapFile").addEventListener("change", async (e)=>{
   try{
     const parsed = parseSnap(await f.text());
     if (!parsed.length) throw new Error("n-am găsit canale în fișier");
-    stopMix(); chRun = {}; workStrips = {};
-    strips = parsed; sceneName = f.name.replace(/\.snap$/i,"");
-    initDcaAssignments();
-    buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel("CH1");
+    stopMix(); dropChains(); TAKES = {};
+    sceneOrig = parsed; strips = clone(parsed); sceneName = f.name.replace(/\.snap$/i,"");
+    initDcaAssignments(); rebuildWork();
+    buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel(strips[0].id);
     $("status").textContent = "scena " + sceneName + ": " + parsed.length + " canale.";
   }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; }
 });
 $("snapReset").addEventListener("click", ()=>{
-  stopMix(); chRun = {}; workStrips = {};
-  strips = BUILTIN_STRIPS; sceneName = "Multumirii";
-  initDcaAssignments();
+  stopMix(); dropChains(); TAKES = {};
+  sceneOrig = clone(BUILTIN_STRIPS); strips = clone(sceneOrig); sceneName = "Multumirii";
+  dcas.forEach(d=>{ d.gain_db = 0; d.muted = false; });
+  initDcaAssignments(); rebuildWork();
   buildChannelSelect(); buildSurface(); buildDcaBank(); loadChannel("CH1");
   $("status").textContent = "înapoi la scena Multumirii.";
 });
@@ -1607,8 +1666,14 @@ $("dlySendRange").addEventListener("input", ()=>{
   updateLabels(); updateSummary(); applyChannel(cur);
 });
 $("resetStrip").addEventListener("click", ()=>{
-  delete workStrips[cur.id];
-  loadChannel(cur.id);
+  const id = cur.id, i = strips.findIndex(x=>x.id===id);
+  const orig = sceneOrig.find(x=>x.id===id);
+  if (i < 0 || !orig) return;
+  strips[i] = clone(orig); strips[i].dca = defaultDcaFor(id);
+  workStrips[id] = applyPreset(strips[i], preset);
+  if (actx && nodes) buildChannelChain(strips[i]);
+  buildSurface(); buildDcaBank(); loadChannel(id);
+  applyAllChannels();
 });
 
 function buildChannelSelect(){
@@ -1664,7 +1729,7 @@ $("saveBtn").addEventListener("click", ()=>{
         muted:!!w.muted, solo:!!w.solo, sendRev:w.sendRev??0, sendDly:w.sendDly??0,
         sendRevTap:w.sendRevTap||"POST", sendDlyTap:w.sendDlyTap||"POST",
         dca:w.dca||null, insertModel:w.insertModel||"off", insertParams:w.insertParams||{},
-        take: w.fileBuf ? (w.takeName||"WAV") : ("demo · "+takeKindFor(w))}; })};
+        take: takeLabel(w)}; })};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1730,7 +1795,7 @@ $("dlyTapTempo").addEventListener("click", ()=>{
   let sum = 0;
   for (let i=1;i<tapTimes.length;i++) sum += tapTimes[i]-tapTimes[i-1];
   const avg = sum/(tapTimes.length-1);
-  const ms = Math.max(100, Math.min(800, Math.round(avg/25)*25));
+  const ms = Math.max(100, Math.min(1500, Math.round(avg/25)*25));
   $("dlyTimeRange").value = ms;
   $("dlyTimeVal").textContent = ms + " ms";
   $("dlyBpmVal").textContent = Math.round(60000/ms) + " BPM · " + ms + " ms";
@@ -1741,6 +1806,7 @@ $("dlyFbRange").addEventListener("input", ()=>{
   applyFx();
 });
 initDcaAssignments();
+rebuildWork();
 buildChannelSelect();
 buildSurface();
 buildDcaBank();
