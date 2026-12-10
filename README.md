@@ -6,6 +6,26 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.9 — MIX VIEW)
+
+- **MIXVIEW** are acum două tab-uri, ca pe WING: **MIX VIEW** și
+  **SENDS**. SENDS e vederea „sends on faders” de dinainte.
+- **MIX VIEW** arată toată procesarea pentru o grupă de fâșii: CH 1–16,
+  CH 17–32, CH 33–40, AUX, BUS 1–8, BUS 9–16 sau MAIN | MTX.
+- Pe fiecare coloană vezi:
+  - numele;
+  - INPUT: sursa, gain, 48V, Ø, TRIM;
+  - FILTER: LC / HC / TILT;
+  - GATE, EQ și DYNAMICS, cu graficele mici;
+  - INSERT 1 / 2 (FX sau AUTOMIX);
+  - câte senduri sunt active;
+  - PAN, FADER, MUTE și SOLO.
+- Clic pe un bloc deschide fâșia pe pagina lui, ca atingerea blocului pe
+  consolă. Tot ce schimbi se vede imediat.
+- CUSTOM CONTROLS: PAGE MIXV și FDRV deschid MIX VIEW, iar SENDV deschide
+  SENDS.
+- BUS SOF → SOLO lucrează doar în tab-ul SENDS.
+
 ## Ce face (v9.8 — METERS: toate fâșiile, cu gain reduction)
 
 - **METERS** arată toate fâșiile, pe grupe, ca pe WING: CANALE, AUX,

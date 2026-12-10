@@ -594,6 +594,12 @@
 </div>
     </section>
     <section class="view" data-view="mixview">
+<div class="mvtabs" id="mvTabs"><button class="wob on" data-mv="mix">MIX VIEW</button><button class="wob" data-mv="sends">SENDS</button></div>
+<div class="card" id="mixvCard"><h2>MIX VIEW</h2>
+  <div class="mvgroups" id="mvGroups"></div>
+  <div class="mvbox" id="mixvBox"></div>
+  <p class="note">Toată procesarea fâșiilor dintr-o privire, ca pe WING. Clic pe un bloc (INPUT, FILTER, GATE, EQ, DYN, INSERT, MAIN) deschide fâșia pe pagina lui.</p>
+</div>
 <div class="card" id="sendsCard">
     <h2>Sends — trimiteri pe busuri, matrice și main</h2>
     <div class="row">
@@ -866,6 +872,7 @@
 <script src="wing-cc.js"></script>
 <script src="wing-icons.js"></script>
 <script src="wing-sections.js"></script>
+<script src="wing-mixv.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -5015,6 +5022,7 @@ function showView(v){
   if (v === "home") setTimeout(drawEqGraph, 0);
   if (v === "meters") buildMeterBridge();
   if (v === "routing" && typeof buildRouting === "function") buildRouting();
+  if (v === "mixview" && typeof initMixView === "function"){ initMixView(); if (MV.tab === "mix") buildMixView(); }
   if (typeof sofSync === "function") sofSync(); // BUS SOF -> SOLO
 }
 function showHome(){ // canalul, busul, matricea sau mainul selectat: acelasi ecran, ca in WING Edit

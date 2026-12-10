@@ -231,6 +231,7 @@ function ccGoView(pg){
   const v = CC_VIEW[pg]; if (!v) return;
   if (pg === "CHINS"){ if (cur){ showHome(); showChTab("insert"); } return; }
   showView(v);
+  if (v === "mixview" && typeof mvTab === "function") mvTab(pg === "SENDV" ? "sends" : "mix"); // MIX VIEW / SEND VIEW
   const id = CC_SCROLL[pg]; if (id && $(id)) $(id).scrollIntoView({block:"start"});
 }
 function ccDcaMute(d){

@@ -58,7 +58,7 @@ function buildSurfSetup(){
 let sofSolo = null;
 function sofSync(){
   const view = document.querySelector('.view[data-view="mixview"]');
-  const want = surfCfg.sof2solo && view && view.classList.contains("on") ? sendTarget : null;
+  const want = surfCfg.sof2solo && view && view.classList.contains("on") && (typeof MV === "undefined" || MV.tab === "sends") ? sendTarget : null;
   if (sofSolo === want) return;
   if (sofSolo){ const r = anyById(sofSolo); if (r && isRoute(r) && r.solo) setSolo(r, false); }
   sofSolo = null;
