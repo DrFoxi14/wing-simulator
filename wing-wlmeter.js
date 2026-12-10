@@ -76,10 +76,21 @@ function wlmBuild(){
   wlmStart();
 }
 function wlmStart(){ if (!WLM.raf) WLM.raf = requestAnimationFrame(wlmLoop); }
+/* WING-LIVE deschis din mers: un card fara nicio pista pe canale nu s-a citit pentru ce e deja
+   trimis la player (pana la REC_AHEAD_S inainte); il citim acum, doar pentru metre */
+async function wlmFill(from, end){
+  if (typeof REC === "undefined" || !REC.cards || typeof readCard !== "function" || !(end > from)) return;
+  for (const cn of [1, 2]){
+    const card = REC.cards[cn]; if (!card || (REC.outs || []).some((o)=>o.card === cn)) continue; // cardul cu piste pe canale e citit deja
+    const off = cn === 2 ? Math.round((REC.offset2Ms || 0) / 1000 * (REC.rate || 48000)) : 0;
+    try{ await readCard(card, Math.floor(from) - off, Math.ceil(end - from), [], true); }catch(_){}
+  }
+}
 function wlmLoop(now){
   WLM.raf = 0;
   const box = document.getElementById("wlMeters");
-  WLM.vis = !!(box && box.offsetParent);
+  const was = WLM.vis; WLM.vis = !!(box && box.offsetParent);
+  if (WLM.vis && !was && REC.playing) wlmFill(REC.pos, REC.pumpFrame);
   if (!WLM.vis) return; // pornesc din nou cand se deschide WING-LIVE
   const dt = WLM.t ? Math.min(0.2, (now - WLM.t) / 1000) : 0; WLM.t = now;
   const W = wlmWin(), off2 = Math.round((REC.offset2Ms || 0) / 1000 * (REC.rate || 48000));

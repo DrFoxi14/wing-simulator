@@ -17,6 +17,7 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   audio file preview deosebește două fișiere cu același nume din dosare diferite.
 - X-Touch: dacă MASTER și EXTENDER fac schimb de porturi, amândouă rămân legate.
 - Pornirea sunetului se reface după o eroare. Metrele WING-LIVE TRACKS ale cardului 2 țin cont de decalaj.
+- WING-LIVE deschis din mers: metrele unui card fără nicio pistă pe canale pornesc imediat, nu după câteva secunde.
 
 ## Ce face (v17.45 — etichetele WING Edit)
 
