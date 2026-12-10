@@ -291,9 +291,15 @@
   /* fasiile din banca: vezi wing-edit.css (.bstrip) */
 
   /* metere (bridge) */
-  .meterbridge{display:flex;gap:3px;height:200px;margin-top:12px;overflow-x:auto}
+  .meterbridge{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px}
+  .mbgrp{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .mbhead{font-size:10px;font-weight:800;letter-spacing:.1em;color:#9a9a9a}
+  .mbrow{display:flex;gap:3px;height:190px}
   .mbcell{flex:0 0 18px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-  .mbcell .mbar{flex:1;width:10px}
+  .mbcell .mbar{flex:1;width:12px;position:relative}
+  .mbcell .mbar .mbgr{position:absolute;top:0;width:3px;height:0;background:var(--gold)}
+  .mbcell .mbar .mbgr.d{right:0}
+  .mbcell .mbar .mbgr.g{left:0;background:#6ea8ff}
   .mbcell span{font-size:9px;font-weight:800;border-radius:2px;width:18px;text-align:center}
 
   @media (max-width:900px){
@@ -3529,7 +3535,8 @@ async function ensureAudio(){
     const insPre = mkInsPoint(def.id, "1", nch), insPost = mkInsPoint(def.id, "2", nch);
     const eq = mk("wing-eq"), dyn = mk("wing-proc", 2); // dinamica: a doua intrare = KEY SOURCE
     inG.connect(insPre.inN); insPre.outN.connect(eq); eq.connect(dyn); dyn.connect(insPost.inN); eq.connect(eqAn); insPre.outN.connect(eqAnPre);
-    dyn.port.onmessage = (e)=>onProcMeter(def.id, "dyn", e.data);
+    const rm = procMtr[def.id] = {gate:null, dyn:null};
+    dyn.port.onmessage = (e)=>{ rm.dyn = e.data; onProcMeter(def.id, "dyn", e.data); };
     const procOut = insPost.outN;
     procOut.connect(fader); procOut.connect(soloPre); procOut.connect(anPre);
     const pan = actx.createStereoPanner(); // pe stereo: PAN = balans L/R
@@ -3688,7 +3695,7 @@ function buildChannelChain(c){
   const mk = (name, ins)=>{ const x = new AudioWorkletNode(actx, name, {numberOfInputs:ins || 1, numberOfOutputs:1, outputChannelCount:[nch]}); x.channelCount = nch; x.channelCountMode = "explicit"; return x; };
   // gate si dinamica au a doua intrare: cheia din KEY SOURCE (alt canal), ca pe WING
   const flt = mk("wing-filter"), gate = mk("wing-proc", 2), eqNode = mk("wing-eq"), dyn = mk("wing-proc", 2);
-  const cid = c.id, meters = {gate:null, dyn:null};
+  const cid = c.id, meters = procMtr[c.id] = {gate:null, dyn:null}; // si pentru pagina METERS (GR pe fiecare fasie)
   gate.port.onmessage = (e)=>{ meters.gate = e.data; onProcMeter(cid, "gate", e.data); };
   dyn.port.onmessage = (e)=>{ meters.dyn = e.data; onProcMeter(cid, "dyn", e.data); };
   const ins1 = mkInsPoint(cid, "1", nch), ins2 = c.kind === "aux" ? null : mkInsPoint(cid, "2", nch);
@@ -4091,13 +4098,7 @@ function meterLoop(){
   const mm = mainMtrAns(); // MAIN METER: L / R din sursa aleasa (cfg/mtr/mainmtr)
   const pctOf = (db)=> clamp((db+60)/60*100, 0, 100) + "%";
   $("monFillL").style.height = pctOf(mm ? calc(mm.aL) : dbo); $("monFillR").style.height = pctOf(mm ? calc(mm.aR) : dbo);
-  document.querySelectorAll(".mbcell").forEach(m=>{
-    const run = chRun[m.dataset.id], fill = m.querySelector(".mfill");
-    if (!run || !run.chain || !fill) return;
-    const db = calc(chMeterAn(run, "mtrpage"));
-    fill.style.height = clamp((db+60)/60*100, 0, 100) + "%";
-    fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
-  });
+  meterBridgeTick(calc);
   document.querySelectorAll(".routestrip").forEach(m=>{
     const fill = m.querySelector(".mfill");
     if (!fill) return;
@@ -5032,18 +5033,54 @@ $("clrSolo").addEventListener("click", ()=>{
   for (const r of [...busState, ...mtxState, ...mainState]) r.solo = false;
   syncMuteSoloUI(); syncRouteUI(); applyRoutingAll(); updateSoloState();
 });
+/* pagina METERS, ca pe WING: CANALE, AUX, BUSURI, MAINURI, MATRICE; fiecare cu nivelul
+   (tap-ul din SETUP -> METERS PAGE) si gain reduction-ul gate (G) / dinamica (D) */
+const procMtr = {};
 function buildMeterBridge(){
   const box = $("meterBridge"); if (!box) return;
-  if (box.childElementCount === strips.length && box.dataset.scene === sceneName) return;
-  box.innerHTML = ""; box.dataset.scene = sceneName;
-  for (const c of strips){
-    const el = document.createElement("div"); el.className = "mbcell"; el.dataset.id = c.id;
-    el.innerHTML = '<div class="mbar"><div class="mfill"></div></div>'
-      + '<span style="background:' + CH_COLOR(c) + ';color:' + inkOn(CH_COLOR(c)) + '">' + esc(c.kind === "aux" ? "A" + c.id.slice(3) : c.id.replace("CH", "")) + '</span>';
-    el.title = c.id + " " + (c.name || "");
-    el.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); surfOnSelect(c.id); });
-    box.appendChild(el);
-  }
+  const key = sceneName + ":" + strips.length + ":" + strips.concat(allRoutes()).map(x=>x.col + (x.name || "")).join("|");
+  if (box.dataset.key === key) return;
+  box.innerHTML = ""; box.dataset.key = key;
+  const grp = (title, items, kind)=>{
+    if (!items.length) return;
+    const g = document.createElement("div"); g.className = "mbgrp";
+    g.innerHTML = '<div class="mbhead"></div><div class="mbrow"></div>'; g.firstChild.textContent = title;
+    const row = g.lastChild;
+    for (const o of items){
+      const route = kind !== "ch", col = route ? wingColor(o.col) : CH_COLOR(o);
+      const lab = route ? o.id.replace(/^(BUS|MTX|MAIN)/, (m)=>({BUS:"B", MTX:"X", MAIN:"M"})[m]) : (o.kind === "aux" ? "A" + o.id.slice(3) : o.id.replace("CH", ""));
+      const el = document.createElement("div"); el.className = "mbcell"; el.dataset.id = o.id; if (route) el.dataset.kind = kind;
+      el.innerHTML = '<div class="mbar"><div class="mfill"></div><i class="mbgr d"></i>' + (route ? "" : '<i class="mbgr g"></i>') + '</div>'
+        + '<span style="background:' + col + ';color:' + inkOn(col) + '">' + esc(lab) + '</span>';
+      el.title = o.id + " " + (o.name || "") + (route ? " · D = gain reduction dinamică" : " · G / D = gain reduction gate / dinamică");
+      el.addEventListener("click", ()=>{ if (route) loadRoute(kind, o.id); else { loadChannel(o.id); surfOnSelect(o.id); } showHome(); });
+      row.appendChild(el);
+    }
+    box.appendChild(g);
+  };
+  grp("CANALE", strips.filter(c=>c.kind !== "aux"), "ch");
+  grp("AUX", strips.filter(c=>c.kind === "aux"), "ch");
+  grp("BUSURI", busState, "bus"); grp("MAIN", mainState, "main"); grp("MATRICE", mtxState, "mtx");
+}
+function meterBridgeTick(calc){
+  const box = $("meterBridge"); if (!box || !box.offsetParent) return;
+  const pct = (db)=> clamp((db+60)/60*100, 0, 100);
+  box.querySelectorAll(".mbcell").forEach(m=>{
+    const id = m.dataset.id, kind = m.dataset.kind, fill = m.querySelector(".mfill");
+    let an = null;
+    if (kind) an = routeAn(kind, id, "mtrpage");
+    else { const run = chRun[id]; if (run && run.chain) an = chMeterAn(run, "mtrpage"); }
+    if (fill){
+      const db = an ? calc(an) : -90;
+      fill.style.height = pct(db) + "%";
+      fill.style.background = db > -6 ? "#e5484d" : (db > -18 ? "#f5b83d" : "#3fb96b");
+    }
+    const P = procMtr[id] || {};
+    const gr = (x)=> x && x.on !== false ? clamp(Math.abs(Math.min(0, x.gr || 0)) / 24 * 100, 0, 100) : 0;
+    const d = m.querySelector(".mbgr.d"), g = m.querySelector(".mbgr.g");
+    if (d) d.style.height = gr(P.dyn) + "%";
+    if (g) g.style.height = gr(P.gate) + "%";
+  });
 }
 function tickClock(){
   const d = new Date(), p = (x)=>String(x).padStart(2, "0");

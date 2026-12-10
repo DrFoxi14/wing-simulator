@@ -6,6 +6,16 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.8 — METERS: toate fâșiile, cu gain reduction)
+
+- **METERS** arată toate fâșiile, pe grupe, ca pe WING: CANALE, AUX,
+  BUSURI, MAIN și MATRICE.
+- Fiecare metru folosește tap-ul ales în SETUP → METERS PAGE (PRE / POST).
+  Lângă el sunt două benzi de gain reduction:
+  - **D** (galben) = dinamica;
+  - **G** (albastru) = gate-ul, doar la canale.
+- Clic pe un metru deschide fâșia aceea în HOME.
+
 ## Ce face (v9.7 — INSERT: lista sloturilor FX, cine ține fiecare FX)
 
 - **INSERT gol:** sub mesaj apar cele 16 sloturi FX, cu modelul și cine
