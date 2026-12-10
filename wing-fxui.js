@@ -579,7 +579,7 @@ const WFX = (()=>{
     box.innerHTML = "";
     const pg = el("div", "wpg wfxp"); box.appendChild(pg);
     const hdr = el("div", "whdr");
-    hdr.appendChild(WP.hfield("SLOT", "FX" + ctx.slot));
+    hdr.appendChild(WP.hfield("FX PROCESSOR", "FX" + ctx.slot)); // ca in WING Edit (FX PROCESSOR / FX TYPE / RESET / POP OUT)
     // ca pe WING: FX1-8 primesc orice model; FX9-16 doar STANDARD si CHANNEL
     const prem = +ctx.slot >= 1 && +ctx.slot <= 8, seen = new Set();
     const opts = [["NONE", "NONE"]];

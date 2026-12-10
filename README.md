@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.4 — FX PROCESSOR și DCA MUTEGROUPS, ca în WING Edit)
+
+- Antetul unui FX (în rack și la INSERT) scrie FX PROCESSOR în loc de SLOT, ca în WING Edit.
+- Bifa de la DCA se cheamă DCA MUTEGROUPS, exact ca în WING Edit.
+- CUSTOM CONTROLS → PAGE: CHANNEL INPUTS, SOURCE SETUP, OUTPUT ROUTING, CUSTOM CONTROLS, MIXER VIEW,
+  FADER VIEW, SENDS VIEW (în scenă rămân codurile WING: CHINS, SRC, OUTS ...); parametrul 41 al unui FX e FX MIX.
+
 ## Ce face (v17.3 — numele prizelor ca în WING Edit)
 
 - Prizele 3 / 4 / 5 ale canalului (TAP POINT la senduri și KEY TAP la gate / dinamică) apar ca TAP 3 / TAP 4 / TAP 5.

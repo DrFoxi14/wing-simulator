@@ -28,6 +28,7 @@ const CC_SDREC = ["STOP", "PLAY", "REC", "PAUSE", "PLAYSTOP", "PLAYPAUSE", "ADD"
   "SELSESSION", "PREV_S", "NEXT_S"];
 const CC_PG_CH = ["HOME", "INPUT", "FILT", "GATE", "DYN", "EQ", "INS1", "INS2", "MAIN", "SEND", "SND.EQ"];
 const CC_PG = ["FX", "MTRS", "CHINS", "SRC", "OUTS", "SETUP", "LIB", "CUSTCTL", "MON", "2TRK", "WLIVE", "MIXV", "FDRV", "SENDV", "MGRP", "LAYER"];
+const CC_PG_LAB = {CHINS:"CHANNEL INPUTS", SRC:"SOURCE SETUP", OUTS:"OUTPUT ROUTING", CUSTCTL:"CUSTOM CONTROLS", MIXV:"MIXER VIEW", FDRV:"FADER VIEW", SENDV:"SENDS VIEW"}; // numele din WING Edit
 const CC_DAWBTN = [...CC_R(1, 20, "T"), ...CC_R(1, 9, "N"), ...CC_R(1, 16, "A"), ...CC_R(1, 8, "F"), ...CC_R(1, 15, "V"),
   ...CC_R(1, 12, "AU"), ...CC_R(1, 10, "SY"), ...CC_R(1, 12, "OT"), ...CC_R(1, 10, "E"), ...CC_R(1, 6, "SP")];
 const CC_DAWENC = [...CC_R(1, 8, "M", "P"), ...CC_R(1, 16, "E", "P"), ...CC_R(1, 8, "M"), ...CC_R(1, 16, "E"), "JOG"];
@@ -597,9 +598,9 @@ function ccField(n, row, k, kind, onCh){
   else if (kind === "fx") opts = CC_R(1, 16, "FX").map((f, i)=>[f, f + " · " + ((fxRack[i + 1] || {}).model || "NONE")]);
   else if (kind === "par"){
     const k2 = slotNum(n.fx), m = k2 && fxRack[k2] ? fxRack[k2].model : "NONE", sp = (typeof WFXSPEC !== "undefined" && WFXSPEC.p[m]) || [];
-    opts = []; for (let i = 1; i <= 41; i++){ const e = i === 41 ? ["MIX"] : sp[i - 1]; if (i === 41 || e) opts.push([i, i + " · " + (i === 41 ? "MIX" : (e[1] === "e" ? e[3] : e[1] === "b" ? e[2] : e[6]) || e[0])]); }
+    opts = []; for (let i = 1; i <= 41; i++){ const e = i === 41 ? ["MIX"] : sp[i - 1]; if (i === 41 || e) opts.push([i, i + " · " + (i === 41 ? "FX MIX" : (e[1] === "e" ? e[3] : e[1] === "b" ? e[2] : e[6]) || e[0])]); }
   }
-  else if (Array.isArray(kind)) opts = kind.map(x=>[x, x]);
+  else if (Array.isArray(kind)) opts = kind.map(x=>[x, CC_PG_LAB[x] || x]);
   else { const [a, b] = CC_NUM[kind] || [0, 127]; opts = []; for (let i = a; i <= b; i++) opts.push([i, String(i)]); }
   const val = n[k] ?? ccDefault(kind, k);
   if (!opts.some(o=>String(o[0]) === String(val))) opts.unshift([val, String(val)]);
