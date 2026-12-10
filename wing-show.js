@@ -265,6 +265,50 @@ async function snipRec(){
   await showRefresh();
 }
 function renderSnipBtn(){ const b = $("snipRec"); if (b){ b.textContent = SNIP.on ? "■ STOP SNIP" : "● REC SNIP"; b.classList.toggle("on", SNIP.on); } }
+/* ADD ITEMS / REMOVE ITEMS, ca in LIBRARY pe WING: snippet-ul se editeaza de mana */
+function snipNodeOf(o){
+  if (!o) return null;
+  const m = /^(CH|AUX|BUS|MAIN|MTX)(\d+)$/.exec(o.id); if (!m) return null;
+  return ["ae_data", m[1].toLowerCase(), m[2]];
+}
+async function snipSetItems(rec, items){
+  await showTx("readwrite", (st)=>showReq(st.put(Object.assign({}, rec, {items, date:new Date().toLocaleString("ro-RO")}))));
+  await showRefresh();
+}
+async function snipAdd(rec, key){
+  const now = showNowJson(); if (!now || !cur) return;
+  const base = snipNodeOf(cur); if (!base){ $("status").textContent = "SNIPPET: alege un canal, AUX, bus, main sau matrice."; return; }
+  const p = key ? [...base, key] : base, v = snipGet(now, p); if (v === undefined) return;
+  const items = rec.items.filter(([q])=>!(q.join("/").startsWith(p.join("/") + "/") || q.join("/") === p.join("/") || p.join("/").startsWith(q.join("/") + "/")));
+  items.push([p, JSON.parse(JSON.stringify(v))]);
+  await snipSetItems(rec, items);
+  $("status").textContent = "SNIPPET „" + rec.name + "”: ADD " + p.slice(1).join("/") + " (valoarea de acum).";
+}
+function buildSnipEditor(box, rec){
+  box.innerHTML = "";
+  const head = document.createElement("div"); head.className = "safetop";
+  const sel = document.createElement("select"); sel.className = "ccf";
+  let selFor = null;
+  const fill = ()=>{ // lista parametrilor fasiei selectate acum (se reface daca alegi alta fasie)
+    const base = snipNodeOf(cur); if (selFor === (cur && cur.id)) return; selFor = cur && cur.id;
+    const now = base && sceneRaw ? buildSnapExport() : null, node = now && snipGet(now, base), KEYS = node ? Object.keys(node) : [];
+    sel.innerHTML = '<option value="">' + (base ? "tot " + cur.id : "alege o fâșie") + "</option>" + KEYS.map(k=>'<option value="' + esc(k) + '">' + esc(cur.id + " · " + k) + "</option>").join("");
+    add.disabled = !base;
+  };
+  sel.addEventListener("focus", fill); sel.addEventListener("pointerdown", fill);
+  const add = document.createElement("button"); add.className = "libhb"; add.textContent = "+ ADD ITEM";
+  add.title = "adaugă parametrul fâșiei selectate, cu valoarea de acum"; add.addEventListener("click", ()=>snipAdd(rec, sel.value));
+  const note = document.createElement("span"); note.className = "note"; note.textContent = rec.items.length + " parametri. ✕ scoate unul (REMOVE ITEM).";
+  head.append(sel, add, note); box.appendChild(head); fill();
+  const list = document.createElement("div"); list.className = "snipitems"; box.appendChild(list);
+  rec.items.forEach((it, i)=>{
+    const r = document.createElement("div"); r.className = "snipitem";
+    const t = document.createElement("span"); t.textContent = snipTxt(it);
+    const x = document.createElement("button"); x.className = "libhb"; x.textContent = "✕"; x.title = "REMOVE ITEM";
+    x.addEventListener("click", ()=>{ const items = rec.items.slice(); items.splice(i, 1); snipSetItems(rec, items); });
+    r.append(t, x); list.appendChild(r);
+  });
+}
 /* UPDATE pe un snippet: aceiasi parametri, cu valorile de acum (FOCUS) */
 async function snipUpdate(rec){
   const now = showNowJson(); if (!now) return;
@@ -370,11 +414,12 @@ function renderShow(){
         SHOW.updArmed = x.id; SHOW.updT = performance.now(); renderShow();
         setTimeout(()=>{ if (SHOW.updArmed === x.id && performance.now() - SHOW.updT >= 3900){ SHOW.updArmed = null; renderShow(); } }, 4000);
       }, "suprascrie scena cu mixul de acum"),
-      x.type === "snip" ? "" : b("SCOPE", "libhb scopebtn" + (scopeIsFull(x.scope) ? "" : " part") + (SHOW.scopeOpen === x.id ? " on" : ""),
+      x.type === "snip" ? b("EDIT", "libhb" + (SHOW.snipOpen === x.id ? " on" : ""), ()=>{ SHOW.snipOpen = SHOW.snipOpen === x.id ? null : x.id; renderShow(); }, "ADD / REMOVE ITEMS") : b("SCOPE", "libhb scopebtn" + (scopeIsFull(x.scope) ? "" : " part") + (SHOW.scopeOpen === x.id ? " on" : ""),
         ()=>{ SHOW.scopeOpen = SHOW.scopeOpen === x.id ? null : x.id; renderShow(); }, "SCOPE: ce aduce scena la RECALL (restul rămâne cum e acum)"),
       b(x.type === "snip" ? "⇩ .snip" : "⇩ .snap", "libhb", ()=>showDownload(x.id), x.type === "snip" ? "descarcă snippet-ul" : "descarcă scena ca fișier .snap"),
       b("✕", "libhb", ()=>showDelete(x.id), "șterge scena din browser"));
     box.appendChild(r);
+    if (SHOW.snipOpen === x.id && x.type === "snip"){ const ed = document.createElement("div"); ed.className = "scopeed snipdet"; box.appendChild(ed); buildSnipEditor(ed, x); }
     if (SHOW.scopeOpen === x.id && x.type !== "snip"){ const ed = document.createElement("div"); ed.className = "scopeed"; box.appendChild(ed); buildScopeEditor(ed, x); }
   }
 }

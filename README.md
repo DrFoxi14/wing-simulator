@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.2 — SNIPPETS: ADD / REMOVE ITEMS)
+
+- Un snippet din LIBRARY → Scenes are acum **EDIT**, ca ADD ITEMS /
+  REMOVE ITEMS pe WING.
+  - Vezi lista parametrilor din snippet. **✕** scoate un parametru.
+  - **+ ADD ITEM** adaugă un parametru al fâșiei selectate (mute, fdr, eq,
+    dyn, send, main …) sau toată fâșia, cu valoarea de acum.
+- LOAD sau GO pune apoi doar parametrii din listă.
+
 ## Ce face (v10.1 — SCOPE pe fiecare scenă)
 
 - **SCOPE** pe fiecare scenă din LIBRARY → Scenes, ca pe WING: alegi ce
