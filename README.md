@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.5 — OUT DELAY pe busuri și numele din WING Edit în ROUTING / SOLO)
+
+- **ROUTING**: grupurile au numele din WING Edit.
+  - Intrări: `LOCAL IN`, `AUX IN`, `AES50 A/B/C`, `ST CONNECT`, `USB`, `CARD`,
+    `MODULE`, `USB PLAYER`, `AES/EBU IN`, `USER SIGNAL`, `OSCILLATOR`.
+  - Ieșiri: `LOCAL OUT`, `AUX OUT`, …, `AES/EBU OUT`.
+- **OUT DELAY** pe BUS / MAIN / MTX (pagina INPUT a busului), ca în WING Edit.
+  - Are **DELAY ON**, **DELAY** și **DLY MODE**: `M` (metri), `FT`, `MS`, `SMP`.
+  - Înainte delay-ul se doar afișa; acum îl editezi, se aude și se scrie la
+    EXPORT.
+  - Dacă schimbi MODE, întârzierea rămâne aceeași, doar în altă unitate
+    (12 m = 34,99 ms).
+- **SETUP → Suprafață**: `EXCL SOLO`, `SOLO->SEL`, `SEL->SOLO`, `BUSSOF->SOLO`,
+  `MUTEGROUP/SIP OVERRIDE`. Fac același lucru ca înainte (vezi v7.7 și v8.1).
+
 ## Ce face (v12.4 — SHOW cu întrebările din WING Edit)
 
 - Rândurile din **SHOW** au butoanele **LOAD**, **UPDATE**, **RESTORE** și **✕**.

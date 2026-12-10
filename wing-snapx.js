@@ -206,7 +206,11 @@ function buildSnapExport(){
       sxSet(o.in.set, "trim", +(r.trim_db || 0), +(b.trim_db || 0));
       sxSet(o.in.set, "bal", +(r.bal_db || 0), +(b.bal_db || 0));
       sxSet(o.in.set, "inv", !!r.pol, !!b.pol);
-      if (+(r.delay_ms || 0) !== +(b.delay_ms || 0)){
+      if (r.dly && b.dly && "dly" in o){ // OUT DELAY: ON, MODE si valoarea, ca in scena
+        const dl = o.dly, bd = b.dly;
+        sxSet(dl, "on", !!r.dly.on, !!bd.on); sxSet(dl, "mode", r.dly.mode, bd.mode);
+        sxSet(dl, "dly" in dl || !("m" in dl) ? "dly" : "m", +(+r.dly.v).toFixed(3), +(+bd.v).toFixed(3));
+      } else if (+(r.delay_ms || 0) !== +(b.delay_ms || 0)){
         const dl = o.dly || (o.dly = {}), ms = +(r.delay_ms || 0), mode = dl.mode || "MS";
         dl.on = ms > 0;
         const v = mode === "MS" ? ms : mode === "SMP" ? ms * 48 : mode === "FT" ? ms / 1000 * 343 / 0.3048 : ms / 1000 * 343;

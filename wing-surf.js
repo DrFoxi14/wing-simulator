@@ -3,12 +3,12 @@
    SELECT FOLLOWS SOLO (selfsolo), SOLO FOLLOWS SELECT (solofsel) si DCA SPILL
    (dcaspill): SPILL pe un DCA ii intinde membrii pe fadere, ca pe consola. */
 const SURF_KEYS = [
-  ["soloexcl", "SOLO EXCLUSIVE", "un SOLO nou le stinge pe celelalte"],
-  ["selfsolo", "SELECT FOLLOWS SOLO", "SOLO pe o fâșie o și selectează"],
-  ["solofsel", "SOLO FOLLOWS SELECT", "cu un SOLO aprins, fâșia aleasă ia SOLO-ul"],
+  ["soloexcl", "EXCL SOLO", "un SOLO nou le stinge pe celelalte"],
+  ["selfsolo", "SOLO->SEL", "SOLO pe o fâșie o și selectează"],
+  ["solofsel", "SEL->SOLO", "cu un SOLO aprins, fâșia aleasă ia SOLO-ul"],
   ["dcaspill", "DCA SPILL", "clic pe numele unui DCA îi întinde membrii pe fadere"],
-  ["sof2solo", "BUS SOF → SOLO", "în SENDS, busul țintă intră pe SOLO: auzi mixul pe care îl faci"],
-  ["muteovr", "MUTE OVERRIDE", "MUTE-ul fâșiei trece peste mute group: o lași să cânte"]];
+  ["sof2solo", "BUSSOF->SOLO", "în SENDS, busul țintă intră pe SOLO: auzi mixul pe care îl faci"],
+  ["muteovr", "MUTEGROUP/SIP OVERRIDE", "MUTE-ul fâșiei trece peste mute group: o lași să cânte"]];
 function parseSurf(raw){
   const c = ((raw && raw.ce_data) || {}).cfg || {};
   return {soloexcl:!!c.soloexcl, selfsolo:!!c.selfsolo, solofsel:!!c.solofsel, dcaspill:c.dcaspill !== false, sof2solo:!!c.sof2solo, muteovr:!!c.muteovr};

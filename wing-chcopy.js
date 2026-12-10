@@ -18,7 +18,7 @@ function cciInitSnap(o){
   P.ins = {}; for (const n of Object.keys(W.ins || {"1":1})) P.ins[n] = {fx:"NONE", on:false};
   P.insFx = {};
   P.name = ""; P.col = 1;
-  if (route){ P.rin = {trim_db:0, pol:false, bal_db:0}; return P; }
+  if (route){ P.rin = {trim_db:0, pol:false, bal_db:0, dly:{on:false, mode:"M", v:0.1}}; return P; }
   const F = WM.FLT;
   P.inp = {trim:0, inv:false, bal:0, dlyon:false, dly:0, dlymode:"M", srcauto:false};
   P.flt = {lc:false, lcf:F.lcf.def, lcs:"24", hc:false, hcf:F.hcf.def, hcs:"12", tf:false, mdl:"TILT", tilt:0};

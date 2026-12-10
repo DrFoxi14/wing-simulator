@@ -1194,6 +1194,7 @@ function parseRoutes(ae){
       if (set.bal) d.bal_db = +(+set.bal).toFixed(2); // BAL: in.set/bal (-9..9 dB)
       const dl = wingDelayMs(o.dly);
       if (dl > 0) d.delay_ms = +dl.toFixed(2);
+      if (o.dly) d.dly = {on:!!o.dly.on, mode:o.dly.mode || "M", v:+(o.dly.dly ?? o.dly.m ?? 0)}; // OUT DELAY: ON, MODE, valoarea (si cand e oprit)
       if (kind === "bus" || kind === "main"){
         /* trimiterile bus / main -> matrice (send.N sau send.MXn: on, lvl, pre)
            si bus -> main (main.N); PRE = inainte de fader */
@@ -1515,6 +1516,7 @@ function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name
   fader_db:d.fader_db, pan:d.pan || 0, muted:!!d.muted, solo:false,
   wing:JSON.parse(JSON.stringify(d.wing || {})), ins:(d.ins || []).map(x=>Object.assign({}, x)),
   mono:!!d.mono, pol:!!d.pol, trim_db:d.trim_db ?? null, bal_db:d.bal_db || 0, delay_ms:d.delay_ms || 0, mode:d.mode || null,
+  dly:d.dly ? Object.assign({}, d.dly) : {on:false, mode:"M", v:0.1},
   dir:d.dir ? Object.assign({}, d.dir) : (kind === "mtx" ? {on:false, lvl:-144, inv:false, in:"OFF"} : null),
   mtxSends: Object.assign({}, d.mtxSends||{}), mtxPre:(d.mtxPre || []).slice(), mainSends: Object.assign({}, d.mainSends||{}),
   mainPre:(d.mainPre || []).slice(), busSends:Object.assign({}, d.busSends || {}), busPre:(d.busPre || []).slice(), sndOff:Object.assign({}, d.sndOff || {})})); }
@@ -2076,6 +2078,22 @@ function routeInHdr(){
   $("inGain").textContent = (r.trim_db > 0 ? "+" : "") + (+(r.trim_db || 0)).toFixed(1) + " dB";
   $("inPhantom").textContent = r.pol ? "INV" : "—";
 }
+/* OUT DELAY pe BUS / MAIN / MTX (dly: on, mode, dly), ca in WING Edit: se aude si se scrie la EXPORT */
+const ROUTE_DLP = {M:WM.L("dly", "DELAY", 0, 170, 1701, "m", 0), FT:WM.L("dly", "DELAY", 0, 560, 561, "ft", 0),
+  MS:WM.L("dly", "DELAY", 0, 500, 1001, "ms", 0), SMP:WM.L("dly", "DELAY", 0, 24000, 24001, "smp", 0)};
+const dlyFromMs = (ms, mode)=> mode === "MS" ? ms : mode === "SMP" ? ms * 48 : mode === "FT" ? ms / 1000 * 343 / 0.3048 : ms / 1000 * 343;
+function setRouteDly(r, key, v){
+  const d = r.dly || (r.dly = {on:false, mode:"M", v:0.1});
+  if (key === "mode"){ // aceeasi intarziere, alta unitate
+    const ms = wingDelayMs({on:true, dly:d.v, mode:d.mode}), P = ROUTE_DLP[v] || ROUTE_DLP.M;
+    d.mode = v; d.v = +Math.min(P.max ?? P.b ?? 1e9, Math.max(0, dlyFromMs(ms, v))).toFixed(3);
+  } else d[key] = key === "on" ? !!v : +v;
+  r.delay_ms = +wingDelayMs({on:d.on, dly:d.v, mode:d.mode}).toFixed(3);
+  const n = routeNode(r.kind, r.id);
+  if (n && n.dl && actx) n.dl.delayTime.setTargetAtTime(Math.min(r.delay_ms / 1000, 0.99), actx.currentTime, 0.01);
+  if (typeof updateSummary === "function" && cur === r) updateSummary();
+  if (typeof refreshFlow === "function" && cur === r) refreshFlow();
+}
 function buildRouteInput(){
   const r = cur, box = $("routeInBox"); box.innerHTML = "";
   routeInHdr();
@@ -2089,7 +2107,16 @@ function buildRouteInput(){
   const pb = document.createElement("button"); pb.textContent = "Ø POLARITATE"; pb.className = r.pol ? "on" : "";
   pb.addEventListener("click", ()=>{ r.pol = !r.pol; pb.classList.toggle("on", r.pol); routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); });
   box.appendChild(pb);
-  row("Delay de ieșire", r.delay_ms ? (+r.delay_ms).toFixed(1) + " ms (" + (r.delay_ms * 0.343).toFixed(1) + " m)" : "oprit");
+  { // OUT DELAY, ca in WING Edit: DELAY ON, DELAY, DLY MODE (M / FT / MS / SMP)
+    const d = r.dly || (r.dly = {on:false, mode:"M", v:0.1}), h = document.createElement("h3"); h.textContent = "OUT DELAY"; h.style.marginTop = "10px"; box.appendChild(h);
+    const wrap = document.createElement("div"); wrap.className = "rtdly";
+    const ms = document.createElement("span"); ms.className = "rtdlyms";
+    const showMs = ()=>{ ms.textContent = r.delay_ms ? (+r.delay_ms).toFixed(2) + " ms" : "—"; };
+    const on = WP.obtn(d.on ? "DELAY ON" : "DELAY OFF", !!d.on, (v)=>{ setRouteDly(r, "on", v); on.textContent = v ? "DELAY ON" : "DELAY OFF"; showMs(); });
+    const k = WP.wpar(ROUTE_DLP[d.mode] || ROUTE_DLP.M, +d.v || 0, (v)=>{ setRouteDly(r, "v", v); showMs(); });
+    const md = WP.wseg("DLY MODE", ["M", "FT", "MS", "SMP"], d.mode, (v)=>{ setRouteDly(r, "mode", v); buildRouteInput(); }, ["METRI", "FEET", "MS", "SAMPLE"]);
+    wrap.append(on, k, md, ms); showMs(); box.appendChild(wrap);
+  }
   if (r.kind === "mtx"){ // DIRECT IN
     const d = r.dir || (r.dir = {on:false, lvl:-144, inv:false, in:"OFF"});
     const h = document.createElement("h3"); h.textContent = "DIRECT IN"; h.style.marginTop = "10px"; box.appendChild(h);
@@ -3651,7 +3678,7 @@ function refreshRouteNodes(){ // dupa o scena noua: EQ si delay noi pe aceleasi 
     for (const d of defs){
       const n = map[d.id]; if (!n) continue;
       pushRouteWing(kind, routeEntry(kind, d.id));
-      n.dl.delayTime.setValueAtTime((d.delay_ms || 0) / 1000, actx.currentTime);
+      n.dl.delayTime.setValueAtTime(((routeEntry(kind, d.id) || d).delay_ms || 0) / 1000, actx.currentTime);
       // mono / stereo dupa scena noua (busmono)
       const nch = routeStereo(d) ? 2 : 1;
       if (n.nch !== nch){
@@ -3728,7 +3755,7 @@ async function ensureAudio(){
     const fader = actx.createGain(); // cu 2 canale fixe: un bus mono iese L = R
     fader.channelCount = 2; fader.channelCountMode = "explicit";
     // delay de iesire (din scena; MTX6 12 m, MAIN2 12,1 m) — tot ce iese din ruta e intarziat
-    const dl = actx.createDelay(1); dl.delayTime.value = (def.delay_ms || 0) / 1000;
+    const dl = actx.createDelay(1); dl.delayTime.value = ((routeEntry(kind, def.id) || def).delay_ms || 0) / 1000;
     const out = actx.createGain();
     const soloPre = actx.createGain(); soloPre.gain.value = 0;   // PFL: dupa procesare, inainte de fader
     const soloPost = actx.createGain(); soloPost.gain.value = 0; // AFL: dupa fader si delay

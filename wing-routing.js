@@ -12,11 +12,12 @@
 
    Foloseste globalele paginii (ioState, strips, cardMap, setWing...). */
 
-const RT_IN_GROUPS = [["LCL", "LOCAL"], ["AUX", "AUX IN"], ["A", "AES50 A"], ["B", "AES50 B"], ["C", "AES50 C"],
-  ["SC", "STAGECON"], ["USB", "USB"], ["CRD", "CARD"], ["MOD", "MODULE"], ["PLAY", "PLAYER"], ["AES", "AES/EBU"],
-  ["USR", "USER"], ["OSC", "OSC"]];
-const RT_OUT_GROUPS = [["LCL", "LOCAL"], ["AUX", "AUX OUT"], ["A", "AES50 A"], ["B", "AES50 B"], ["C", "AES50 C"],
-  ["SC", "STAGECON"], ["USB", "USB"], ["CRD", "CARD"], ["MOD", "MODULE"], ["REC", "REC"], ["AES", "AES/EBU"]];
+// numele grupurilor ca in WING Edit (LOCAL IN, ST CONNECT, USB PLAYER, AES/EBU IN, USER SIGNAL, OSCILLATOR ...)
+const RT_IN_GROUPS = [["LCL", "LOCAL IN"], ["AUX", "AUX IN"], ["A", "AES50 A"], ["B", "AES50 B"], ["C", "AES50 C"],
+  ["SC", "ST CONNECT"], ["USB", "USB"], ["CRD", "CARD"], ["MOD", "MODULE"], ["PLAY", "USB PLAYER"], ["AES", "AES/EBU IN"],
+  ["USR", "USER SIGNAL"], ["OSC", "OSCILLATOR"]];
+const RT_OUT_GROUPS = [["LCL", "LOCAL OUT"], ["AUX", "AUX OUT"], ["A", "AES50 A"], ["B", "AES50 B"], ["C", "AES50 C"],
+  ["SC", "ST CONNECT"], ["USB", "USB"], ["CRD", "CARD"], ["MOD", "MODULE"], ["REC", "REC"], ["AES", "AES/EBU OUT"]];
 /* semnalele interne care pot pleca pe o iesire (perechi L / R) */
 const RT_INT_GROUPS = [["BUS", "BUS", 32], ["MAIN", "MAIN", 8], ["MTX", "MATRIX", 16], ["MON", "MONITOR", 4]];
 const RT_PRE = ["LCL", "A", "B", "C"]; // grupurile cu preamp (GAIN, 48V)
