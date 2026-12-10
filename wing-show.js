@@ -63,6 +63,116 @@ function applySafes(scene, now, S){
   if (now && now.ce_data && now.ce_data.safes){ out.ce_data = out.ce_data || {}; out.ce_data.safes = JSON.parse(JSON.stringify(now.ce_data.safes)); }
   return {scene:out, kept};
 }
+/* ---- SCOPE pe fiecare scena, ca pe WING (LIBRARY -> SCOPE): ce aduce scena la RECALL.
+   Ce e scos din scope ramane cum e acum (ca un SAFE doar pentru scena asta).
+   CONTENTS (iconitele portocalii) aleg ce parti ale fasiilor din scope se incarca. */
+const SCOPE_CONTENTS = ["CUST", "TAGS", "CONN", "IN", "FILTER", "DELAY", "GATE", "DYN", "PRE", "POST", "EQ", "PAN", "MAIN", "SEND", "FDR", "MUTE", "CONFIG"];
+const SCOPE_TIP = {CUST:"iconiță, nume, culoare, LED", TAGS:"tag-uri, DCA, mute groups", CONN:"sursa (MAIN / ALT), INPUT SELECT", IN:"TRIM, BALANCE, Ø",
+  FILTER:"LC / HC / TILT", DELAY:"DELAY on/off și timpul", GATE:"tot gate-ul (model, setări, sidechain)", DYN:"toată dinamica (model, setări, sidechain)",
+  PRE:"FX-ul pe INSERT 1 / PRE (fără setările FX)", POST:"FX-ul pe INSERT 2 / POST, AUTOMIX", EQ:"tot EQ-ul (și TAP EQ)", PAN:"PAN și WIDTH",
+  MAIN:"trimiterile spre MAIN 1–4 (aleg care mai jos)", SEND:"trimiterile spre busuri / matrice (aleg care mai jos)", FDR:"fader-ul", MUTE:"mute-ul canalului",
+  CONFIG:"ordinea procesării, tap point, busul de solo"};
+const SCOPE_PATHS = {CUST:[["name"], ["col"], ["icon"], ["led"], ["clink"]], TAGS:[["tags"]],
+  CONN:[["in", "conn"], ["in", "set", "srcauto"], ["in", "set", "altsrc"]], IN:[["in", "set", "trim"], ["in", "set", "bal"], ["in", "set", "inv"]],
+  FILTER:[["flt"]], DELAY:[["in", "set", "dlyon"], ["in", "set", "dly"], ["in", "set", "dlymode"], ["dly"]],
+  GATE:[["gate"], ["gatesc"]], DYN:[["dyn"], ["dynsc"], ["dynxo"]], PRE:[["preins"]], POST:[["postins"]], EQ:[["eq"], ["peq"]], PAN:[["pan"], ["wid"]],
+  FDR:[["fdr"]], MUTE:[["mute"]], CONFIG:[["proc"], ["ptap"], ["tapwid"], ["mon"], ["solosafe"], ["busmode"], ["busmono"]]};
+const SEND_KEYS = [...Array.from({length:16}, (_, i)=>String(i + 1)), ...Array.from({length:8}, (_, i)=>"MX" + (i + 1))];
+const SEND_LAB = (i)=> i < 16 ? "B" + (i + 1) : "X" + (i - 15);
+function scopeFull(){
+  const io = ((sceneRaw && sceneRaw.ae_data) || {}).io || {}, ce = (sceneRaw && sceneRaw.ce_data) || {}, all = (n)=>Array(n).fill(true);
+  const R = {};
+  for (const [k, , n] of SAFE_GROUPS) R[k] = all(n);
+  R.source = {}; for (const [g, v] of Object.entries(io.in || {})) R.source[g] = all(Object.keys(v).length);
+  R.output = {}; for (const [g, v] of Object.entries(io.out || {})) R.output[g] = all(Object.keys(v).length);
+  R.area = {}; for (const [a, k, n] of SAFE_AREA) R.area[a] = all(Math.max(n, Object.keys((ce.layer || {})[k] || {}).length));
+  R.custom = all(SAFE_CUSTOM.length); R.setup = all(SAFE_SETUP.length);
+  R.contents = all(SCOPE_CONTENTS.length); R.mainsend = all(4); R.bussend = all(24);
+  return R;
+}
+function scopeIsFull(sc){
+  if (!sc) return true;
+  const chk = (v)=> Array.isArray(v) ? v.every(Boolean) : (v && typeof v === "object") ? Object.values(v).every(chk) : true;
+  return chk(sc);
+}
+const sxGet = (o, p)=> p.reduce((x, k)=> (x && typeof x === "object") ? x[k] : undefined, o);
+function sxPut(o, p, v){ let x = o; for (const k of p.slice(0, -1)){ if (!x[k] || typeof x[k] !== "object") x[k] = {}; x = x[k]; } x[p[p.length - 1]] = JSON.parse(JSON.stringify(v)); }
+function applyScope(scene, now, sc){
+  if (!sc || !now || scopeIsFull(sc)) return {scene, out:[]};
+  const inv = (a)=> (a || []).map(v=>!v), invMap = (m)=> Object.fromEntries(Object.entries(m || {}).map(([k, v])=>[k, inv(v)]));
+  const S = {on:true, source:invMap(sc.source), output:invMap(sc.output), area:invMap(sc.area), custom:inv(sc.custom), setup:inv(sc.setup)};
+  for (const [k] of SAFE_GROUPS) S[k] = inv(sc[k]);
+  const r = applySafes(scene, now, S), out = r.scene, ae = out.ae_data || {}, na = now.ae_data || {};
+  if (scene.ce_data && scene.ce_data.safes){ out.ce_data.safes = JSON.parse(JSON.stringify(scene.ce_data.safes)); } // SAFES le pun SAFES, nu SCOPE
+  const offC = SCOPE_CONTENTS.filter((c, i)=>!(sc.contents || [])[i]);
+  const mainOff = [1, 2, 3, 4].filter((n, i)=>sc.mainsend && !sc.mainsend[i]).map(String);
+  const sendOff = SEND_KEYS.filter((k, i)=>sc.bussend && !sc.bussend[i]);
+  if (offC.length || mainOff.length || sendOff.length) for (const [k] of SAFE_GROUPS){
+    if (k === "fx") continue;
+    const sec = SAFE_AE[k];
+    (sc[k] || []).forEach((on, i)=>{
+      const sn = (ae[sec] || {})[String(i + 1)], nn = (na[sec] || {})[String(i + 1)]; if (!on || !sn || !nn) return;
+      for (const c of offC){
+        if (c === "MAIN"){ if (nn.main) sn.main = JSON.parse(JSON.stringify(nn.main)); continue; }
+        if (c === "SEND"){ if (nn.send) sn.send = JSON.parse(JSON.stringify(nn.send)); continue; }
+        for (const p of SCOPE_PATHS[c] || []){ const v = sxGet(nn, p); if (v !== undefined) sxPut(sn, p, v); }
+      }
+      if (!offC.includes("MAIN")) for (const m of mainOff){ const v = sxGet(nn, ["main", m]); if (v !== undefined) sxPut(sn, ["main", m], v); }
+      if (!offC.includes("SEND")) for (const s of sendOff){ const v = sxGet(nn, ["send", s]); if (v !== undefined) sxPut(sn, ["send", s], v); }
+    });
+  }
+  return {scene:out, out:r.kept.concat(offC.map(c=>"(" + c + ")"))};
+}
+async function showSetScope(id, sc){
+  const rec = SHOW.list.find(x=>x.id === id); if (!rec) return;
+  const v = scopeIsFull(sc) ? undefined : sc;
+  await showTx("readwrite", (st)=>showReq(st.put(Object.assign({}, rec, {scope:v}))));
+  rec.scope = v;
+}
+/* editorul SCOPE al unei scene (sub randul ei) */
+function buildScopeEditor(box, rec){
+  box.innerHTML = "";
+  const sc = rec.scope ? JSON.parse(JSON.stringify(rec.scope)) : scopeFull();
+  const full = scopeFull(); // grupuri noi (ex. alt .snap incarcat): completate cu "in scope"
+  for (const k of Object.keys(full)) if (sc[k] === undefined) sc[k] = full[k];
+  for (const m of ["source", "output", "area"]) for (const g of Object.keys(full[m])) if (!sc[m][g]) sc[m][g] = full[m][g];
+  const save = ()=>{ showSetScope(rec.id, sc).then(()=>{ buildScopeEditor(box, rec); renderShowBadges(); }); };
+  const top = document.createElement("div"); top.className = "safetop";
+  const mk = (t, fn, title)=>{ const b = document.createElement("button"); b.className = "libhb"; b.textContent = t; if (title) b.title = title; b.addEventListener("click", fn); return b; };
+  const setAll = (v)=>{ const walk = (o)=>{ for (const k of Object.keys(o)){ if (Array.isArray(o[k])) o[k] = o[k].map(()=>v); else if (o[k] && typeof o[k] === "object") walk(o[k]); } }; walk(sc); };
+  const n = scopeIsFull(sc) ? "tot" : "parțial";
+  const lab = document.createElement("span"); lab.className = "note"; lab.textContent = "SCOPE „" + rec.name + "”: " + n + " — galben = se încarcă la RECALL, gri = rămâne cum e acum.";
+  top.append(mk("ALL", ()=>{ setAll(true); save(); }, "scena aduce tot"), mk("NONE", ()=>{ setAll(false); save(); }, "scena nu aduce nimic (apoi alegi ce vrei)"), lab);
+  box.appendChild(top);
+  let host = box;
+  const grid = (lab, arr, labs, cls)=>{
+    const row = document.createElement("div"); row.className = "saferow";
+    const h = document.createElement("small"); h.textContent = lab; row.appendChild(h);
+    const g = document.createElement("div"); g.className = "safegrid";
+    arr.forEach((v, i)=>{ const e = document.createElement("button"); e.className = "safeb scb" + (cls ? " " + cls : "") + (v ? " on" : ""); e.textContent = labs ? labs[i] : String(i + 1);
+      e.title = (labs ? labs[i] : lab + " " + (i + 1)) + (cls === "cont" ? " — " + (SCOPE_TIP[labs[i]] || "") : "") + (v ? " · în scope" : " · rămâne cum e");
+      e.addEventListener("click", ()=>{ arr[i] = !arr[i]; save(); }); g.appendChild(e); });
+    row.appendChild(g); host.appendChild(row);
+  };
+  grid("CONTENTS", sc.contents, SCOPE_CONTENTS, "cont wide");
+  grid("MAIN", sc.mainsend, ["M1", "M2", "M3", "M4"], "cont");
+  grid("SEND", sc.bussend, SEND_KEYS.map((k, i)=>SEND_LAB(i)), "cont");
+  for (const [k, lab] of SAFE_GROUPS) grid(lab, sc[k]);
+  for (const [io, lab] of [["source", "SOURCE"], ["output", "OUTPUT"], ["area", "AREA"]]){
+    const gs = Object.entries(sc[io]); if (!gs.length) continue;
+    const det = document.createElement("details"); det.className = "safedet"; det.open = gs.some(([, fl])=>!fl.every(Boolean));
+    det.innerHTML = "<summary>" + lab + "</summary>"; box.appendChild(det);
+    host = det; for (const [g, fl] of gs) grid(g, fl); host = box;
+  }
+  grid("CUSTOM", sc.custom, SAFE_CUSTOM.map(SAFE_CUSTOM_LAB), "wide");
+  grid("SETUP", sc.setup, SAFE_SETUP.map(x=>x[0]), "wide");
+}
+function renderShowBadges(){
+  document.querySelectorAll("#showList .showrow").forEach(r=>{
+    const x = SHOW.list.find(y=>String(y.id) === r.dataset.id); const b = r.querySelector(".scopebtn");
+    if (x && b) b.classList.toggle("part", !scopeIsFull(x.scope));
+  });
+}
 /* ---- scenele, in IndexedDB (un .snap are ~370 KB) */
 const SHOW_DB = "wingsim", SHOW_ST = "scenes";
 function showDb(){
@@ -166,7 +276,8 @@ async function showRecall(id){
   const rec = SHOW.list.find(x=>x.id === id); if (!rec) return false;
   const now = sceneRaw ? buildSnapExport() : null, snip = rec.type === "snip";
   if (snip && !now){ $("status").textContent = "SNIPPET: încarcă întâi un .snap."; return false; }
-  let scene = snip ? snipApply(now, rec.items) : JSON.parse(rec.text), kept = [];
+  let scene = snip ? snipApply(now, rec.items) : JSON.parse(rec.text), kept = [], outScope = [];
+  if (!snip && rec.scope && now){ const r = applyScope(scene, now, rec.scope); scene = r.scene; outScope = r.out; } // SCOPE-ul scenei
   if (safesCfg.on && now){ const r = applySafes(scene, now, safesCfg); scene = r.scene; kept = r.kept; }
   const before = now ? {text:JSON.stringify(now), name:sceneName} : null; // UNDO: mixul dinainte de RECALL
   const ok = await loadSceneText(JSON.stringify(scene), snip ? sceneName : rec.name);
@@ -174,7 +285,8 @@ async function showRecall(id){
   if (ok && snip){ // cati parametri din snippet au fost tinuti pe loc de SAFES
     const blk = rec.items.filter(([p, v])=>JSON.stringify(snipGet(scene, p)) !== JSON.stringify(v)).length;
     $("status").textContent = "SNIPPET „" + rec.name + "”: " + (rec.items.length - blk) + " parametri puși peste mix" + (blk ? " · " + blk + " opriți de SAFES" : "") + "."; return ok; }
-  if (ok) $("status").textContent = "SCENES: RECALL „" + rec.name + "”" + (kept.length ? " · " + kept.length + " SAFE au rămas cum erau (" + kept.slice(0, 8).join(", ") + (kept.length > 8 ? "…" : "") + ")" : safesCfg.on ? " · nimic SAFE" : " · SAFES oprite") + ".";
+  if (ok) $("status").textContent = "SCENES: RECALL „" + rec.name + "”" + (kept.length ? " · " + kept.length + " SAFE au rămas cum erau (" + kept.slice(0, 8).join(", ") + (kept.length > 8 ? "…" : "") + ")" : safesCfg.on ? " · nimic SAFE" : " · SAFES oprite")
+    + (outScope.length ? " · în afara SCOPE (rămân cum erau): " + outScope.slice(0, 8).join(", ") + (outScope.length > 8 ? "…" : "") : "") + ".";
   return ok;
 }
 /* UNDO RECALL: inapoi la mixul de dinainte de ultimul RECALL (fara SAFES) */
@@ -247,6 +359,7 @@ function renderShow(){
       setTimeout(()=>{ if (SHOW.armed === x.id && performance.now() - SHOW.armT >= 3900){ SHOW.armed = null; renderShow(); } }, 4000);
     }, "a doua apăsare (în 4 s) cheamă scena; ce e SAFE rămâne");
     const updArmed = SHOW.updArmed === x.id;
+    r.dataset.id = x.id;
     const tg = document.createElement("input"); tg.className = "showtag"; tg.value = x.tag || ""; tg.placeholder = "#"; tg.maxLength = 6;
     tg.title = "EDIT TAG: #1 … #16384 (CC SCENE RECALL și MIDI cheamă scena după tag)";
     tg.addEventListener("change", ()=>showSetTag(x.id, tg.value));
@@ -257,9 +370,12 @@ function renderShow(){
         SHOW.updArmed = x.id; SHOW.updT = performance.now(); renderShow();
         setTimeout(()=>{ if (SHOW.updArmed === x.id && performance.now() - SHOW.updT >= 3900){ SHOW.updArmed = null; renderShow(); } }, 4000);
       }, "suprascrie scena cu mixul de acum"),
+      x.type === "snip" ? "" : b("SCOPE", "libhb scopebtn" + (scopeIsFull(x.scope) ? "" : " part") + (SHOW.scopeOpen === x.id ? " on" : ""),
+        ()=>{ SHOW.scopeOpen = SHOW.scopeOpen === x.id ? null : x.id; renderShow(); }, "SCOPE: ce aduce scena la RECALL (restul rămâne cum e acum)"),
       b(x.type === "snip" ? "⇩ .snip" : "⇩ .snap", "libhb", ()=>showDownload(x.id), x.type === "snip" ? "descarcă snippet-ul" : "descarcă scena ca fișier .snap"),
       b("✕", "libhb", ()=>showDelete(x.id), "șterge scena din browser"));
     box.appendChild(r);
+    if (SHOW.scopeOpen === x.id && x.type !== "snip"){ const ed = document.createElement("div"); ed.className = "scopeed"; box.appendChild(ed); buildScopeEditor(ed, x); }
   }
 }
 function buildSafes(){

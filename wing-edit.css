@@ -1020,3 +1020,8 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .showtag{width:52px;background:#0d0d0d;border:1px solid #333;color:#f2c200;font-weight:800;font-size:12px;padding:4px 6px;border-radius:3px;text-align:center}
 .showbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
 .showinfo{font-size:12px;font-weight:700;color:#d8d8d8;margin-left:8px;white-space:pre}
+/* SCOPE pe scena */
+.scopebtn.part{background:#e08a1e;border-color:#e08a1e;color:#111}
+.scopeed{margin:2px 0 10px 18px;padding:8px 10px;border-left:3px solid #e08a1e;background:#0e0e0e}
+.safeb.scb.on{background:#f2c200;color:#111;border-color:#f2c200}
+.safeb.scb.cont.on{background:#e08a1e;border-color:#e08a1e;color:#111}

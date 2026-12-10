@@ -6,6 +6,31 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.1 — SCOPE pe fiecare scenă)
+
+- **SCOPE** pe fiecare scenă din LIBRARY → Scenes, ca pe WING: alegi ce
+  aduce scena la RECALL.
+  - **Galben** = se încarcă. **Gri** = rămâne cum e acum, ca un SAFE doar
+    pentru scena asta.
+  - Pe fâșii: CH, AUX, BUS, MAIN, MTX, DCA, MUTE GRP, FX.
+  - Mai sunt SOURCE, OUTPUT, AREA (straturile), CUSTOM (paginile CC) și
+    SETUP.
+- **CONTENTS** (portocaliu), pentru fâșiile din scope:
+  - CUST: nume, culoare, iconiță, LED;
+  - TAGS;
+  - CONN: sursa MAIN / ALT;
+  - IN: TRIM, BAL, Ø;
+  - FILTER, DELAY, GATE, DYN;
+  - PRE / POST: FX-ul pe insert;
+  - EQ, PAN;
+  - MAIN (M1–M4) și SEND (B1–B16, X1–X8);
+  - FDR, MUTE;
+  - CONFIG: ordinea procesării, tap point, busul de solo.
+- Butonul SCOPE devine portocaliu când scena nu aduce tot. ALL / NONE
+  pornesc sau opresc tot.
+- La RECALL se aplică întâi SCOPE-ul scenei, apoi SAFES (care sunt
+  globale). Mesajul spune ce a rămas în afara SCOPE.
+
 ## Ce face (v10.0 — SHOW: tag-uri, GO / NEXT / PREV, SCENE RECALL pe CC; preset SOURCE)
 
 - **EDIT TAG:** fiecare scenă din LIBRARY → Scenes are un câmp „#”, unde
