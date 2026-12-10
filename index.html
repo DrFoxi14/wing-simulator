@@ -2138,14 +2138,14 @@ function buildRouteInput(){
   }
   if (r.kind === "mtx"){ // DIRECT IN
     const d = r.dir || (r.dir = {on:false, lvl:-144, inv:false, in:"OFF"});
-    const h = document.createElement("h3"); h.textContent = "DIRECT IN"; h.style.marginTop = "10px"; box.appendChild(h);
-    box.appendChild(WP.wseg("SURSA", MTX_DIR_IN, d.in || "OFF", (v)=>setMtxDir(r, "in", v), ["OFF", "AES", "PHONES", "SPEAKERS", "MON BUS"]));
+    const h = document.createElement("h3"); h.textContent = "DIRECT INPUT"; h.style.marginTop = "10px"; box.appendChild(h); // ca in WING Edit
+    box.appendChild(WP.wseg("SOURCE", MTX_DIR_IN, d.in || "OFF", (v)=>setMtxDir(r, "in", v), ["OFF", "AES", "PHONES", "SPEAKERS", "MON BUS"]));
     const on = document.createElement("button"); on.textContent = "ON"; on.className = d.on ? "on" : "";
     on.addEventListener("click", ()=>{ setMtxDir(r, "on", !r.dir.on); on.classList.toggle("on", r.dir.on); });
-    const iv = document.createElement("button"); iv.textContent = "Ø"; iv.className = d.inv ? "on" : "";
+    const iv = document.createElement("button"); iv.textContent = "INVERT"; iv.title = "INVERT: polaritate inversată (Ø)"; iv.className = d.inv ? "on" : "";
     iv.addEventListener("click", ()=>{ setMtxDir(r, "inv", !r.dir.inv); iv.classList.toggle("on", r.dir.inv); });
     const bb = document.createElement("div"); bb.className = "row"; bb.style.gap = "6px"; bb.append(on, iv); box.appendChild(bb);
-    box.appendChild(sliderRow("NIVEL DIRECT IN (dB)", -60, 10, 0.5, d.lvl <= -60 ? -60 : +d.lvl, (v)=>setMtxDir(r, "lvl", v <= -60 ? -144 : v)));
+    box.appendChild(sliderRow("LEVEL (dB)", -60, 10, 0.5, d.lvl <= -60 ? -60 : +d.lvl, (v)=>setMtxDir(r, "lvl", v <= -60 ? -144 : v)));
     const nt = document.createElement("p"); nt.className = "note";
     nt.textContent = "Matricea ia direct un monitor (PHONES / SPEAKERS după LEVEL, MON BUS = suma monitorului 1) pe lângă senduri. AES nu e pe card: e liniște.";
     box.appendChild(nt);

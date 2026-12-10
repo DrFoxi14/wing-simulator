@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v15.8 — ROUTING: WLIVE PLAY / WLIVE REC; matrice: DIRECT INPUT)
+
+- În ROUTING, grupul cardului are numele din WING Edit cu placa WING-LIVE:
+  - **WLIVE PLAY** la intrări: pistele de pe SD care intră în consolă;
+  - **WLIVE REC** la ieșiri: ce se înregistrează pe SD.
+- Pe pagina INPUT a unei matrice, DIRECT IN se cheamă acum **DIRECT INPUT**, cu SOURCE, ON,
+  **INVERT** și LEVEL, ca în WING Edit.
+
+## Ce face (v15.7 — side-chain și senduri cu numele din WING Edit)
+
+- Sub antetul gate-ului și al compresorului, KEY FILTER se deschide acum cu titlul
+  **GATE SIDE CHAIN** sau **DYN SIDE CHAIN**. Tipul filtrului se cheamă **FILTER TYPE**.
+- Rândul XOVER al dinamicii se cheamă **DYN XOVER**.
+- La senduri, P.ON și LINK își spun în explicație numele din WING Edit:
+  **IGNORE CHANNEL MUTE** și **LINK PAN TO CHANNEL**.
+
 ## Ce face (v15.6 — pagina INPUT a canalului cu numele din WING Edit)
 
 - Pe pagina **INPUT** a canalului, câmpurile au acum numele din WING Edit:

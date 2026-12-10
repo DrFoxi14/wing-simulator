@@ -322,15 +322,15 @@ const WP = (()=>{
     if (!kOpts.some(o=>o[0] === kSrc)) kOpts.push([kSrc, kSrc]);
     const ksrc = hfield("KEY SOURCE", kSrc, {options:kOpts, value:kSrc, cls:"ksrc" + (kSrc !== "SELF" ? " ext" : ""),
       onSelect:(v)=>{ ctx.setSc("src", v); ksrc.setText(v); ksrc.classList.toggle("ext", v !== "SELF"); if (open === "key"){ open = ""; openSub("key"); } api.redraw(); }});
-    ksrc.title = "Cheia gate-ului / compresorului: semnalul propriu (SELF) sau alt canal; priza (TAP) e sub KEY FILTER.";
+    ksrc.title = "KEY SOURCE (SC SOURCE): cheia gate-ului / compresorului, semnalul propriu (SELF) sau alt canal; priza (SC TAP) e sub KEY FILTER.";
     const sub = el("div", "whsub"); // randul care se deschide sub antet (KEY FILTER / XOVER)
     let open = "";
     const openSub = (what)=>{
       open = open === what ? "" : what; sub.innerHTML = ""; sub.classList.toggle("on", !!open);
       if (open === "key"){
         const s = ctx.sc() || {};
-        sub.appendChild(el("div", "whst", "KEY FILTER"));
-        sub.appendChild(wpar(E("type", "TYPE", ["OFF", "LP12", "HP12", "BP"], "OFF"), String(s.type || "OFF").toUpperCase(), (v)=>{ ctx.setSc("type", v); kf.setText(fltName(v)); }));
+        sub.appendChild(el("div", "whst", (slot === "gate" ? "GATE SIDE CHAIN" : "DYN SIDE CHAIN") + " · KEY FILTER")); // gatesc / dynsc, ca in WING Edit
+        sub.appendChild(wpar(E("type", "FILTER TYPE", ["OFF", "LP12", "HP12", "BP"], "OFF"), String(s.type || "OFF").toUpperCase(), (v)=>{ ctx.setSc("type", v); kf.setText(fltName(v)); }));
         sub.appendChild(wpar(G("f", "FREQ", 20, 20000, slot === "gate" ? 961 : 901, "Hz", 1000), +(s.f ?? 1000), (v)=>ctx.setSc("f", v)));
         sub.appendChild(wpar(G("q", "Q", 0.44, 10, 181, "", 2), +(s.q ?? 2), (v)=>ctx.setSc("q", v)));
         if (ctx.keyTaps){
@@ -342,7 +342,7 @@ const WP = (()=>{
       }
       if (open === "xo"){
         const s = ctx.xo() || {};
-        sub.appendChild(el("div", "whst", "XOVER"));
+        sub.appendChild(el("div", "whst", "DYN XOVER")); // dynxo, ca in WING Edit
         sub.appendChild(wpar(E("type", "MODE", ["OFF", "LO6", "LO12", "HI6", "HI12"], "OFF"), s.type || "OFF", (v)=>{ ctx.setXo("type", v); xf.setText(v === "OFF" ? "FLAT" : v); }));
         sub.appendChild(wpar(G("f", "FREQ", 20, 20000, 901, "Hz", 1000), +(s.f ?? 1000), (v)=>ctx.setXo("f", v)));
         sub.appendChild(wpar(L("depth", "DEPTH", 0, 20, 41, "dB", 6), +(s.depth ?? 6), (v)=>ctx.setXo("depth", v)));

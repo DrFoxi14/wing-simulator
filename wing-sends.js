@@ -85,7 +85,7 @@ function buildChMain(){
       tap.classList.add("wtap");
       tap.title = "PRE / POST / GRP (GRP = subgrup: după fader, cu pan-ul canalului, nivel fix 0 dB)";
       const pon = WP.obtn("P.ON", !!sd.pon, (v)=>setChSendField(c, kind, b.id, "pon", v));
-      pon.classList.add("wpon"); pon.title = "PRE ALWAYS ON: sendul PRE nu se oprește când canalul e pe mute";
+      pon.classList.add("wpon"); pon.title = "IGNORE CHANNEL MUTE (PRE ALWAYS ON): sendul PRE nu se oprește când canalul e pe mute";
       if ((sd.tap || "PRE") !== "PRE") pon.classList.add("ns");
       const lv = WP.wpar(P_LVL, lvlOf(sd), (v)=>{ setLvl(kind, b.id, v); cell.classList.toggle("live", chSend(workFor(c), kind, b.id).on !== false && v > -60); }, {label:"LEVEL"});
       const btns = WP.el("div", "wsndb"); btns.append(on, tap, pon);
@@ -96,7 +96,7 @@ function buildChMain(){
         const pp = WP.wpar(P_PAN, sd.plink ? +(w.pan || 0) : +(sd.pan || 0), (v)=>setChSendField(c, kind, b.id, "pan", v), {label:"PAN"});
         if (sd.plink) pp.classList.add("ns");
         const lk = WP.obtn("LINK", !!sd.plink, (v)=>{ setChSendField(c, kind, b.id, "plink", v); buildChMain(); });
-        lk.title = "pan-ul sendului urmează pan-ul canalului";
+        lk.title = "LINK PAN TO CHANNEL: pan-ul sendului urmează pan-ul canalului";
         pr.append(pp, lk); cell.appendChild(pr);
       }
       grid.appendChild(cell);
