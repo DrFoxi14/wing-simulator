@@ -31,6 +31,14 @@ const WM = (()=>{
   const pse = ()=>[L("thr", "THRESHOLD", -36, 12, 97, "dBu", -10), L("depth", "DEPTH", 0, 20, 41, "dB", 10),
     B("fast", "FAST"), B("peak", "PEAK")];
 
+  /* o banda a lui DEQ2 (cheile "1-thr", "2-f" ..., ca in WING Edit) */
+  const deqBand = (n, f)=>[L(n + "-thr", "THR " + n, -60, 0, 121, "dB", -20), E(n + "-ratio", "RATIO " + n, [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
+    L(n + "-att", "ATTACK " + n, 0, 200, 201, "ms", 50), G(n + "-rel", "RELEASE " + n, 20, 4000, 130, "ms", 300),
+    E(n + "-filt", "DETECTOR " + n, ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"), L(n + "-g", "GAIN " + n, -15, 15, 301, "dB", 0),
+    G(n + "-f", "FREQ " + n, 20, 20000, 961, "Hz", f), G(n + "-q", "Q " + n, 0.442, 10, 181, "", 1), E(n + "-mode", "MODE " + n, ["low", "high"], "high")];
+  /* o banda a lui 3CMP: "1-thr" ... "3-rel" */
+  const cmpBand = (n)=>[L(n + "-thr", "THR " + n, -60, 0, 121, "dB", 0), E(n + "-ratio", "RATIO " + n, [1.5, 2, 3, 4, 6, 10, 20], 3),
+    L(n + "-att", "ATTACK " + n, 0, 200, 201, "ms", 10), G(n + "-rel", "RELEASE " + n, 20, 4000, 130, "ms", 350), L(n + "-g", "GAIN " + n, -12, 12, 49, "dB", 0)];
   const GATE_MODELS = [
     {id:"GATE", name:"WING Gate/Expander", face:"wing", hw:"poarta WING (accent după Klark Teknik DN530)", params:[
       L("thr", "THRESHOLD", -80, 0, 161, "dB", -40), L("range", "RANGE", 3, 60, 115, "dB", 40),
@@ -61,9 +69,10 @@ const WM = (()=>{
       E("filt", "DETECTOR", ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"),
       L("g", "GAIN", -15, 15, 301, "dB", 0), G("f", "FREQUENCY", 20, 20000, 961, "Hz", 1000),
       G("q", "Q", 0.442, 10, 181, "", 2), E("mode", "MODE", ["low", "high"], "high")]},
+    {id:"DEQ2", name:"WING Dual Dynamic EQ", face:"wing", hw:"EQ dinamic WING pe două benzi (firmware 3.1)", params:[...deqBand("1", 200), ...deqBand("2", 3000)]},
     {id:"WARM", name:"Soul Warmth Pre", face:"ssl", hw:"după preamplificatorul consolei SSL", params:[
       L("drv", "DRIVE", 10, 100, 91, "%", 30), L("hrm", "HARMONICS", -100, 100, 201, "", 0),
-      L("col", "COLOR", -1, 1, 41, "", 0), L("trim", "TRIM", -18, 6, 49, "dB", 0), MIX()]},
+      L("col", "COLOR", -1, 1, 41, "", 0), L("trim", "TRIM", -18, 6, 49, "dB", 0), L("wmix", "WARMTH MIX", 0, 100, 101, "%", 100), MIX()]},
     {id:"76LA", name:"76 Limiter Amp", face:"fet", hw:"după UREI 1176 (FET)", params:fet([])},
     {id:"LA", name:"LA Leveler", face:"la", hw:"după Teletronix LA-2A (optic)", params:la([])},
     {id:"RIDE", name:"Auto Rider", face:"wing", hw:"după Waves Vocal Rider", params:ride([])},
@@ -86,7 +95,7 @@ const WM = (()=>{
       G("rel", "RELEASE", 4, 4000, 130, "ms", 153), E("env", "ENVELOPE", ["LIN", "LOG"], "LOG"),
       B("auto", "AUTO"), GAIN(), MIX()]},
     {id:"B160", name:"BDX 160", face:"dbx", hw:"după dbx 160 (VCA)", params:[
-      G("thr", "THRESHOLD", 0.01, 5, 65, "V", 0.5), E("ratio", "RATIO", COMP_RATIOS.slice(0, 16), 3), GAIN(), MIX()]},
+      G("thr", "THRESHOLD", 0.01, 5, 65, "V", 0.5), E("comp", "COMPRESSION", COMP_RATIOS.slice(0, 16), 3), GAIN(), MIX()]}, // cheia WING: comp
     {id:"B560", name:"BDX 560 Easy", face:"dbx", hw:"după dbx 560A (OverEasy)", params:[
       L("thr", "THRESHOLD", -40, 20, 121, "dBu", 0),
       E("ratio", "RATIO", [1.1, 1.2, 1.5, 2, 3, 4, 5, 7, 10, 50, 999, -5, -3, -2, -1], 3),
@@ -95,14 +104,14 @@ const WM = (()=>{
       L("thr", "THRESHOLD", -60, 0, 121, "dB", -20),
       E("ratio", "RATIO", [1.1, 1.2, 1.3, 1.5, 1.7, 2, 3, 3.5, 4, 5, 6, 8, 10, 20, 50, 100], 3),
       L("att", "ATTACK", 0.5, 100, 65, "ms", 10), G("rel", "RELEASE", 50, 5000, 130, "ms", 300),
-      L("lim", "LIMITER", -20, 0, 41, "dB", 0), G("lrel", "LIM RELEASE", 50, 5000, 130, "ms", 200),
+      L("lim", "LIMITER", 0, 20, 41, "dBu", 20), G("lrel", "LIM RELEASE", 50, 5000, 130, "ms", 200),
       B("auto", "AUTO"), GAIN(), MIX()]},
     {id:"ECL33", name:"Even Comp/Lim", face:"neve", hw:"după Neve 33609", params:[
       B("lon", "LIMITER"), L("lthr", "LIM THR", -12, 0, 25, "dB", -6),
       E("lrec", "LIM REC", ["50", "100", "200", "800", "A1", "A2"], "100"), B("lfast", "LIM FAST"),
       B("con", "COMP", true), L("cthr", "COMP THR", -35, -5, 61, "dB", -20),
       E("ratio", "RATIO", ["1.5", "2.0", "3.0", "4.0", "6.0"], "2.0"),
-      E("crec", "COMP REC", ["100", "400", "800", "1500", "A1", "A2"], "400"), B("cfast", "COMP FAST"), GAIN(), MIX()]},
+      E("crec", "COMP REC", ["100", "400", "800", "1500", "A1", "A2"], "400"), B("cfast", "COMP FAST"), L("cgain", "COMP GAIN", 0, 20, 41, "dB", 0), GAIN(), MIX()]},
     {id:"9000C", name:"Soul 9000", face:"ssl", hw:"după compresorul SSL 9000", params:[
       L("thr", "THRESHOLD", -48, 0, 97, "dB", -20),
       E("ratio", "RATIO", [1.3, 1.43, 1.57, 1.8, 2, 2.8, 3.3, 4, 5, 6, 7, 9, 12, 20, 50, 100], 4),
@@ -127,7 +136,7 @@ const WM = (()=>{
       B("afast", "AUTO FAST"), B("alog", "ANTI LOG"), B("glon", "GR LIMIT"), L("glim", "GR LIMIT", -21, 0, 43, "dB", -12),
       GAIN(), MIX()]},
     {id:"NSTR", name:"No-Stressor", face:"dist", hw:"după Empirical Labs Distressor", params:[
-      L("in", "INPUT", 0, 10, 101, "", 5), L("ou", "OUTPUT", 0, 10, 101, "", 5),
+      L("in", "INPUT", 0, 10, 101, "", 5), L("out", "OUTPUT", 0, 10, 101, "", 5),
       L("att", "ATTACK", 0, 10, 101, "", 5), L("rel", "RELEASE", 0, 10, 101, "", 5),
       E("ratio", "RATIO", ["1.5:1", "2:1", "3:1", "4:1", "6:1", "10:1", "20:1", "NUKE"], "4:1"), GAIN(), MIX()]},
     {id:"WAVE", name:"Wave Designer", face:"spl", hw:"după SPL Transient Designer", params:wave([GAIN(), MIX()])},
@@ -135,16 +144,56 @@ const WM = (()=>{
     {id:"2250", name:"PIA2250 Rack", face:"api", hw:"după API 2500 (225L)", params:[
       L("thr", "THRESHOLD", 0, 10, 101, "", 5), L("ratio", "RATIO", 0, 10, 101, "", 5),
       E("att", "ATTACK", ["FAST", "MED", "SLOW"], "MED"), G("rel", "RELEASE", 50, 3000, 130, "ms", 300),
-      E("knee", "KNEE", ["HARD", "SOFT"], "SOFT"), E("Type", "TYPE", ["OLD", "NEW"], "NEW"), GAIN(), MIX()]},
+      E("knee", "KNEE", ["HARD", "SOFT"], "SOFT"), E("type", "TYPE", ["OLD", "NEW"], "NEW"), GAIN(), MIX()]},
     {id:"L100", name:"LTA100 Leveler", face:"la", hw:"după Summit Audio TLA-100A", params:[
       L("ingain", "GAIN", 0, 10, 101, "", 5), L("gr", "GAIN REDUCTION", 0, 10, 101, "", 5),
       E("att", "ATTACK", ["FAST", "MED", "SLOW"], "MED"), E("rel", "RELEASE", ["FAST", "MED", "SLOW"], "MED"),
       GAIN(), MIX()]},
+    /* noi in firmware 3.1 / 3.3 (cheile si valorile implicite din WING Edit 3.3.3; scarile sunt estimate) */
+    {id:"E88C", name:"Even 88 Comp", face:"neve", hw:"după compresorul consolei Neve 88RS", params:[
+      L("thr", "THRESHOLD", -20, 20, 81, "dB", 0), B("thrpull", "THR −20"), L("ratio", "RATIO", 1.1, 20, 190, "", 3),
+      E("att", "ATTACK", ["FAST", "SLOW"], "SLOW"), G("rel", "RELEASE", 50, 3000, 130, "ms", 350), E("knee", "KNEE", ["SOFT", "HARD"], "SOFT"), GAIN(), MIX()]},
+    {id:"LMT", name:"LMT Compressor", face:"ssl", hw:"după compresorul Listen Mic al consolei SSL 4000E", params:[
+      B("con", "COMP ON", true), L("comp", "COMPRESS", 0, 20, 41, "", 10), L("cgain", "COMP GAIN", 0, 24, 49, "dB", 0),
+      B("ton", "TRANS ON"), L("trans", "TRANSIENTS", -100, 100, 201, "%", 0), L("tspd", "T SPEED", 0, 1, 101, "", 0.5),
+      L("tgain", "T GAIN", -12, 12, 49, "dB", 0), GAIN(), MIX()]},
+    {id:"ONEC", name:"One Knob Comp", face:"wing", hw:"compresor cu un singur buton (prag, raport și timpi împreună)", params:[
+      L("gr", "AMOUNT", 0, 10, 101, "", 3), B("dag", "AUTO GAIN", true), GAIN(), MIX()]},
+    {id:"3CMP", name:"Three Band Comp", face:"wing", hw:"compresor WING pe trei benzi", params:[
+      I("knee", "KNEE", 0, 10, 5), G("lmf", "LO/MID F", 40, 1000, 130, "Hz", 200), G("mhf", "MID/HI F", 500, 12000, 130, "Hz", 2000),
+      ...cmpBand("1"), ...cmpBand("2"), ...cmpBand("3"), GAIN(), MIX()]},
     {id:"CMB", name:"PSE/LA Combo", face:"la", hw:"PSE-545 urmat de LA-2A", params:[...pse(),
       L("ingain", "GAIN", 0, 100, 101, "", 50), L("cpeak", "PEAK REDUCTION", 0, 100, 101, "", 50),
       E("cmode", "MODE", ["COMP", "LIM"], "COMP"), GAIN(), MIX()]},
   ];
   const MODELS = {gate:GATE_MODELS, dyn:DYN_MODELS};
+  /* valorile implicite din WING Edit 3.3.3 (cand alegi un model), citite din aplicatie; aliniate la
+     optiunile / scara fiecarui parametru de aici. Un model din ambele liste (76LA, LA) le ia pe ale lui. */
+  const WE_DEFS = {
+    gate:{DUCK:{thr:-20, att:100, hld:100, rel:500}, E88:{thr:-35, hyst:6, range:60, rel:350}, "9000G":{thr:-35, range:40, hld:50, rel:800},
+      DS902:{range:4, mode:"HF"}, DEQ:{att:50, rel:300, q:1}, PSE:{thr:0, depth:12}, CMB:{thr:-36, depth:12, ingain:40, cpeak:0},
+      RIDE:{hld:1.5}, WARM:{drv:33}},
+    dyn:{COMP:{rel:150, auto:true}, EXP:{thr:-40, ratio:3, att:50, hld:100, rel:150, knee:1, auto:true}, D241:{rel:400, lim:20, lrel:400, auto:true},
+      ECL33:{lthr:-5, lrec:"A1", cthr:-15, ratio:3, crec:"A1"}, "9000C":{thr:-10, ratio:3, rel:400}, SBUS:{thr:-12, ratio:3},
+      RED3:{thr:-12, att:20}, "76LA":{in:-30, out:-27, att:2, rel:2, ratio:8}, LA:{ingain:40, peak:20}, F670:{in:-10, time:2, bias:1},
+      BLISS:{thr:-15, ratio:3, rel:100}, NSTR:{in:4, out:3, att:4, ratio:"3:1"}, "2250":{thr:2, ratio:3, rel:200}, L100:{ingain:3, gr:3}}};
+  /* o valoare pe scara parametrului: optiunea egala (si "high" = "HIGH"), altfel cea mai apropiata; numerele intre a..b */
+  function fitVal(p, v){
+    if (p.t === "bool") return v === true || v === 1 || v === "1" || String(v).toUpperCase() === "ON";
+    if (p.t === "enum"){
+      const o = p.opts.map(x=>Array.isArray(x) ? x[0] : x);
+      const hit = o.find(x=>String(x).toLowerCase() === String(v).toLowerCase() || (Number.isFinite(+v) && String(v) !== "" && +x === +v));
+      if (hit !== undefined) return hit;
+      let best = p.def, bd = Infinity;
+      if (Number.isFinite(+v)) for (const x of o) if (Number.isFinite(+x) && Math.abs(+x - +v) < bd){ bd = Math.abs(+x - +v); best = x; }
+      return best;
+    }
+    return Math.min(Math.max(+v, p.a), p.b);
+  }
+  for (const slot of ["gate", "dyn"]) for (const m of MODELS[slot]){
+    const o = WE_DEFS[slot][m.id] || (m.id !== "D241" && WE_DEFS[slot === "gate" ? "dyn" : "gate"][m.id]); if (!o) continue;
+    for (const p of m.params) if (o[p.key] !== undefined) p.def = fitVal(p, o[p.key]);
+  }
   /* firmware 3.1: orice model de gate / dinamica merge in ambele sloturi (si pe AUX).
      Un id care exista in ambele liste (D241, WAVE, 76LA, LA, RIDE, CMB) e varianta slotului. */
   const OTHER_SLOT = {gate:"dyn", dyn:"gate"};
@@ -175,7 +224,8 @@ const WM = (()=>{
       LA:"PEAK REDUCTION = cât trage în jos, GAIN = câștig după compresie. Attack lent (~10 ms), release în două trepte. COMP ≈ 3:1, LIM ≈ ∞:1.",
       RIDE:"Duce canalul spre TARGET cât timp semnalul e peste THRESHOLD, cu cel mult RANGE dB în sus sau în jos.",
       PSE:"Expander care coboară bleed-ul dintre fraze cu până la DEPTH dB.",
-      CMB:"PSE urmat de LA-2A."},
+      CMB:"PSE urmat de LA-2A.",
+      DEQ2:"Două benzi de EQ dinamic (1 și 2), fiecare cu detector, prag, ratio, attack / release și GAIN proprii. Banda 1 pornește de la 200 Hz, banda 2 de la 3 kHz."},
     dyn:{
       COMP:"THRESHOLD, RATIO, KNEE 0–5, ATTACK / HOLD / RELEASE. AUTO = release după program, ENVELOPE LOG = release natural.",
       EXP:"Sub prag coboară semnalul după RATIO.",
@@ -189,6 +239,10 @@ const WM = (()=>{
       "76LA":"Pragul e fix. INPUT împinge semnalul în compresor, OUTPUT compensează. ATTACK și RELEASE: 1 = cel mai lent, 7 = cel mai rapid. ALL = toate butoanele de ratio apăsate.",
       LA:"PEAK REDUCTION = cât trage în jos, GAIN = câștig după compresie. Attack lent (~10 ms), release în două trepte. COMP ≈ 3:1, LIM ≈ ∞:1.",
       F670:"TIME CONSTANT 1–6 (5 și 6 = automat), BIAS = cât de repede crește ratio-ul.",
+      E88C:"Compresorul consolei 88RS: THRESHOLD ±20 dB (THR −20 îl coboară cu 20 dB), RATIO continuu, ATTACK FAST / SLOW, RELEASE în ms, KNEE SOFT / HARD.",
+      LMT:"Compresorul „Listen Mic”: COMPRESS = cât strivește (foarte rapid, ratio mare), COMP GAIN = câștigul după. TRANS ON pornește modelarea transientelor: TRANSIENTS + scoate atacul, − îl îndulcește; T SPEED = cât de repede, T GAIN = câștig.",
+      ONEC:"Un singur buton: AMOUNT mută împreună pragul, ratio-ul și timpii. AUTO GAIN compensează nivelul.",
+      "3CMP":"Trei benzi (LO / MID / HI) despărțite la LO/MID F și MID/HI F, fiecare cu compresorul ei (THR, RATIO, ATTACK, RELEASE) și GAIN după. KNEE e comun.",
       BLISS:"Ratio negativ = efect (semnalul scade peste prag). GR LIMIT = reducerea maximă.",
       NSTR:"INPUT împinge, OUTPUT compensează. NUKE = limitator brickwall.",
       WAVE:"ATTACK + scoate atacul în față, − îl îndulcește. SUSTAIN + lungește coada, − o scurtează.",
@@ -511,6 +565,7 @@ const WM = (()=>{
     const m = prepared || prepModel(mdl, params || {});
     if (!m.stages.length) return L;
     let x = L + m.pre, g = 0;
+    if (m.kind === "mb3"){ for (const st of m.stages) g = Math.min(g, staticGain(st, x)); return x + g + m.post + m.makeup; }
     for (const st of m.stages){
       const lv = x + g + st.scGain;
       if (st.kind === "gate"){
@@ -572,6 +627,7 @@ const WM = (()=>{
     if (mdl === "DS902") return n.mode === "HF" ? [["hs", numv(n.f, 5000), 0.7071, -numv(n.range, 6)]]
       : [["hs", 10, 0.7071, -numv(n.range, 6)]]; // FULL: tot semnalul scade cand detecteaza sâsâit
     if (mdl === "DEQ") return [["peak", numv(n.f, 1000), numv(n.q, 2), numv(n.g, 0)]];
+    if (mdl === "DEQ2") return ["1", "2"].map(k=>["peak", numv(n[k + "-f"], k === "1" ? 200 : 3000), numv(n[k + "-q"], 1), numv(n[k + "-g"], 0)]);
     return null;
   }
   function drawSlotMini(cv, slot, mdl, n, on){

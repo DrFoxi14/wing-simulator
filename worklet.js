@@ -256,13 +256,13 @@ function prepModel(mdl, p){
         att:0.05, hold:10, rel:p.slow ? 1000 : 150, ratio:Infinity, hyst:2})); break; }
       out.stages.push(S({thr:numv(p.thr, -20), ratio:ratioOf(p.ratio, 3), att:numv(p.att, 10), rel:numv(p.rel, 300),
         relMode:p.auto ? "prog" : "log"}));
-      out.stages.push(S({det:"peak", thr:numv(p.lim, 0), ratio:Infinity, att:0.05, rel:numv(p.lrel, 200)})); break;
+      out.stages.push(S({det:"peak", thr:numv(p.lim, 20) - DBU_REF, ratio:Infinity, att:0.05, rel:numv(p.lrel, 200)})); break; // LIMITER 0..+20 dBu
     case "DS902": out.kind = "deess"; out.f = numv(p.f, 5000); out.range = numv(p.range, 6);
       out.hfOnly = p.mode === "HF"; break;
     case "DEQ": out.kind = "deq"; Object.assign(out, {thr:numv(p.thr, -20), ratio:ratioOf(p.ratio, 2),
       att:numv(p.att, 20), rel:numv(p.rel, 200), filt:p.filt || "BP", g:numv(p.g, 0), f:numv(p.f, 1000),
       q:numv(p.q, 2), low:p.mode === "low"}); break;
-    case "WARM": out.kind = "warm"; Object.assign(out, {drv:numv(p.drv, 30), hrm:numv(p.hrm, 0), col:numv(p.col, 0)});
+    case "WARM": out.kind = "warm"; Object.assign(out, {drv:numv(p.drv, 30), hrm:numv(p.hrm, 0), col:numv(p.col, 0), wmix:numv(p.wmix, 100) / 100});
       out.post = numv(p.trim, 0); break;
     case "WAVE": out.kind = "wave"; Object.assign(out, {watt:numv(p.att, 0), wsus:numv(p.sust, 0)});
       out.post = numv(p.g, 0); break;
@@ -278,7 +278,7 @@ function prepModel(mdl, p){
       thr:numv(p.thr, -10), ratio:ratioOf(p.ratio, 3), knee:numv(p.knee, 0) * 4, att:numv(p.att, 10),
       hold:numv(p.hld, 0), rel:numv(p.rel, 100), relMode:p.auto ? "prog" : (p.env === "LIN" ? "lin" : "log"), range:80})); break;
     case "B160": out.stages.push(S({rms:5, thr:20 * Math.log10(numv(p.thr, 0.5) / 0.775) - DBU_REF,
-      ratio:ratioOf(p.ratio, 3), att:15, rel:83, relMode:"lin"})); break;
+      ratio:ratioOf(p.comp ?? p.ratio, 3), att:15, rel:83, relMode:"lin"})); break; // cheia WING e comp
     case "B560": out.stages.push(S({rms:5, thr:numv(p.thr, 0) - DBU_REF, ratio:ratioOf(p.ratio, 3),
       knee:(p.easy ?? p.auto ?? true) ? 10 : 0, att:15, rel:83, relMode:"lin"})); break;
     case "ECL33":
@@ -286,6 +286,7 @@ function prepModel(mdl, p){
         att:p.cfast ? 1.5 : 5, rel:/^A/.test(p.crec) ? 400 : numv(p.crec, 400), relMode:/^A/.test(p.crec) ? "prog" : "log"}));
       if (p.lon) out.stages.push(S({det:"peak", thr:numv(p.lthr, -6), ratio:Infinity, att:p.lfast ? 0.2 : 2,
         rel:/^A/.test(p.lrec) ? 200 : numv(p.lrec, 100), relMode:/^A/.test(p.lrec) ? "prog" : "log"}));
+      if (p.con !== false && p.con !== 0) out.post = numv(p.cgain, 0); // COMP GAIN (cgain)
       break;
     case "9000C": { const r = ratioOf(p.ratio, 3);
       out.stages.push(S({det:p.peak ? "peak" : "rms", rms:5, thr:numv(p.thr, -20), ratio:r, knee:r <= 3 ? 6 : 2,
@@ -308,14 +309,34 @@ function prepModel(mdl, p){
       att:numv(p.att, 10) * (p.afast ? 0.3 : 1), rel:numv(p.rel, 200) * (p.afast ? 0.3 : 1), relMode:p.alog ? "lin" : "log",
       grMax:p.glon ? -numv(p.glim, -21) : 80})); break;
     case "NSTR": { const nuke = p.ratio === "NUKE";
-      out.pre = (numv(p.in, 5) - 5) * 5; out.post = (numv(p.ou, 5) - 5) * 5; out.color = "fet";
+      out.pre = (numv(p.in, 5) - 5) * 5; out.post = (numv(p.out ?? p.ou, 5) - 5) * 5; out.color = "fet";
       out.stages.push(S({det:"peak", thr:-18, ratio:ratioOf(p.ratio, 4), knee:nuke ? 0 : 3,
         att:0.05 * Math.pow(600, numv(p.att, 5) / 10), rel:50 * Math.pow(70, numv(p.rel, 5) / 10)})); break; }
     case "2250": { const r = Math.min(numv(p.ratio, 5), 9.9);
-      out.stages.push(S({det:p.Type === "OLD" ? "rms" : "peak", thr:-40 + numv(p.thr, 5) * 4, ratio:1 / (1 - r / 10),
+      out.stages.push(S({det:String(p.type ?? p.Type).toUpperCase() === "OLD" ? "rms" : "peak", thr:-40 + numv(p.thr, 5) * 4, ratio:1 / (1 - r / 10),
         knee:p.knee === "SOFT" ? 8 : 0, att:{FAST:1, MED:10, SLOW:30}[p.att] || 10, rel:numv(p.rel, 300)})); break; }
     case "L100": out.stages.push(S({scGain:(numv(p.ingain, 5) - 5) * 4, thr:-numv(p.gr, 5) * 5, ratio:4, knee:6,
       att:{FAST:0.5, MED:5, SLOW:25}[p.att] || 5, rel:{FAST:80, MED:400, SLOW:1500}[p.rel] || 400})); out.color = "tube"; break;
+    /* ----- noi in firmware 3.1 / 3.3 ----- */
+    case "DEQ2": out.kind = "deq2"; out.bands = ["1", "2"].map(n=>({thr:numv(p[n + "-thr"], -20), ratio:ratioOf(p[n + "-ratio"], 2),
+      att:numv(p[n + "-att"], 50), rel:numv(p[n + "-rel"], 300), filt:String(p[n + "-filt"] || "BP").toUpperCase(), g:numv(p[n + "-g"], 0),
+      f:numv(p[n + "-f"], n === "1" ? 200 : 3000), q:numv(p[n + "-q"], 1), low:String(p[n + "-mode"]).toLowerCase() === "low"})); break;
+    case "E88C": { const auto = String(p.rel).toUpperCase() === "AUTO";
+      out.stages.push(S({rms:5, thr:numv(p.thr, 0) - DBU_REF - (p.thrpull === true || p.thrpull === 1 ? 20 : 0), ratio:Math.max(numv(p.ratio, 3), 1.01),
+        knee:String(p.knee || "SOFT").toUpperCase() === "HARD" ? 0 : 8, att:String(p.att || "SLOW").toUpperCase() === "FAST" ? 2 : 20,
+        rel:auto ? 400 : numv(p.rel, 350), relMode:auto ? "prog" : "log"})); break; }
+    case "LMT": { const amt = Math.min(Math.max(numv(p.comp, 10), 0), 20);
+      if (p.con !== false && p.con !== 0 && amt > 0){
+        out.stages.push(S({det:"peak", thr:-amt * 2, ratio:20, knee:2, att:0.3, rel:120, relMode:"prog"})); out.post = numv(p.cgain, 0); }
+      if (p.ton === true || p.ton === 1) out.tr = {amt:numv(p.trans, 0) / 100 * 12, spd:Math.min(Math.max(numv(p.tspd, 0.5), 0), 1), gain:numv(p.tgain, 0)};
+      out.color = "fet"; break; }
+    case "ONEC": { const a = Math.min(Math.max(numv(p.gr, 3), 0), 10);
+      out.stages.push(S({rms:5, thr:-6 - a * 3, ratio:1.5 + a * 0.45, knee:8, att:Math.max(15 - a, 3), rel:250, relMode:"prog"}));
+      if (p.dag !== false && p.dag !== 0) out.post = a * 1.2; break; }
+    case "3CMP": out.kind = "mb3"; out.lmf = numv(p.lmf, 200); out.mhf = Math.max(numv(p.mhf, 2000), out.lmf * 1.5);
+      out.bmk = ["1", "2", "3"].map(n=>numv(p[n + "-g"], 0));
+      for (const n of ["1", "2", "3"]) out.stages.push(S({thr:numv(p[n + "-thr"], 0), ratio:ratioOf(p[n + "-ratio"], 3), knee:numv(p.knee, 5),
+        att:numv(p[n + "-att"], 10), rel:numv(p[n + "-rel"], 350)})); break;
     default: out.kind = "none";
   }
   for (const st of out.stages){
@@ -377,6 +398,21 @@ class WingProc extends AWP_BASE {
       m.eq = [0, 1].map(()=>new BQ().set("peak", m.f, m.q, 0)); m.ms = 0; m.g2 = 0; m.lastG = 0; // m.g = castigul maxim (din .snap)
       m.ca = coefMs(m.att); m.cr = coefMs(m.rel); m.crms = coefMs(5);
     }
+    if (m.kind === "deq2" || m.kind === "mb3") m.grB = [0, 0, 0];
+    if (m.kind === "deq2"){
+      const fm = {BP:"bp", LP6:"lp1", LP12:"lp", HP6:"hp1", HP12:"hp"};
+      for (const b of m.bands){ b.det = fm[b.filt] ? new BQ().set(fm[b.filt], b.f, b.q) : null;
+        b.eq = [0, 1].map(()=>new BQ().set("peak", b.f, b.q, 0)); b.ms = 0; b.g2 = 0; b.lastG = 0; b.ca = coefMs(b.att); b.cr = coefMs(b.rel); }
+      m.crms = coefMs(5);
+    }
+    if (m.kind === "mb3"){
+      const lr = (t, f)=> [0, 1].map(()=>[new BQ().set(t, f, 0.7071), new BQ().set(t, f, 0.7071)]);
+      m.xl = lr("lp", m.lmf); m.xh = lr("hp", m.lmf); m.ml = lr("lp", m.mhf); m.mh = lr("hp", m.mhf);
+      m.ap = [0, 1].map(()=>new BQ().set("ap", m.mhf, 0.7071)); // banda de jos: all-pass-ul crossover-ului de sus (LR4 = AP2), ca suma sa ramana plata
+      m.bmkL = m.bmk.map(linOf);
+    }
+    if (m.tr){ m.tr.eF = 0; m.tr.eS = 0; m.tr.g = 0; m.tr.cFa = coefMs(0.2); m.tr.cFr = coefMs(10 + 40 * (1 - m.tr.spd));
+      m.tr.cSa = coefMs(8 + 30 * (1 - m.tr.spd)); m.tr.cSr = coefMs(60 + 200 * (1 - m.tr.spd)); m.tr.cg = coefMs(1); m.tr.gL = linOf(m.tr.gain); }
     if (m.kind === "wave"){ m.eF = 0; m.eS = 0; m.eR = 0; m.g = 0;
       m.cFa = coefMs(0.1); m.cFr = coefMs(20); m.cSa = coefMs(15); m.cRr = coefMs(300); m.cg = coefMs(2); }
     if (m.kind === "ride"){ m.ms = 0; m.g = 0; m.hc = 0; m.crms = coefMs(300);
@@ -523,7 +559,34 @@ class WingProc extends AWP_BASE {
           else if (m.hc > 0) m.hc--; else target = 0;
           m.g = m.cg * m.g + (1 - m.cg) * target; g = m.g; const gl = linOf(g); wA = sA * gl; wB = sB * gl; break;
         }
-        case "warm": { wA = this.warm(sA, 0); wB = st ? this.warm(sB, 1) : wA; break; }
+        case "deq2": {
+          let gmax = 0; wA = sA; wB = sB;
+          for (const b of m.bands){
+            const dd = b.det ? b.det.run(d) : d;
+            b.ms = m.crms * b.ms + (1 - m.crms) * dd * dd;
+            const L = b.ms > 1e-20 ? 10 * Math.log10(2 * b.ms) : -200, over = b.low ? b.thr - L : L - b.thr;
+            const target = Math.sign(b.g) * Math.min(Math.max(over, 0) * (1 - 1 / b.ratio), Math.abs(b.g));
+            const c = Math.abs(target) > Math.abs(b.g2) ? b.ca : b.cr; b.g2 = c * b.g2 + (1 - c) * target;
+            if ((i & 15) === 0 && Math.abs(b.g2 - b.lastG) > 0.05){ for (const q of b.eq){ const z1 = q.z1, z2 = q.z2; q.set("peak", b.f, b.q, b.g2); q.z1 = z1; q.z2 = z2; } b.lastG = b.g2; }
+            wA = b.eq[0].run(wA); wB = st ? b.eq[1].run(wB) : wA;
+            if (Math.abs(b.g2) > Math.abs(gmax)) gmax = b.g2;
+            m.grB[m.bands.indexOf(b)] = b.g2;
+          }
+          g = gmax; break;
+        }
+        case "mb3": {
+          // trei benzi: jos < lmf < mijloc < mhf < sus; fiecare cu compresorul ei, detectie legata L / R
+          const split = (x, c)=>{ const lo0 = m.xl[c][1].run(m.xl[c][0].run(x)), rest = m.xh[c][1].run(m.xh[c][0].run(x));
+            return [m.ap[c].run(lo0), m.ml[c][1].run(m.ml[c][0].run(rest)), m.mh[c][1].run(m.mh[c][0].run(rest))]; };
+          const bA = split(sA, 0), bB = st ? split(sB, 1) : bA;
+          wA = 0; wB = 0; let gmin = 0;
+          for (let k = 0; k < 3; k++){
+            const gk = this.stage(m.stages[k], Math.abs(bA[k]) >= Math.abs(bB[k]) ? bA[k] : bB[k]); if (gk < gmin) gmin = gk;
+            const gl = linOf(gk) * m.bmkL[k]; wA += bA[k] * gl; wB += bB[k] * gl; if (gk < m.grB[k]) m.grB[k] = gk;
+          }
+          g = gmin; break;
+        }
+        case "warm": { wA = this.warm(sA, 0); wB = st ? this.warm(sB, 1) : wA; if (m.wmix < 0.999){ wA = sA + (wA - sA) * m.wmix; wB = sB + (wB - sB) * m.wmix; } break; } // WARMTH MIX
         default: {
           // trepte compresor / expander / gate in serie
           let gt = 0;
@@ -534,6 +597,13 @@ class WingProc extends AWP_BASE {
           g = gt;
           if (xo){ const gx = Math.max(g, -xo.depth); g = gx; const gl = linOf(gx); wA = (sA - bA) + bA * gl; wB = (sB - bB) + bB * gl; }
           else { const gl = linOf(g); wA = sA * gl; wB = sB * gl; }
+          if (m.tr){ // LMT: transient shaper (TRANS ON, TRANSIENTS, T SPEED, T GAIN)
+            const T = m.tr, a = Math.max(Math.abs(wA), Math.abs(wB));
+            T.eF = a > T.eF ? T.cFa * T.eF + (1 - T.cFa) * a : T.cFr * T.eF + (1 - T.cFr) * a;
+            T.eS = a > T.eS ? T.cSa * T.eS + (1 - T.cSa) * a : T.cSr * T.eS + (1 - T.cSr) * a;
+            const tr = Math.min(Math.max(dbOf(T.eF) - dbOf(T.eS), 0) / 10, 1);
+            T.g = T.cg * T.g + (1 - T.cg) * T.amt * tr; const tl = linOf(T.g) * T.gL; wA *= tl; wB *= tl;
+          }
           wA = this.color(wA, 0); if (st) wB = this.color(wB, 1);
         }
       }
@@ -549,7 +619,8 @@ class WingProc extends AWP_BASE {
     }
     for (let c = st ? 2 : 1; c < out.length; c++) out[c].set(y0);
     if (++this.n % 8 === 0){
-      this.port.postMessage({gr:grMin < 0 ? grMin : grMax, inp:dbOf(pkI), out:dbOf(pkO), on:true});
+      this.port.postMessage({gr:grMin < 0 ? grMin : grMax, inp:dbOf(pkI), out:dbOf(pkO), on:true, grB:m.grB ? m.grB.slice(0, m.kind === "deq2" ? 2 : 3) : null});
+      if (m.kind === "mb3") m.grB.fill(0);
       pkI = 0; pkO = 0; grMin = 0; grMax = 0;
     }
     this.pkIn = pkI; this.pkOut = pkO; this.grMin = grMin; this.grMax = grMax;

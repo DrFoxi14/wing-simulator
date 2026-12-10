@@ -6,6 +6,38 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v11.2 — modelele noi de dinamică din firmware 3.1 / 3.3)
+
+- Codurile și parametrii lor sunt luați din WING Edit 3.3.3, deci scenele
+  care le folosesc se încarcă, se aud și se salvează cu aceleași chei:
+  - **WING Dual Dynamic EQ** (`DEQ2`, lista GATE): două benzi de EQ dinamic,
+    fiecare cu detector, prag, ratio, attack / release, gain, freq și Q.
+  - **Even 88 Comp** (`E88C`): compresorul consolei 88RS, cu THR −20,
+    ATTACK FAST / SLOW și KNEE SOFT / HARD.
+  - **LMT Compressor** (`LMT`): compresor foarte rapid („Listen Mic”), plus
+    modelare de transiente (TRANS ON, TRANSIENTS, T SPEED, T GAIN).
+  - **One Knob Comp** (`ONEC`): un singur buton (AMOUNT) și AUTO GAIN.
+  - **Three Band Comp** (`3CMP`): trei benzi despărțite la LO/MID F și
+    MID/HI F, fiecare cu compresorul și gain-ul ei; LED-uri de reducere pe
+    fiecare bandă.
+- Fiecare are panoul lui, toți parametrii în rândul de jos și o explicație.
+- Sunetul e modelat (ca la celelalte modele), nu DSP-ul exact Behringer.
+
+## Ce face (v11.1 — cheile și valorile implicite ca în WING Edit)
+
+- Am comparat parametrii tuturor modelelor de gate și compresor cu WING Edit
+  3.3.3 și am corectat ce era diferit:
+  - cheile: No-Stressor `out` (nu `ou`), PIA2250 `type` (nu `Type`),
+    BDX 160 `comp` (nu `ratio`). Scenele salvate cu cheile vechi se aud la
+    fel ca înainte.
+  - parametri care lipseau: **WARMTH MIX** la Soul Warmth Pre și **COMP GAIN**
+    la Even Comp/Lim.
+  - LIMITER-ul de la Draw More Comp e pe scara WING, 0…+20 dBu.
+  - valorile implicite când alegi un model (ex. Ducker prag −20 dB, attack
+    100 ms; 76 Limiter Amp INPUT −30, OUTPUT −27, RATIO 8; LA Leveler GAIN 40,
+    PEAK 20).
+- Un model din celălalt slot (ex. BDX 560 în GATE) își păstrează panoul.
+
 ## Ce face (v11.0 — setările de suprafață din scenă au efect)
 
 - Setările de suprafață din SETUP (din scenă, `ce_data/cfg` și `ce_globals`)
@@ -45,8 +77,7 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 - Un model pe care simulatorul nu-l are apare cu numele lui și „necunoscut”,
   nu deghizat în alt model. E ocolit (semnalul trece neprocesat) și la SAVE
   rămâne exact cum era.
-  - Modelele noi din 3.1 (Even 88 Comp, LMT, One Knob, Dual Dynamic EQ) nu
-    sunt încă în simulator: codurile lor din `.snap` nu sunt publicate.
+  - Modelele noi din 3.1 / 3.3 au venit în v11.2 (vezi mai sus).
 
 ## Ce face (v10.7 — fiecare FX are ecranul lui)
 

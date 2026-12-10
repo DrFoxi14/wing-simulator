@@ -210,16 +210,24 @@ const WF = (()=>{
           K("ratio", "grey", "S", "Ratio", {val:true})]],
         {deqgraph:true}]]},
       WARM:{skin:"warm", title:"SOUL Warmth", rows:[[{deco:"pb", lbl:"IN", lit:true}, K("hrm", "black", "M", "HARMONICS"), K("drv", "red", "M", "DRIVE"),
-        K("trim", "white", "M", "TRIM", {sub:"Preamp"}), K("col", "black", "M", "COLOR"), K("mix", "black", "S", "MIX")]]},
+        K("trim", "white", "M", "TRIM", {sub:"Preamp"}), K("col", "black", "M", "COLOR"), K("wmix", "black", "S", "WARMTH MIX"), K("mix", "black", "S", "MIX")]]},
       "76LA":F76,
       LA:LA_FACE("ingain", "peak", "mode"),
       RIDE:RIDEF,
       PSE:PSE_FACE("thr", "depth"),
-      CMB:{combo:[PSE_FACE("thr", "depth"), LA_FACE("ingain", "cpeak", "cmode")]}
+      CMB:{combo:[PSE_FACE("thr", "depth"), LA_FACE("ingain", "cpeak", "cmode")]},
+      DEQ2:{skin:"deq", title:"Dual Dynamic Equalizer", rows:[[
+        ...["1", "2"].map(n=>({panel:"BAND " + n, items:[[K(n + "-thr", "white", "S", "Threshold", {val:true}), K(n + "-ratio", "grey", "S", "Ratio", {val:true}),
+          K(n + "-att", "grey", "S", "Attack", {val:true}), K(n + "-rel", "grey", "S", "Release", {val:true})],
+          [{sw:n + "-mode", top:"Above", bot:"Below", topV:"high", botV:"low"}, K(n + "-g", "grey", "S", "Gain", {val:true}), K(n + "-f", "grey", "S", "Freq", {val:true}),
+           K(n + "-q", "grey", "S", "Q", {val:true})],
+          [{btns:n + "-filt", lbl:"Filter Types", grid:6, order:["LP6", "LP12", "BP", "OFF", "HP6", "HP12"],
+            lbls:{LP6:"LP6", OFF:"Flat", HP6:"HP6", LP12:"LP12", BP:"BP", HP12:"HP12"}, style:"deqb"}]]})),
+        {deqgraph:true}]]}
     },
     dyn:{
       B160:{skin:"dbx160", rows:[[
-        [K("thr", "black", "M", "THRESHOLD"), {ba:true}], K("ratio", "black", "M", "COMPRESSION"), K("gain", "black", "M", "OUTPUT GAIN"),
+        [K("thr", "black", "M", "THRESHOLD"), {ba:true}], K("comp", "black", "M", "COMPRESSION"), K("gain", "black", "M", "OUTPUT GAIN"),
         [{vu:"amber", w:140, h:84}, {logo:"bdx 160", sub:"Compressor/Limiter", cls:"dbx"}], {deco:"pwr"}]]},
       B560:{skin:"dbx", rows:[[{lamp:"byp", lbl:"BYPASS"}, {leds:"gr", n:16, dir:"row", marks:[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 20, 25, 30], lbl:"GAIN REDUCTION", nums:true, color:"#ff3b30"},
         {logo:"bdx 560", sub:"EasyCompressor", cls:"dbx"}],
@@ -246,6 +254,22 @@ const WF = (()=>{
         [K("rel", "silver", "M", "RELEASE"), {push:"auto", lbl:"AUTO", round:true}], [{vu:"round", w:120, h:110, round:true}, {deco:"pb", lbl:"IN", lit:true, round:true}]]]},
       "76LA":F76,
       LA:LA_FACE("ingain", "peak", "mode"),
+      E88C:{skin:"neve88", rows:[[{leds:"gr", n:6, dir:"col", marks:[2, 4, 8, 12, 20, 30], color:"#f5a623"},
+        [{push:"att", onVal:"FAST", offVal:"SLOW", lbl:"FAST", sub:"ATTACK"}, {push:"thrpull", lbl:"-20", sub:"THR"}],
+        K("thr", "black", "M", "THRESHOLD"), K("ratio", "black", "M", "RATIO"), K("rel", "black", "M", "RELEASE"),
+        [{push:"knee", onVal:"HARD", offVal:"SOFT", lbl:"HARD", sub:"KNEE"}, K("gain", "blue", "S", "GAIN")],
+        {logo:"Even", sub:"88-COMP", cls:"even"}]]},
+      LMT:{skin:"ssl", title:"LMT", foot:"Listen Mic Compressor", rows:[[{leds:"gr", n:8, dir:"col", marks:[2, 4, 6, 8, 12, 16, 20, 30], color:"#f5a623", nums:true},
+        {panel:"COMP", items:[[{push:"con", lbl:"ON"}, K("comp", "red", "M", "COMPRESS")], [K("cgain", "black", "S", "COMP GAIN")]]},
+        {panel:"TRANSIENT", items:[[{push:"ton", lbl:"ON"}, K("trans", "blue", "M", "TRANSIENTS")], [K("tspd", "black", "S", "T SPEED"), K("tgain", "black", "S", "T GAIN")]]},
+        K("gain", "black", "S", "OUTPUT")]]},
+      ONEC:{skin:"generic", title:"One Knob Comp", rows:[[{leds:"gr", n:10, dir:"col", marks:[1, 2, 3, 4, 6, 8, 10, 12, 15, 20], color:"#f5a623", nums:true},
+        K("gr", "black", "L", "AMOUNT"), [{push:"dag", lbl:"AUTO GAIN"}, K("gain", "black", "S", "OUTPUT"), K("mix", "black", "S", "MIX")]]]},
+      "3CMP":{skin:"deq", title:"Three Band Compressor", rows:[[
+        [K("lmf", "grey", "S", "LO/MID F", {val:true}), K("mhf", "grey", "S", "MID/HI F", {val:true}), K("knee", "grey", "S", "Knee", {val:true})],
+        ...[["1", "LO"], ["2", "MID"], ["3", "HI"]].map(([n, t])=>({panel:t, items:[{leds:"b" + n, n:8, dir:"row", marks:[1, 2, 3, 4, 6, 8, 12, 20], color:"#f5a623"},
+          [K(n + "-thr", "white", "S", "Thr", {val:true}), K(n + "-ratio", "grey", "S", "Ratio", {val:true})],
+          [K(n + "-att", "grey", "S", "Attack", {val:true}), K(n + "-rel", "grey", "S", "Release", {val:true})], [K(n + "-g", "grey", "S", "Gain", {val:true})]]}))]]},
       F670:{skin:"fair", rows:[[{vu:"cream", w:120, h:96, cls:"fairvu"}, K("gain", "black", "M", "OUT GAIN"), K("in", "black", "M", "INPUT GAIN"),
         K("thr", "black", "M", "THRESHOLD"), [K("time", "black", "M", "TIME CONSTANT"), {logo:"FAIRKID", sub:"MODEL 670", cls:"fair"}], K("bias", "silver", "S", "DC BIAS")]]},
       BLISS:{skin:"bliss", rows:[[{leds:"gr", n:12, dir:"col", marks:[1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 21], color:"#ff9f0a", nums:true},
@@ -254,12 +278,12 @@ const WF = (()=>{
           [K("ratio", "silver", "M", "Ratio"), [K("glim", "silver", "S", "Gr Limit"), {push:"glon", lbl:"On"}]], K("gain", "silver", "M", "Gain")]]}]]},
       NSTR:{skin:"nstr", rows:[[{leds:"gr", n:16, dir:"row", marks:[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25], color:"#ff3b30", nums:true}],
         [[{logo:"NoStressor", cls:"ns"}, {btns:"ratio", dir:"row", lbl:"RATIO", style:"nsr"}],
-         K("in", "silver", "L", "INPUT"), K("att", "silver", "L", "ATTACK"), K("rel", "silver", "L", "RELEASE"), K("ou", "silver", "L", "OUTPUT")]]},
+         K("in", "silver", "L", "INPUT"), K("att", "silver", "L", "ATTACK"), K("rel", "silver", "L", "RELEASE"), K("out", "silver", "L", "OUTPUT")]]},
       WAVE:WAVEF,
       RIDE:RIDEF,
       "2250":{skin:"api", rows:[[{deco:"apiside"}, [{leds:"gr", n:10, dir:"row", marks:[1, 2, 3, 4, 6, 8, 10, 12, 15, 20], color:"#ff3b30", lbl:"GAIN REDUCTION"},
         [K("thr", "silverb", "M", "THRESH"), K("ratio", "silverb", "M", "RATIO"), K("att", "silverb", "M", "ATTACK"), K("rel", "silverb", "M", "RELEASE")],
-        [{sw:"knee", top:"SOFT", bot:"HARD", topV:"SOFT", botV:"HARD", lbl:"KNEE"}, {sw:"Type", top:"NEW", bot:"OLD", topV:"NEW", botV:"OLD", lbl:"TYPE"}, {logo:"Pia 2250", cls:"api"}]],
+        [{sw:"knee", top:"SOFT", bot:"HARD", topV:"SOFT", botV:"HARD", lbl:"KNEE"}, {sw:"type", top:"NEW", bot:"OLD", topV:"NEW", botV:"OLD", lbl:"TYPE"}, {logo:"Pia 2250", cls:"api"}]],
         {deco:"apiside"}]]},
       L100:{skin:"lta", rows:[[[K("att", "black", "S", "ATTACK"), K("rel", "black", "S", "RELEASE")], K("ingain", "black", "L", "GAIN", {ring:"#2b62b5"}),
         [{vu:"lta", w:150, h:92}, {logo:"LTA100e", sub:"Leveling Tube Amplifier", cls:"lta"}], K("gr", "black", "L", "GAIN REDUCTION", {ring:"#2b62b5"}),
@@ -271,7 +295,8 @@ const WF = (()=>{
   /* construieste fata unui model: {el, redraw(n), meter(msg)} */
   function build(slot, m, d, setP, reg){
     defs();
-    const spec = (FACES[slot] || {})[m.id];
+    // firmware 3.1: un model din celalalt slot (ex. B560 in GATE) isi pastreaza fata; D241 are cate una pe slot
+    const spec = (FACES[slot] || {})[m.id] || (m.id !== "D241" ? (FACES[slot === "gate" ? "dyn" : "gate"] || {})[m.id] : null);
     const root = el("div", "facewrap");
     const meters = [], vus = [], lamps = [], extras = [];
     const par = (k)=> m.params.find(p=>p.key === k);
@@ -332,7 +357,7 @@ const WF = (()=>{
     } else if (spec.combo){ root.classList.add("combo"); for (const s of spec.combo) root.appendChild(mk(s)); }
     else root.appendChild(mk(spec));
 
-    let on = !!d.on, lastGr = 0;
+    let on = !!d.on, lastGr = 0, lastB = null;
     const api = {
       el:root,
       fit(){ // fata se mareste (sau se micsoreaza) cat incape in pagina, ca in WING Edit
@@ -352,7 +377,8 @@ const WF = (()=>{
       },
       meter(msg){
         lastGr = msg.on ? msg.gr : 0;
-        for (const [k, c] of meters) c.meter(k === "lim" ? Math.min(0, lastGr + 6) : lastGr);
+        lastB = msg.on && msg.grB ? msg.grB : null;
+        for (const [k, c] of meters) c.meter(k === "lim" ? Math.min(0, lastGr + 6) : /^b\d$/.test(k) ? (lastB ? lastB[+k[1] - 1] || 0 : 0) : lastGr);
         for (const [cv, st] of vus) drawVuW(cv, lastGr, st);
         for (const [k, w] of extras){
           if (k === "ba"){ w.querySelector(".bl").classList.toggle("on", msg.on && lastGr > -0.3); w.querySelector(".ab").classList.toggle("on", msg.on && lastGr <= -0.3); }
@@ -371,14 +397,16 @@ const WF = (()=>{
       for (let i = 1; i < 10; i++){ const x = Math.round(i / 10 * W.W) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, W.H); g.stroke(); }
       for (let i = 1; i < 6; i++){ const y = Math.round(i / 6 * W.H) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W.W, y); g.stroke(); }
       const fx = (k)=> 20 * Math.pow(1000, k / W.W), fy = (db)=> W.H / 2 - db / 18 * (W.H / 2 - 4);
+      const two = deqN["1-f"] !== undefined, band = (k, gain)=> two
+        ? WM.mkBQ(["peak", +deqN[k + "-f"] || (k === "1" ? 200 : 3000), +deqN[k + "-q"] || 1, gain]) : WM.mkBQ(["peak", +deqN.f || 1000, +deqN.q || 2, gain]);
       const draw = (gain, col, dash)=>{
-        const b = [WM.mkBQ(["peak", +deqN.f || 1000, +deqN.q || 2, gain])];
+        const b = two ? ["1", "2"].map((k, i)=>band(k, Array.isArray(gain) ? gain[i] || 0 : +deqN[k + "-g"] || 0)) : [band("", gain)];
         g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = 1.6; g.beginPath();
         for (let x = 0; x <= W.W; x += 2){ const y = fy(WM.respDb(b, fx(x))); x ? g.lineTo(x, y) : g.moveTo(x, y); }
         g.stroke(); g.setLineDash([]);
       };
-      draw(+deqN.g || 0, "#6a6a6a", [3, 3]);
-      draw(gr || 0, "#f0a030");
+      draw(two ? null : +deqN.g || 0, "#6a6a6a", [3, 3]);
+      draw(two ? (lastB || [0, 0]) : gr || 0, "#f0a030");
     }
     requestAnimationFrame(()=>api.redraw(d));
     return api;
