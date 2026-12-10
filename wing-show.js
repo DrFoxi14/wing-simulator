@@ -484,8 +484,13 @@ async function showDelete(id){ await showTx("readwrite", (st)=>showReq(st.delete
 function showDownload(id){
   const rec = SHOW.list.find(x=>x.id === id); if (!rec) return;
   const snip = rec.type === "snip", txt = snip ? JSON.stringify({type:"snip", name:rec.name, items:rec.items}, null, 1) : rec.text;
+  const fn = rec.name.replace(/[^\w\- ]+/g, "_") + (snip ? ".snip" : ".snap");
+  if (typeof lfdCur === "function" && lfdCur() && !LFD.need){ // LIBRARY -> WORKING FOLDER; o scena nu suprascrie niciun .snap din dosar
+    lfdWrite(fn, txt, snip ? {} : {keep:true, quiet:true}).then((r)=>{ if (r === "ok" && !snip) $("status").textContent = "SCENES: „" + LFD.last + "” e în " + lfdPathTxt() + " (fișier nou)."; });
+    return;
+  }
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"application/json"}));
-  a.download = rec.name.replace(/[^\w\- ]+/g, "_") + (snip ? ".snip" : ".snap"); document.body.appendChild(a); a.click(); a.remove();
+  a.download = fn; document.body.appendChild(a); a.click(); a.remove();
 }
 function renderShow(){
   if (typeof showfSync === "function") showfSync(); // SHOW: numele si steluta de nesalvat

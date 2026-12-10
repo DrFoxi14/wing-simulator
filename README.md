@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.40 — SCENES și SHOW în WORKING FOLDER)
+
+- Cu un WORKING FOLDER deschis, ⇩ .snap / ⇩ .snip din SCENES și **SAVE SHOW** scriu direct în dosar
+  (SAVE SHOW: „SHOW EXISTS / OVERWRITE EXISTING SHOW?” dacă există).
+- Niciun `.snap` din dosar nu se suprascrie: dacă numele e luat (de ex. scena „Multumirii” lângă
+  `Multumirii.snap`-ul tău, sau două EXPORT-uri în același minut), fișierul nou se cheamă `Multumirii-2.snap`.
+
 ## Ce face (v17.39 — LIBRARY → WORKING FOLDER, ca în WING Edit)
 
 - LIBRARY are acum, sus, **WORKING FOLDER**: **SELECT WORKING FOLDER** alege un dosar de pe calculator (Chrome

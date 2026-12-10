@@ -150,18 +150,27 @@ async function lfdLoad(x){
 }
 
 /* ---------- SAVE FILE: in dosarul deschis (altfel se descarca) ----------
-   intoarce false (niciun dosar: descarca), "ok", "cancel" (exista si n-ai vrut OVERWRITE) sau "err" */
-async function lfdWrite(name, text, quiet){
+   intoarce false (niciun dosar: descarca), "ok", "cancel" (exista si n-ai vrut OVERWRITE) sau "err".
+   opt: true = fara mesaj; {quiet, keep:true} = nu suprascrie niciodata (scenele .snap: „nume-2.snap”);
+   {title, q} = intrebarea de suprascriere (SHOW EXISTS / OVERWRITE EXISTING SHOW?) */
+const lfdHas = async (d, n)=>{ try{ await d.getFileHandle(n); return true; }catch(_){ return false; } };
+async function lfdWrite(name, text, opt){
   const d = lfdCur(); if (!d || LFD.need) return false;
+  const o = opt === true ? {quiet:true} : (opt || {});
   name = String(name || "preset").replace(/[\\/:*?"<>|]+/g, "_");
-  let exists = false; try{ await d.getFileHandle(name); exists = true; }catch(_){}
-  if (exists && await lfdAsk("PRESET EXISTS", ["„" + name + "”", {t:"OVERWRITE EXISTING PRESET?", cls:"warn"}], [[null, "CANCEL"], ["ow", "OVERWRITE"]]) !== "ow"){
+  let exists = await lfdHas(d, name);
+  if (exists && o.keep){ // fisier NOU: niciun .snap din dosar nu se suprascrie
+    const m = /^(.*?)(\.[^.]+)?$/.exec(name);
+    for (let k = 2; k < 1000 && exists; k++){ const n2 = m[1] + "-" + k + (m[2] || ""); if (!(await lfdHas(d, n2))){ name = n2; exists = false; } }
+  }
+  if (exists && await lfdAsk(o.title || "PRESET EXISTS", ["„" + name + "”", {t:o.q || "OVERWRITE EXISTING PRESET?", cls:"warn"}], [[null, "CANCEL"], ["ow", "OVERWRITE"]]) !== "ow"){
     lfdSay("SAVE FILE: „" + name + "” n-a fost scris (există deja în " + lfdPathTxt() + ")."); return "cancel";
   }
   try{ const fh = await d.getFileHandle(name, {create:true}), w = await fh.createWritable(); await w.write(text); await w.close(); }
   catch(e){ await lfdAsk("FILE WRITE ERROR", [name, {t:e.message || String(e), cls:"dim"}], [["ok", "OK"]]); return "err"; }
   LFD.sel = name; await lfdScan();
-  if (!quiet) lfdSay("SAVE FILE: „" + name + "” e în " + lfdPathTxt() + ".");
+  LFD.last = name;
+  if (!o.quiet) lfdSay("SAVE FILE: „" + name + "” e în " + lfdPathTxt() + ".");
   return "ok";
 }
 

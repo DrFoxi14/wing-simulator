@@ -395,11 +395,11 @@ function exportSnap(){
   const p = (x)=> String(x).padStart(2, "0"), t = new Date();
   const name = (sceneName || "scena") + "-simulator-" + t.getFullYear() + p(t.getMonth() + 1) + p(t.getDate()) + "-" + p(t.getHours()) + p(t.getMinutes()) + ".snap";
   const txt = JSON.stringify(d), sn = sceneName;
-  const said = (where)=>{ $("status").textContent = "exportat " + name + where + " — fișier NOU; " + sn + ".snap a rămas neatins."
+  const said = (where, nm)=>{ $("status").textContent = "exportat " + (nm || name) + where + " — fișier NOU; " + sn + ".snap a rămas neatins."
     + (preset === "reteta" ? " Include și rețeta (preset Rețeta); pentru scena fără ea, treci pe Actual și exportă din nou." : "")
     + " Testează-l pe consolă înainte de slujbă."; };
   if (typeof lfdCur === "function" && lfdCur() && !LFD.need){ // LIBRARY -> WORKING FOLDER: fisierul nou merge in dosarul deschis
-    lfdWrite(name, txt, true).then((r)=>{ if (r === "ok"){ if (typeof markSaved === "function") markSaved(); said(" în " + lfdPathTxt()); } });
+    lfdWrite(name, txt, {quiet:true, keep:true}).then((r)=>{ if (r === "ok"){ if (typeof markSaved === "function") markSaved(); said(" în " + lfdPathTxt(), LFD.last); } }); // niciun .snap nu se suprascrie
     return name;
   }
   const blob = new Blob([txt], {type:"application/octet-stream"});

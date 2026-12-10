@@ -59,6 +59,13 @@ function showfSave(){
   if (!SHOW.list.length){ $("status").textContent = "SAVE SHOW: SHOW-ul e gol. STORE întâi o scenă."; return false; }
   const name = SHOWF.name || "SHOW";
   const doc = {type:"wingsim-show", version:1, name, created:new Date().toISOString(), items:showfItems()};
+  if (typeof lfdCur === "function" && lfdCur() && !LFD.need){ // LIBRARY -> WORKING FOLDER
+    lfdWrite(showfFileName(name), JSON.stringify(doc), {quiet:true, title:"SHOW EXISTS", q:"OVERWRITE EXISTING SHOW?"}).then((r)=>{
+      if (r !== "ok") return; SHOWF.name = name; showfMark();
+      $("status").textContent = "SAVE SHOW: „" + LFD.last + "” e în " + lfdPathTxt() + " (" + doc.items.length + " scene / snippet-uri).";
+    });
+    return true;
+  }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(doc)], {type:"application/json"}));
   a.download = showfFileName(name); document.body.appendChild(a); a.click(); a.remove();
