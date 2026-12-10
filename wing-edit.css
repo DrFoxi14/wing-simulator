@@ -974,3 +974,10 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .rtipick{padding:4px 0}
 .rtipick .wirow{grid-template-columns:1fr}
 .rtgrid .wicon.rtic,.wicon.rtic{position:absolute;right:5px;top:5px;width:14px;height:14px;color:#9a9a9a}
+/* SNIPPETS in SHOW + STATUS pe insert */
+#snipRec.on{background:#e5484d;border-color:#e5484d;color:#fff}
+.showrow.snip .showt b::before{content:"SNIP ";font-size:9px;color:#f2c200;letter-spacing:.08em}
+.insst b{font-size:11px}
+.insst.ok b{color:#46c35a}
+.insst.na b{color:#e5484d}
+.insst.none b{color:#777}

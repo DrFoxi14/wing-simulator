@@ -727,6 +727,7 @@
         <div class="row">
           <input id="showName" maxlength="32" placeholder="numele scenei (ex. Duminică seara)" autocomplete="off" spellcheck="false">
           <button id="showStore">STORE</button>
+          <button id="snipRec" title="SNIPPET: REC ține minte doar ce schimbi până la STOP; LOAD / GO pune doar acei parametri peste mix">● REC SNIP</button>
         </div>
         <p class="note" style="margin:8px 0">STORE ține mixul de acum ca scenă, în browser. RECALL (apeși de două ori) o
         aduce înapoi, iar ce e <b>SAFE</b> rămâne cum e acum, ca pe WING. Folosește-l să compari două mixuri ale
@@ -3264,13 +3265,17 @@ function buildInsertUI(){
     const f = WP.hfield(insLabel(cur, n), ag ? "AUTOMIX " + ag : k ? x.fx + " " + (fxRack[k] ? fxRack[k].model : "") + (busy ? " · OCUPAT" : "") : "NONE",
       {options:opts, value:x.fx || "NONE", onSelect:(v)=>assignIns(cur, n, v), cls:"model"});
     const ed = WP.obtn("EDIT", n === insView, ()=>{ insView = n; buildInsertUI(); });
+    // STATUS ($stat pe WING): - fara FX, OK cand FX-ul e al lui, N/A cand slotul e luat sau gol
+    const st = ag ? "OK" : !k ? "-" : (busy || !fxRack[k] || fxRack[k].model === "NONE") ? "N/A" : "OK";
+    const sf = WP.hfield("STATUS", st); sf.classList.add("insst", st === "OK" ? "ok" : st === "N/A" ? "na" : "none");
+    sf.title = st === "OK" ? "insertul e legat" + (ag ? "" : "; adaugă 32 de eșantioane (0,66 ms)") : st === "N/A" ? "slotul FX e la alt insert sau e gol: nu se aude" : "niciun FX pe insert";
     grp.append(tog);
     if (n === "2" && !isRoute(cur)){ // ca pe WING: INSERT 2 al canalului = FX sau AUTOMIX X / Y
       const md = WP.hfield("MODE", ag ? "AUTO " + ag : "FX", {options:[["FX", "FX"], ["AUTO_X", "AUTO X"], ["AUTO_Y", "AUTO Y"]], value:ag ? "AUTO_" + ag : "FX",
         onSelect:(v)=>{ insView = "2"; setInsMode(cur, v); buildInsertUI(); }, cls:"insmode"});
       grp.appendChild(md);
     }
-    grp.append(f, ed); hdr.appendChild(grp);
+    grp.append(f, sf, ed); hdr.appendChild(grp);
   }
   hdr.appendChild(WP.el("span", "sp"));
   pg.appendChild(hdr);

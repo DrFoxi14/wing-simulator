@@ -6,6 +6,23 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.6 — SNIPPETS și STATUS pe inserturi)
+
+- **SNIPPETS (LIBRARY → Scenes → ● REC SNIP):**
+  - apeși REC, schimbi ce vrei (un fader, un mute, EQ-ul unei voci …) și
+    apeși STOP;
+  - snippet-ul ține minte doar parametrii schimbați, ca pe WING;
+  - stă în lista de scene cu eticheta SNIP. RECALL sau GO din SHOW pune
+    doar acei parametri peste mixul de acum, iar restul rămâne cum e;
+  - SAFES se aplică și aici. Mesajul spune câți parametri au fost opriți;
+  - **UPDATE** păstrează aceiași parametri, cu valorile de acum;
+  - **⇩ .snip** descarcă snippet-ul. UNDO RECALL merge și după un
+    snippet.
+- **INSERT → STATUS** pe fiecare insert, ca `$stat` pe WING:
+  - **OK** = FX-ul e legat (+32 de eșantioane);
+  - **N/A** = slotul e la alt insert sau e gol, deci nu se aude;
+  - **–** = niciun FX.
+
 ## Ce face (v9.5 — TAGS pe canale și busuri)
 
 - **HOME → NAME → TAGS:** tag-urile tale pe canal, AUX, bus, main sau

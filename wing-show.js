@@ -115,14 +115,59 @@ async function showStore(name, id){
   $("status").textContent = "SCENES: " + (id != null ? "UPDATE " : "STORE ") + "„" + rec.name + "”.";
   await showRefresh(); return true;
 }
+/* ---- SNIPPETS, ca pe WING: REC tine minte doar parametrii pe care ii schimbi;
+   LOAD (sau GO in SHOW) ii pune peste mixul de acum, restul ramane cum e. */
+const SNIP = {on:false, base:null};
+const SNIP_SKIP = new Set(["ce_data/safes"]); // SAFES sunt globale, nu intra in snippet
+function snipDiff(a, b, p, out){
+  if (SNIP_SKIP.has(p.join("/"))) return out;
+  if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)){
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) snipDiff(a[k], b[k], [...p, k], out);
+  } else if (JSON.stringify(a) !== JSON.stringify(b) && b !== undefined) out.push([p, JSON.parse(JSON.stringify(b))]);
+  return out;
+}
+const snipGet = (o, p)=> p.reduce((x, k)=> (x && typeof x === "object") ? x[k] : undefined, o);
+function snipApply(scene, items){
+  const out = JSON.parse(JSON.stringify(scene));
+  for (const [p, v] of items){ let o = out; for (const k of p.slice(0, -1)){ if (!o[k] || typeof o[k] !== "object") o[k] = {}; o = o[k]; } o[p[p.length - 1]] = JSON.parse(JSON.stringify(v)); }
+  return out;
+}
+const snipTxt = ([p, v])=> p.filter(k=>k !== "ae_data").join("/") + " = " + (typeof v === "object" ? JSON.stringify(v).slice(0, 40) : String(v));
+async function snipRec(){
+  if (!SNIP.on){
+    const now = showNowJson(); if (!now) return;
+    SNIP.on = true; SNIP.base = now; renderSnipBtn();
+    $("status").textContent = "SNIPPET: REC — schimbă ce vrei să țină minte (fadere, EQ, mute ...), apoi STOP.";
+    return;
+  }
+  const now = showNowJson(); SNIP.on = false; renderSnipBtn(); if (!now) return;
+  const items = snipDiff(SNIP.base, now, [], []); SNIP.base = null;
+  if (!items.length){ $("status").textContent = "SNIPPET: nimic schimbat de la REC, nu s-a salvat."; return; }
+  const nm = String($("showName").value || "").trim() || ("SNIP " + (SHOW.list.filter(x=>x.type === "snip").length + 1)); $("showName").value = "";
+  await showTx("readwrite", (st)=>showReq(st.put({type:"snip", name:nm.slice(0, 32), date:new Date().toLocaleString("ro-RO"), from:sceneName, items})));
+  $("status").textContent = "SNIPPET „" + nm + "”: " + items.length + " parametri (" + items.slice(0, 3).map(snipTxt).join(", ") + (items.length > 3 ? " …" : "") + ").";
+  await showRefresh();
+}
+function renderSnipBtn(){ const b = $("snipRec"); if (b){ b.textContent = SNIP.on ? "■ STOP SNIP" : "● REC SNIP"; b.classList.toggle("on", SNIP.on); } }
+/* UPDATE pe un snippet: aceiasi parametri, cu valorile de acum (FOCUS) */
+async function snipUpdate(rec){
+  const now = showNowJson(); if (!now) return;
+  const items = rec.items.map(([p])=>[p, snipGet(now, p)]).filter(([, v])=>v !== undefined);
+  await showTx("readwrite", (st)=>showReq(st.put(Object.assign({}, rec, {items, date:new Date().toLocaleString("ro-RO")}))));
+  $("status").textContent = "SNIPPET „" + rec.name + "”: UPDATE, " + items.length + " parametri cu valorile de acum."; await showRefresh();
+}
 async function showRecall(id){
   const rec = SHOW.list.find(x=>x.id === id); if (!rec) return false;
-  let scene = JSON.parse(rec.text), kept = [];
-  const now = sceneRaw ? buildSnapExport() : null;
+  const now = sceneRaw ? buildSnapExport() : null, snip = rec.type === "snip";
+  if (snip && !now){ $("status").textContent = "SNIPPET: încarcă întâi un .snap."; return false; }
+  let scene = snip ? snipApply(now, rec.items) : JSON.parse(rec.text), kept = [];
   if (safesCfg.on && now){ const r = applySafes(scene, now, safesCfg); scene = r.scene; kept = r.kept; }
   const before = now ? {text:JSON.stringify(now), name:sceneName} : null; // UNDO: mixul dinainte de RECALL
-  const ok = await loadSceneText(JSON.stringify(scene), rec.name);
+  const ok = await loadSceneText(JSON.stringify(scene), snip ? sceneName : rec.name);
   if (ok){ SHOW.undo = before; renderShow(); }
+  if (ok && snip){ // cati parametri din snippet au fost tinuti pe loc de SAFES
+    const blk = rec.items.filter(([p, v])=>JSON.stringify(snipGet(scene, p)) !== JSON.stringify(v)).length;
+    $("status").textContent = "SNIPPET „" + rec.name + "”: " + (rec.items.length - blk) + " parametri puși peste mix" + (blk ? " · " + blk + " opriți de SAFES" : "") + "."; return ok; }
   if (ok) $("status").textContent = "SCENES: RECALL „" + rec.name + "”" + (kept.length ? " · " + kept.length + " SAFE au rămas cum erau (" + kept.slice(0, 8).join(", ") + (kept.length > 8 ? "…" : "") + ")" : safesCfg.on ? " · nimic SAFE" : " · SAFES oprite") + ".";
   return ok;
 }
@@ -136,8 +181,9 @@ async function showUndo(){
 async function showDelete(id){ await showTx("readwrite", (st)=>showReq(st.delete(id))); await showRefresh(); }
 function showDownload(id){
   const rec = SHOW.list.find(x=>x.id === id); if (!rec) return;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rec.text], {type:"application/json"}));
-  a.download = rec.name.replace(/[^\w\- ]+/g, "_") + ".snap"; document.body.appendChild(a); a.click(); a.remove();
+  const snip = rec.type === "snip", txt = snip ? JSON.stringify({type:"snip", name:rec.name, items:rec.items}, null, 1) : rec.text;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"application/json"}));
+  a.download = rec.name.replace(/[^\w\- ]+/g, "_") + (snip ? ".snip" : ".snap"); document.body.appendChild(a); a.click(); a.remove();
 }
 function renderShow(){
   const box = $("showList"); if (!box) return;
@@ -152,7 +198,8 @@ function renderShow(){
     const t = document.createElement("div"); t.className = "showt";
     const [n1, n2] = showSplit(x.name);
     t.innerHTML = "<b></b><i></i><small></small>"; t.querySelector("b").textContent = n1; t.querySelector("i").textContent = n2; t.title = "clic: o alege pentru GO (CUSTOM CONTROLS → SHOW)";
-    t.addEventListener("click", ()=>{ SHOW.sel = SHOW.list.indexOf(x); renderShow(); if (typeof buildCC === "function") buildCC(); }); t.querySelector("small").textContent = (x.from || "") + " · " + (x.date || "");
+    t.addEventListener("click", ()=>{ SHOW.sel = SHOW.list.indexOf(x); renderShow(); if (typeof buildCC === "function") buildCC(); }); t.querySelector("small").textContent = (x.type === "snip" ? "SNIP · " + x.items.length + " parametri · " : "") + (x.from || "") + " · " + (x.date || "");
+    if (x.type === "snip"){ r.classList.add("snip"); t.title = x.items.slice(0, 24).map(snipTxt).join("\n") + (x.items.length > 24 ? "\n…" : ""); }
     const b = (txt, cls, fn, title)=>{ const e = document.createElement("button"); e.textContent = txt; e.className = cls; if (title) e.title = title; e.addEventListener("click", fn); return e; };
     const go = b(SHOW.armed === x.id ? "GO?" : "RECALL", "libhb showgo" + (SHOW.armed === x.id ? " on" : ""), ()=>{
       if (typeof CONS !== "undefined" && CONS["ceg.cf_load"] === false){ SHOW.armed = null; showRecall(x.id); return; } // CONFIRM LOAD oprit: direct
@@ -164,11 +211,11 @@ function renderShow(){
     r.append(t, go,
       b(updArmed ? "UPDATE?" : "UPDATE", "libhb" + (updArmed ? " showgo on" : ""), ()=>{
         // CONFIRM UPDATE (ce_globals/cf_upd): a doua apasare in 4 s suprascrie
-        if (typeof CONS === "undefined" || CONS["ceg.cf_upd"] === false || (updArmed && performance.now() - SHOW.updT < 4000)){ SHOW.updArmed = null; showStore(x.name, x.id); return; }
+        if (typeof CONS === "undefined" || CONS["ceg.cf_upd"] === false || (updArmed && performance.now() - SHOW.updT < 4000)){ SHOW.updArmed = null; if (x.type === "snip") snipUpdate(x); else showStore(x.name, x.id); return; }
         SHOW.updArmed = x.id; SHOW.updT = performance.now(); renderShow();
         setTimeout(()=>{ if (SHOW.updArmed === x.id && performance.now() - SHOW.updT >= 3900){ SHOW.updArmed = null; renderShow(); } }, 4000);
       }, "suprascrie scena cu mixul de acum"),
-      b("⇩ .snap", "libhb", ()=>showDownload(x.id), "descarcă scena ca fișier .snap"),
+      b(x.type === "snip" ? "⇩ .snip" : "⇩ .snap", "libhb", ()=>showDownload(x.id), x.type === "snip" ? "descarcă snippet-ul" : "descarcă scena ca fișier .snap"),
       b("✕", "libhb", ()=>showDelete(x.id), "șterge scena din browser"));
     box.appendChild(r);
   }
@@ -226,4 +273,5 @@ function safesCount(){
 function showInit(){
   buildSafes(); showRefresh();
   const st = $("showStore"); if (st && !st._w){ st._w = 1; st.addEventListener("click", ()=>{ showStore($("showName").value); $("showName").value = ""; }); }
+  const sr = $("snipRec"); if (sr && !sr._w){ sr._w = 1; sr.addEventListener("click", snipRec); }
 }
