@@ -4790,10 +4790,13 @@ async function recPlay(){
   REC.playing = true; playing = true; REC.startPending = true;
   pump(); meterLoop();
   $("status").textContent = "cântă înregistrarea: " + REC.outs.length + " canale.";
+  if (typeof wliveAutoIn === "function") wliveAutoIn("play"); // AUTO INPUT SELECT: [ PLAY ] INPUT
   updateTransportUI(true);
 }
 function recPause(){
+  const was = REC.playing;
   REC.playing = false; REC.startPending = false; playing = false;
+  if (was && typeof wliveAutoIn === "function") wliveAutoIn("stop"); // AUTO INPUT SELECT: [ STOP ] INPUT
   if (REC.player) REC.player.port.postMessage({type:"pause"});
   if (meterRaf) cancelAnimationFrame(meterRaf);
   updateTransportUI(true);

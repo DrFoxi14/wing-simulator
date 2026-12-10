@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.19 — WING-LIVE: AUTO INPUT SELECT)
+
+- WING-LIVE SETUP are etichetele din WING Edit: **PARALLEL MODE**, **SHOW METERS**, **AUTO INPUT SELECT** (OFF / SD CARD 1 / SD CARD 2),
+  **[ STOP ]  INPUT**, **[ PLAY ]  INPUT**, **[ RECORD ]  INPUT** (KEEP / MAIN / ALT), REC TRACKS 32-CH / 16-CH / 8-CH.
+- AUTO INPUT SELECT merge ca pe WING: cu AUTO INPUT SELECT pe cardul încărcat, la ▶ ALT SW trece pe ce scrie la [ PLAY ] INPUT,
+  iar la oprire (pauza contează ca STOP) pe ce scrie la [ STOP ] INPUT. Așa faci virtual soundcheck: canalele au ALT pe card,
+  PLAY → ALT cântă înregistrarea, STOP → MAIN te întoarce la intrările live. KEEP nu schimbă nimic (cum sunt scenele tale).
+
 ## Ce face (v17.18 — DYN XOVER PC, FX SEND la ieșiri, USER SIGNAL ca în WING Edit)
 
 - DYNAMICS → XOVER MODE are și **PC** (dynxo/type: OFF, LO6, LO12, HI6, HI12, PC, ca în protocol): compresorul lucrează
