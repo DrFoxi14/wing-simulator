@@ -6,6 +6,17 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.9 — INITIALIZE SOURCE în ROUTING)
+
+- **ROUTING → INPUTS**: butonul **INITIALIZE** pe o sursă (`INITIALIZE SOURCE`), ca
+  în WING Edit.
+  - Pune sursa pe valorile de pornire: fără nume, culoare, iconiță și tags,
+    MODE M (o pereche ST se desface), GAIN 0 dB, 48V / MUTE / Ø oprite.
+  - Cu mai multe surse selectate, le face pe toate.
+  - Canalele care o folosesc rămân pe ea.
+  - **Atenție:** oprește și 48V. Nu-l folosi pe un microfon cu condensator în
+    timpul slujbei.
+
 ## Ce face (v12.8 — RENAME ENTRY în SHOW)
 
 - **Dublu-clic pe numele unei scene** din SHOW o redenumește (`RENAME ENTRY`), ca

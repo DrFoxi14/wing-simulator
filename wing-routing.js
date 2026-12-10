@@ -48,6 +48,14 @@ function rtCfgLim(g, i){
 }
 function rtNin(g){ return Math.min((ioState.nin && ioState.nin[g]) || RT_DEF_IN[g] || 0, rtCfgLim(g, 1)); }
 function rtNout(g){ return Math.min((ioState.nout && ioState.nout[g]) || RT_DEF_OUT[g] || 0, rtCfgLim(g, 2)); }
+/* INITIALIZE SOURCE: valorile unei surse noi de pe WING (ca porturile nefolosite din scena) */
+function rtSrcInit(src){
+  const p = srcParts(src); if (!p) return;
+  const e = rtInEntry(p.grp, p.n) || {};
+  if (e.mode === "ST") setSrcField(p.grp + (p.n % 2 ? p.n + 1 : p.n - 1), "mode", "M"); // perechea stereo se desface
+  for (const [k, v] of [["name", ""], ["col", 1], ["icon", 0], ["tags", ""], ["mode", "M"], ["mute", false], ["pol", false], ["vph", false], ["rcvc", false], ["rmt", ""]]) setSrcField(src, k, v);
+  if (RT_PRE.includes(p.grp)) setSrcField(src, "g", 0);
+}
 function rtInEntry(g, n, make){
   if (!ioState.in) ioState.in = {};
   if (!ioState.in[g]) ioState.in[g] = {};
@@ -377,6 +385,19 @@ function rtEditBuild(){
     const lab = WP.el("label", "rtlab", "NUME"); lab.appendChild(name); box.appendChild(lab);
     }
     rtSrcLook(box, src, e); // CULOARE, ICONITA, TAGS (ca pe pagina SOURCES din WING Edit)
+    { // INITIALIZE SOURCE, ca in WING Edit (pe toate sursele selectate)
+      const ini = WP.el("button", "rtgo rtinit", "INITIALIZE");
+      ini.title = "INITIALIZE SOURCE: nume, culoare, iconiță, tags, MODE M, GAIN 0 dB, 48V / MUTE / Ø oprite";
+      ini.addEventListener("click", async ()=>{
+        const list = multi ? rtMulti.map((k)=>g + k) : [src], lab = rtGrpName(g) + " " + (multi ? rng(rtMulti) : i);
+        if (typeof weAsk === "function" && await weAsk("INITIALIZE SOURCE", [lab,
+          {t:"nume, culoare, iconiță, tags, MODE M" + (RT_PRE.includes(g) ? ", GAIN 0 dB, 48V" : "") + " / MUTE / Ø oprite", cls:"dim"},
+          {t:"canalele care o folosesc rămân pe ea", cls:"dim"}], [[null, "CANCEL"], ["init", "INITIALIZE"]]) !== "init") return;
+        for (const x of list) rtSrcInit(x);
+        buildRouting(); $("status").textContent = "INITIALIZE SOURCE: " + lab + " e pe valorile de pornire.";
+      });
+      box.appendChild(ini);
+    }
     box.appendChild(WP.wseg("MODE", ["M", "ST"], e.mode === "ST" ? "ST" : "M", (v)=>{ for (const k of (multi ? rtMulti : [i])){ setSrcField(g + k, "mode", v); setSrcField(g + (k % 2 ? k + 1 : k - 1), "mode", v); } if (multi) buildRouting(); }, ["MONO", "STEREO"]));
     const r = WP.el("div", "rtbtns");
     r.append(WP.obtn("MUTE", !!e.mute, (v)=>{ rtSrcSet(src, "mute", v ? 1 : 0); if (multi) buildRouting(); }), WP.obtn("Ø", !!e.pol, (v)=>rtSrcSet(src, "pol", v ? 1 : 0)));
