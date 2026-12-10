@@ -608,7 +608,7 @@
 <div class="card" id="sendsCard">
     <h2 title="trimiterile pe busuri, matrice și main">SENDS</h2>
     <div class="row">
-      <label style="color:var(--mut);font-size:13px">Țintă</label>
+      <label style="color:var(--mut);font-size:13px" title="busul / matricea / mainul pe care trimiți">SEND TO</label>
       <select id="sendTargetSel"></select>
       <span class="note" id="sendTargetNote"></span>
     </div>
@@ -641,7 +641,7 @@
         <div class="meters" style="margin-top:14px">
       <div class="meter"><label><span>Intrare</span><b id="inDb">— dB</b></label>
         <div class="bar"><i id="inBar"></i></div></div>
-      <div class="meter"><label><span>Ieșire</span><b id="outDb">— dB</b></label>
+      <div class="meter"><label><span>OUTPUT</span><b id="outDb">— dB</b></label>
         <div class="bar out"><i id="outBar"></i></div></div>
       <div class="meter"><label><span>Gain reduction</span><b id="grDb">0 dB</b></label>
         <div class="bar gr"><i id="grBar"></i></div></div>
@@ -783,8 +783,8 @@
           <button id="lyDone" class="on">DONE</button>
         </div>
         <div class="lysec lyinit"><div class="lyh"><b>INIT</b><div id="lyInit" class="lytabs"></div></div></div>
-        <div class="lysec"><div class="lyh"><b>ÎN STRAT</b><span id="lyCount"></span></div><div id="lyItems" class="lyitems"></div></div>
-        <div class="lysec"><div class="lyh"><b>ADAUGĂ</b><div id="lyTabs" class="lytabs"></div></div><div id="lyPick" class="lypick"></div></div>
+        <div class="lysec"><div class="lyh"><b title="canalele din strat">IN LAYER</b><span id="lyCount"></span></div><div id="lyItems" class="lyitems"></div></div>
+        <div class="lysec"><div class="lyh"><b title="adaugă în strat">ADD</b><div id="lyTabs" class="lytabs"></div></div><div id="lyPick" class="lypick"></div></div>
         <p class="note">Clic pe o fășie din ADAUGĂ o pune la capătul stratului; dacă e deja în strat, o scoate.
         Ordinea o schimbi trăgând fășiile din ÎN STRAT (sau cu ◀ ▶); ✕ scoate fășia. Straturile se țin minte în
         browser pentru scena asta și intră în SAVE. Ca în WING, AUX 1–8 sunt după CH 40, iar MAIN și MTX au straturile lor.</p>

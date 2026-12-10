@@ -59,7 +59,7 @@ function feedOpen(r){
     b.addEventListener("click", ()=>{ if (st.sel.has(c.id)) st.sel.delete(c.id); else st.sel.add(c.id); paint(); });
     btn[c.id] = b; grid.appendChild(b);
   }
-  const top = E("div", "feedtop"), all = E("button", "libsc", "ALL CH"), live = E("button", "libsc", "CU SEND"), none = E("button", "libsc", "CLEAR"), cnt = E("small", "", "");
+  const top = E("div", "feedtop"), all = E("button", "libsc", "ALL CH"), live = E("button", "libsc", "WITH SEND"), none = E("button", "libsc", "CLEAR"), cnt = E("small", "", "");
   all.addEventListener("click", ()=>{ if (st.sel.size === strips.length) st.sel.clear(); else for (const c of strips) st.sel.add(c.id); paint(); });
   live.title = "alege canalele care trimit deja aici"; live.addEventListener("click", ()=>{ st.sel = new Set(strips.filter(c=>feedLive(chSend(workFor(c), kind, id))).map(c=>c.id)); paint(); });
   none.addEventListener("click", ()=>{ st.sel.clear(); paint(); });

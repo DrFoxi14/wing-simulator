@@ -6,6 +6,11 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.7 — ultimele etichete în engleză)
+
+- SENDS: SEND TO; meterul mixului: OUTPUT; LAYER EDIT: IN LAYER și ADD; antetul FX: ASSIGNED; FEED: WITH SEND. Ce ține doar de simulator (take-urile demo,
+  WAV-ul tău, rețeta, setările JSON) rămâne în română.
+
 ## Ce face (v17.6 — LAYER EDIT și titlurile paginilor în engleză)
 
 - LAYER EDIT: + NEW LAYER, DELETE LAYER, FROM SCENE (în loc de + STRAT NOU, ȘTERGE STRATUL, DIN SCENĂ); sub iconițe scrie ICON.
