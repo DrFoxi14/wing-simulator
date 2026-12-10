@@ -128,8 +128,8 @@ function scopeBuild(){
     for (const [v, t] of opts){ const o = document.createElement("option"); o.value = v; o.textContent = t; s.appendChild(o); }
     s.value = String(val); s.addEventListener("change", ()=>fn(s.value)); l.appendChild(s); return l;
   };
-  box.appendChild(sel("SOURCE", rtaSrcList(), scopeCfg.scopesrc, (v)=>{ scopeCfg.scopesrc = +v; scopeDraw(); }));
-  box.appendChild(sel("TAP", SCOPE_TAPS.map(t=>[t, t]), scopeCfg.scopetap, (v)=>{ scopeCfg.scopetap = v; scopeDraw(); }));
+  box.appendChild(sel("SCOPE SOURCE", rtaSrcList(), scopeCfg.scopesrc, (v)=>{ scopeCfg.scopesrc = +v; scopeDraw(); }));
+  box.appendChild(sel("SCOPE SRC TAP", SCOPE_TAPS.map(t=>[t, t]), scopeCfg.scopetap, (v)=>{ scopeCfg.scopetap = v; scopeDraw(); }));
   box.appendChild(WP.wseg("TIME", SCOPE_TIMES, String(scopeView.ms), (v)=>{ scopeView.ms = +v; scopeDraw(); }, SCOPE_TIMES.map(t=>t + " ms")));
   box.appendChild(WP.obtn("TRIG", scopeView.trig, (v)=>{ scopeView.trig = !!v; }));
   box.appendChild(WP.obtn("HOLD", scopeView.hold, (v)=>{ scopeView.hold = !!v; scopeDraw(); }));

@@ -6,6 +6,18 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.4 — etichetele MONITORS / SOLO / METER CONFIG / TALKBACK ca în WING Edit)
+
+- **MONITORS**: `SRC LEVEL` (fost SOURCE LEVEL), `SRC MIX` (fost SOLO MIX),
+  `PHASE INV`, `DIST` (distanța pentru DELAY).
+- **SOLO CONFIG**: `SOURCE SOLO ENABLE`.
+- **METER CONFIG**: `CH MTR`, `BUS MTR`, `MAIN MTR`, `MTX MTR`, `DCA MTR`,
+  `MAIN MTR SRC`.
+- **SCOPE**: `SCOPE SOURCE`, `SCOPE SRC TAP`.
+- **TALKBACK**: `ASSIGN` (canalul microfonului), `INDIVIDUAL TB SEND LEVELS`.
+- Cardurile din SETUP se numesc `MONITORS / SOLO CONFIG`, `TALKBACK`, `METER CONFIG`.
+- Ce fac a rămas la fel; doar numele sunt acum cele din WING Edit.
+
 ## Ce face (v13.3 — metrul DCA, BUS / DCA FADER-METERS)
 
 - **DCA-urile au metru pe fader**, ca pe WING. Metrul arată cel mai tare membru

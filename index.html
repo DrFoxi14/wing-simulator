@@ -814,9 +814,9 @@
   · codul simulatorului e în repo-ul
   <a href="https://github.com/DrFoxi14/wing-simulator">DrFoxi14/wing-simulator</a>.</p>
       </div>
-      <div class="card moncard" id="monCard"><h2>Monitor / Solo</h2><div id="monSetup" class="monsetup"></div></div>
-      <div class="card moncard" id="talkCard"><h2>Talkback</h2><div id="talkSetup" class="monsetup"></div></div>
-      <div class="card moncard" id="mtrCard"><h2>Meters</h2><div id="mtrSetup" class="monsetup"></div></div>
+      <div class="card moncard" id="monCard"><h2>MONITORS / SOLO CONFIG</h2><div id="monSetup" class="monsetup"></div></div>
+      <div class="card moncard" id="talkCard"><h2>TALKBACK</h2><div id="talkSetup" class="monsetup"></div></div>
+      <div class="card moncard" id="mtrCard"><h2>METER CONFIG</h2><div id="mtrSetup" class="monsetup"></div></div>
       <div class="card" id="usbRecCard"><h2>USB Recorder</h2><div id="recSetup" class="recsetup"></div></div>
       <div class="card" id="surfCard"><h2>Surface</h2><div id="surfSetup" class="surfsetup"></div>
         <p class="note">Preferințele consolei din scenă (ce_data → cfg). Se scriu la EXPORT.</p></div>
@@ -4285,7 +4285,7 @@ function mainMtrAns(){
 function buildMtrSetup(){
   const box = $("mtrSetup"); if (!box) return;
   box.innerHTML = "";
-  const names = {in:"CHANNELS", bus:"BUSES", main:"MAINS", mtx:"MATRIX", dca:"DCA"};
+  const names = {in:"CH MTR", bus:"BUS MTR", main:"MAIN MTR", mtx:"MTX MTR", dca:"DCA MTR"}; // etichetele din WING Edit
   for (const [k, title] of [["mtrsfc", "FADER SECTION"], ["mtrpage", "METERS PAGE"]]){
     const col = document.createElement("div"); col.className = "moncol";
     const h = document.createElement("h3"); h.textContent = title; col.appendChild(h);
@@ -4294,7 +4294,7 @@ function buildMtrSetup(){
   }
   const col = document.createElement("div"); col.className = "moncol";
   const h = document.createElement("h3"); h.textContent = "MAIN METER"; col.appendChild(h);
-  const l = document.createElement("label"); l.className = "msel"; const sp = document.createElement("span"); sp.textContent = "SURSA"; l.appendChild(sp);
+  const l = document.createElement("label"); l.className = "msel"; const sp = document.createElement("span"); sp.textContent = "MAIN MTR SRC"; l.appendChild(sp);
   const sl = document.createElement("select");
   for (const v of MTR_MAIN){
     const o = document.createElement("option"), m = /^(MAIN|MTX)\.(\d+)$/.exec(v), r = m && routeEntry(m[1].toLowerCase(), m[1] + m[2]);
@@ -5134,7 +5134,7 @@ function buildTalkSetup(){
     i.addEventListener("input", ()=>{ b.textContent = +i.value ? "−" + i.value + " dB" : "0 dB"; fn(+i.value); }); return d;
   };
   const a = el("div", "moncol"); a.appendChild(el("h3", "", "TALKBACK"));
-  a.appendChild(sel("CANAL", ["OFF", "CH40", "AUX8"], talkCfg.assign || "CH40", (v)=>{ talkCfg.assign = v; wireTalk(); }));
+  a.appendChild(sel("ASSIGN", ["OFF", "CH40", "AUX8"], talkCfg.assign || "CH40", (v)=>{ talkCfg.assign = v; wireTalk(); }));
   a.appendChild(el("p", "note", "Canalul pe care e microfonul de talkback. TALK A / B (în dreapta) îl trimit pe destinațiile alese, după procesare, chiar dacă e pe mute."));
   box.appendChild(a);
   for (const k of ["A", "B"]){
@@ -5142,7 +5142,7 @@ function buildTalkSetup(){
     c.append(sel("MODE", ["AUTO", "PUSH", "LATCH"], t.mode, (v)=>{ t.mode = v; syncTalkUI(); }),
       rng("MON DIM", t.mondim, (v)=>{ t.mondim = v; applyMonitor(); }),
       rng("BUS DIM", t.busdim, (v)=>{ t.busdim = v; wireTalk(); }));
-    const iv = el("button", "mchk" + (t.indiv ? " on" : ""), "INDIV"); iv.title = "sendurile de talkback individuale pe bus / main (se păstrează în scenă)";
+    const iv = el("button", "mchk" + (t.indiv ? " on" : ""), "INDIVIDUAL TB SEND LEVELS"); iv.title = "sendurile de talkback individuale pe bus / main (se păstrează în scenă)";
     iv.addEventListener("click", ()=>{ t.indiv = !t.indiv; iv.classList.toggle("on", t.indiv); }); c.appendChild(iv);
     const g = el("div", "talkgrid");
     for (const d of TALK_DESTS){
@@ -5205,7 +5205,7 @@ function buildMonSetup(){
     sel("BUS TAP", ["PFL", "AFL"], S.bustap || "AFL", (v)=>{ S.bustap = v; re(); }),
     sel("MAIN TAP", ["PFL", "AFL"], S.maintap || "PFL", (v)=>{ S.maintap = v; re(); }),
     sel("MTX TAP", ["PFL", "AFL"], S.mtxtap || "PFL", (v)=>{ S.mtxtap = v; re(); }),
-    sel("SOURCE SOLO", [["OFF", "OFF"], ["CH39", "pe CH39"], ["AUX7", "pe AUX7"]], S.srcsolo || "OFF", (v)=>{ S.srcsolo = v; if (v === "OFF" && outListen && outListen.src) stopOutListen(); }));
+    sel("SOURCE SOLO ENABLE", [["OFF", "OFF"], ["CH39", "pe CH39"], ["AUX7", "pe AUX7"]], S.srcsolo || "OFF", (v)=>{ S.srcsolo = v; if (v === "OFF" && outListen && outListen.src) stopOutListen(); }));
   so.appendChild(el("p", "note", S.mode === "SIP"
     ? "SIP: canalele fără SOLO tac în mix (mainuri și busuri), cât timp e un canal pe SOLO. Doar pentru mixat acasă — niciodată în slujbă."
     : S.mode === "STUDIO" ? "STUDIO: un singur SOLO odată; noul SOLO îl stinge pe cel vechi."
@@ -5220,8 +5220,8 @@ function buildMonSetup(){
     c.appendChild(el("h3", "", "MONITOR " + k + " · " + MON_NAMES[k]));
     c.append(
       sel("SOURCE", srcOpts, m.src || "OFF", (v)=>{ m.src = v; A(); }),
-      rng("SOURCE LEVEL", -60, 10, 0.5, lvlv(m.srclvl), dbf, (v)=>{ m.srclvl = lvls(v); A(); }),
-      rng("SOLO MIX", -60, 10, 0.5, lvlv(m.srcmix), dbf, (v)=>{ m.srcmix = lvls(v); A(); }),
+      rng("SRC LEVEL", -60, 10, 0.5, lvlv(m.srclvl), dbf, (v)=>{ m.srclvl = lvls(v); A(); }),
+      rng("SRC MIX", -60, 10, 0.5, lvlv(m.srcmix), dbf, (v)=>{ m.srcmix = lvls(v); A(); }),
       rng("LEVEL" + (m.lvlScene <= -60 && k ? " (în scenă −oo)" : ""), -60, 10, 0.5, lvlv(m.lvl), dbf, (v)=>{ m.lvl = lvls(v); A(); }),
       rng("DIM", 0, 40, 1, +m.dim || 0, attf, (v)=>{ m.dim = v; A(); }),
       rng("PFL DIM", 0, 40, 1, +m.pfldim || 0, attf, (v)=>{ m.pfldim = v; A(); }),
@@ -5230,9 +5230,9 @@ function buildMonSetup(){
       rng("PAN", -100, 100, 1, +m.pan || 0, (v)=>(v ? (v < 0 ? "L" : "R") + Math.abs(v) : "C"), (v)=>{ m.pan = v; A(); }),
       rng("WIDTH", -150, 150, 5, +m.wid || 0, (v)=>v + " %", (v)=>{ m.wid = v; A(); }));
     const row = el("div", "monrow");
-    row.append(chk("INV", !!m.inv, (v)=>{ m.inv = v; A(); }), chk("DELAY", !!(m.dly && m.dly.on), (v)=>{ m.dly.on = v; A(); }));
+    row.append(chk("PHASE INV", !!m.inv, (v)=>{ m.inv = v; A(); }), chk("DELAY", !!(m.dly && m.dly.on), (v)=>{ m.dly.on = v; A(); }));
     c.appendChild(row);
-    c.appendChild(rng("DELAY", 0.1, 100, 0.1, +m.dly.m || 0.1, (v)=>v.toFixed(1) + " m · " + (v / 343 * 1000).toFixed(1) + " ms", (v)=>{ m.dly.m = v; A(); }));
+    c.appendChild(rng("DIST", 0.1, 100, 0.1, +m.dly.m || 0.1, (v)=>v.toFixed(1) + " m · " + (v / 343 * 1000).toFixed(1) + " ms", (v)=>{ m.dly.m = v; A(); }));
     const eh = el("div", "monrow"); eh.appendChild(el("b", "", "EQ"));
     eh.appendChild(chk("ON", !!m.eq.on, (v)=>{ m.eq.on = v; A(); })); c.appendChild(eh);
     const eg = el("div", "moneq");
