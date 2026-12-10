@@ -6,6 +6,16 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v14.1 — OUTPUTS: mai multe porturi deodată, UNASSIGN)
+
+- În **ROUTING → OUTPUTS** poți selecta mai multe porturi, ca la INPUTS:
+  SHIFT = interval, CMD / CTRL = câte unul, sau tragi peste ele.
+- Sursa aleasă merge **în bloc**, ca în WING Edit. Exemplu: A 1–8 ← CH 1 dă
+  A1 = CH1, A2 = CH2, …, A8 = CH8. Unde grupul sursei se termină, porturile rămân OFF.
+- **UNASSIGN** scoate sursa de pe portul ales sau de pe toate porturile selectate,
+  cu întrebarea din WING Edit: `Remove all selected sources?`.
+- Pe CARD, asta schimbă ce pistă înregistrează și ce pistă cântă fiecare canal la redare.
+
 ## Ce face (v14.0 — CONSOLE INFORMATION)
 
 - **SETUP → Consolă** începe cu **CONSOLE INFORMATION**, ca în WING Edit:

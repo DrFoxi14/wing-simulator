@@ -210,6 +210,31 @@ function rtUsrEdit(box, i){
   } else box.appendChild(WP.el("p", "note", "USER PATCH: USR " + i + " trimite la o intrare fizică. Un canal cu sursa USR " + i + " cântă pista de pe card a intrării alese."));
 }
 /* ce pleaca pe un port de iesire; pe CARD asta muta pistele */
+/* OUTPUTS cu mai multe porturi selectate: sursele merg in bloc (SRC, SRC+1, ...), ca in WING Edit */
+function rtGroupLen(grp){
+  const e = RT_INT_GROUPS.find(x=>x[0] === grp); if (e) return e[2];
+  return rtNin(grp);
+}
+function rtSeqSrc(src, k){
+  if (!src || src === "OFF") return "OFF";
+  const p = srcParts(src); if (!p) return src;
+  const n = p.n + k; return n <= rtGroupLen(p.grp) ? p.grp + n : "OFF";
+}
+function rtSeqHint(src, len){ const a = rtSeqSrc(src, 0), b = rtSeqSrc(src, len - 1); return a === "OFF" ? "alege prima sursă" : a + "…" + b; }
+function rtOutSeq(g, list, src){
+  if (!ioState.out) ioState.out = {};
+  if (!ioState.out[g]) ioState.out[g] = {};
+  list.forEach((n, k)=>{ const s = rtSeqSrc(src, k); if (s === "OFF") delete ioState.out[g][n]; else ioState.out[g][n] = s; });
+  if (g === "CRD"){ cardMap = cardMapFromIo(ioState); if (REC.mode === "card") setupPlayer(); }
+  rtAfter();
+  $("status").textContent = "ROUTING: " + g + " " + list[0] + (list.length > 1 ? "–" + list[list.length - 1] : "") + " ← " + (src === "OFF" ? "OFF" : rtSeqHint(src, list.length)) + ".";
+}
+async function rtUnassignOut(g, list){
+  const used = list.filter(n=>((ioState.out || {})[g] || {})[n]);
+  if (typeof weAsk === "function" && await weAsk("UNASSIGN", ["Remove all selected sources?",
+      {t:g + " " + list.join(", ") + (used.length ? " · " + used.length + " legate" : " · niciunul nu e legat"), cls:"dim"}], [[null, "CANCEL"], ["ok", "OK"]]) !== "ok") return 0;
+  rtOutSeq(g, list, "OFF"); buildRouting(); return used.length;
+}
 function setOutSrc(g, n, src){
   if (!ioState.out) ioState.out = {};
   if (!ioState.out[g]) ioState.out[g] = {};
@@ -282,7 +307,7 @@ function buildRouting(){
   tabs.innerHTML = "";
   for (const [k, t] of [["in", "INPUTS"], ["out", "OUTPUTS"], ["ch", "CANALE"], ["card", "CARD"]]){
     const b = WP.el("button", "rttab" + (rtTab === k ? " on" : ""), t);
-    b.addEventListener("click", ()=>{ rtTab = k; buildRouting(); });
+    b.addEventListener("click", ()=>{ if (rtTab !== k) rtMulti = []; rtTab = k; buildRouting(); });
     tabs.appendChild(b);
   }
   const sw = WP.el("button", "rttab rtalt" + (ioState.altsw ? " on" : ""), "ALT SW " + (ioState.altsw ? "ON" : "OFF"));
@@ -323,7 +348,7 @@ function rtGroupsCol(){
     const used = rtTab === "in" ? strips.filter(c=>(srcParts(srcOf(c)) || {}).grp === g).length : Object.keys((ioState.out || {})[g] || {}).length;
     const b = WP.el("button", "rtg" + (rtGrp[rtTab] === g ? " on" : ""));
     b.innerHTML = "<b>" + rtEsc(name) + "</b><small>" + n + (used ? " · " + used + (rtTab === "in" ? " canale" : " legate") : "") + "</small>";
-    b.addEventListener("click", ()=>{ rtGrp[rtTab] = g; rtSel[rtTab] = 0; if (rtTab === "in") rtMulti = []; buildRouting(); });
+    b.addEventListener("click", ()=>{ rtGrp[rtTab] = g; rtSel[rtTab] = 0; rtMulti = []; buildRouting(); });
     box.appendChild(b);
   }
 }
@@ -344,23 +369,24 @@ function rtGridBuild(){
       t.classList.toggle("used", !!src);
       t.innerHTML = "<small>" + g + i + (g === "CRD" ? " · card " + (i <= 32 ? 1 : 2) + " p" + (i <= 32 ? i : i - 32) : "") + "</small><b>" + rtEsc(src ? rtSrcLabel(src, true) : "OFF") + "</b><span>" + rtEsc(src ? (rtSrcLabel(src).split(" · ")[1] || "") : "") + "</span>";
     }
-    if (rtTab === "in" && rtMulti.length > 1 && rtMulti.includes(i)) t.classList.add("msel");
+    if (rtMulti.length > 1 && rtMulti.includes(i)) t.classList.add("msel");
     t.dataset.n = i;
     t.addEventListener("click", (ev)=>{
       if (rtDragged){ rtDragged = false; return; }
-      if (rtTab === "in" && ev.shiftKey && rtSel.in){ rtMulti = rtRange(rtSel.in, i); }
-      else if (rtTab === "in" && (ev.metaKey || ev.ctrlKey)){
-        const cur = rtMulti.length ? rtMulti.slice() : (rtSel.in ? [rtSel.in] : []);
+      const T = rtTab; // INPUTS si OUTPUTS: SHIFT = interval, CMD / CTRL = cate unul, tras = interval
+      if (ev.shiftKey && rtSel[T]){ rtMulti = rtRange(rtSel[T], i); }
+      else if (ev.metaKey || ev.ctrlKey){
+        const cur = rtMulti.length ? rtMulti.slice() : (rtSel[T] ? [rtSel[T]] : []);
         rtMulti = cur.includes(i) ? cur.filter(x=>x !== i) : [...cur, i].sort((a, b)=>a - b);
-        if (!rtMulti.includes(rtSel.in)) rtSel.in = rtMulti[0] || 0;
-        if (!rtSel.in) rtSel.in = i;
-      } else { rtSel[rtTab] = i; rtMulti = []; }
+        if (!rtMulti.includes(rtSel[T])) rtSel[T] = rtMulti[0] || 0;
+        if (!rtSel[T]) rtSel[T] = i;
+      } else { rtSel[T] = i; rtMulti = []; }
       buildRouting();
     });
-    if (rtTab === "in") t.addEventListener("pointerdown", (ev)=>{ if (ev.button === 0 && !ev.shiftKey && !ev.metaKey && !ev.ctrlKey){ rtDragFrom = i; rtDragged = false; } });
+    t.addEventListener("pointerdown", (ev)=>{ if (ev.button === 0 && !ev.shiftKey && !ev.metaKey && !ev.ctrlKey){ rtDragFrom = i; rtDragged = false; } });
     box.appendChild(t);
   }
-  if (rtTab === "in"){
+  {
     box.onpointermove = (ev)=>{
       if (!rtDragFrom || !(ev.buttons & 1)) return;
       const hit = document.elementFromPoint(ev.clientX, ev.clientY), tl = hit && hit.closest && hit.closest(".rtp");
@@ -368,7 +394,7 @@ function rtGridBuild(){
       rtDragged = true; rtMulti = rtRange(rtDragFrom, j);
       box.querySelectorAll(".rtp").forEach(x=>x.classList.toggle("msel", rtMulti.includes(+x.dataset.n)));
     };
-  } else box.onpointermove = null;
+  }
 }
 /* sfarsitul tragerii peste surse: prima e cea editata, restul primesc aceleasi schimbari */
 document.addEventListener("pointerup", ()=>{
@@ -376,7 +402,7 @@ document.addEventListener("pointerup", ()=>{
   const from = rtDragFrom; rtDragFrom = 0;
   if (!rtDragged) return;
   if (rtMulti.length < 2) rtMulti = [];
-  rtSel.in = from; buildRouting();
+  rtSel[rtTab] = from; buildRouting();
   setTimeout(()=>{ rtDragged = false; }, 0); // clicul de dupa pointerup nu mai reseteaza selectia
 });
 function rtEditBuild(){
@@ -456,9 +482,18 @@ function rtEditBuild(){
     box.appendChild(WP.el("p", "note", en ? "SOLO pe sursă: auzi pista brută în monitor (fără TRIM, EQ, dinamică), prin " + SOLO_CFG.srcsolo + ". CLR SOLO îl oprește."
       : "SOURCE SOLO e OFF în scenă (SETUP → MONITOR / SOLO)."));
   } else {
-    const src = ((ioState.out || {})[g] || {})[i] || "OFF";
-    const f = WP.hfield("SURSĂ", rtSrcLabel(src), {options:rtSrcOptions(true, true), value:src, onSelect:(v)=>setOutSrc(g, i, v), cls:"model"});
+    const src = ((ioState.out || {})[g] || {})[i] || "OFF", mo = rtTab === "out" && rtMulti.length > 1, list = mo ? rtMulti.slice() : [i];
+    if (mo){
+      box.appendChild(WP.el("p", "note", list.length + " porturi selectate, ca în WING Edit: sursa aleasă merge pe primul port, următoarele primesc sursele de după ea (" + rtSeqHint(src, list.length) + "). UNASSIGN le scoate pe toate."));
+      const clr = WP.el("button", "rtgo", "doar " + g + i); clr.addEventListener("click", ()=>{ rtMulti = []; buildRouting(); }); box.appendChild(clr);
+    }
+    const f = WP.hfield("SURSĂ", rtSrcLabel(src), {options:rtSrcOptions(true, true), value:src, onSelect:(v)=>{ if (mo){ rtOutSeq(g, list, v); buildRouting(); } else setOutSrc(g, i, v); }, cls:"model"});
     box.appendChild(f);
+    { // UNASSIGN, ca in WING Edit: "Remove all selected sources?"
+      const un = WP.el("button", "rtgo rtunas", "UNASSIGN");
+      un.title = "scoate sursa de pe " + (mo ? "toate porturile selectate" : "port");
+      un.addEventListener("click", ()=>rtUnassignOut(g, list)); box.appendChild(un);
+    }
     if (g === "CRD"){
       const card = i <= 32 ? 1 : 2, tr = i <= 32 ? i : i - 32;
       const users = src !== "OFF" ? strips.filter(c=>{ const m = cardMap[srcOf(c)]; return m && m.card === card && m.track === tr; }).map(c=>c.id) : [];
