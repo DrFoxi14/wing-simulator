@@ -86,13 +86,29 @@ function recDownload(){
   const a = document.createElement("a"); a.href = USBREC.url; a.download = USBREC.name || "wing-rec.wav";
   document.body.appendChild(a); a.click(); a.remove();
 }
-function recTimeTick(){ if (USBREC.on && $("recBtn")){ const s = Math.floor((performance.now() - USBREC.t0) / 1000); $("recBtn").textContent = "■ STOP REC " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); } }
+/* REC TIME: in timpul inregistrarii cat a trecut; dupa STOP lungimea fisierului */
+function recTimeTxt(){
+  const s = USBREC.on ? Math.floor((performance.now() - USBREC.t0) / 1000) : (USBREC.frames && actx ? Math.floor(USBREC.frames / actx.sampleRate) : 0);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function recTimeTick(){
+  if (USBREC.on && $("recBtn")) $("recBtn").textContent = "■ STOP REC " + recTimeTxt();
+  const t = document.querySelector("#recSetup .rectime b"); if (t) t.textContent = recTimeTxt();
+}
 setInterval(recTimeTick, 500);
 function buildRecSetup(){
   const box = $("recSetup"); if (!box) return;
   box.innerHTML = "";
   box.appendChild(WP.wseg("CHANNELS", ["2", "4"], String(recCfg.channels), (v)=>{ recCfg.channels = +v; recBtnSync(); buildRecSetup(); }));
   box.appendChild(WP.wseg("RESOLUTION", ["16", "24"], String(recCfg.resolution), (v)=>{ recCfg.resolution = +v; recBtnSync(); }, ["16 bit", "24 bit"]));
+  // REC PATH (rec/path): folderul de pe stick-ul USB; se scrie la EXPORT
+  const pf = WP.hfield("REC PATH", recCfg.path || "/", {cls:"recpath"}); pf.title = "REC PATH: folderul în care scrie consola pe stick-ul USB (clic: schimbă)";
+  pf.addEventListener("click", async ()=>{
+    const v = typeof weAskName === "function" ? await weAskName("REC PATH", "USB RECORDER", recCfg.path || "") : null;
+    if (v == null) return; recCfg.path = String(v).trim().slice(0, 64); buildRecSetup();
+  });
+  box.appendChild(pf);
+  const tf = WP.hfield("REC TIME", recTimeTxt(), {cls:"rectime"}); tf.title = "REC TIME: cât a înregistrat (rec/$time)"; box.appendChild(tf);
   const L = document.createElement("div"); L.className = "recports";
   for (let k = 1; k <= recCfg.channels; k++){
     const src = ((ioState.out || {}).REC || {})[k] || "OFF", e = document.createElement("div");

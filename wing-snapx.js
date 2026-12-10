@@ -311,6 +311,7 @@ function buildSnapExport(){
   if (ae.rec && sceneBase.rec){
     sxSet(ae.rec, "channels", String(recCfg.channels), String(sceneBase.rec.channels));
     sxSet(ae.rec, "resolution", String(recCfg.resolution), String(sceneBase.rec.resolution));
+    sxSet(ae.rec, "path", String(recCfg.path || ""), String(sceneBase.rec.path || "")); // REC PATH
   }
   /* ---- METERS (cfg/mtr) */
   if (ae.cfg && sceneBase.mtr){

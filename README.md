@@ -6,6 +6,11 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.20 — USB RECORDER: REC PATH, REC TIME)
+
+- SETUP → USB RECORDER are **REC PATH** (rec/path: folderul de pe stick, clic ca să-l schimbi, se scrie la EXPORT)
+  și **REC TIME** (cât înregistrează acum; după STOP, lungimea fișierului), cu numele din WING Edit.
+
 ## Ce face (v17.19 — WING-LIVE: AUTO INPUT SELECT)
 
 - WING-LIVE SETUP are etichetele din WING Edit: **PARALLEL MODE**, **SHOW METERS**, **AUTO INPUT SELECT** (OFF / SD CARD 1 / SD CARD 2),
