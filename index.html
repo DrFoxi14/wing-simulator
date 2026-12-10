@@ -898,6 +898,7 @@
 <script src="wing-show.js"></script>
 <script src="wing-showfile.js"></script>
 <script src="wing-libfiles.js"></script>
+<script src="wing-libfolder.js"></script>
 <script src="wing-wlive.js"></script>
 <script src="wing-scope.js"></script>
 <script src="wing-console.js"></script>
@@ -2679,6 +2680,7 @@ function lyFileItems(d){
 }
 $("lySave").addEventListener("click", ()=>{
   const L = curLayer(), nm = String(L.name || "LAYER").replace(/[\\/:*?"<>|]+/g, "_").trim() || "LAYER";
+  if (typeof lfdCur === "function" && lfdCur() && !LFD.need){ lfdWrite(nm + ".layer", JSON.stringify(lyFileData(L), null, 1)); return; } // WORKING FOLDER
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(lyFileData(L), null, 1)], {type:"application/json"}));
   a.download = nm + ".layer"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
   $("status").textContent = "Save fader layer: " + nm + ".layer (" + L.items.length + " fâșii).";
@@ -2686,6 +2688,9 @@ $("lySave").addEventListener("click", ()=>{
 $("lyLoad").addEventListener("click", ()=>{ $("lyFile").value = ""; $("lyFile").click(); });
 $("lyFile").addEventListener("change", async (e)=>{
   const f = e.target.files[0]; e.target.value = ""; if (!f) return; // acelasi fisier se poate alege din nou
+  await lyLoadFile(f);
+});
+async function lyLoadFile(f){ // LOAD fader layer (si din LIBRARY -> WORKING FOLDER)
   let d = null; try{ d = JSON.parse(await f.text()); }catch(_){}
   const got = lyFileItems(d);
   if (!got){ if (typeof weAsk === "function") await weAsk("ALERT", ["Layer: Error parsing the file", {t:f.name, cls:"dim"}], [["ok", "OK"]]); $("status").textContent = "Failed to open fader layer... " + f.name; return; }
@@ -2693,7 +2698,7 @@ $("lyFile").addEventListener("change", async (e)=>{
   if (typeof weAsk === "function" && await weAsk("LOAD", ["Load fader layer " + f.name + "?", {t:(L.name || "LAYER") + " → " + nn + ": " + got.items.length + " fâșii", cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
   L.items = got.items; L.name = nn; layerChanged();
   $("status").textContent = "LOAD fader layer: " + f.name + " → " + L.name + " (" + L.items.length + " fâșii).";
-});
+}
 $("lyClear").addEventListener("click", async ()=>{ // ca in WING Edit: intreaba inainte
   const L = curLayer(); if (!L.items.length) return;
   if (typeof weAsk === "function" && await weAsk("QUESTION", ["Remove all channels from fader layer?", {t:(L.name || "LAYER") + ": " + L.items.length + " fășii", cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
@@ -4996,13 +5001,18 @@ $("chWavBtn").addEventListener("click", ()=>{ $("wavFile").click(); });
 $("chDemoBtn").addEventListener("click", ()=>{
   document.querySelector('#srcSeg [data-s="demo"]').click();
 });
-$("snapFile").addEventListener("change", async (e)=>{
-  const f = e.target.files[0]; if (!f) return;
+/* LOAD al unui .snap (din LOAD sau din LIBRARY -> WORKING FOLDER) */
+async function loadSnapFile(f){
   const ok = await loadSceneText(await f.text(), f.name.replace(/\.snap$/i, ""));
-  e.target.value = ""; // acelasi fisier se poate alege din nou
   if (!ok && typeof weAsk === "function") // SNAPSHOT LOAD ERROR, ca in WING Edit; scena de acum ramane
     await weAsk("SNAPSHOT LOAD ERROR", [f.name, {t:"INVALID FILE", cls:"warn"}, {t:$("status").textContent, cls:"dim"},
       {t:"scena de acum a rămas neatinsă", cls:"dim"}], [["ok", "OK"]]);
+  return ok;
+}
+$("snapFile").addEventListener("change", async (e)=>{
+  const f = e.target.files[0]; if (!f) return;
+  e.target.value = ""; // acelasi fisier se poate alege din nou
+  await loadSnapFile(f);
 });
 /* incarca o scena (.snap ca text): LOAD si SCENES -> RECALL */
 async function loadSceneText(text, name){

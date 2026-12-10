@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.39 — LIBRARY → WORKING FOLDER, ca în WING Edit)
+
+- LIBRARY are acum, sus, **WORKING FOLDER**: **SELECT WORKING FOLDER** alege un dosar de pe calculator (Chrome
+  sau Edge), iar lista arată dosarele și fișierele WING din el: `.snap`, `.show(.json)`, `.snip`, `.rout`,
+  `.chn` / `.aux` / `.bus` / `.main` / `.mtx`, `.fx`, `.layer`, `.wav`. **LOAD** (sau dublu-clic) le duce unde
+  trebuie: scena devine scena simulatorului, show-ul se deschide, snippet-urile și `.rout` intră în SCENES,
+  preset-urile în listele lor, `.layer` în fader layer-ul ales, `.wav` în USB PLAYER.
+- **SAVE FILE** (preset-uri de canal și FX), **Save fader layer** și **EXPORT .snap** scriu direct în dosarul
+  deschis; dacă fișierul există: PRESET EXISTS → OVERWRITE EXISTING PRESET?. EXPORT .snap face tot un fișier
+  NOU (cu data în nume), deci `.snap`-ul original rămâne neatins.
+- **CREATE FOLDER**, **RENAME**, **DELETE** (dosarul cu tot ce e în el: „ALL FILES AND FOLDERS INSIDE WILL BE
+  DELETED!”; se șterg de pe disc, nu ajung în coș) și **RESCAN**, ca în WING Edit.
+- Un `.wav` selectat are **audio file preview** pe difuzoarele calculatorului (▶ PLAY, gain) și LOAD TO USB PLAYER.
+- Dosarul ales se ține minte; după o reîncărcare a paginii, browserul cere din nou voie (RECONNECT). În alte
+  browsere, SAVE FILE descarcă fișierul și LOAD FILE îl alege, ca până acum.
+
 ## Ce face (v17.38 — sesiunile de card la 44,1 kHz)
 
 - O sesiune WING-LIVE înregistrată cu consola pe 44,1 kHz cântă acum la viteza ei: simulatorul (48 kHz) o

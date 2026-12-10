@@ -394,11 +394,17 @@ function exportSnap(){
   if (!d){ $("status").textContent = "EXPORT .snap: încarcă întâi .snap-ul scenei (LOAD) — scena încorporată nu are fișierul original."; return null; }
   const p = (x)=> String(x).padStart(2, "0"), t = new Date();
   const name = (sceneName || "scena") + "-simulator-" + t.getFullYear() + p(t.getMonth() + 1) + p(t.getDate()) + "-" + p(t.getHours()) + p(t.getMinutes()) + ".snap";
-  const blob = new Blob([JSON.stringify(d)], {type:"application/octet-stream"});
+  const txt = JSON.stringify(d), sn = sceneName;
+  const said = (where)=>{ $("status").textContent = "exportat " + name + where + " — fișier NOU; " + sn + ".snap a rămas neatins."
+    + (preset === "reteta" ? " Include și rețeta (preset Rețeta); pentru scena fără ea, treci pe Actual și exportă din nou." : "")
+    + " Testează-l pe consolă înainte de slujbă."; };
+  if (typeof lfdCur === "function" && lfdCur() && !LFD.need){ // LIBRARY -> WORKING FOLDER: fisierul nou merge in dosarul deschis
+    lfdWrite(name, txt, true).then((r)=>{ if (r === "ok"){ if (typeof markSaved === "function") markSaved(); said(" în " + lfdPathTxt()); } });
+    return name;
+  }
+  const blob = new Blob([txt], {type:"application/octet-stream"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   if (typeof markSaved === "function") markSaved(); // LOAD nu mai intreaba de UNSAVED CHANGES
-  $("status").textContent = "exportat " + name + " — fișier NOU; " + sceneName + ".snap a rămas neatins."
-    + (preset === "reteta" ? " Include și rețeta (preset Rețeta); pentru scena fără ea, treci pe Actual și exportă din nou." : "")
-    + " Testează-l pe consolă înainte de slujbă.";
+  said("");
   return name;
 }

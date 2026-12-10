@@ -28,7 +28,8 @@ function lfCreator(type){
     creator_version:r.creator_version || "3.1", creator_name:r.creator_name || "WING-SIM",
     created:d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds())};
 }
-function lfDownload(obj, name){
+async function lfDownload(obj, name){
+  if (typeof lfdWrite === "function" && await lfdWrite(name, JSON.stringify(obj, null, 1))) return; // LIBRARY -> WORKING FOLDER
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], {type:"application/json"}));
   a.download = String(name || "preset").replace(/[\\/:*?"<>|]+/g, "_"); document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
