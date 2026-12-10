@@ -6,6 +6,27 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v15.2 — CUSTOM CONTROLS: CLR ALL și RESET ALL CONTROLS)
+
+- În **SETUP → Custom Controls** sunt două butoane noi din WING Edit:
+  - **CLR ALL** pune pe OFF, fără nume, toate controalele setului ales
+    (USER 1–16, USER LAYER, GPIO sau DAW 1–4);
+  - **RESET ALL CONTROLS** le aduce înapoi cum erau în scenă.
+- Ambele întreabă înainte. Câmpul de nume al unui control se cheamă CONTROL NAME.
+
+## Ce face (v15.1 — SHOW: EDIT MIDI TX STRING și SEND)
+
+- Fiecare scenă din **SHOW** are butonul **MIDI** (EDIT MIDI TX STRING, ca în WING Edit).
+  - Scrii octeți hex despărțiți prin spațiu, de pildă `C0 05` (PROGRAM CHANGE 6 pe canalul 1).
+  - Un șir greșit dă VALUE ERROR. Mai mult de 32 de octeți dă STRING TOO LONG.
+- **SEND** trimite șirul acum. La RECALL pleacă singur doar când **CONSOLE → MIDI CONTROL →
+  SCENE MIDI TX** nu e OFF.
+- Pe simulator, MIDI-ul iese prin Web MIDI pe porturile MIDI OUT ale calculatorului.
+  Browserul cere voie prima dată. Fără MIDI OUT conectat nu pleacă nimic și scrie de ce.
+- Șirul se ține cu scena și intră în fișierul SHOW (`midi_tx`, ca în WING).
+- Câmpul de tag al scenei se cheamă EDIT SCENE TAG.
+- Reparat: UPDATE pe o scenă îi păstrează tag-ul, SCOPE-ul și șirul MIDI. Înainte le pierdea.
+
 ## Ce face (v15.0 — fader layer: SAVE / LOAD în fișier .layer)
 
 - În **LAYER EDIT** sunt butoanele **SAVE** și **LOAD** din WING Edit:

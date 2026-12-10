@@ -226,7 +226,8 @@ async function showStore(name, id){
   const now = showNowJson(); if (!now) return false;
   const nm = String(name || "").trim() || (sceneName + " " + (SHOW.list.length + 1));
   const rec = {name:nm.slice(0, 32), date:new Date().toLocaleString("ro-RO"), from:sceneName, text:JSON.stringify(now)};
-  if (id != null) rec.id = id;
+  if (id != null){ rec.id = id; // UPDATE: scena isi pastreaza tag-ul, SCOPE-ul si sirul MIDI
+    const old = SHOW.list.find(x=>x.id === id); if (old) for (const k of ["tag", "scope", "midi_tx"]) if (old[k] != null) rec[k] = old[k]; }
   await showTx("readwrite", (st)=>showReq(st.put(rec)));
   $("status").textContent = "SCENES: " + (id != null ? "UPDATE " : "STORE ") + "„" + rec.name + "”.";
   await showRefresh(); return true;
@@ -351,7 +352,39 @@ async function showRecall(id, full){
   if (ok && full){ $("status").textContent = "SCENES: RECALL „" + rec.name + "” · RESTORE CONSOLE: toată scena, inclusiv SAFES."; return ok; }
   if (ok) $("status").textContent = "SCENES: RECALL „" + rec.name + "”" + (kept.length ? " · " + kept.length + " SAFE au rămas cum erau (" + kept.slice(0, 8).join(", ") + (kept.length > 8 ? "…" : "") + ")" : safesCfg.on ? " · nimic SAFE" : " · SAFES oprite")
     + (outScope.length ? " · în afara SCOPE (rămân cum erau): " + outScope.slice(0, 8).join(", ") + (outScope.length > 8 ? "…" : "") : "") + ".";
+  if (ok && rec.midi_tx && typeof CONS !== "undefined" && (CONS["midi.enscenetx"] || "OFF") !== "OFF"){ // SCENE MIDI TX
+    const st = $("status").textContent; showMidiSend(rec).then((r)=>{ $("status").textContent = st + " · " + r.msg; });
+  }
   return ok;
+}
+/* EDIT MIDI TX STRING, ca in WING Edit: o scena poate trimite la RECALL un sir MIDI (octeti hex,
+   ex. "C0 05" = PROGRAM CHANGE 6 pe canalul 1), de pilda spre lumini sau spre proiectie. Pleaca la
+   RECALL doar cand CONSOLE → MIDI CONTROL → SCENE MIDI TX nu e OFF; SEND il trimite acum. Pe
+   simulator iese prin Web MIDI, pe porturile MIDI OUT ale calculatorului. */
+const showMidiParse = (s)=>{ const t = String(s || "").trim(); if (!t) return [];
+  return /^[0-9a-f]{1,2}(\s+[0-9a-f]{1,2})*$/i.test(t) ? t.split(/\s+/).map(x=>parseInt(x, 16)) : null; };
+const showMidiFmt = (b)=> b.map(n=>n.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+let showMidiAcc = null;
+async function showMidiSend(rec){
+  const b = showMidiParse(rec && rec.midi_tx); if (!b || !b.length) return {ok:false, msg:"MIDI TX: scena n-are șir MIDI."};
+  if (!navigator.requestMIDIAccess) return {ok:false, msg:"MIDI TX: browserul n-are Web MIDI; „" + rec.midi_tx + "” n-a plecat."};
+  try{
+    if (!showMidiAcc) showMidiAcc = await navigator.requestMIDIAccess({sysex:b[0] === 0xF0});
+    const outs = [...showMidiAcc.outputs.values()];
+    if (!outs.length) return {ok:false, msg:"MIDI TX: niciun MIDI OUT conectat; „" + rec.midi_tx + "” n-a plecat."};
+    for (const o of outs) o.send(b);
+    return {ok:true, msg:"MIDI TX „" + rec.midi_tx + "” → " + outs.map(o=>o.name || "MIDI OUT").join(", ")};
+  }catch(e){ return {ok:false, msg:"MIDI TX: " + ((e && e.message) || e)}; }
+}
+async function showAskMidi(x){
+  const v = await weAskName("EDIT MIDI TX STRING", "octeți hex despărțiți prin spațiu, ex. „C0 05” (PROGRAM CHANGE)", x.midi_tx || "", 96);
+  if (v == null) return false;
+  const b = showMidiParse(v);
+  if (b == null){ await weAsk("EDIT MIDI TX STRING", ["VALUE ERROR", {t:"doar octeți hex 00 … FF, despărțiți prin spațiu", cls:"dim"}], [["ok", "OK"]]); return false; }
+  if (b.length > 32){ await weAsk("EDIT MIDI TX STRING", ["STRING TOO LONG", {t:"cel mult 32 de octeți", cls:"dim"}], [["ok", "OK"]]); return false; }
+  const t = showMidiFmt(b);
+  await showTx("readwrite", (st)=>showReq(st.put(Object.assign({}, x, {midi_tx:t}))));
+  $("status").textContent = "SHOW: „" + x.name + "” " + (t ? "trimite la RECALL MIDI „" + t + "”" : "nu mai trimite MIDI") + "."; await showRefresh(); return true;
 }
 /* UNDO RECALL: inapoi la mixul de dinainte de ultimul RECALL (fara SAFES) */
 /* RECALL dintr-un rand sau dupa tag: scena devine cea curenta, iar GO merge la urmatoarea
@@ -421,9 +454,11 @@ function renderShow(){
     const go = b("LOAD", "libhb showgo", ()=>showAskLoad(x), x.type === "snip" ? "LOAD SNIPPET: parametrii din snippet peste mix (SAFES rămân)" : "LOAD SNAPSHOT: cheamă scena; ce e SAFE și ce e în afara SCOPE rămân");
     r.dataset.id = x.id;
     const tg = document.createElement("input"); tg.className = "showtag"; tg.value = x.tag || ""; tg.placeholder = "#"; tg.maxLength = 6;
-    tg.title = "EDIT TAG: #1 … #16384 (CC SCENE RECALL și MIDI cheamă scena după tag)";
+    tg.title = "EDIT SCENE TAG: #1 … #16384 (CC SCENE RECALL și MIDI cheamă scena după tag)";
     tg.addEventListener("change", ()=>showSetTag(x.id, tg.value));
-    r.append(...[t, tg, go,
+    const md = x.type === "snip" ? null : b("MIDI", "libhb showmidi" + (x.midi_tx ? " on" : ""), ()=>showAskMidi(x), "EDIT MIDI TX STRING: " + (x.midi_tx || "—") + " (pleacă la RECALL când SCENE MIDI TX nu e OFF)");
+    const sd = x.type === "snip" || !x.midi_tx ? null : b("SEND", "libhb showsend", async ()=>{ $("status").textContent = (await showMidiSend(x)).msg; }, "SEND: trimite acum „" + x.midi_tx + "”");
+    r.append(...[t, tg, md, sd, go,
       b("UPDATE", "libhb showupd", ()=>showAskUpdate(x), "suprascrie scena cu mixul de acum"),
       x.type === "snip" ? null : b("RESTORE", "libhb showrst", ()=>showAskRestore(x), "RESTORE CONSOLE: toată scena, și ce e SAFE, și ce e în afara SCOPE"),
       x.type === "snip" ? b("EDIT", "libhb" + (SHOW.snipOpen === x.id ? " on" : ""), ()=>{ SHOW.snipOpen = SHOW.snipOpen === x.id ? null : x.id; renderShow(); }, "ADD / REMOVE ITEMS") : b("SCOPE", "libhb scopebtn" + (scopeIsFull(x.scope) ? "" : " part") + (SHOW.scopeOpen === x.id ? " on" : ""),

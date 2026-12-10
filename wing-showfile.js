@@ -21,12 +21,12 @@ function showfDirty(){
 function showfMark(){ SHOWF.sig = showfSig(showfItems()); showfKeep(); showfSync(); }
 const showfFileName = (n)=> (String(n || "SHOW").replace(/[\\/:*?"<>|]+/g, "_").trim() || "SHOW") + ".show.json";
 /* fereastra cu un nume de scris (CREATE SHOW), in stilul weAsk */
-function weAskName(title, label, def){
+function weAskName(title, label, def, max){
   return new Promise((res)=>{
     const mk = (t, c, x)=>{ const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const ov = mk("div", "wedlg"), box = mk("div", "wedlg-box"), body = mk("div", "wedlg-b"), row = mk("div", "wedlg-r");
     box.appendChild(mk("div", "wedlg-t", title));
-    const inp = mk("input", "wedlg-in"); inp.value = def || ""; inp.maxLength = 32; inp.spellcheck = false; inp.autocomplete = "off";
+    const inp = mk("input", "wedlg-in"); inp.value = def || ""; inp.maxLength = max || 32; inp.spellcheck = false; inp.autocomplete = "off";
     body.append(mk("p", "", label), inp);
     const done = (v)=>{ document.removeEventListener("keydown", key, true); ov.remove(); res(v); };
     const key = (e)=>{ if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(null); } else if (e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); done(inp.value.trim()); } };

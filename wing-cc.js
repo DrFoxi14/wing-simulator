@@ -534,11 +534,27 @@ function ccRefresh(){ for (const f of ccLive) try{ f(); }catch(_){} }
 setInterval(()=>{ if (ccLive.length && $("ccBox") && $("ccBox").offsetParent) ccRefresh(); }, 250);
 
 /* ---------- SETUP -> Custom Controls: editorul ---------- */
-function ccSetOf(code){ // P1..P16, U, G, D1..D4
-  if (code[0] === "P") return {rows:["enc", "bu", "bd"], cols:CC.pages[+code.slice(1)], page:true};
-  if (code === "U") return {rows:["bu", "bd"], cols:CC.user};
-  if (code === "G") return {rows:["bu"], cols:CC.gpio};
-  return {rows:["bu", "bd"], cols:CC.daw[+code.slice(1)]};
+function ccSetOf(code, from){ // P1..P16, U, G, D1..D4 (from = CC_BASE: ce era in scena)
+  const X = from || CC;
+  if (code[0] === "P") return {rows:["enc", "bu", "bd"], cols:X.pages[+code.slice(1)], page:true};
+  if (code === "U") return {rows:["bu", "bd"], cols:X.user};
+  if (code === "G") return {rows:["bu"], cols:X.gpio};
+  return {rows:["bu", "bd"], cols:X.daw[+code.slice(1)]};
+}
+const ccSetName = (code)=> code[0] === "P" ? "USER " + code.slice(1) : code === "U" ? "USER LAYER" : code === "G" ? "GPIO 1–4" : "DAW " + code.slice(1);
+/* CLR ALL: toate controalele setului pe OFF, fara nume; RESET ALL CONTROLS: cum erau in scena */
+async function ccClearSet(reset){
+  const code = CCRT.edit, S = ccSetOf(code), B = reset && typeof CC_BASE !== "undefined" && CC_BASE ? ccSetOf(code, CC_BASE) : null;
+  if (reset && !B) return;
+  if (typeof weAsk === "function" && await weAsk(reset ? "RESET ALL CONTROLS" : "CLR ALL", [ccSetName(code) + ": " + (reset ? "controalele revin la cele din scenă" : "toate controalele pe OFF, fără nume") + "?"],
+    [[null, "CANCEL"], ["yes", reset ? "RESET" : "CLR ALL"]]) !== "yes") return;
+  for (let c = 1; c <= 4; c++) for (const r of S.rows){
+    const n = S.cols[c] && S.cols[c][r]; if (!n) continue;
+    if (B){ const b = B.cols[c] && B.cols[c][r]; if (b){ for (const k of Object.keys(n)) delete n[k]; Object.assign(n, ccClone(b)); } }
+    else { n.name = ""; ccSetMode(n, r, "OFF"); }
+  }
+  buildCC(); buildCCSetup();
+  $("status").textContent = (reset ? "RESET ALL CONTROLS: " : "CLR ALL: ") + ccSetName(code) + (reset ? " e cum era în scenă." : " are toate controalele pe OFF.");
 }
 function ccDefault(kind, k){
   if (kind === "ch" || kind === "ch48" || kind === "midich" || kind === "bank" || kind === "pgm" || kind === "par") return 1;
@@ -595,6 +611,9 @@ function buildCCSetup(){
   const cm = document.createElement("select"); for (const m of (CC_CMODES.includes(CC.cmode) ? CC_CMODES : [CC.cmode, ...CC_CMODES])){ const o = el("option", "", m); o.value = m; cm.appendChild(o); }
   cm.value = CC.cmode; cm.addEventListener("change", ()=>{ CC.cmode = cm.value; if (typeof buildSurface === "function") buildSurface(); });
   top.append(lab("SEL LAYER", s), lab("BUTTON MODE", md), lab("CHANNEL MODE", cm)); // etichetele din WING Edit (user/sel, mode, cmode)
+  { const clr = el("button", "mchk ccclr", "CLR ALL"), rst = el("button", "mchk ccrst", "RESET ALL CONTROLS");
+    clr.title = "toate controalele setului ales pe OFF, fără nume"; rst.title = "controalele setului ales revin la cele din scenă";
+    clr.addEventListener("click", ()=>ccClearSet(false)); rst.addEventListener("click", ()=>ccClearSet(true)); top.append(clr, rst); }
   for (const k of [1, 2, 3]){ // F1-F3: spre ce send merg encoderele fasiilor
     const f = document.createElement("select");
     for (let v = 1; v <= 24; v++){ const o = el("option", "", v <= 16 ? "BUS " + v : "MTX " + (v - 16)); o.value = v; f.appendChild(o); }
@@ -626,7 +645,7 @@ function buildCCSetup(){
     for (const row of S.rows){
       const n = C[row], r = el("div", "ccrow");
       r.appendChild(el("small", "", RN[row]));
-      const nm = document.createElement("input"); nm.type = "text"; nm.maxLength = 16; nm.value = n.name || ""; nm.placeholder = "nume (16)"; nm.className = "ccname";
+      const nm = document.createElement("input"); nm.type = "text"; nm.maxLength = 16; nm.value = n.name || ""; nm.placeholder = "CONTROL NAME"; nm.title = "CONTROL NAME (16 caractere)"; nm.className = "ccname";
       nm.addEventListener("change", ()=>{ n.name = nm.value.slice(0, 16); buildCC(); });
       const ms = document.createElement("select"); ms.className = "ccf ccmode";
       for (const m of (row === "enc" ? CC_ENC : CC_BTN)){ const o = el("option", "", m); o.value = m; ms.appendChild(o); }
