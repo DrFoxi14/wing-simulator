@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.18 — DYN XOVER PC, FX SEND la ieșiri, USER SIGNAL ca în WING Edit)
+
+- DYNAMICS → XOVER MODE are și **PC** (dynxo/type: OFF, LO6, LO12, HI6, HI12, PC, ca în protocol): compresorul lucrează
+  doar pe banda din jurul frecvenței XOVER (aproximare cu Q 1), restul trece neatins; DEPTH limitează reducerea.
+- ROUTING → OUTPUTS: sursa **FX SEND** (SEND 1–32 = ce intră în FX1–FX16, L / R), ca pe WING: se ascultă și se înregistrează pe REC.
+- USER SIGNAL: SOURCE AUX CH, TAP PRE FADER / POST PROCESSING, TAKE L+R MONO / L / R, cu numele din WING Edit.
+
 ## Ce face (v17.17 — SHOW CONTROL cu ACTION, GR LIMIT ON)
 
 - CUSTOM CONTROLS → SHOW CONTROL are câmpul **ACTION**: SCENE GO / PREV SCENE / NEXT SCENE / GO PREV SCENE / GO NEXT SCENE

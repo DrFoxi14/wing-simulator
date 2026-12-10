@@ -19,7 +19,7 @@ const RT_IN_GROUPS = [["LCL", "LOCAL IN"], ["AUX", "AUX IN"], ["A", "AES50 A"], 
 const RT_OUT_GROUPS = [["LCL", "LOCAL OUT"], ["AUX", "AUX OUT"], ["A", "AES50 A"], ["B", "AES50 B"], ["C", "AES50 C"],
   ["SC", "ST CONNECT"], ["USB", "USB"], ["CRD", "WLIVE REC"], ["MOD", "MODULE"], ["REC", "REC"], ["AES", "AES/EBU OUT"]];
 /* semnalele interne care pot pleca pe o iesire (perechi L / R) */
-const RT_INT_GROUPS = [["BUS", "BUS", 32], ["MAIN", "MAIN", 8], ["MTX", "MATRIX", 16], ["MON", "MONITOR", 4]];
+const RT_INT_GROUPS = [["BUS", "BUS", 32], ["MAIN", "MAIN", 8], ["MTX", "MATRIX", 16], ["SEND", "FX SEND", 32], ["MON", "MONITOR", 4]]; // SEND = intrarea FX1..16 (L / R)
 const RT_PRE = ["LCL", "A", "B", "C"]; // grupurile cu preamp (GAIN, 48V)
 const RT_DEF_IN = {LCL:24, AUX:8, A:48, B:48, C:48, SC:32, USB:48, CRD:64, MOD:64, PLAY:4, AES:2, USR:48, OSC:2};
 const RT_DEF_OUT = {LCL:8, AUX:8, A:48, B:48, C:48, SC:32, USB:48, CRD:64, MOD:64, REC:4, AES:2};
@@ -71,6 +71,8 @@ function rtSrcLabel(src, short){
     return id + " " + side + (!short && r && r.name ? " · " + r.name : "");
   }
   if (p.grp === "MON") return "MON" + Math.ceil(p.n / 2) + " " + ((p.n % 2) ? "L" : "R");
+  if (p.grp === "SEND"){ const k = Math.ceil(p.n / 2), fx = typeof fxRack !== "undefined" && fxRack[k] ? fxRack[k].model : ""; // FX SEND: ce intra in FX k
+    return "FX" + k + " " + ((p.n % 2) ? "L" : "R") + (!short && fx && fx !== "NONE" ? " · " + fx : ""); }
   const e = ioIn(src), nm = (e.name || e.tags || "").trim();
   if (p.grp === "USR" && typeof usrCfg === "function"){ // USER SIGNAL: ce semnal ia
     const u = usrCfg(p.n), sig = p.n <= USR_SIG;
@@ -242,7 +244,7 @@ function rtUsrEdit(box, i){
     for (const [v, t] of opts){ const o = document.createElement("option"); o.value = v; o.textContent = t; sl.appendChild(o); }
     sl.value = String(val); sl.addEventListener("change", ()=>fn(sl.value)); l.appendChild(sl); return l;
   };
-  wrap.appendChild(mk(sig ? "SOURCE" : "PATCH", grps.map(g=>[g, g === "OFF" ? "OFF" : rtGrpName(g)]), u.grp, (v)=>{ setUsrField(i, "grp", v); setUsrField(i, "in", 1); }));
+  wrap.appendChild(mk(sig ? "SOURCE" : "PATCH", grps.map(g=>[g, g === "OFF" ? "OFF" : sig && g === "AUX" ? "AUX CH" : rtGrpName(g)]), u.grp, (v)=>{ setUsrField(i, "grp", v); setUsrField(i, "in", 1); }));
   if (u.grp !== "OFF"){
     const n = nOf(u.grp), opts = [];
     for (let k = 1; k <= n; k++) opts.push([k, nameOf(u.grp, k)]);
@@ -250,9 +252,9 @@ function rtUsrEdit(box, i){
   }
   box.appendChild(wrap);
   if (sig){
-    box.appendChild(WP.wseg("TAP", ["PRE", "POST"], u.tap, (v)=>setUsrField(i, "tap", v), ["PRE", "POST"]));
-    box.appendChild(WP.wseg("TAKE", ["L+R", "L", "R"], u.lr, (v)=>setUsrField(i, "lr", v)));
-    box.appendChild(WP.el("p", "note", "USER SIGNAL: ia semnalul de pe un canal / AUX / bus / main / matrice (PRE = după procesare, înainte de fader; POST = după fader și pan) și îl dă ca sursă: pune USR " + i + " pe un canal (ROUTING → CANALE) sau pe un port de ieșire."));
+    box.appendChild(WP.wseg("TAP", ["PRE", "POST"], u.tap, (v)=>setUsrField(i, "tap", v), ["PRE FADER", "POST PROCESSING"])); // ca in WING Edit
+    box.appendChild(WP.wseg("TAKE", ["L+R", "L", "R"], u.lr, (v)=>setUsrField(i, "lr", v), ["L+R MONO", "L", "R"]));
+    box.appendChild(WP.el("p", "note", "USER SIGNAL: ia semnalul de pe un canal / AUX / bus / main / matrice (PRE FADER = după procesare, înainte de fader; POST PROCESSING = după fader și pan) și îl dă ca sursă: pune USR " + i + " pe un canal (ROUTING → CANALE) sau pe un port de ieșire."));
   } else box.appendChild(WP.el("p", "note", "USER PATCH: USR " + i + " trimite la o intrare fizică. Un canal cu sursa USR " + i + " cântă pista de pe card a intrării alese."));
 }
 /* ce pleaca pe un port de iesire; pe CARD asta muta pistele */

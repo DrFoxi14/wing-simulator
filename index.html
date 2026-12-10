@@ -3718,6 +3718,8 @@ function outListenSide(src){
     if (p.n <= USR_SIG){ const o = usrNode(p.n); return o ? {n:o, ch:0, key:"USR" + p.n} : null; }
     return null;
   }
+  if (p.grp === "SEND"){ // FX SEND k: semnalul care intra in FX k (la insertul unde e pus); FX liber = liniste
+    const k = Math.ceil(p.n / 2), pt = fxWire[k]; return pt && pt.inN ? {n:{out:pt.inN}, ch:(p.n % 2) ? 0 : 1, key:"SEND" + k} : null; }
   const kind = {MTX:"mtx", BUS:"bus", MAIN:"main"}[p.grp]; if (!kind) return null;
   const key = p.grp + Math.ceil(p.n / 2), n = routeNode(kind, key);
   return n ? {n, ch:(p.n % 2) ? 0 : 1, key} : null;

@@ -702,7 +702,7 @@ const WM = (()=>{
     if (slot === "dyn"){
       const xo = ctx.xo() || {}, xr = el("div", "scrow");
       xr.appendChild(el("span", "sclab", "CROSSOVER"));
-      xr.appendChild(enumCtl(E("type", "TYPE", ["OFF", "LO6", "LO12", "HI6", "HI12"], "OFF"), xo.type || "OFF", (v)=>ctx.setXo("type", v)));
+      xr.appendChild(enumCtl(E("type", "TYPE", ["OFF", "LO6", "LO12", "HI6", "HI12", "PC"], "OFF"), xo.type || "OFF", (v)=>ctx.setXo("type", v)));
       xr.appendChild(knob(G("f", "FREQ", 20, 20000, 901, "Hz", 1000), numv(xo.f, 1000), (v)=>ctx.setXo("f", v)));
       xr.appendChild(knob(L("depth", "DEPTH", 0, 20, 41, "dB", 6), numv(xo.depth, 6), (v)=>ctx.setXo("depth", v)));
       box.appendChild(xr);

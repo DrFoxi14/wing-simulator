@@ -383,8 +383,8 @@ class WingProc extends AWP_BASE {
         ? [0, 1].map(()=>new BQ().set({LP12:"lp", HP12:"hp", BP:"bp"}[d.sc.type.toUpperCase()] || "bp", numv(d.sc.f, 1000), numv(d.sc.q, 2))) : null;
       if (d.xo !== undefined){
         const t = d.xo && d.xo.type;
-        const map = {LO6:"lp1", LO12:"lp", HI6:"hp1", HI12:"hp"};
-        this.xo = map[t] ? {f:[0, 1].map(()=>new BQ().set(map[t], numv(d.xo.f, 1000), Math.SQRT1_2)), depth:numv(d.xo.depth, 6)} : null;
+        const map = {LO6:"lp1", LO12:"lp", HI6:"hp1", HI12:"hp", PC:"bp"}; // PC: doar banda din jurul frecventei (Q 1, aproximare)
+        this.xo = map[t] ? {f:[0, 1].map(()=>new BQ().set(map[t], numv(d.xo.f, 1000), t === "PC" ? 1 : Math.SQRT1_2)), depth:numv(d.xo.depth, 6)} : null;
       }
     };
   }

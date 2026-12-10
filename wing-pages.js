@@ -346,7 +346,7 @@ const WP = (()=>{
       if (open === "xo"){
         const s = ctx.xo() || {};
         sub.appendChild(el("div", "whst", "DYN XOVER")); // dynxo, ca in WING Edit
-        sub.appendChild(wpar(E("type", "MODE", ["OFF", "LO6", "LO12", "HI6", "HI12"], "OFF"), s.type || "OFF", (v)=>{ ctx.setXo("type", v); xf.setText(v === "OFF" ? "FLAT" : v); }));
+        sub.appendChild(wpar(E("type", "MODE", ["OFF", "LO6", "LO12", "HI6", "HI12", "PC"], "OFF"), s.type || "OFF", (v)=>{ ctx.setXo("type", v); xf.setText(v === "OFF" ? "FLAT" : v); }));
         sub.appendChild(wpar(G("f", "FREQ", 20, 20000, 901, "Hz", 1000), +(s.f ?? 1000), (v)=>ctx.setXo("f", v)));
         sub.appendChild(wpar(L("depth", "DEPTH", 0, 20, 41, "dB", 6), +(s.depth ?? 6), (v)=>ctx.setXo("depth", v)));
       }
