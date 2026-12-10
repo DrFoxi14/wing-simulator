@@ -76,9 +76,11 @@ const WFX = (()=>{
      butoanele modelelor de canal (aceleasi chei), restul se construiesc din specificatie. */
   const SP = (typeof WFXSPEC !== "undefined") ? WFXSPEC : {groups:[], names:{}, p:{}};
   const dbDisp = (v)=> +v <= -60 ? "-∞" : (+v > 0 ? "+" : "") + (+v).toFixed(1) + " dB";
+  // numele afisate in WING Edit pentru unele optiuni (VSS3: ER SIZE / ER POS)
+  const SPEC_VLAB = {ersize:{SML:"SMALL", MED:"MEDIUM", LRG:"LARGE"}, erpos:{NEAR:"NEAR", DIST:"DISTANT"}};
   function specParam(e){
     const [k, t] = e, def = e[e.length - 1], lab = e[e.length - 2];
-    if (t === "e") return E(k, lab, e[2], def);
+    if (t === "e") return SPEC_VLAB[k] ? Object.assign(E(k, lab, e[2], def), {vlab:SPEC_VLAB[k]}) : E(k, lab, e[2], def);
     if (t === "b") return B(k, lab, def);
     if (t === "f") return Object.assign(L(k, lab, -60, 10, 141, "dB", def), {disp:dbDisp});
     return (t === "g" ? G : L)(k, lab, e[2], e[3], e[4], e[5], def);

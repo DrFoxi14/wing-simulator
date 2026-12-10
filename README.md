@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.16 — DIRECT IN MON.PH / MON.SPK / MON.BUS, VSS3 ca în WING Edit)
+
+- Matrice → DIRECT INPUT → SOURCE: OFF / AES / MON.PH / MON.SPK / MON.BUS, cu numele din WING Edit.
+- VSS3: ER SIZE = SMALL / MEDIUM / LARGE, ER POS = NEAR / DISTANT, ER LVL, ca în WING Edit.
+- Verificat: valorile implicite ale tuturor celor 33 de modele GATE / DYNAMICS sunt cele din WING Edit
+  (la SOUL 9000, RATIO 3 se pune pe treapta 2.8, ca pe consolă).
+
 ## Ce face (v17.15 — AUTO - X / AUTO - Y, MAIN LINK 1 > 2, IN-PLACE)
 
 - POST INSERT pe canal, MODE: FX / **AUTO - X** / **AUTO - Y** (postins/mode = AUTO_X / AUTO_Y), cu numele din WING Edit;
