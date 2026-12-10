@@ -6,6 +6,45 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.6 — CUSTOM CONTROLS: encoderele și butoanele utilizatorului)
+
+- Tot ce e în `ce_data.user` se citește din scenă:
+  - cele 16 pagini USER, fiecare cu 4 encodere și 8 butoane, culoare și LED
+    pe fiecare coloană;
+  - butoanele USER LAYER, GPIO și DAW 1–4;
+  - modul panoului și pagina aleasă.
+- Un panou nou, **CUSTOM CONTROLS**, stă în dreapta, sub monitor. Arată ce
+  arată consola deasupra roții:
+  - **USER**: pagina aleasă. În Multumirii: Reverb, Delay, Laptop și Server
+    pe encodere, MUTE pe butoanele de sus, TAP pe FX5 și MUTE pe DCA „FX”
+    jos;
+  - **2TRK**: USB player și recorder;
+  - **WLIVE**: cardul SD (play, pauză, stop, markeri, poziție);
+  - **MGRP**: mute group-urile (panoul de până acum s-a mutat aici);
+  - **SHOW**: ◀ / GO / ▶ prin scenele din LIBRARY.
+- Encoderele: tragi în sus sau în jos, sau rotița mouse-ului; dublu-clic dă
+  valoarea implicită. Pot controla:
+  - FDR, PAN, DCA;
+  - SEND de pe fâșia selectată sau de pe un canal anume;
+  - orice parametru FX, după numărul din protocol (41 = MIX);
+  - PHONES și SPEAKERS;
+  - luminile;
+  - poziția și markerii de pe card.
+- Butoanele fac ce fac pe consolă:
+  - MUTE, SOLO, INS1 / INS2, MUTE GROUP, MUTE pe DCA;
+  - SPILL pe DCA;
+  - FX PAR: comutare, iar pe timpul unui delay e TAP;
+  - pagini de canal și ecrane, straturi;
+  - talkback, ALT SRC, DIM / MONO / FLIP / MUTE pe monitor;
+  - fader la −oo, −10 sau 0 dB; canalul anterior sau următor;
+  - CC BANK;
+  - transport USB și SD, markeri.
+- DAW, MIDI și GPIO se aprind și se țin în scenă, dar offline nu pleacă
+  nicăieri.
+- **SETUP → Custom Controls** schimbă pentru fiecare control numele, modul și
+  ținta (canal 1–76, DCA, bus, FX, parametru …), plus culoarea și LED-ul
+  coloanei. Se scrie la EXPORT doar ce ai schimbat.
+
 ## Ce face (v8.5 — LED: lumina scribble-ului)
 
 - Lumina scribble-ului (`led`) se citește din scenă pentru canale, AUX,

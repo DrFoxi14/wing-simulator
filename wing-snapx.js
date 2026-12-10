@@ -353,6 +353,7 @@ function buildSnapExport(){
   /* ---- LAYERS (straturile de fadere din WING Edit) */
   sxLayers(d);
   consExport(d); // CONSOLA: lumini, MIDI, DAW, ecran, sistem
+  if (typeof ccExport === "function") ccExport(d); // CUSTOM CONTROLS
   return d;
 }
 function exportSnap(){

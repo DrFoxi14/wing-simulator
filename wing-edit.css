@@ -873,3 +873,48 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 /* scribble light stins (led) */
 .scrib.off{background:#0d0d0d !important;color:var(--sc) !important;box-shadow:inset 0 0 0 1px var(--sc)}
 #chLed{margin-left:6px}
+/* CUSTOM CONTROLS (panoul din dreapta + SETUP) */
+.ccpanel{margin-top:10px}
+.ccpanel h4{margin:0 0 4px;font:700 10px var(--wfont);letter-spacing:.12em;color:#9a9a9a}
+.ccmodes{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-bottom:4px}
+.rightpanel .ccmodes button{padding:3px 0;font:700 8px var(--wfont);letter-spacing:0;min-width:0}
+.cchdr{display:flex;align-items:center;gap:3px;margin-bottom:4px}
+.cchdr b{flex:1;text-align:center;font:700 10px var(--wfont);color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rightpanel .cchdr button{padding:2px 6px;font-size:10px;min-width:0}
+.ccencs,.ccbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:3px}
+.ccenc{display:flex;flex-direction:column;align-items:center;min-width:0}
+.ccknob{width:28px;height:28px;border-radius:50%;position:relative;cursor:ns-resize;touch-action:none}
+.ccknob::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#161616;box-shadow:inset 0 0 0 1px #333}
+.ccknob.off{background:#222 !important;cursor:default}
+.ccnm,.ccv{font:600 8px var(--wfont);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.ccnm{color:var(--cc,#aaa)}
+.ccv{color:#bbb}
+.rightpanel button.ccb{padding:4px 1px;font:700 8px var(--wfont);letter-spacing:0;min-width:0;min-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  border-bottom:2px solid var(--cc,#555)}
+.rightpanel button.ccb.on{background:var(--cc,#e2bf1d);color:#111;border-color:var(--cc,#e2bf1d)}
+.rightpanel button.ccb.mute.on{background:#d93a3a;color:#fff;border-color:#d93a3a}
+.rightpanel button.ccb.solo.on{background:#e2bf1d;color:#111}
+.rightpanel button.ccb.rec.on{background:#d93a3a;color:#fff}
+.rightpanel button.ccb.hit{background:#fff;color:#111}
+.rightpanel button.ccb:disabled{opacity:.35}
+.ccshow{font:600 10px var(--wfont);color:#ddd;margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.showrow.sel{outline:1px solid var(--acc,#e2bf1d)}
+.showrow .showt{cursor:pointer}
+.ccsetup .cctop{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.ccgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cccolx{border:1px solid #333;border-top:3px solid var(--cc,#555);border-radius:4px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ccch{display:flex;align-items:center;gap:6px}
+.ccch b{font:700 13px var(--wfont);color:#ddd;margin-right:auto}
+.ccrow{display:flex;flex-direction:column;gap:3px;background:#151515;border-radius:3px;padding:5px}
+.ccrow small{font:700 9px var(--wfont);letter-spacing:.1em;color:#8a8a8a}
+.ccrow .ccf,.ccrow .ccname{width:100%;min-width:0;font-size:11px}
+.ccrow .ccmode{font-weight:700}
+.ccwhat{font-size:10px;color:#8fb3ff;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* panoul din dreapta: loc pentru CUSTOM CONTROLS */
+.monmeter{height:96px}
+.solorow{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:stretch}
+.solorow .solostate{display:flex;align-items:center;justify-content:center;font-size:10px;padding:3px}
+.ccpanel .mgrps{margin-top:2px}
+.solorow .clrsolo{font-size:10px;padding:6px 2px;white-space:nowrap}
+.rightpanel button.ccb{white-space:normal;line-height:1.1;font-size:7.5px;display:flex;align-items:center;justify-content:center;word-break:break-word}
+.ccb span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

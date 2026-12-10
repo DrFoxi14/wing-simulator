@@ -61,8 +61,19 @@ async function showTx(mode, fn){
 }
 const showReq = (r)=> new Promise((res, rej)=>{ r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); });
 async function showList(){ return (await showTx("readonly", (st)=>showReq(st.getAll()))) || []; }
-let SHOW = {list:[], armed:null, armT:0, undo:null};
-async function showRefresh(){ try{ SHOW.list = await showList(); }catch(_){ SHOW.list = []; } renderShow(); }
+let SHOW = {list:[], armed:null, armT:0, undo:null, sel:-1};
+/* SHOW CONTROL de pe consola (CUSTOM CONTROLS -> SHOW): ◀ / ▶ aleg scena, GO o cheama */
+function showSelMove(d){
+  const n = SHOW.list.length; if (!n){ SHOW.sel = -1; return; }
+  SHOW.sel = SHOW.sel < 0 ? (d > 0 ? 0 : n - 1) : Math.max(0, Math.min(n - 1, SHOW.sel + d)); renderShow();
+}
+async function showGoSel(){
+  const x = SHOW.list[SHOW.sel];
+  if (!x){ $("status").textContent = "SHOW: alege întâi o scenă cu ◀ / ▶."; return false; }
+  const ok = await showRecall(x.id); if (typeof buildCC === "function") buildCC(); return ok;
+}
+async function showRefresh(){ const was = SHOW.list[SHOW.sel]; try{ SHOW.list = await showList(); }catch(_){ SHOW.list = []; }
+  SHOW.sel = was ? SHOW.list.findIndex(x=>x.id === was.id) : -1; renderShow(); if (typeof buildCC === "function") buildCC(); }
 function showNowJson(){
   if (!sceneRaw){ $("status").textContent = "SCENES: încarcă întâi un .snap (scena ta de pe WING)."; return null; }
   if (preset === "bypass"){ $("status").textContent = "SCENES: ești pe Bypass. Treci pe Actual sau Rețeta, apoi STORE."; return null; }
@@ -110,9 +121,10 @@ function renderShow(){
   }
   if (!SHOW.list.length){ box.insertAdjacentHTML("beforeend", '<p class="note">Nicio scenă salvată. STORE pune mixul de acum aici.</p>'); return; }
   for (const x of SHOW.list){
-    const r = document.createElement("div"); r.className = "showrow";
+    const r = document.createElement("div"); r.className = "showrow" + (SHOW.list[SHOW.sel] === x ? " sel" : "");
     const t = document.createElement("div"); t.className = "showt";
-    t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = x.name; t.querySelector("small").textContent = (x.from || "") + " · " + (x.date || "");
+    t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = x.name; t.title = "clic: o alege pentru GO (CUSTOM CONTROLS → SHOW)";
+    t.addEventListener("click", ()=>{ SHOW.sel = SHOW.list.indexOf(x); renderShow(); if (typeof buildCC === "function") buildCC(); }); t.querySelector("small").textContent = (x.from || "") + " · " + (x.date || "");
     const b = (txt, cls, fn, title)=>{ const e = document.createElement("button"); e.textContent = txt; e.className = cls; if (title) e.title = title; e.addEventListener("click", fn); return e; };
     const go = b(SHOW.armed === x.id ? "GO?" : "RECALL", "libhb showgo" + (SHOW.armed === x.id ? " on" : ""), ()=>{
       if (typeof CONS !== "undefined" && CONS["ceg.cf_load"] === false){ SHOW.armed = null; showRecall(x.id); return; } // CONFIRM LOAD oprit: direct
