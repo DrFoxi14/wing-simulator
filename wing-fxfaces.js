@@ -679,7 +679,7 @@ const WFXF = (()=>{
       const pg = (b, fn)=>{ const g = []; const n0 = C.box.childElementCount; fn(); for (let i = n0; i < C.box.childElementCount; i++) g.push(C.box.children[i]); pages[b] = g; };
       for (const b of [1, 2, 3]) pg(b, ()=>{
         const k = (s)=> b + "-" + s;
-        const lk = (s, lbl, x)=>{ C.tx(lbl, x, 73, "dql"); C.knob(k(s), x, 113, 46, "silver"); C.val(k(s), x, 152, "dqv"); };
+        const lk = (s, lbl, x)=>{ C.tx(lbl, x, 73, "dql"); C.knob(k(s), x, 113, 46, "keyhole"); C.val(k(s), x, 152, "dqv"); };
         lk("att", "Attack", 95); lk("rel", "Release", 183);
         // Above / Below: comutatorul cu maneta (MODE high = Above, low = Below)
         C.tx("Above", 270, 73, "dql"); C.tx("Below", 270, 152, "dql");
@@ -688,7 +688,7 @@ const WFXF = (()=>{
         sw.addEventListener("click", ()=>{ mv = String(mv) === "low" ? "high" : "low"; ms(); setP(k("mode"), mv, sw); });
         sw.setValue = (nv)=>{ mv = nv; ms(); }; ms(); reg(k("mode"), sw); C.put(sw, 270, 113, {w:34, h:44});
         lk("g", "Gain", 358); lk("f", "Freq", 444); lk("q", "Q", 533);
-        C.tx("Threshold", 140, 181, "dql"); C.deco("dqtk", 101, 189, 78, 78, dqTicks()); C.knob(k("thr"), 140, 228, 60, "silver"); C.val(k("thr"), 140, 273, "dqv");
+        C.tx("Threshold", 140, 181, "dql"); C.deco("dqtk", 101, 189, 78, 78, dqTicks()); C.knob(k("thr"), 140, 228, 60, "keyhole"); C.val(k("thr"), 140, 273, "dqv");
         C.tx("Filter Types", 314, 181, "dql");
         C.bset(k("filt"), [["LP6", "LP 6dB", 252, 210, 50, 32], ["OFF", "Flat", 315, 210, 50, 32], ["HP6", "HP 6dB", 377, 210, 50, 32],
           ["LP12", "LP 12dB", 252, 256, 50, 32], ["BP", "BP", 315, 256, 50, 32], ["HP12", "HP 12dB", 377, 256, 50, 32]], "dqft");
@@ -2230,9 +2230,9 @@ const WFXF = (()=>{
     const F = ["LP6", "OFF", "HP6", "LP12", "BP", "HP12"], FL = {LP6:"LP 6dB", OFF:"Flat", HP6:"HP 6dB", LP12:"LP 12dB", BP:"BP", HP12:"HP 12dB"};
     for (const b of bands){
       const k = (s)=> b ? b + "-" + s : s, G = grp[b] = [];
-      G.push(C.knob(k("att"), 95, 113, 30, "black", {arc:[-145, 145]}), C.knob(k("rel"), 183, 113, 30, "black", {arc:[-145, 145]}),
-        C.knob(k("g"), 360, 113, 30, "black", {arc:[-145, 145]}), C.knob(k("f"), 447, 113, 30, "black", {arc:[-145, 145]}), C.knob(k("q"), 535, 113, 30, "black", {arc:[-145, 145]}),
-        C.knob(k("thr"), 140, 232, 48, "black", {arc:[-145, 145]}), C.knob(k("ratio"), 492, 238, 52, "black", {arc:[-145, 145]}), chTog(C, k("mode"), 272, 113, "high", "hex"));
+      G.push(C.knob(k("att"), 95, 113, 30, "keyhole", {arc:[-145, 145]}), C.knob(k("rel"), 183, 113, 30, "keyhole", {arc:[-145, 145]}),
+        C.knob(k("g"), 360, 113, 30, "keyhole", {arc:[-145, 145]}), C.knob(k("f"), 447, 113, 30, "keyhole", {arc:[-145, 145]}), C.knob(k("q"), 535, 113, 30, "keyhole", {arc:[-145, 145]}),
+        C.knob(k("thr"), 140, 232, 46, "keyhole", {arc:[-145, 145]}), C.knob(k("ratio"), 492, 238, 52, "black", {arc:[-145, 145]}), chTog(C, k("mode"), 272, 113, "high", "hex"));
       G.push(...C.bset(k("filt"), F.map((f, i)=>[f, FL[f], 270 + (i % 3) * 46, 214 + Math.floor(i / 3) * 28, 44, 24]), "dqb"));
     }
     let cur = bands[0];

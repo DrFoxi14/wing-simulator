@@ -47,10 +47,13 @@ const WF = (()=>{
     const knurl = (kn === "silver" || kn === "silverb") ? '<circle cx="50" cy="50" r="33" fill="none" stroke="#8a8a8a" stroke-width="3" stroke-dasharray="1.3 1.3"/>' : "";
     d.innerHTML = (o.lbl !== "" ? '<div class="hkl"></div>' : "")
       + `<svg viewBox="0 0 100 100">${ring}<g class="tk">${ticks}</g>`
-      + '<circle cx="51.5" cy="53" r="35" fill="rgba(0,0,0,.45)"/>'
+      + (kn === "keyhole" // butonul DEQ din WING Edit: disc inchis, rama gri cu limba (limba e indicatorul)
+        ? '<circle cx="52" cy="54" r="33" fill="rgba(0,0,0,.4)"/><g class="rot"><path d="M40 40 L42 4 Q50 -1 58 4 L60 40 Z" fill="url(#kgsilverb)" stroke="#6e6e6e" stroke-width="1.2"/>'
+          + '<circle cx="50" cy="50" r="33" fill="url(#kgsilverb)" stroke="#6e6e6e" stroke-width="1.2"/><circle cx="50" cy="50" r="25" fill="url(#kgblack)"/></g></svg>'
+        : '<circle cx="51.5" cy="53" r="35" fill="rgba(0,0,0,.45)"/>'
       + `<circle cx="50" cy="50" r="35" fill="url(#${dark ? "kgskirtd" : "kgskirt"})"/>`
       + `<g class="rot"><circle cx="50" cy="50" r="30" fill="url(#kg${kn})"/>${knurl}`
-      + `<line x1="50" y1="46" x2="50" y2="${kn === "silver" || kn === "silverb" ? 22 : 21}" stroke="${ptr}" stroke-width="${px < 50 ? 6 : 4.5}" stroke-linecap="round"/></g></svg>`
+      + `<line x1="50" y1="46" x2="50" y2="${kn === "silver" || kn === "silverb" ? 22 : 21}" stroke="${ptr}" stroke-width="${px < 50 ? 6 : 4.5}" stroke-linecap="round"/></g></svg>`)
       + (o.sub ? '<div class="hks"></div>' : "");
     if (o.lbl !== "") d.querySelector(".hkl").textContent = o.lbl || p.label;
     if (o.sub) d.querySelector(".hks").textContent = o.sub;

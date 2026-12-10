@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.35 — fișierele din LIBRARY ca în WING Edit: .chn, .fx, .rout)
+
+- LIBRARY → preset-uri de canal: **SAVE FILE** scrie fâșia aleasă într-un fișier de preset WING: CH → `.chn`,
+  AUX → `.aux`, BUS → `.bus`, MAIN → `.main`, MTX → `.mtx` (`chpreset.11`: `source_channel`, `ch_data` = nodul
+  fâșiei ca în `.snap`, `preins_data` / `postins_data` = FX-urile din cele două inserturi). **LOAD FILE** aduce
+  un astfel de fișier în listă; LOAD îl pune pe fâșie cu SCOPE-ul ales și cu ferestrele de inserturi
+  (INSERT FXk WILL BE UPDATED, FX ENGINE IN USE …). Un canal cu LINK rămâne legat de sursa lui.
+- LIBRARY → preset-uri de FX: **SAVE FILE (.fx)** și **LOAD FILE** (`fxpreset.11`: `source_fx_engine`, `fx_data`).
+  Fiecare preset din listă are și butonul ⇩ `.chn` / ⇩ `.fx`.
+- SCENES → **IMPORT FILE**: o scenă `.snap`, un snippet `.snip` (și cel de pe WING, cu `ae_data` parțial) sau un
+  preset vechi de ROUTING `.rout` intră în listă. `.rout` se încarcă doar pe rutare (I/O și sursele
+  canalelor), ca pe WING: „Old ROUTING Presets can be loaded as Snapshots”.
+- Structura fișierelor urmează numele de chei din WING Edit; încă n-a fost încercată cu un preset salvat pe
+  consolă. Încearcă întâi un preset de pe WING aici, apoi bazează-te pe el.
+- Butoanele din Dynamic EQ (DEQ, DEQ2 și Triple DEQ din FX) au forma din WING Edit: disc negru, ramă gri cu limbă.
+
 ## Ce face (v17.34 — nivelurile din FX pe legea fader-ului WING)
 
 - Parametrii de nivel din FX (ECHO L / R LVL, REFL LVL, ER LVL, REV LVL, LEVEL 1 / 2 …) merg acum pe legea fader-ului

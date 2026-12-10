@@ -80,7 +80,7 @@ function chApply(o, P, scope){
   // CUST: nume, culoare, iconita, LED (canalul ia numele copiat, LINK oprit)
   if (S.cust){
     if (route){ o.name = P.name; if (P.col) o.col = P.col; if (P.icon != null) o.icon = P.icon; if (P.led != null) o.led = P.led; }
-    else { setChField(o, "clink", false); setChField(o, "oname", P.name); if (P.col) setChField(o, "ocol", P.col);
+    else { setChField(o, "clink", P.clink === true); setChField(o, "oname", P.name); if (P.col) setChField(o, "ocol", P.col); // LINK doar din fisierele WING
       if (P.icon != null) setChField(o, "oicon", P.icon); if (P.led != null) setChField(o, "led", P.led); syncLink(o); }
     done.push("CUST");
   }
@@ -265,6 +265,7 @@ async function libSaveCh(name){
   if (i >= 0 && await weAsk("PRESET EXISTS", ["„" + nm + "”", {t:"OVERWRITE EXISTING PRESET?", cls:"warn"}], [[null, "CANCEL"], ["ow", "OVERWRITE"]]) !== "ow")
     return libStatus("LIBRARY: SAVE anulat — „" + nm + "” a rămas cum era.");
   const e = {name:nm, date:libNow(), data:chSnapshot(cur)};
+  const raw = typeof libRawOf === "function" ? libRawOf(cur) : null; if (raw) e.raw = raw; // pentru SAVE FILE (.chn ...), ca in WING Edit
   if (i >= 0) L.ch[i] = e; else L.ch.push(e);
   libWrite(L); libStatus("LIBRARY: preset-ul „" + nm + "” e salvat în browser" + (i >= 0 ? " (suprascris)" : "") + "."); libSync();
 }
@@ -304,7 +305,7 @@ async function libSaveFx(k, name){
   const L = libRead(), nm = (name || "").trim() || (s.model + " · FX" + k), i = L.fx.findIndex(x=>x && x.name === nm);
   if (i >= 0 && await weAsk("PRESET EXISTS", ["„" + nm + "”", {t:"OVERWRITE EXISTING PRESET?", cls:"warn"}], [[null, "CANCEL"], ["ow", "OVERWRITE"]]) !== "ow")
     return libStatus("LIBRARY: SAVE anulat — „" + nm + "” a rămas cum era.");
-  const e = {name:nm, date:libNow(), model:s.model, p:libClone(s.p)};
+  const e = {name:nm, date:libNow(), model:s.model, p:libClone(s.p), slot:k};
   if (i >= 0) L.fx[i] = e; else L.fx.push(e);
   libWrite(L); libStatus("LIBRARY: FX-ul „" + nm + "” e salvat" + (i >= 0 ? " (suprascris)" : "") + "."); libSync();
 }
@@ -379,14 +380,18 @@ function renderChLib(){
   const sv = libEl("div", "librow"), nm = libEl("input", "libname"); nm.placeholder = "numele preset-ului"; nm.value = cur ? (cur.name || cur.id) : "";
   const bs = libEl("button", "libbtn libsavech", "SAVE PRESET"); bs.addEventListener("click", ()=>libAskSave("SAVE CHANNEL", nm.value, (v)=>libSaveCh(v)));
   sv.append(nm, bs); box.appendChild(sv);
+  if (typeof libFileRowCh === "function") box.appendChild(libFileRowCh(nm)); // SAVE FILE / LOAD FILE (.chn, .aux, .bus, .main, .mtx)
   const L = libRead(), grp = cur ? (isRoute(cur) ? "route" : "ch") : "ch", list = libEl("div", "liblist");
   L.ch.forEach((x, i)=>{
     if (!x || !x.data || libGroup(x.data.kind) !== grp) return;
     const r = libEl("div", "libitem");
-    r.append(libEl("b", "", x.name), libEl("small", "", (x.data.from || "") + " · " + (x.date || "")));
+    r.append(libEl("b", "", x.name), libEl("small", "", (x.data.from || "") + " · " + (x.file ? x.file + " · " : "") + (x.date || "")));
     const lo = libEl("button", "libbtn", "LOAD"); lo.addEventListener("click", ()=>libLoadCh(i));
     const de = libEl("button", "libdel", "✕"); de.title = "șterge preset-ul din browser"; de.addEventListener("click", ()=>libDel("ch", i));
-    r.append(lo, de); list.appendChild(r);
+    if (x.raw && typeof libDownCh === "function"){ const dn = libEl("button", "libbtn ghost libdown", "⇩ ." + ({ch:"chn"}[x.raw.sec] || x.raw.sec));
+      dn.title = "descarcă preset-ul ca fișier WING"; dn.addEventListener("click", ()=>libDownCh(i)); r.append(lo, dn, de); }
+    else r.append(lo, de);
+    list.appendChild(r);
   });
   if (!list.children.length) list.appendChild(libEl("p", "note", grp === "ch" ? "Niciun preset de canal salvat încă." : "Niciun preset de bus / matrice / main salvat încă."));
   box.appendChild(list);
@@ -410,14 +415,17 @@ function renderFxLib(){
   const nm = libEl("input", "libname"); nm.placeholder = "numele preset-ului"; nm.value = ((fxRack[libFxSlot] || {}).model || "") + " · FX" + libFxSlot;
   const bs = libEl("button", "libbtn libsavefx", "SAVE din FX" + libFxSlot); bs.addEventListener("click", ()=>libAskSave("SAVE FX PRESET", nm.value, (v)=>libSaveFx(libFxSlot, v)));
   top.append(libEl("b", "", "SLOT"), sl, nm, bs); box.appendChild(top);
+  if (typeof libFileRowFx === "function") box.appendChild(libFileRowFx()); // SAVE FILE / LOAD FILE (.fx)
   const L = libRead(), list = libEl("div", "liblist");
   L.fx.forEach((x, i)=>{
     if (!x) return;
     const r = libEl("div", "libitem");
-    r.append(libEl("b", "", x.name), libEl("small", "", x.model + " · " + (x.date || "")));
+    r.append(libEl("b", "", x.name), libEl("small", "", x.model + " · " + (x.file ? x.file + " · " : "") + (x.date || "")));
     const lo = libEl("button", "libbtn", "LOAD pe FX" + libFxSlot); lo.addEventListener("click", ()=>libLoadFx(i, libFxSlot));
     const de = libEl("button", "libdel", "✕"); de.title = "șterge preset-ul din browser"; de.addEventListener("click", ()=>libDel("fx", i));
-    r.append(lo, de); list.appendChild(r);
+    const dn = libEl("button", "libbtn ghost libdown", "⇩ .fx"); dn.title = "descarcă preset-ul ca fișier WING (.fx)";
+    dn.addEventListener("click", ()=>{ if (typeof libDownFx === "function") libDownFx(i); });
+    r.append(lo, dn, de); list.appendChild(r);
   });
   if (!list.children.length) list.appendChild(libEl("p", "note", "Niciun preset de FX salvat încă."));
   box.appendChild(list);
