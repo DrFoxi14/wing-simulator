@@ -2647,3 +2647,13 @@ body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dc
 .consxt .xtst.bad{color:#e5484d}
 .consxt .consub{font:700 10px var(--wfont);letter-spacing:.12em;color:#8a8a8a;margin:2px 0 4px}
 .consxt .xterr{color:#e5484d}
+
+/* USB PLAYER: PLAYLIST */
+.pllist{margin:6px 0;max-height:220px;overflow:auto;border:1px solid #2a2a2a;background:#111}
+.pllist .plitem{display:grid;grid-template-columns:28px 1fr 56px;gap:8px;padding:3px 8px;font-size:12px;cursor:pointer;border-bottom:1px solid #1c1c1c}
+.pllist .plitem:hover{background:#1b1b1b}
+.pllist .plitem.on{background:#2a2410;color:#e2bf1d}
+.pllist .plitem b{color:#777;font-weight:600}
+.pllist .plitem i{font-style:normal;color:#999;text-align:right}
+.pllist .note{margin:6px 8px}
+.plinfo{font-size:11px;color:#9a9a9a;letter-spacing:.03em;margin:2px 0;white-space:pre-wrap}

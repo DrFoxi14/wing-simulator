@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.43 — USB PLAYER cu PLAYLIST, ca pe WING)
+
+- SETUP → USB / 2TRK → USB PLAYER: **LOAD** adaugă unul sau mai multe fișiere în **PLAYLIST**; **◀◀ PREV** /
+  **NEXT ▶▶** trec între piese (PREV după 3 s o ia de la începutul piesei), iar la sfârșitul unei piese urmează
+  următoarea. Cu **REPEAT**, după ultima vine prima; o singură piesă cu REPEAT se reia. **CLEAR** golește lista.
+- Clic pe un rând alege piesa, dublu-clic o cântă. Fiecare piesă arată titlul și artistul (dacă fișierul le
+  are: WAV INFO, MP3 ID3, FLAC), iar dedesubt apar ARTIST, ALBUM și formatul (WAV / MP3 / FLAC · kHz · CH · BIT).
+- Butoanele ◀◀ PREV / ▶▶ NEXT din CUSTOM CONTROLS și LOAD TO USB PLAYER din WORKING FOLDER folosesc același PLAYLIST.
+
 ## Ce face (v17.42 — X-TOUCH MACKIE CONTROL, ca în WING Edit)
 
 - SETUP → GENERAL → **X-TOUCH MACKIE CONTROL (Edit)**: un Behringer X-Touch (MASTER) și un X-Touch Extender

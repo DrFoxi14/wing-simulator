@@ -401,7 +401,7 @@ function ccOther(n){
 function ccUsb(f){
   const N = {PSTOP:"■ STOP", PLAY:"▶ PLAY", PPAUSE:"❚❚ PAUSE", PPLST:"▶ / ■", PPLPS:"▶ / ❚❚", PNEXT:"▶▶ NEXT", PPREV:"◀◀ PREV", RSTOP:"■ REC", RECORD:"● REC", RPAUSE:"❚❚ REC", RNEW:"NEW REC"};
   const P = {PSTOP:()=>playerStop(), PLAY:()=>playerPlay(), PPAUSE:()=>playerPause(),
-    PPLST:()=>{ if (PLAYER.state === "PLAY") playerStop(); else playerPlay(); }, PPLPS:()=>{ if (PLAYER.state === "PLAY") playerPause(); else playerPlay(); }, PNEXT:()=>{ playerStop(); playerPlay(); }, PPREV:()=>{ playerStop(); playerPlay(); },
+    PPLST:()=>{ if (PLAYER.state === "PLAY") playerStop(); else playerPlay(); }, PPLPS:()=>{ if (PLAYER.state === "PLAY") playerPause(); else playerPlay(); }, PNEXT:()=>playerNext(1), PPREV:()=>playerNext(-1),
     RSTOP:()=>recStop(), RECORD:()=>{ if (!USBREC.on) recStart(); }, RPAUSE:()=>recStop(), RNEW:()=>{ recStop(); setTimeout(()=>recStart(), 300); }};
   const L = {PLAY:()=>PLAYER.state === "PLAY", PPLST:()=>PLAYER.state === "PLAY", PPLPS:()=>PLAYER.state === "PLAY", PPAUSE:()=>PLAYER.state === "PAUSE", PSTOP:()=>PLAYER.state === "STOP", RECORD:()=>!!USBREC.on};
   return {name:N[f] || f, lit:L[f] || (()=>false), press:()=>{ if (f.startsWith("P") && !PLAYER.buf){ ccSay("USB PLAYER: alege întâi un fișier (SETUP → USB Player)."); return; } (P[f] || (()=>{}))(); }, cls:f === "RECORD" ? "rec" : ""};
