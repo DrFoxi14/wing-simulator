@@ -76,7 +76,13 @@ function buildGroupEdit(){
   hd.appendChild(mute);
   const sp2 = document.createElement("span"); sp2.className = "sp"; hd.appendChild(sp2);
   const clr = document.createElement("button"); clr.className = "wob"; clr.textContent = "SCOATE TOȚI";
-  clr.addEventListener("click", ()=>{ for (const o of grpAll()) if (grpIsMember(o)) grpSetMember(o, false); grpRefreshAll(); buildGroupEdit(); });
+  clr.addEventListener("click", async ()=>{ // ca in WING Edit: UNASSIGN GROUP? / Remove all selected channels?
+    const mem = grpAll().filter(grpIsMember); if (!mem.length) return;
+    if (typeof weAsk === "function" && await weAsk(GRP.kind === "dca" ? "UNASSIGN GROUP?" : "UNASSIGN MUTE GROUP?", ["Remove all selected channels?",
+      {t:g.id + (g.name ? " · " + g.name : "") + ": " + mem.map(o=>o.id).join(", "), cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
+    for (const o of mem) grpSetMember(o, false); grpRefreshAll(); buildGroupEdit();
+    $("status").textContent = g.id + ": " + mem.length + " membri scoși.";
+  });
   hd.appendChild(clr);
   ed.appendChild(hd);
   if (GRP.kind === "dca"){

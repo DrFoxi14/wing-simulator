@@ -475,6 +475,13 @@ function safesCount(){
 }
 function showInit(){
   buildSafes(); showRefresh();
-  const st = $("showStore"); if (st && !st._w){ st._w = 1; st.addEventListener("click", ()=>{ showStore($("showName").value); $("showName").value = ""; }); }
+  const st = $("showStore"); if (st && !st._w){ st._w = 1; st.addEventListener("click", async ()=>{
+    const nm = $("showName").value.trim(), ex = nm && SHOW.list.find(x=>x.type !== "snip" && x.name === nm.slice(0, 32));
+    if (ex && typeof weAsk === "function"){ // ca in WING Edit
+      const r = await weAsk("SNAPSHOT EXISTS", ["„" + ex.name + "”", {t:"OVERWRITE EXISTING SNAPSHOT?", cls:"warn"}], [[null, "CANCEL"], ["new", "SAVE AS NEW"], ["ow", "OVERWRITE"]]);
+      if (!r) return;
+      if (r === "ow"){ await showStore(ex.name, ex.id); $("showName").value = ""; return; }
+    }
+    showStore(nm); $("showName").value = ""; }); }
   const sr = $("snipRec"); if (sr && !sr._w){ sr._w = 1; sr.addEventListener("click", snipRec); }
 }

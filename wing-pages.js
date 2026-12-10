@@ -559,6 +559,7 @@ const WP = (()=>{
     const frz = obtn("FREEZE", false, (v)=>{ frozen = v ? (lastFft ? {db:lastFft.db.slice(), binHz:lastFft.binHz} : null) : null; redraw(); });
     const hdr = el("div", "whdr");
     hdr.append(h.tog, h.mf, h.mix, el("span", "sp"), el("div", "whw", M.hw), frz);
+    { const rb = eqResetBtn(ctx); if (rb) hdr.append(rb); }
     if (ctx.goFilter) hdr.append(hfield("FILTER", "LC/HC/TILT", {onArrow:()=>ctx.goFilter()}));
     pg.appendChild(hdr);
     const body = el("div", "wbody eqbody veqbody");
@@ -587,6 +588,16 @@ const WP = (()=>{
     };
   }
   /* ctx: {data() -> eq, flt(), set(k, v), color, fft() -> {db, binHz}|null, bandSolo(i|-1), goFilter(), models, setModel(m)} */
+  /* RESET pe pagina EQ, ca in WING Edit: "RESET EQ SETTINGS?" -> valorile de pornire ale modelului (ON, MODEL si MIX raman) */
+  function eqResetBtn(ctx){
+    if (!ctx.reset) return null;
+    const b = el("button", "wfxtap wfxreset", "RESET"); b.title = "RESET EQ SETTINGS: benzile revin la valorile de pornire ale modelului";
+    b.addEventListener("click", async ()=>{
+      if (typeof weAsk === "function" && await weAsk("QUESTION", ["RESET EQ SETTINGS?"], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
+      ctx.reset();
+    });
+    return b;
+  }
   function renderEq(box, ctx){
     const eq = ctx.data();
     box.innerHTML = "";
@@ -603,6 +614,7 @@ const WP = (()=>{
     let frozen = null;
     const frz = obtn("FREEZE", false, (v)=>{ frozen = v ? (lastFft ? {db:lastFft.db.slice(), binHz:lastFft.binHz} : null) : null; redraw(); });
     hdr.append(tog, mf, mix, ...extra, el("span", "sp"), frz);
+    { const rb = eqResetBtn(ctx); if (rb) hdr.append(rb); }
     if (ctx.goFilter) hdr.append(hfield("FILTER", "LC/HC/TILT", {onArrow:()=>ctx.goFilter()}));
     pg.appendChild(hdr);
 
@@ -752,7 +764,11 @@ const WP = (()=>{
     const col = el("div", "weqc fltc");
     const tsel = hfield("TOOL FILTER", TOOL_NAMES[ctx.data().mdl || "TILT"], {cls:"tool",
       options:Object.entries(TOOL_NAMES).map(([k, v])=>[k, v]), value:ctx.data().mdl || "TILT",
-      onSelect:(v)=>{ set("mdl", v); tsel.setText(TOOL_NAMES[v]); tb.querySelector("span").textContent = TOOL_NAMES[v]; fillParams(); }});
+      onSelect:async (v)=>{ // ca in WING Edit: TOOL FILTER / YOU WILL LOSE CURRENT FILTER SETTINGS!
+        const om = ctx.data().mdl || "TILT"; if (v === om) return;
+        if (typeof weAsk === "function" && await weAsk("TOOL FILTER", ["YOU WILL LOSE CURRENT FILTER SETTINGS!", {t:TOOL_NAMES[om] + " → " + TOOL_NAMES[v], cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes"){ tsel.sel.value = om; return; }
+        if (ctx.setTool) ctx.setTool(v); else set("mdl", v);
+        tsel.setText(TOOL_NAMES[v]); tb.querySelector("span").textContent = TOOL_NAMES[v]; fillParams(); redraw(); }});
     const ib = (cls, label, svg, key)=>{
       const b = el("button", "wfb " + cls); b.innerHTML = '<i>' + svg + '</i><span>' + label + '</span>';
       b.classList.toggle("on", !!ctx.data()[key]);

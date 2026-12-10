@@ -510,6 +510,7 @@
           </div>
           <div class="whsec on" data-h="ov"><div class="chflow" id="chFlow"></div><div class="wparams" id="homePars"></div></div>
           <div class="whsec" data-h="col"><div class="wcols" id="colPick"></div><div class="wicons" id="iconPick"></div>
+            <p class="note warnl" id="colLinkNote" hidden>* CUSTOMIZATION LINK IS ENABLED, ICON/COLOR SELECT ARE ASSIGNED TO THE SELECTED SOURCE</p>
             <p class="note">Culoarea canalului (cele 12 culori WING). Se vede pe fader, în bara de sus și în SAVE.</p></div>
           <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NUMELE CANALULUI</label>
             <input id="chNameIn" maxlength="16" autocomplete="off" spellcheck="false">
@@ -2308,6 +2309,7 @@ function syncLinkUI(){
   b.textContent = "LINK" + (p ? " · " + cur.source : "");
   for (const id of ["chSrc2Ch", "chCh2Src"]){ const x = $(id); if (x) x.disabled = route || !p; }
   const la = $("chLinkAll"); if (la) la.disabled = route;
+  { const cn = $("colLinkNote"); if (cn) cn.hidden = route || !cur.clink || !p; }
   const n = $("chLinkNote"); if (n) n.textContent = route ? "Busurile, matricele și mainurile au numele lor."
     : (cur.clink ? "Legat de sursă: numele și culoarea vin de la " + (cur.source || "—") + " (ROUTING → SURSE). Ce schimbi aici se scrie în sursă."
       : "Nelegat: canalul are numele și culoarea lui. LINK le ia de la sursă, ca pe WING.");
@@ -2579,7 +2581,11 @@ $("lyNew").addEventListener("click", ()=>{
   layers.push({name:"USER " + n, items:[]}); layerSel = layers.length - 1;
   layerChanged(); $("lyName").focus(); $("lyName").select();
 });
-$("lyClear").addEventListener("click", ()=>{ curLayer().items = []; layerChanged(); });
+$("lyClear").addEventListener("click", async ()=>{ // ca in WING Edit: intreaba inainte
+  const L = curLayer(); if (!L.items.length) return;
+  if (typeof weAsk === "function" && await weAsk("QUESTION", ["Remove all channels from fader layer?", {t:(L.name || "LAYER") + ": " + L.items.length + " fășii", cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
+  L.items = []; layerChanged();
+});
 $("lyDel").addEventListener("click", ()=>{
   if (layers.length <= 1) return;
   layers.splice(layerSel, 1); layerSel = Math.min(layerSel, layers.length - 1);
@@ -2956,7 +2962,26 @@ function buildEqPage(){
     goFilter:(cur.kind === "aux" || rt) ? null : ()=>showChTab("filter"),
     edgeTypes:rt ? ["PEQ", "SHV", "CUT", "LR12", "LR24", "LR48"] : null,
     models:rt ? WM.EQ_MODELS.route : cur.kind === "aux" ? WM.EQ_MODELS.aux : WM.EQ_MODELS.ch,
-    setModel:(m)=>setEqModel(cur, m)});
+    setModel:(m)=>askEqModel(m), reset:()=>resetEq(cur)});
+}
+/* EQ MODEL din pagina, ca in WING Edit: "YOU WILL LOSE CURRENT SETTINGS!"; modelul nou porneste de la valorile lui */
+async function askEqModel(m){
+  const c = cur, om = (wingOf(c).eq || {}).mdl || "STD", nm = (x)=>WM.EQ_NAMES[x] || x;
+  if (typeof weAsk === "function" && await weAsk("QUESTION", ["YOU WILL LOSE CURRENT SETTINGS!", {t:"EQ MODEL: " + nm(om) + " → " + nm(m), cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes"){
+    if (cur === c) buildEqPage(); return;
+  }
+  setEqModel(c, m, true);
+}
+/* RESET EQ SETTINGS: modelul ramane, benzile revin la valorile lui de pornire */
+function resetEq(c){
+  const old = wingOf(c).eq || {}, m = old.mdl || "STD";
+  const eq = Object.assign({on:old.on !== false, mdl:m, mix:old.mix ?? 100}, eqModelDefaults(m, isRoute(c)));
+  eq.on = old.on !== false; eq.mdl = m; eq.mix = old.mix ?? 100;
+  if (cur && cur.id === c.id) stopSoloFn();
+  setWing(c, "eq", null, eq);
+  if (isRoute(c)) pushRouteWing(c.kind, c, "eq"); else pushWing(c, "eq");
+  if (cur && cur.id === c.id){ buildEqPage(); redrawChannelPages(); updateSummary(); }
+  $("status").textContent = c.id + ": EQ " + (WM.EQ_NAMES[m] || m) + " resetat.";
 }
 /* EQ MODEL, ca pe WING: fiecare model are cheile lui in nodul "eq". Setarile
    modelului parasit se tin minte (pe canal), ca intoarcerea la el sa le
@@ -2973,12 +2998,12 @@ function eqModelDefaults(m, rt){
   }
   const d = WM.veqDefaults(m); delete d.mix; return d;
 }
-function setEqModel(c, m){
+function setEqModel(c, m, fresh){
   const old = wingOf(c).eq || {}, om = old.mdl || "STD";
   if (m === om) return;
   const mem = eqMem[c.id] || (eqMem[c.id] = {});
   mem[om] = clone(old);
-  const eq = Object.assign({on:old.on !== false, mdl:m, mix:old.mix ?? 100}, mem[m] ? clone(mem[m]) : eqModelDefaults(m, isRoute(c)));
+  const eq = Object.assign({on:old.on !== false, mdl:m, mix:old.mix ?? 100}, mem[m] && !fresh ? clone(mem[m]) : eqModelDefaults(m, isRoute(c)));
   eq.on = old.on !== false; eq.mdl = m; eq.mix = old.mix ?? 100;
   const here = !!cur && cur.id === c.id;
   if (here) stopSoloFn();
@@ -2986,8 +3011,16 @@ function setEqModel(c, m){
   if (isRoute(c)) pushRouteWing(c.kind, c, "eq"); else pushWing(c, "eq");
   if (here){ buildEqPage(); redrawChannelPages(); updateSummary(); }
 }
+/* TOOL FILTER nou: parametrii celui vechi se pierd, cel nou porneste de la valorile lui (ca pe WING) */
+function setFltTool(c, m){
+  const old = wingOf(c).flt || {}, f = clone(old);
+  for (const k of WM.TOOL_PARAMS[old.mdl || "TILT"] || []) delete f[k];
+  f.mdl = m; for (const k of WM.TOOL_PARAMS[m] || []) f[k] = WM.FLT[k].def;
+  setWing(c, "flt", null, f); pushWing(c, "flt");
+  if (cur && cur.id === c.id) updateSummary();
+}
 function buildFltPage(){
-  chPages.flt = WP.renderFilter($("fltBox"), {data:()=>wingOf(cur).flt, set:(k, v)=>chEdit("flt", k, v),
+  chPages.flt = WP.renderFilter($("fltBox"), {data:()=>wingOf(cur).flt, set:(k, v)=>chEdit("flt", k, v), setTool:(m)=>setFltTool(cur, m),
     done:()=>showChTab(chPrevTab && chPrevTab !== "filter" ? chPrevTab : "eq")});
 }
 function buildChannelPages(){

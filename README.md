@@ -6,6 +6,23 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v11.8 — întrebările din WING Edit înainte să pierzi ceva)
+
+- **EQ → RESET**: `RESET EQ SETTINGS?`. Benzile revin la valorile de pornire
+  ale modelului; ON, modelul și MIX rămân. Merge și pe EQ-urile vintage.
+- **EQ MODEL** schimbat din pagină: `YOU WILL LOSE CURRENT SETTINGS!`. Modelul nou
+  pornește de la valorile lui, ca pe consolă.
+- **FILTER → TOOL FILTER** schimbat: `YOU WILL LOSE CURRENT FILTER SETTINGS!`.
+  Parametrii tool-ului vechi se scot din scenă; cel nou pornește de la zero.
+- **ICON / COLOR**: când canalul e legat de sursă apare nota din WING Edit
+  `* CUSTOMIZATION LINK IS ENABLED, ICON/COLOR SELECT ARE ASSIGNED TO THE SELECTED SOURCE`.
+- **LAYERS → GOLEȘTE**: `Remove all channels from fader layer?`.
+- **DCA / MUTE GROUP → SCOATE TOȚI**: `UNASSIGN GROUP?` / `UNASSIGN MUTE GROUP?` și
+  `Remove all selected channels?`.
+- **SHOW → STORE** cu numele unei scene care există deja: `SNAPSHOT EXISTS` /
+  `OVERWRITE EXISTING SNAPSHOT?`, cu OVERWRITE sau SAVE AS NEW.
+- La toate, **CANCEL** lasă totul cum era.
+
 ## Ce face (v11.7 — CUSTOMIZATION: SRC->CH, CH->SRC, LINK ALL)
 
 - Pe pagina NAME a canalului (HOME → NAME), lângă LINK:

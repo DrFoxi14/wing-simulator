@@ -1091,3 +1091,5 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .wlink .libhb{white-space:nowrap}
 .wlink{flex-wrap:wrap}
 .wlink #chLinkNote{flex-basis:100%}
+/* ICON / COLOR: nota din WING Edit cand LINK e pornit */
+.note.warnl{color:#f5c400}
