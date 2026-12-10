@@ -6,6 +6,12 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.0 — MAIN MTR POS, ca în WING Edit)
+
+- SETUP → Meters → MAIN METER are acum și MAIN MTR POS (cfg/mtr/mainpos): AUTO / PRE / POST.
+  PRE citește mainul (sau matricea) după procesare, înainte de fader; POST după fader; AUTO urmează
+  MAIN MTR / MTX MTR din FADER SECTION. Se citește din scenă și se scrie la EXPORT.
+
 ## Ce face (v16.9 — TAP POINT și TAP EQ la sendurile canalului, ca în WING Edit)
 
 - Pe pagina MAIN / SENDS a canalului, priza sendurilor PRE se cheamă TAP POINT (înainte: PRE TAP), iar

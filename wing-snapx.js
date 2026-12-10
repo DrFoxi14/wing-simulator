@@ -317,6 +317,7 @@ function buildSnapExport(){
     const mo = ae.cfg.mtr || (ae.cfg.mtr = {}), mb = sceneBase.mtr;
     for (const k of ["mtrsfc", "mtrpage"]){ const o = mo[k] || (mo[k] = {}); for (const t of Object.keys(MTR_TAPS)) sxSet(o, t, mtrCfg[k][t], mb[k][t]); }
     sxSet(mo, "mainmtr", mtrCfg.mainmtr, mb.mainmtr);
+    if (mo.mainpos != null) sxSet(mo, "mainpos", mtrCfg.mainpos, mb.mainpos); // MAIN MTR POS (doar daca scena il are)
     if (sceneBase.scope){ sxSet(mo, "scopesrc", scopeCfg.scopesrc, sceneBase.scope.scopesrc); sxSet(mo, "scopetap", scopeCfg.scopetap, sceneBase.scope.scopetap); }
   }
   if (ae.cfg && sceneBase.mainlink) sxSet(ae.cfg, "mainlink", mainLink, sceneBase.mainlink); // MAIN LINK

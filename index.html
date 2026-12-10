@@ -4361,7 +4361,11 @@ function mainMtrNode(){
   const v = mtrCfg.mainmtr || "MAIN.1";
   if (v === "MON.PH" || v === "MON.SPK"){ const m = nodes.mon && nodes.mon[v === "MON.PH" ? "1" : "2"]; return m ? m.lvl : null; }
   const m = /^(MAIN|MTX)\.(\d+)$/.exec(v), n = m && routeNode(m[1].toLowerCase(), m[1] + m[2]);
-  return n ? n.out : null;
+  if (!n) return null;
+  // MAIN MTR POS (cfg/mtr/mainpos): PRE = dupa procesare, inainte de fader; POST = dupa fader;
+  // AUTO = ca meterele din FADER SECTION pentru mainuri / matrice
+  const pos = /^(PRE|POST)$/.test(mtrCfg.mainpos) ? mtrCfg.mainpos : (mtrCfg.mtrsfc[m[1] === "MTX" ? "mtx" : "main"] || "POST");
+  return pos === "PRE" && n.procOut ? n.procOut : n.out;
 }
 function mainMtrAns(){
   if (!actx || !nodes) return null;
@@ -4395,7 +4399,9 @@ function buildMtrSetup(){
   }
   sl.value = mtrCfg.mainmtr; sl.addEventListener("change", ()=>{ mtrCfg.mainmtr = sl.value; syncMainMtrLabel(); });
   l.appendChild(sl); col.appendChild(l);
-  const n = document.createElement("p"); n.className = "note"; n.textContent = "PRE = după procesare, înainte de fader; POST = după fader. MAIN METER e meterul L / R din dreapta.";
+  const mp = WP.wseg("MAIN MTR POS", ["AUTO", "PRE", "POST"], /^(AUTO|PRE|POST)$/.test(mtrCfg.mainpos) ? mtrCfg.mainpos : "AUTO", (v)=>{ mtrCfg.mainpos = v; });
+  mp.classList.add("mtrpos"); mp.title = "MAIN MTR POS: de unde citește meterul MAIN (AUTO = ca MAIN MTR / MTX MTR din FADER SECTION)"; col.appendChild(mp);
+  const n = document.createElement("p"); n.className = "note"; n.textContent = "PRE = după procesare, înainte de fader; POST = după fader. MAIN METER e meterul L / R din dreapta; MAIN MTR POS alege priza lui (la PHONES / SPEAKERS e mereu nivelul monitorului).";
   col.appendChild(n); box.appendChild(col);
   syncMainMtrLabel();
 }
