@@ -163,6 +163,11 @@ function buildConsole(){
     const row = WP.el("div", "consrow");
     for (const [k, lab] of OPS_SPEC){ const b = WP.obtn(lab, !!OPS[k], (nv)=>opsSet(k, nv)); b.dataset.ops = k; row.appendChild(b); }
     sec.appendChild(row);
+    if (typeof openKeys === "function"){ // SHORTCUT KEYS: tastele comenzilor (wing-keys.js)
+      const kr = WP.el("div", "consrow"), kb = WP.el("button", "wob conskeys", "SHORTCUT KEYS");
+      kb.title = "tastele pentru comenzile WING Edit (pagini, canalul selectat, straturi, scene, recordere)";
+      kb.addEventListener("click", ()=>openKeys()); kr.appendChild(kb); sec.appendChild(kr);
+    }
     sec.appendChild(WP.el("p", "note", "Ca în WING Edit: țin de aplicație, nu de scenă, și rămân în browser. FADER-METERS ascund metrele de lângă fadere (CHANNEL = canale și AUX). Metrul unui DCA arată cel mai tare membru (METERS → DCA: PRE / POST)."));
     box.appendChild(sec);
   }

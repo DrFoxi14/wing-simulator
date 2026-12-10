@@ -1136,3 +1136,22 @@ body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dc
 .tagchip .tagx:hover{color:#fff}
 .tagchips .tagadd,.tagchips .tagclr{font-size:10px;padding:2px 7px;background:#1b1b1b;color:#cfcfcf;border:1px solid #3a3a3a;border-radius:2px;cursor:pointer}
 .tagchips .tagclr:disabled{opacity:.4;cursor:default}
+
+/* SHORTCUT KEYS (wing-keys.js), ca fereastra de taste din WING Edit */
+.wedlg.keysdlg .keysbox{width:min(760px,94vw);max-height:86vh;display:flex;flex-direction:column}
+.keysdlg .keysb{overflow:auto;flex:1;min-height:200px;padding:6px 10px;background:#0d0d0d;border:1px solid #262626}
+.keysdlg .keycat{border-bottom:1px solid #222}
+.keysdlg .keycat summary{cursor:pointer;padding:7px 4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#e2bf1d}
+.keysdlg .keyrow{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 16px;border-top:1px solid #1a1a1a}
+.keysdlg .keyrow:hover{background:#151515}
+.keysdlg .keyl{flex:1;font-size:12px;color:#d6d6d6}
+.keysdlg .keyks{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.keysdlg .keyk{font-size:11px;padding:2px 8px;background:#26313a;color:#e8eef2;border:1px solid #3c4b57;border-radius:3px;cursor:pointer}
+.keysdlg .keyadd{font-size:12px;width:24px;padding:1px 0;background:#1b1b1b;color:#cfcfcf;border:1px solid #3a3a3a;border-radius:3px;cursor:pointer}
+.keyrecdlg .keycap{font-weight:700;color:#e2bf1d}
+.keyrecdlg .keyas{color:#e5262b;min-height:1em}
+.consrow .conskeys{margin-top:6px}
+/* Toggle MASTER SECTION Width */
+.app.mswide{grid-template-columns:92px minmax(0,1fr) 236px}
+/* Increase / Decrease global size: zoom pe toata pagina, fereastra ramane plina */
+.app{height:calc(100vh / var(--gz, 1))}

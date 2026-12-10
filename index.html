@@ -895,6 +895,7 @@
 <script src="wing-mixv.js"></script>
 <script src="wing-tabs.js"></script>
 <script src="wing-dcaed.js"></script>
+<script src="wing-keys.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -4799,12 +4800,7 @@ $("card2Offset").addEventListener("change", ()=>{
   markRebuild();
   recSeek(REC.pos); // reciteste de unde canta, cu noul decalaj
 });
-document.addEventListener("keydown", (e)=>{
-  if (e.code !== "Space" || REC.mode !== "card") return;
-  const t = e.target.tagName;
-  if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA" || t === "BUTTON") return;
-  e.preventDefault(); recToggle();
-});
+/* SPACE = PLAY / PAUSE si celelalte taste: wing-keys.js (SHORTCUT KEYS, ca in WING Edit) */
 
 /* ---------- evenimente ---------- */
 $("playBtn").addEventListener("click", togglePlay);

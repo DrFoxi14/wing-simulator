@@ -6,6 +6,38 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v14.8 — SHORTCUT KEYS, ca în WING Edit)
+
+- **SETUP → GENERAL → OPERATION → SHORTCUT KEYS** deschide fereastra de taste din
+  WING Edit, cu aceleași categorii și comenzi: GENERAL, FADER LAYER,
+  CHANNEL (SELECTED), SHOW CONTROL, SD1 / SD2 / USB RECORDER CONTROL.
+  - **+** adaugă o tastă („Please press a key combination now...”).
+  - Un clic pe o tastă o schimbă sau o scoate.
+  - Dacă tasta e deja la altă comandă, întreabă „Re-assign”.
+  - **reset to defaults** revine la tastele de pornire.
+  - Tastele rămân pe calculatorul ăsta, ca `wing_edit.keys`, nu în scenă.
+- Tastele de pornire ale simulatorului (le poți schimba pe toate):
+
+  | Comanda | Tasta |
+  | --- | --- |
+  | HOME / MIXVIEW / EFFECTS / METERS / ROUTING / SETUP / MONITOR / LIBRARY / CC EDIT | ⌥1 … ⌥9 |
+  | paginile canalului (sus / jos) | PAGE UP / PAGE DOWN |
+  | fâșia următoare / dinainte / prima / ultima | → / ← / HOME / END |
+  | stratul de fadere următor / dinainte | ⇧→ / ⇧← |
+  | faderul canalului selectat (sus / jos) | ↑ / ↓ |
+  | MUTE, SOLO, EQ, GATE, COMP, INS1, INS2 | M, S, E, G, C, I, ⇧I |
+  | numele și culoarea canalului | N |
+  | scena următoare / dinainte / GO | ] / [ / ⇧RETURN |
+  | WING-LIVE: PLAY / PAUSE, STOP, markerul următor / dinainte | SPACE, ⇧SPACE, . / , |
+  | TALKBACK A / B (rămâne apăsat) | T / ⇧T |
+  | SAVE / LOAD | ⌘S / ⌘O (Ctrl pe Windows) |
+  | mărimea interfeței: mai mare / mai mică / Standard | ⌥= / ⌥- / ⌥0 |
+  | MASTER SECTION lată / normală | ⌥M |
+
+- Tastele nu lucrează cât scrii într-un câmp sau cât e deschisă o fereastră.
+  Un fader cu focus își păstrează săgețile.
+- **SPACE** pornește / oprește cardul WING-LIVE. Fără card, pornește / oprește mixul.
+
 ## Ce face (v14.7 — TAGS cu ADD TAG / CLEAR)
 
 - **TAGS** la surse (ROUTING → INPUTS) și la canale (pagina HOME a canalului) arată
