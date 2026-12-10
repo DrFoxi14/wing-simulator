@@ -172,5 +172,6 @@ function buildConsole(){
     sec.appendChild(WP.el("p", "note", "Ca în WING Edit: țin de aplicație, nu de scenă, și rămân în browser. FADER-METERS ascund metrele de lângă fadere (CHANNEL = canale și AUX). Metrul unui DCA arată cel mai tare membru (METERS → DCA: PRE / POST)."));
     box.appendChild(sec);
   }
+  if (typeof xtSection === "function") box.appendChild(xtSection()); // X-TOUCH MACKIE CONTROL (Edit)
   box.appendChild(WP.el("p", "note", "Setările consolei: se citesc din scenă și se scriu la EXPORT. Etichetele sunt cele din WING Edit. Pe simulator contează CONFIRM LIBRARY LOAD / UPDATE (scenele din LIBRARY), SOURCE ON SCRIBBLE (fâșiile), MOUSE SPEED (butoanele rotative), TOUCH FADER SELECT (atingi faderul și fâșia se selectează), LAYERLINK_L / _R (secțiunile legate trec pe același strat) și AUTO SELECT L / C / R (stratul nou selectează prima fâșie); restul sunt pentru consolă (lumini, MIDI, DAW, ceas, USB). SEL DOUBLE CLICK, AUTO VIEW, CSC TOUCH SEL, USER BTN MODE, CSC MODE, RACK MODE și MAIN FADER sunt numele din WING Edit."));
 }

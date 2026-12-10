@@ -2638,3 +2638,12 @@ body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dc
 .wlmb .c.on{background:#f22}
 .wlmlab{display:flex;align-items:center;gap:3px;font:600 9px var(--wfont);color:#8a8a8a;margin-top:3px}
 .wlmlab b{flex:1;height:1px;background:#555}
+
+/* X-TOUCH MACKIE CONTROL (Edit) */
+.consxt .xtrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.consxt .xtrow select{margin-left:6px;min-width:150px}
+.consxt .xtrow input[type=number]{width:56px;margin-left:6px}
+.consxt .xtst{font-size:11px;color:#7fbf7f;letter-spacing:.04em}
+.consxt .xtst.bad{color:#e5484d}
+.consxt .consub{font:700 10px var(--wfont);letter-spacing:.12em;color:#8a8a8a;margin:2px 0 4px}
+.consxt .xterr{color:#e5484d}

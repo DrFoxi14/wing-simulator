@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.42 — X-TOUCH MACKIE CONTROL, ca în WING Edit)
+
+- SETUP → GENERAL → **X-TOUCH MACKIE CONTROL (Edit)**: un Behringer X-Touch (MASTER) și un X-Touch Extender
+  în modul MC, pe USB, controlează simulatorul ca pe WING Edit (Chrome / Edge, prin Web MIDI; browserul cere
+  voie la MIDI). **MIDI REMOTE INTERFACE(S)** alege porturile, **CONTROLLED FADER LAYER** alege stratul și
+  **OFFSET** prima fâșie (Extenderul pornește implicit de la 9).
+- Faderele motorizate urmăresc mixul (nu și cel pe care îl ții cu degetul), iar faderul MASTER e MAIN 1.
+  Mai merg: MUTE / SOLO / SELECT cu LED-uri, V-POT = PAN (apăsat: centru, inelul arată pan-ul), ecranele
+  (numele și culoarea fâșiei, dedesubt valoarea faderului cu **SHOW X-TOUCH FADER VALUE** sau numele scurt
+  fără), metrele, BANK ◂ ▸ (8 fâșii) / CHANNEL ◂ ▸ (1), ◀◀ ▶▶ ■ ▶ și roata JOG pe recorderul cardului,
+  iar ceasul arată poziția.
+- Un X-Touch scos din priză apare **deactivated!**; când îl bagi înapoi se leagă singur.
+
 ## Ce face (v17.41 — WING-LIVE: metrele pistelor)
 
 - În WING-LIVE, sub SD CARD 1/2, **TRACKS** arată metrele tuturor pistelor de pe card, ca în WING Edit:
