@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.31 — VSS3 REVERB cu fața TC ICON REMOTE SYSTEM)
+
+- **VSS3 REVERB** are fața din WING Edit: tc electronic | TC ICON REMOTE SYSTEM, cu șase fadere, roata cu presetele
+  și butonul Load.
+  - Ordinea faderelor e dedusă din imaginea WING Edit, după pozițiile la valorile de pornire: DIFFUSE, REV PDLY,
+    DECAY, HI CUT, ER LVL, REV LVL. Când ții mouse-ul pe un fader, vezi numele și valoarea lui.
+  - Roata arată presetul ales (portocaliu) și vecinii lui. Rotița mouse-ului trece la presetul următor sau la cel
+    dinainte; un clic pe un nume îl alege. Presetul și Load se scriu în scenă; pe WING, Load încarcă presetul.
+  - Săgeata din dreapta sus (VIEW) deschide pagina cu toate comenzile: EARLY REFLECTIONS (ER TYPE / SIZE / POS,
+    PDLY, BAL, LCUT, COL, LVL), REVERB (REV TYPE, WID, PDLY, DECAY, DIFFUSE, BAL, LVL), DECAY (LO / LOMID / HIMID / HI,
+    cele trei X/O, HI SOFT) și FILTER / MOD (LO SHV, LO DAMP, HI CUT, MOD TYPE / RATE / WID). Încă un clic te
+    întoarce la fadere.
+
 ## Ce face (v17.30 — strip-urile de canal cu fața fiecărui modul)
 
 - **EVEN CHANNEL, SOUL CHANNEL, VINTAGE CHANNEL, BUS CHANNEL și MASTERING** (*EVEN*, *SOUL*, *VINTAGE*, *BUS*,

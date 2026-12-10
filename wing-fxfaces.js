@@ -22,7 +22,7 @@ const WFXF = (()=>{
   const SPEC = {
     HALL:WREV("HALL REVERB"), ROOM:WREV("ROOM REVERB"), CHAMBER:WREV("CHAMBER REVERB"), PLATE:WREV("PLATE REVERB"),
     CONCERT:WREV("CONCERT REVERB"), AMBI:WREV("AMBIENCE"),
-    VSS3:F("vss3", {logo:"tc electronic", lcls:"lg-tc", sub:"VSS3 REVERB", kn:"grey", ksz:"S", maxb:4, rowMax:16}),
+    VSS3:{custom:"vss3"},
     "V-ROOM":F("vroom", {custom:"vroom"}),
     "V-REV":F("vrev", {custom:"vrev"}),
     "V-PLATE":F("vpl", {custom:"vplate"}), // VINTAGE PLATE (otel, lampa rosie, COLOUR, VU)
@@ -1712,7 +1712,52 @@ const WFXF = (()=>{
       slot:()=>null,
       meter(x){ const m = mods[cur]; if (!m) return; const on = onOf(m.c); if (m.subP) m.sub.meter(x || {}); else if (m.sub.meter) m.sub.meter({on, gr:on ? +((x || {}).gr || 0) : 0, grB:null, inp:(x || {}).inp, out:(x || {}).out}); }};
   }
-  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2, deq3, enh, wdrev, delrev, spitch, dpitch, dimcrs, dbl, e84, e88, vroom, spring, shimmer, chorus, flanger, tapedl, oilcan, bbd, ultratap, phaser, panner, angel, jazzc, deluxe, ukrock, pia, pbass, subm, vimg, tape, mood, rotary, bodyrez, extfx, f110, pulsar, mach4, soul, stripx};
+  /* VSS3 REVERB: pagina TC ICON REMOTE SYSTEM (6 fadere, roata cu presetele, Load); sageata de sus (VIEW) arata
+     pagina cu toate comenzile: EARLY REFLECTIONS, REVERB, DECAY, FILTER / MOD */
+  /* ordinea faderelor dedusa din imaginea WING Edit (pozitiile la valorile de pornire): DIFFUSE, REV PDLY, DECAY, HI CUT, ER LVL, REV LVL */
+  const VSS_FAD = [["diff", "DIFFUSE"], ["rvpdly", "REV PDLY"], ["dcy", "DECAY"], ["hcut", "HI CUT"], ["erlvl", "ER LVL"], ["rvlvl", "REV LVL"]];
+  function vss3(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxvss", 1096, 336, (C)=>{ kscale(C);
+      C.setP = setP; C.reg = reg; C.setPk = (k, v)=>setP(k, v, null);
+      C.tx("tc electronic", 148, 30, "vslogo"); C.deco("vsbar", 214, 16, 2, 28); C.tx("TC ICON", 252, 24, "vsicon b"); C.tx("REMOTE SYSTEM", 272, 38, "vsicon");
+      const vw = el("button", "abb vsview"); vw.dataset.key = "view"; vw.innerHTML = "<i></i>"; let vv = !!(C.P.view ?? false);
+      vw.addEventListener("click", ()=>{ vv = !vv; setP("view", vv, vw); show(); }); vw.setValue = (v)=>{ vv = !!v; show(); }; reg("view", vw); C.put(vw, 1048, 22, {w:64, h:34});
+      const simple = C.deco("vspage", 0, 52, 1096, 284), adv = C.deco("vspage vsadv", 0, 52, 1096, 284);
+      const into = (pg, f)=>{ const n0 = C.box.childNodes.length; f(); [...C.box.childNodes].slice(n0).forEach(n=>{ if (n !== pg){ n.style.top = (parseFloat(n.style.top) - 52) + "px"; pg.appendChild(n); } }); };
+      into(simple, ()=>{
+        for (const [x, side] of [[52, "l"], [703, "r"]]) for (let v = 0; v <= 100; v += 10) C.tx(String(v), x, 283 - v * 1.98, "vsn");
+        VSS_FAD.forEach(([k, lbl], i)=>{ const x = 111 + i * 107;
+          for (let j = 0; j <= 20; j++){ const y = 85 + j * 9.9; C.deco("vstk" + (j % 2 ? " s" : ""), x - 40, y, 80, 1); }
+          abFader(C, k, x, 60, 248, "vsf", 50); });
+        const wh = C.deco("vswheel", 756, 48, 280, 280, "<div></div>"), list = wh.querySelector("div"); C.deco("vsarrow", 768, 178, 0, 0);
+        const p = C.par("preset"), opts = p.opts;
+        const paint = (Q)=>{ const cur = Math.max(0, opts.indexOf(String(Q.preset ?? p.def))); list.innerHTML = "";
+          for (let d = -3; d <= 3; d++){ const i = cur + d; const r = el("span", "d" + Math.abs(d)); if (i >= 0 && i < opts.length){ r.textContent = opts[i]; r.addEventListener("click", ()=>C.setPk("preset", opts[i])); } list.appendChild(r); }
+          wh.title = "PRESET: " + opts[cur] + " (rotița sau clic pe nume; Load îl încarcă pe WING)"; };
+        paint(C.P); C.refs.push(paint); wh.dataset.key = "preset";
+        let Pc = C.P; C.refs.push((Q)=>{ Pc = Q; });
+        wh.addEventListener("wheel", (e)=>{ e.preventDefault(); const cur = Math.max(0, opts.indexOf(String(Pc.preset ?? p.def))), n = Math.min(opts.length - 1, Math.max(0, cur + (e.deltaY > 0 ? 1 : -1))); if (n !== cur) C.setPk("preset", opts[n]); }, {passive:false});
+        C.tog("load", "Load", 1046, 304, 60, 30, "vsload");
+      });
+      into(adv, ()=>{
+        const grp = (t, x, w)=>{ C.deco("vsgrp", x, 62, w, 270); C.tx(t, x + w / 2, 74, "vsg"); };
+        grp("EARLY REFLECTIONS", 14, 300); grp("REVERB", 322, 300); grp("DECAY", 630, 250); grp("FILTER / MOD", 888, 194);
+        const kn = (k, t, x, y)=>{ C.knob(k, x, y, 40, "silver"); C.tx(t, x, y + 26, "vsl"); C.val(k, x, y + 38, "vsv"); };
+        const sl = (k, t, x, y, w)=>{ C.tx(t, x, y - 16, "vsl"); C.sel(k, x, y, w, 22, null, "vssel"); };
+        sl("ertype", "ER TYPE", 74, 110, 104); sl("ersize", "ER SIZE", 164, 110, 64); sl("erpos", "ER POS", 254, 110, 74);
+        kn("erpdly", "ER PDLY", 54, 168); kn("erbal", "ER BAL", 124, 168); kn("erlc", "ER LCUT", 194, 168); kn("ercol", "ER COL", 264, 168); kn("erlvl", "ER LVL", 164, 262);
+        sl("rvtype", "REV TYPE", 392, 110, 104); sl("rvwid", "REV WID", 532, 110, 90);
+        kn("rvpdly", "REV PDLY", 362, 168); kn("dcy", "DECAY", 432, 168); kn("diff", "DIFFUSE", 502, 168); kn("rvbal", "REV BAL", 572, 168); kn("rvlvl", "REV LVL", 472, 262);
+        kn("ldcy", "LO DCY", 660, 120); kn("lmdcy", "LOMID", 722, 120); kn("hmdcy", "HIMID", 784, 120); kn("hdcy", "HI DCY", 846, 120);
+        kn("lxo", "LO X/O", 660, 200); kn("mxo", "MID X/O", 722, 200); kn("hxo", "HI X/O", 784, 200); kn("hsoft", "HI SOFT", 846, 200);
+        kn("lshv", "LO SHV", 918, 120); kn("lsdmp", "LO DAMP", 988, 120); kn("hcut", "HI CUT", 1052, 120);
+        sl("mtype", "MOD TYPE", 918, 212, 52); kn("mrate", "MOD RATE", 988, 200); kn("mwid", "MOD WID", 1052, 200);
+      });
+      const show = ()=>{ simple.style.display = vv ? "none" : ""; adv.style.display = vv ? "" : "none"; vw.classList.toggle("on", vv); vw.title = vv ? "VIEW: înapoi la pagina cu fadere" : "VIEW: toate comenzile VSS3"; };
+      show();
+    });
+  }
+  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2, deq3, enh, wdrev, delrev, spitch, dpitch, dimcrs, dbl, e84, e88, vroom, spring, shimmer, chorus, flanger, tapedl, oilcan, bbd, ultratap, phaser, panner, angel, jazzc, deluxe, ukrock, pia, pbass, subm, vimg, tape, mood, rotary, bodyrez, extfx, f110, pulsar, mach4, soul, stripx, vss3};
 
   /* ---------- fata ---------- */
   function build(model, def, P, setP, reg){
