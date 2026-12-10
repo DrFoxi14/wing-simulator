@@ -1063,7 +1063,7 @@ function wingFromRaw(c){
   if (c.in){
     const st = c.in.set || {}, cn = c.in.conn || {}, nr = (v, d)=>{ const x = +v; return Number.isFinite(x) ? +x.toFixed(3) : d; };
     w.inp = {trim:nr(st.trim, 0), inv:!!st.inv, bal:nr(st.bal, 0), dlyon:!!st.dlyon, dly:nr(st.dly, 0), dlymode:st.dlymode || "M",
-      altsrc:!!st.altsrc, alt:(cn.altgrp && cn.altgrp !== "OFF") ? cn.altgrp + cn.altin : null};
+      altsrc:!!st.altsrc, srcauto:!!st.srcauto, alt:(cn.altgrp && cn.altgrp !== "OFF") ? cn.altgrp + cn.altin : null};
   }
   return w;
 }
@@ -1085,7 +1085,7 @@ function wingDelayMs(dly){
    mute, polaritate, culoare) si io.out (ce semnal iese pe fiecare port: LOCAL,
    AES50 A / B / C, CARD, USB...). Compact: doar ce nu e implicit. */
 function parseIo(ae){
-  const io = ae.io || {}, R = {in:{}, out:{}, nin:{}, nout:{}, altsw:!!io.altsw};
+  const io = ae.io || {}, R = {in:{}, out:{}, nin:{}, nout:{}, altsw:!!io.altsw, altovr:!!io.autoaltovr};
   for (const [g, ports] of Object.entries(io.in || {})){
     const o = {}; R.nin[g] = Object.keys(ports || {}).length;
     for (const [n, e] of Object.entries(ports || {})){
@@ -1875,7 +1875,14 @@ function internalSrc(c){
 function srcOf(c){
   if (!c) return null;
   const w = workFor(c), i = w && w.wing && w.wing.inp;
-  return (i && i.alt && (i.altsrc || ioState.altsw)) ? i.alt : (c.source || null);
+  return (i && i.alt && useAlt(i)) ? i.alt : (c.source || null);
+}
+/* MAIN / ALT, ca pe WING: cu GLOBAL INPUT SELECT OVERRIDE (io/autoaltovr) comutatorul
+   global ALT SW (io/altsw) decide pentru toate canalele; fara el, fiecare canal are
+   MAIN / ALT-ul lui (in/set/altsrc), iar cele pe AUTO (in/set/srcauto) urmeaza ALT SW. */
+function useAlt(i){
+  if (ioState.altovr) return !!ioState.altsw;
+  return !!(i.altsrc || (i.srcauto && ioState.altsw));
 }
 function srcParts(src){ const m = /^([A-Z]+)(\d+)$/.exec(src || ""); return m ? {grp:m[1], n:+m[2]} : null; }
 function ioIn(src){ const p = srcParts(src); return p ? (((ioState.in || {})[p.grp] || {})[p.n] || {}) : {}; }

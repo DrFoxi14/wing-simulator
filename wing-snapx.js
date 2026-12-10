@@ -330,6 +330,7 @@ function buildSnapExport(){
   /* ---- ROUTING */
   const io = ae.io || (ae.io = {});
   if (!!ioState.altsw !== !!sceneBase.io.altsw) io.altsw = !!ioState.altsw;
+  if (!!ioState.altovr !== !!sceneBase.io.altovr) io.autoaltovr = sxTyped(io.autoaltovr, !!ioState.altovr); // GLOBAL INPUT SELECT OVERRIDE
   for (const [g, ports] of Object.entries(ioState.in || {})){
     for (const [n, e] of Object.entries(ports || {})){
       const b = ((sceneBase.io.in || {})[g] || {})[n] || {}, o = ((io.in || {})[g] || {})[n]; if (!o) continue;

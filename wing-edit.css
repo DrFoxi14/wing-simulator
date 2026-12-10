@@ -962,3 +962,6 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .sectabs button.on{background:#f2c200;border-color:#f2c200;color:#111}
 #wlayers button.csel{box-shadow:inset 3px 0 0 #36a64a}
 .bstrip.cvoff{opacity:.55}
+/* MAIN / ALT: AUTO pe canal, OVERRIDE global */
+.wob.dim{opacity:.45}
+.wob.auto{box-shadow:inset 0 -3px 0 #f5a623}

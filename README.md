@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.3 — MAIN / ALT ca pe WING: OVERRIDE și AUTO)
+
+- **ROUTING → OVERRIDE** (`io/autoaltovr`, GLOBAL INPUT SELECT OVERRIDE):
+  - **pornit:** ALT SW mută toate canalele pe MAIN sau pe ALT odată;
+  - **oprit:** fiecare canal își păstrează butonul ALT, iar ALT SW mută
+    doar canalele puse pe **AUTO**.
+- **INPUT pe canal → AUTO** (`in/set/srcauto`): canalul urmează ALT SW.
+  - În ROUTING, ALT are o dungă portocalie pe canalele pe AUTO.
+  - Cu OVERRIDE pornit, ALT și AUTO sunt estompate, pentru că decide
+    comutatorul global.
+- **SETUP → Consolă → SISTEM** are și HA REMOTE și CUSTOM SYNC pe
+  AES50 A / B / C (`ae_globals/harmt`, `custsync`).
+- Toate se scriu la EXPORT.
+
 ## Ce face (v9.2 — straturile consolei: LEFT, CENTER, RIGHT)
 
 - Deasupra butoanelor de straturi din stânga jos sunt tab-urile

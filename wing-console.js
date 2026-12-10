@@ -6,7 +6,7 @@
    simulatorul: CONFIRM LOAD / UPDATE (scenele din LIBRARY), SOURCE ON
    SCRIBBLE (fasiile) si MOUSE SPEED (butoanele rotative). */
 const CONS_PATHS = {cfg:["ce_data", "cfg"], lights:["ce_data", "cfg", "lights"], midi:["ce_data", "midi"], daw:["ce_data", "daw"],
-  osc:["ce_data", "osc"], ceg:["ce_globals"], aeg:["ae_globals"]};
+  osc:["ce_data", "osc"], ceg:["ce_globals"], aeg:["ae_globals"], harmt:["ae_globals", "harmt"], csync:["ae_globals", "custsync"]};
 const B_ = (p, k, lab, d)=>[p, k, "b", null, lab, !!d], E_ = (p, k, lab, o, d)=>[p, k, "e", o, lab, d], N_ = (p, k, lab, r, d)=>[p, k, "n", r, lab, d];
 const MIDI_O = ["OFF", "DIN", "USB"], P100 = [0, 100, 1], P5 = [5, 100, 1];
 const CONS_SPEC = [
@@ -38,7 +38,9 @@ const CONS_SPEC = [
     E_("daw", "preset", "PRESET", ["-", "cubase", "live", "logicx", "nuendo", "protools", "reaper", "studioone"], "-"), B_("osc", "ronly", "OSC READ ONLY")]],
   ["SISTEM", [E_("aeg", "clkrate", "CLOCK RATE", ["48000", "44100"], "48000"), E_("aeg", "clksrc", "CLOCK SRC", ["INT", "A", "B", "C", "AES", "CARD", "MOD"], "INT"),
     B_("aeg", "startmute", "MUTE AT STARTUP"), E_("aeg", "usbacfg", "USB AUDIO", ["2/2", "8/8", "16/16", "32/32", "48/48"], "48/48"),
-    E_("aeg", "sccfg", "SC CONFIG", ["AUTO", ...Array.from({length:33}, (_, i)=>i + "/" + (32 - i))], "AUTO")]]];
+    E_("aeg", "sccfg", "SC CONFIG", ["AUTO", ...Array.from({length:33}, (_, i)=>i + "/" + (32 - i))], "AUTO"),
+    B_("harmt", "a", "HA REMOTE AES50 A"), B_("harmt", "b", "HA REMOTE AES50 B"), B_("harmt", "c", "HA REMOTE AES50 C"),
+    B_("csync", "a", "CUSTOM SYNC AES50 A"), B_("csync", "b", "CUSTOM SYNC AES50 B"), B_("csync", "c", "CUSTOM SYNC AES50 C")]]];
 const CONS_ITEMS = CONS_SPEC.flatMap(([g, l])=>l.map(x=>[g, ...x]));
 const consDig = (raw, path)=> path.reduce((o, k)=> (o && typeof o === "object") ? o[k] : undefined, raw);
 function consNorm(v, t, opt, d){
