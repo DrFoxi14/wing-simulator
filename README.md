@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.28 — VINTAGE ROOM, SPRING, pedalele, ULTRATAP, TAPE-ECHO, OIL CAN, BBD, PHASER, TREMOLO)
+
+- Încă 11 FX-uri au fața din WING Edit:
+  - **VINTAGE ROOM**: cele 12 afișaje roșii. Clic pe unul îl alege pentru butonul mare; trăgând sau cu rotița pe
+    afișaj schimbi direct. Mai are ADD, FREEZE și INPUTS / OUTPUTS.
+  - **SPRING REVERB**: fereastra cu arcurile, care se aprind cu ieșirea, plus DECAY, DENSITY, BASS, TREBLE.
+  - **SHIMMER, CHORUS, FLANGER**: pedalele pe lemn, cu cabluri. Shimmer are SHIMMER / SHINE; WING REVERB are
+    PRE DELAY pe afișaj (trage sau rotița), DECAY, SIZE și DAMPING. MODULATOR are SPEED, WAVE, SPREAD și PHASE;
+    CHORUS are DELAY / DEPTH L și R și MIX. Pedala FEEDBACK și STEREO Flanger au toate butoanele lor. Pedala
+    TWIN FILTER / FILTER WING are LO CUT și HI CUT.
+  - **ULTRATAP**: STEREO, FILTER, DELAY (TIME pe afișaj, FACTOR, PRE DELAY) și TRIM / BALANCE cu repetițiile
+    desenate. Clic pe 3/4, 4/3 … la FACTOR, pe JUMP / FOCUS / MOVE / SPREAD sau pe numărul de REPEATS.
+  - **WING TAPE-ECHO** (VU-urile, bobinele), **OIL CAN** și **BBD DELAY** (cu cablurile IN / OUT).
+  - **MULTI PHASER** (STAGES pe glisor) și **TREMOLO** (acul L / R): plus modulele LFO și ENVELOPE, cu graficul
+    ATTACK / HOLD / RELEASE.
+
 ## Ce face (v17.27 — DYNAMIC EQ, ENHANCER, GATED / REVERSE, DUAL FX, PITCH, DIMENSION, DOUBLE VOCAL, EVEN 84 / 88)
 
 - Încă zece FX-uri au fața așezată ca în WING Edit:

@@ -23,23 +23,23 @@ const WFXF = (()=>{
     HALL:WREV("HALL REVERB"), ROOM:WREV("ROOM REVERB"), CHAMBER:WREV("CHAMBER REVERB"), PLATE:WREV("PLATE REVERB"),
     CONCERT:WREV("CONCERT REVERB"), AMBI:WREV("AMBIENCE"),
     VSS3:F("vss3", {logo:"tc electronic", lcls:"lg-tc", sub:"VSS3 REVERB", kn:"grey", ksz:"S", maxb:4, rowMax:16}),
-    "V-ROOM":F("vroom", {logo:"VINTAGE ROOM", lcls:"lg-wide", lcd:{sec:0, st:"red"}, kn:"silver", ksz:"S"}),
+    "V-ROOM":F("vroom", {custom:"vroom"}),
     "V-REV":F("vrev", {custom:"vrev"}),
     "V-PLATE":F("vpl", {custom:"vplate"}), // VINTAGE PLATE (otel, lampa rosie, COLOUR, VU)
     BPLATE:F("bpl", {custom:"bplate"}), // "Plate REVERB" albastru cu doua afisaje
     GATED:F("wdr", {custom:"wdrev"}),
     REVERSE:F("wdr", {custom:"wdrev"}),
     "DEL/REV":F("drv", {custom:"delrev"}),
-    SHIMMER:F("pedal", {pd:{"SHIMMER REVERB":"pd-mag", "FILTRE":"pd-purple"}, logo:"Shimmer", lcls:"lg-script", kn:"black"}),
-    SPRING:F("spring", {logo:"SPRING REVERB", lcls:"lg-wide", disp:{k:"dcy", st:"green"}, kn:"black", ksz:"L"}),
+    SHIMMER:F("pedal", {custom:"shimmer"}),
+    SPRING:F("spring", {custom:"spring"}),
     DIMCRS:F("dim", {custom:"dimcrs"}),
-    CHORUS:F("pedal", {pd:{"STEREO CHORUS":"pd-cyan", "FILTRE":"pd-purple"}, logo:"CHORUS", lcls:"lg-ped", kn:"black", ksz:"S"}),
-    FLANGER:F("pedal", {pd:{"STEREO FLANGER":"pd-yellow", "FILTRE":"pd-purple"}, logo:"Flanger", lcls:"lg-script", kn:"black", ksz:"S"}),
+    CHORUS:F("pedal", {custom:"chorus"}),
+    FLANGER:F("pedal", {custom:"flanger"}),
     "ST-DL":F("wdl", {custom:"stdl"}),
-    "TAP-DL":F("tapdl", {logo:"ULTRATAP", sub:"DELAY", lcls:"lg-wide", lcd:{keys:["time", "rep"], st:"amber"}, kn:"black"}),
-    "TAPE-DL":F("echo", {logo:"TAPE-ECHO", lcls:"lg-wide", kn:"silver", big:["time"], vu:"cream", vulvl:true}),
-    OILCAN:F("oil", {logo:"OIL CAN", lcls:"lg-plate", kn:"black", ksz:"L"}),
-    "BBD-DL":F("pedal", {pd:{"BBD DELAY":"pd-purple"}, logo:"BBD DELAY", lcls:"lg-ped", kn:"black", ksz:"L"}),
+    "TAP-DL":F("tapdl", {custom:"ultratap"}),
+    "TAPE-DL":F("echo", {custom:"tapedl"}),
+    OILCAN:F("oil", {custom:"oilcan"}),
+    "BBD-DL":F("pedal", {custom:"bbd"}),
     PITCH:F("spt", {custom:"spitch"}),
     "D-PITCH":F("dp", {custom:"dpitch"}),
     EXT:F("ext", {logo:"EXTERNAL EFFECT", lcls:"lg-thin", kn:"black"}),
@@ -59,8 +59,8 @@ const WFXF = (()=>{
     DOUBLE:F("dbl", {custom:"dbl"}),
     PCORR:F("pfix", {custom:"pcorr"}),
     ROTARY:F("rot", {logo:"Rotary", lcls:"lg-script", kn:"black"}),
-    PHASER:F("phs", {logo:"MULTI PHASER", lcls:"lg-wide", kn:"silver", ksz:"S", pdall:"pd-blue"}),
-    PANNER:F("trem", {logo:"TREMOLO", sub:"PANNER", lcls:"lg-wide", kn:"black", ksz:"S"}),
+    PHASER:F("phs", {custom:"phaser"}),
+    PANNER:F("trem", {custom:"panner"}),
     TAPE:F("tape", {logo:"TAPE MACHINE", lcls:"lg-thin", kn:"black", ksz:"L", vu:"cream", vulvl:true}),
     MOOD:F("mood", {logo:"mood", sub:"MULTIMODE FILTER", lcls:"lg-thin", kn:"black", ksz:"S", rowMax:10}),
     BODY:F("pedal", {pd:{"BODYREZ":"pd-black"}, logo:"BODYREZ", sub:"acoustic pickup enhancer", lcls:"lg-ped", kn:"black", ksz:"XL"}),
@@ -979,7 +979,301 @@ const WFXF = (()=>{
       C.tx("Even", 850, 305, "evlogo"); C.tx("88-FORMANT", 965, 310, "evsub");
     });
   }
-  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2, deq3, enh, wdrev, delrev, spitch, dpitch, dimcrs, dbl, e84, e88};
+  /* VINTAGE ROOM (V-ROOM): 12 afisaje rosii (clic = il alege pentru butonul mare; trage / rotita = schimba direct),
+     butonul mare, ADD, FREEZE, INPUTS / OUTPUTS */
+  let vroomSel = "dcy";
+  function vroom(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxvrm", 1096, 336, (C)=>{
+      for (const [x, y] of [[18, 18], [1078, 18], [18, 300], [1078, 300]]) C.deco("dqscr", x - 8, y - 8, 16, 16);
+      C.deco("vrmbox", 43, 28, 195, 277); C.tx("INPUTS", 90, 50, "vrml"); C.tx("dB", 142, 50, "vrms"); C.tx("OUTPUTS", 190, 50, "vrml");
+      const cols = [], mk = (x)=>{ const c = C.deco("vrmmet", x - 12, 66, 24, 206); const s = []; for (let i = 0; i < 18; i++){ const e = el("i"); c.appendChild(e); s.push(e); } cols.push(s); };
+      mk(83); mk(110); mk(177); mk(204);
+      [["+12", 73], ["+6", 97], ["0", 121], ["-12", 145], ["-24", 169], ["-36", 193], ["-48", 217], ["-60", 241], ["-72", 267]].forEach(([t, y])=>C.tx(t, 142, y, "vrms"));
+      [["L", 83], ["R", 110], ["L", 177], ["R", 204]].forEach(([t, x])=>C.tx(t, x, 284, "vrms"));
+      const thr = (i)=> 12 - i * (84 / 17);
+      C.mets.push((m)=>{ const v = [m.inp, m.inp, m.out, m.out]; cols.forEach((s, c)=>s.forEach((e, i)=>e.classList.toggle("on", (v[c] ?? -120) >= thr(i)))); });
+      C.deco("vrmpanel", 248, 28, 810, 277);
+      for (const [x, y, w, h] of [[256, 36, 182, 128], [256, 172, 182, 128], [666, 36, 188, 128], [860, 36, 190, 128], [666, 172, 188, 128], [860, 172, 190, 128]]) C.deco("vrmgrp", x, y, w, h);
+      C.deco("vrmctr", 446, 30, 212, 272);
+      const disps = [];
+      let Pc = C.P; C.refs.push((Q)=>{ Pc = Q; });
+      const disp = (k, x, y, w, unit, ux, lbl, lx)=>{ const p = C.par(k), d = C.deco("vrmd", x, y, w, 34, '<i class="gh"></i><b></b>'); d.dataset.key = k;
+        if (unit) C.tx(unit, ux, y + 17, "vrmu"); C.deco("vrmlab", lx - 84, y + 40, 168, 22, "<span>" + lbl + "</span>");
+        const f = (Q)=>{ const v = +(Q[k] ?? p.def); let t;
+          if (k === "hc") t = (v / 1000).toFixed(2); else if (k === "lvl") t = v.toFixed(1); else if (["dcy", "lmult", "hmult"].includes(k)) t = v.toFixed(2); else t = String(Math.round(v));
+          d.querySelector("b").textContent = t; d.querySelector(".gh").textContent = t.replace(/\d/g, "8"); d.title = p.label + ": " + WP.vtxt(p, v); };
+        f(C.P); C.refs.push(f);
+        bindDyn(d, ()=>p, ()=>Pc[k] ?? p.def, (v)=>setP(k, v, null));
+        d.addEventListener("pointerdown", ()=>{ vroomSel = k; selShow(); });
+        disps.push(d); };
+      disp("pdel", 300, 42, 133, "MS", 285, "REV DELAY", 347); disp("dcy", 300, 108, 133, "S", 285, "DECAY", 347);
+      disp("size", 300, 180, 133, "", 0, "ROOM SIZE", 347); disp("dens", 300, 244, 133, "", 0, "DENSITY", 347);
+      disp("lmult", 673, 42, 133, "", 0, "LOW MULTIPLY", 760); disp("hmult", 673, 108, 133, "", 0, "HIGH MULTIPLY", 760);
+      disp("lc", 866, 42, 140, "Hz", 1024, "LOW CUT", 955); disp("hc", 866, 108, 140, "kHz", 1024, "HIGH CUT", 955);
+      disp("erl", 673, 180, 133, "MS", 830, "ER DELAY L", 760); disp("err", 673, 244, 133, "MS", 830, "ER DELAY R", 760);
+      disp("erlvl", 866, 180, 140, "%", 1024, "ER LEVEL", 955); disp("lvl", 866, 244, 140, "dB", 1024, "LEVEL", 955);
+      const selShow = ()=> disps.forEach(d=>d.classList.toggle("sel", d.dataset.key === vroomSel));
+      selShow();
+      C.tx("VINTAGE", 553, 40, "vrmlogo"); C.tx("ROOM", 553, 60, "vrmlogo"); C.tx("-", 508, 98, "vrmpm"); C.tx("+", 601, 98, "vrmpm");
+      // butonul mare: schimba afisajul ales
+      const jog = C.deco("vrmjog", 498, 85, 110, 110, "<i></i>"), jp = jog.querySelector("i"); jog.tabIndex = 0; jog.title = "Butonul mare: schimbă afișajul ales (clic pe un afișaj)";
+      let rot = 0; const step = (dir)=>{ const p = C.par(vroomSel), n = p.n || 101, v = Pc[vroomSel] ?? p.def, nv = WP.vOf(p, WP.uOf(p, v) + dir / (n - 1)); rot += dir * 12; jp.style.transform = "rotate(" + rot + "deg)"; if (String(nv) !== String(v)) setP(vroomSel, nv, null); };
+      let dy = null, acc = 0;
+      jog.addEventListener("pointerdown", (e)=>{ e.preventDefault(); try{ jog.setPointerCapture(e.pointerId); }catch(_){} dy = e.clientY; acc = 0; });
+      jog.addEventListener("pointermove", (e)=>{ if (dy === null) return; acc += dy - e.clientY; dy = e.clientY; while (Math.abs(acc) >= 6){ step(Math.sign(acc)); acc -= 6 * Math.sign(acc); } });
+      jog.addEventListener("pointerup", ()=>{ dy = null; }); jog.addEventListener("pointercancel", ()=>{ dy = null; });
+      jog.addEventListener("wheel", (e)=>{ e.preventDefault(); step(e.deltaY < 0 ? 1 : -1); }, {passive:false});
+      jog.addEventListener("keydown", (e)=>{ if (e.key === "ArrowUp" || e.key === "ArrowRight"){ e.preventDefault(); step(1); } if (e.key === "ArrowDown" || e.key === "ArrowLeft"){ e.preventDefault(); step(-1); } });
+      const btn = (k, t, x)=>{ C.tog(k, t, x, 262, 76, 34, "vrmbt"); const l = C.deco("vrmled", x - 36, 234, 8, 8); const f = (Q)=>l.classList.toggle("on", !!(Q[k] ?? false)); f(C.P); C.refs.push(f); C.deco("vrmbtbox", x - 41, 232, 82, 64); };
+      btn("add", "ADD", 500); btn("frz", "FREEZE", 602);
+    });
+  }
+
+  /* SPRING REVERB: fereastra cu arcurile (stralucesc cu iesirea), DECAY, DENSITY, BASS, TREBLE */
+  function spring(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxspr", 1096, 336, (C)=>{
+      C.deco("sprwood", 0, 0, 55, 336); C.deco("sprwood r", 1041, 0, 55, 336); C.deco("sprplate", 55, 0, 986, 336);
+      C.deco("sprlab", 740, 32, 200, 25, "<i></i><span>Spring Reverb</span>");
+      for (const x of [133, 962]) C.deco("plscr", x - 9, 119, 18, 18);
+      const w = C.deco("sprwin", 156, 72, 784, 111, "<canvas></canvas>"), cv = w.querySelector("canvas"); let glow = 0, ph = 0;
+      const draw = ()=>{ if (!cv.isConnected || !cv.clientWidth) return; const {g, W, H} = WM.prepCanvas(cv, cv.clientHeight);
+        g.clearRect(0, 0, W, H); const cx = W * 0.6, rg = g.createRadialGradient(cx, H / 2, 10, cx, H / 2, W * 0.45);
+        rg.addColorStop(0, "rgba(20,190,60," + (0.35 + 0.5 * glow).toFixed(2) + ")"); rg.addColorStop(1, "rgba(0,30,20,0)"); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+        g.strokeStyle = "rgba(60,230,90,0.75)"; g.lineWidth = 0.9;
+        const n = 44; for (let i = 0; i < n; i++){ const x0 = 10 + i * (W - 20) / n, wob = Math.sin(ph + i * 0.35) * glow * 4; g.beginPath();
+          g.moveTo(x0 + wob, 4); g.bezierCurveTo(x0 - 12 + wob, H * 0.3, x0 + 18 - wob, H * 0.55, x0 + 4, H - 4); g.stroke(); } };
+      C.mets.push((m)=>{ const db = m.out ?? -120; glow = glow * 0.8 + Math.max(0, Math.min(1, (db + 50) / 50)) * 0.2; ph += 0.25; draw(); });
+      requestAnimationFrame(draw);
+      const kb = (k, lbl, lx, x, lo, mid, hi)=>{ C.tx(lbl, lx, 262, "sprl"); C.knob(k, x, 262, 64, "white"); C.tx(lo, x - 22, 306, "sprs"); if (mid) C.tx(mid, x, 309, "sprs"); C.tx(hi, x + 20, 306, "sprs"); };
+      kb("dcy", "DECAY", 144, 228, "1.5", "s", "6"); kb("dens", "DENSITY", 376, 463, "min", "", "max"); kb("low", "BASS", 614, 700, "min", "", "max"); kb("high", "TREBLE", 858, 936, "min", "", "max");
+    });
+  }
+  /* pedale: cablu, comutator de picior, pedala de filtre (LO CUT / HI CUT) */
+  const pdCable = (C, x, y, w, h, cls)=>{ C.deco("pdcable " + (cls || ""), x, y, w, h, `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="M${w * 0.15} 6 C${w * 0.05} ${h * 0.3} ${w * 0.95} ${h * 0.25} ${w * 0.85} ${h / 2} S${w * 0.1} ${h * 0.8} ${w * 0.2} ${h - 6}"/></svg>`); };
+  const pdFoot = (C, x, y, lbl, cls)=>{ C.deco("pdfoot", x - 20, y - 20, 40, 40, "<i></i>"); if (lbl) C.tx(lbl, x, y + 30, "pdfl " + (cls || "")); };
+  function pdFilter(C, x0, title, lo, hi){
+    C.deco("pdfilt", x0, 0, 196, 336); C.deco("pdfrim", x0 + 8, 8, 180, 320);
+    const lc = x0 + 54, hc = x0 + 140;
+    C.tx("LO CUT", lc, 36, "pdfk"); C.knob("lc", lc, 78, 58, "black"); C.tx(lo[0], lc - 20, 114, "pdfs"); C.tx("Hz", lc, 118, "pdfs"); C.tx(lo[1], lc + 22, 114, "pdfs");
+    C.tx("HI CUT", hc, 36, "pdfk"); C.knob("hc", hc, 78, 58, "black"); C.tx(hi[0], hc - 22, 114, "pdfs"); C.tx("Hz", hc, 118, "pdfs"); C.tx(hi[1], hc + 22, 114, "pdfs");
+    C.deco("pdfled", x0 + 72, 152, 16, 16); C.tx("filter", x0 + 100, 186, "pdflogo"); pdFoot(C, x0 + 98, 245, "RESET", "d"); C.tx("OUT", x0 + 18, 262, "pdvert d");
+    C.deco("pdfname", x0 + 10, 302, 176, 28, "<span>" + title + "</span>");
+  }
+
+  /* SHIMMER: pedala Shimmer (SHIMMER, SHINE), WING REVERB (PRE DELAY pe afisaj, DECAY, SIZE, DAMPING), TWIN FILTER */
+  function shimmer(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxpdl", 1096, 336, (C)=>{
+      C.deco("pdwood", 0, 0, 1096, 336);
+      C.deco("shped", 0, 0, 255, 336);
+      C.knob("shim", 72, 72, 66, "black"); C.knob("shine", 185, 72, 66, "black");
+      for (const x of [72, 185]){ C.tx("min", x - 23, 117, "pdfl"); C.tx("max", x + 23, 117, "pdfl"); }
+      C.tx("SHIMMER", 72, 140, "pdfl"); C.tx("SHINE", 185, 140, "pdfl"); C.deco("shled", 120, 161, 14, 14); C.tx("Shimmer", 125, 198, "shlogo");
+      pdFoot(C, 127, 240, "BYPASS"); C.tx("TRANSFORM OUT", 242, 240, "pdvert");
+      pdCable(C, 268, 30, 46, 270, "cab");
+      C.deco("shrev", 318, 0, 452, 336);
+      const dsp = C.deco("shdisp", 367, 48, 120, 46, '<i class="gh">888</i><b></b>'); let Pc = C.P;
+      const f = (Q)=>{ Pc = Q; const v = Math.round(+(Q.pdel ?? 100)); dsp.querySelector("b").textContent = String(v); dsp.title = "PRE DELAY: " + v + " ms"; }; f(C.P); C.refs.push(f);
+      bindDyn(dsp, ()=>C.par("pdel"), ()=>Pc.pdel ?? C.par("pdel").def, (v)=>setP("pdel", v, null));
+      C.knob("pdel", 605, 72, 46, "black"); C.tx("PRE DELAY", 688, 72, "pdwl");
+      for (const [k, t, x] of [["dcy", "DECAY", 400], ["size", "SIZE", 544], ["damp", "DAMPING", 688]]){ C.knob(k, x, 215, 66, "black"); C.tx(t, x, 265, "pdwl"); }
+      C.tx("W I N G   R E V E R B", 650, 303, "shwr");
+      pdCable(C, 790, 100, 100, 170, "cab");
+      pdFilter(C, 893, "TWIN FILTER", ["25", "250"], ["500", "7k"]);
+    });
+  }
+
+  /* CHORUS: pedala MODULATOR (SPEED, WAVE, SPREAD, PHASE), CHORUS (DELAY / DEPTH L si R, MIX), FILTER WING */
+  function chorus(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxpdl", 1096, 336, (C)=>{
+      C.deco("pdwood", 0, 0, 1096, 336);
+      C.deco("chmod", 0, 0, 362, 336); C.deco("chmodtop", 6, 6, 350, 150); C.deco("chexp", 8, 168, 122, 160); C.tx("MODULATOR", 245, 315, "chmodn"); C.tx("CV OUT", 350, 292, "pdvert w");
+      C.tx("SPEED", 65, 35, "chml"); C.knob("spd", 65, 85, 58, "black"); C.tx("0.05", 40, 130, "chms"); C.tx("Hz", 65, 132, "chms"); C.tx("5", 90, 130, "chms");
+      C.tx("WAVE", 153, 48, "chml"); C.knob("wave", 153, 100, 42, "silver"); C.tx("∿", 140, 130, "chms"); C.tx("⋀⋀", 167, 130, "chms");
+      C.tx("SPREAD", 222, 48, "chml"); C.knob("sprd", 222, 100, 42, "silver"); C.tx("0", 208, 130, "chms"); C.tx("100", 238, 130, "chms");
+      C.tx("PHASE", 295, 48, "chml"); C.knob("phase", 295, 100, 42, "silver"); C.tx("0", 281, 130, "chms"); C.tx("180", 311, 130, "chms");
+      pdCable(C, 375, 40, 46, 260, "cab");
+      C.deco("chped", 425, 0, 358, 336); C.deco("chfr", 473, 35, 97, 180); C.deco("chfr", 648, 35, 97, 180);
+      C.tx("L", 521, 22, "chl"); C.tx("R", 697, 22, "chl"); C.tx("DELAY", 609, 47, "chl"); C.tx("DEPTH", 609, 205, "chl");
+      for (const [s, x] of [["l", 521], ["r", 697]]){ C.knob("dly" + s, x, 78, 54, "black"); C.tx("5", x - 18, 111, "chs"); C.tx("ms", x, 114, "chs"); C.tx("50", x + 20, 111, "chs");
+        C.knob("dep" + s, x, 165, 54, "black"); C.tx("MIN", x - 20, 207, "chs"); C.tx("%", x, 210, "chs"); C.tx("MAX", x + 22, 207, "chs"); }
+      C.deco("chmix", 588, 70, 42, 14, "<span>MIX</span>"); C.knob("mix", 609, 117, 50, "black"); C.tx("DRY", 583, 158, "chs"); C.tx("WET", 635, 158, "chs");
+      C.tx("CHORUS", 609, 247, "chlogo"); pdFoot(C, 609, 290, "BYPASS", "d"); C.tx("CV IN", 442, 62, "pdvert d"); C.tx("IN", 762, 250, "pdvert d");
+      pdCable(C, 790, 120, 100, 120, "cab");
+      pdFilter(C, 893, "FILTER WING", ["20", "400"], ["20", "20K"]);
+    });
+  }
+
+  /* FLANGER: pedala FEEDBACK (FEED LC / HC, FEEDBACK), STEREO Flanger (DELAY, DEPTH L / R, SPEED, PHASE, DRY / WET), TWIN FILTER */
+  function flanger(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxpdl", 1096, 336, (C)=>{
+      C.deco("pdwood", 0, 0, 1096, 336);
+      C.deco("flgrn", 55, 0, 203, 336); C.deco("flgrnb", 55, 268, 203, 68);
+      C.tx("FEED LC", 110, 40, "pdfl"); C.knob("flc", 105, 90, 60, "black"); C.tx("20", 82, 136, "pdfl"); C.tx("Hz", 105, 142, "pdfl"); C.tx("400", 130, 136, "pdfl");
+      C.tx("FEED HC", 207, 40, "pdfl"); C.knob("fhc", 205, 90, 60, "black"); C.tx("200", 180, 136, "pdfl"); C.tx("Hz", 205, 142, "pdfl"); C.tx("20k", 230, 136, "pdfl");
+      C.tx("FEEDBACK", 162, 162, "pdfl"); C.knob("feed", 160, 210, 62, "black"); C.tx("-90", 136, 255, "pdfl"); C.tx("%", 160, 260, "pdfl"); C.tx("90", 184, 255, "pdfl");
+      pdFoot(C, 155, 297); C.tx("RESET", 215, 296, "pdfl dim");
+      C.deco("flplug", 258, 66, 70, 34); C.deco("flplug", 258, 194, 70, 34);
+      C.deco("flped", 333, 0, 450, 336); C.deco("flfr", 380, 20, 350, 125); C.deco("flfr", 380, 195, 350, 125);
+      C.tx("FEED IN", 350, 90, "pdvert d"); C.tx("OUT", 350, 222, "pdvert d"); C.tx("IN", 764, 60, "pdvert d");
+      const kk = (k, x, y, lo, u, hi, lbl)=>{ C.knob(k, x, y, 62, "white"); C.tx(lo, x - 24, y + 41, "chs"); C.tx(u, x, y + 44, "chs"); C.tx(hi, x + 24, y + 41, "chs"); C.tx(lbl, x, y + 60, "fll"); };
+      kk("dlyl", 433, 70, "0.5", "ms", "20", "DELAY L"); kk("depl", 551, 70, "0", "%", "100", "DEPTH L"); kk("spd", 672, 70, "0.05", "Hz", "5", "SPEED");
+      kk("dlyr", 433, 243, "0.5", "ms", "20", "DELAY R"); kk("depr", 551, 243, "0", "%", "100", "DEPTH R"); kk("phase", 672, 243, "0", "", "180", "PHASE");
+      C.knob("mix", 485, 170, 54, "black"); C.tx("DRY", 443, 183, "fll"); C.tx("WET", 533, 183, "fll");
+      C.tx("STEREO", 676, 156, "flst"); C.tx("Flanger", 636, 176, "fllogo");
+      pdCable(C, 793, 40, 40, 240, "cab");
+      pdFilter(C, 826, "TWIN FILTER", ["20", "400"], ["200", "20k"]);
+    });
+  }
+  /* etichete pe care se poate da clic (pozitiile unui selector: FACTOR, MODE) */
+  const clickLbl = (C, k, items, cls)=>{ const out = []; let Pc = C.P;
+    for (const [v, t, x, y] of items){ const e = C.tx(t, x, y, "abclk " + (cls || "")); e.dataset.v = String(v); e.addEventListener("click", ()=>C.setPk(k, v)); out.push(e); }
+    const f = (Q)=>{ Pc = Q; const cur = String(Q[k] ?? C.par(k).def); out.forEach(e=>e.classList.toggle("on", e.dataset.v === cur)); }; f(C.P); C.refs.push(f); return out; };
+
+  /* WING TAPE-ECHO (TAPE-DL): TIME, SUSTAIN, cele doua VU-uri, bobinele, POWER, DRIVE, FLUTTER */
+  function tapedl(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxted", 1096, 336, (C)=>{
+      C.deco("tedframe", 22, 22, 1053, 300); C.tx("WING TAPE-ECHO", 205, 42, "tedtitle"); C.deco("tedgreen", 55, 78, 987, 222);
+      const kk = (k, x, lbl, lo, u, hi)=>{ C.tx(lbl, x, 130, "tedl"); C.knob(k, x, 193, 96, "silverb"); C.tx(lo, x - 32, 266, "teds"); C.tx(u, x, 270, "teds"); C.tx(hi, x + 34, 266, "teds dim"); };
+      kk("time", 143, "TIME", "60", "MS", "650"); kk("sust", 303, "SUSTAIN", "MIN", "%", "MAX"); kk("drv", 793, "DRIVE", "MIN", "%", "MAX"); kk("wf", 952, "FLUTTER", "MIN", "%", "MAX");
+      C.deco("tedmod", 398, 95, 300, 195);
+      const vus = [vuArc(C, 402, 100, 139, 68), vuArc(C, 556, 100, 139, 68)];
+      C.mets.push((m)=>{ vus[0](m.inp); vus[1](m.out); });
+      C.deco("tedled", 425, 224, 16, 16);
+      const reels = [C.deco("tedreel", 470, 187, 70, 70, "<i></i>"), C.deco("tedreel", 548, 187, 70, 70, "<i></i>")]; let rr = 0;
+      C.mets.push((m)=>{ rr += 4 + (C.cur ? 0 : 0); reels.forEach(r=>{ r.querySelector("i").style.transform = "rotate(" + rr + "deg)"; }); });
+      C.tx("POWER", 655, 204, "tedl s"); C.deco("tedpwr", 645, 220, 20, 34, "<i></i>").title = "POWER: FX-ul e pornit (se oprește din INSERT)";
+    });
+  }
+  /* VU mic cu arc verde / rosu (TAPE-ECHO) */
+  function vuArc(C, x, y, w, h){
+    const d = C.deco("vuarc", x, y, w, h, "<canvas></canvas>"), cv = d.querySelector("canvas"); let lvl = -30;
+    const draw = ()=>{ if (!cv.isConnected || !cv.clientWidth) return; const {g, W, H} = WM.prepCanvas(cv, cv.clientHeight); g.clearRect(0, 0, W, H);
+      const cx = W * 0.32, cy = H * 1.35, r = H * 1.05, a = (db)=> (-12 + 70 * Math.min(1, Math.max(0, (db + 20) / 23))) * Math.PI / 180;
+      g.lineWidth = 7; g.strokeStyle = "#2ab88a"; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2 + a(-20), -Math.PI / 2 + a(0)); g.stroke();
+      g.strokeStyle = "#e84a5a"; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2 + a(0), -Math.PI / 2 + a(3)); g.stroke();
+      g.fillStyle = "#2ab88a"; g.font = "bold 9px system-ui"; g.textAlign = "center"; g.fillText("VU", W * 0.45, H * 0.85);
+      const t = a(lvl); g.strokeStyle = "#ddd"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * 1.08 * Math.sin(t), cy - r * 1.08 * Math.cos(t)); g.stroke(); };
+    requestAnimationFrame(draw);
+    return (db)=>{ lvl = lvl * 0.7 + Math.max(-25, (db ?? -120) + 18) * 0.3; draw(); };
+  }
+
+  /* OIL CAN: TIME, SUSTAIN, WOBBLE, TONE */
+  function oilcan(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxoil", 1096, 336, (C)=>{
+      C.deco("oilframe", 0, 0, 1096, 336); C.deco("oilplate", 50, 12, 1000, 310); C.deco("oilband", 50, 88, 1000, 182);
+      C.deco("oillogo", 412, 26, 292, 56, "<span>OIL</span><i></i><span>CAN</span>");
+      for (const [k, t, x] of [["time", "TIME", 196], ["sust", "SUSTAIN", 448], ["wb", "WOBBLE", 652], ["tone", "TONE", 903]]){
+        C.tx(t, x, 101, "oill"); C.knob(k, x, 183, 128, "silverb"); C.tx("MIN.", x - 40, 263, "oils"); C.tx("MAX.", x + 38, 263, "oils"); }
+      C.deco("oilbadge", 873, 274, 110, 34, "<span>Wing - echo</span>");
+    });
+  }
+
+  /* BBD DELAY: cablurile IN / OUT, FEEDBACK, DELAY */
+  function bbd(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxpdl sk-fxbbd", 1096, 336, (C)=>{
+      C.deco("pdwood", 0, 0, 470, 336);
+      for (const y of [48, 248]){ C.deco("bbdcab", 0, y - 9, 200, 18); C.deco("bbdplug", 190, y - 21, 240, 42); C.deco("bbdjack", 430, y - 14, 46, 28); }
+      C.deco("bbdped", 470, 0, 626, 336); C.deco("bbdrim", 515, 12, 485, 308);
+      C.tx("IN", 495, 72, "pdvert w"); C.tx("OUT", 495, 262, "pdvert w");
+      C.tx("FEEDBACK", 607, 110, "bbdl"); C.knob("fb", 607, 165, 84, "black"); C.tx("MIN", 580, 227, "bbds"); C.tx("MAX", 633, 227, "bbds");
+      C.tx("DELAY", 767, 110, "bbdl"); C.knob("dly", 767, 165, 84, "black"); C.tx("MIN", 740, 227, "bbds"); C.tx("MAX", 793, 227, "bbds");
+      C.tx("BBD", 866, 170, "pdvert bbd1"); C.tx("DELAY", 896, 170, "pdvert bbd2");
+      C.deco("bbdled", 931, 161, 14, 14); pdFoot(C, 990, 168);
+      for (const y of [72, 272]) C.deco("plscr", 1046, y - 9, 18, 18);
+    });
+  }
+
+  /* ULTRATAP (TAP-DL): STEREO, FILTER, DELAY (TIME pe afisaj, FACTOR, PRE DELAY), TRIM / BALANCE cu repetitiile */
+  function ultratap(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxutp", 1096, 336, (C)=>{
+      C.setPk = (k, v)=>setP(k, v, null);
+      for (const [x, y] of [[18, 18], [1078, 18], [18, 318], [1078, 318]]) C.deco("dqscr", x - 8, y - 8, 16, 16);
+      C.deco("utstrip", 52, 82, 26, 76); C.tx("ULTRATAP", 64, 222, "pdvert utv"); C.deco("utbox", 16, 148, 98, 22, "<span>DELAY</span>");
+      const fr = (x, y, w, h, t)=>{ C.deco("utfr", x, y, w, h); if (t) C.tx(t, x + w / 2, y, "utft"); };
+      fr(137, 18, 208, 130, "STEREO"); fr(355, 18, 210, 130, "FILTER"); fr(137, 160, 431, 160, "DELAY"); fr(582, 18, 475, 302, "TRIM / BALANCE");
+      const kk = (k, x, y, D, kn, lbl, lo, u, hi)=>{ if (lbl) C.tx(lbl, x, y - D / 2 - 14, "utl"); C.knob(k, x, y, D, kn); if (lo) C.tx(lo, x - D / 2 + 4, y + D / 2 + 8, "uts"); if (u) C.tx(u, x, y + D / 2 + 14, "uts"); if (hi) C.tx(hi, x + D / 2 - 4, y + D / 2 + 8, "uts"); };
+      kk("wid", 185, 88, 60, "orange", "WIDTH", "-100", "", "100"); kk("diff", 292, 88, 60, "orange", "DIFFUSION", "0", "", "100");
+      kk("lc", 408, 88, 60, "yellow", "LO CUT", "20", "Hz", "400"); kk("hc", 512, 88, 60, "yellow", "HI CUT", "200", "Hz", "20k");
+      C.tx("TIME", 168, 186, "utl"); const td = C.deco("utdisp", 186, 172, 68, 28, '<i class="gh">8888</i><b></b>'); C.tx("ms", 266, 186, "uts");
+      let Pc = C.P; const ft = (Q)=>{ Pc = Q; const v = Math.round(+(Q.time ?? 300)); td.querySelector("b").textContent = String(v); td.title = "TIME: " + v + " ms"; }; ft(C.P); C.refs.push(ft);
+      bindDyn(td, ()=>C.par("time"), ()=>Pc.time ?? C.par("time").def, (v)=>setP("time", v, null));
+      kk("time", 207, 252, 80, "black", "", "1", "", "2000");
+      C.tx("FACTOR", 358, 186, "utl"); C.knob("fact", 358, 247, 76, "black");
+      clickLbl(C, "fact", [["1", "1", 358, 201], ["3/4", "3/4", 322, 213], ["5/4", "5/4", 396, 213], ["2/3", "2/3", 304, 240], ["4/3", "4/3", 413, 240], ["1/2", "1/2", 306, 270], ["3/2", "3/2", 411, 270], ["1/3", "1/3", 332, 298], ["2", "2", 384, 298]], "uts");
+      kk("pdel", 494, 250, 66, "black", "PRE DELAY", "0", "ms", "500");
+      const gr = C.deco("utgraph", 605, 38, 432, 122, "<canvas></canvas>"), cv = gr.querySelector("canvas");
+      const draw = ()=>{ if (!cv.isConnected || !cv.clientWidth) return; const {g, W, H} = WM.prepCanvas(cv, cv.clientHeight); g.clearRect(0, 0, W, H);
+        g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 1; for (let i = 1; i < 8; i++){ g.beginPath(); g.moveTo(i * W / 8, 0); g.lineTo(i * W / 8, H); g.stroke(); } for (let i = 1; i < 4; i++){ g.beginPath(); g.moveTo(0, i * H / 4); g.lineTo(W, i * H / 4); g.stroke(); }
+        const n = Math.round(+(Pc.rep ?? 4)), sl = +(Pc.slp ?? -3), mode = String(Pc.mode ?? "MOVE"), base = H * 0.5;
+        g.strokeStyle = "#9a9a9a"; g.beginPath(); g.moveTo(6, base); g.lineTo(W - 6, base); g.stroke(); g.beginPath(); g.moveTo(6, base - 8); g.lineTo(6, base + 8); g.stroke();
+        for (let i = 0; i < n; i++){ const x = 6 + (i + 1) * (W - 12) / n, db = sl * (n > 1 ? (i / (n - 1) - 0.5) * 2 : 0), off = mode === "SPREAD" ? (i % 2 ? 1 : -1) * 0.2 : mode === "FOCUS" ? -0.15 : mode === "JUMP" ? (i % 3 === 1 ? 0.25 : 0) : 0;
+          const y = base - (db / 6) * H * 0.38 - off * H * 0.4; g.strokeStyle = "#9a9a9a"; g.beginPath(); g.moveTo(x, base); g.lineTo(x, y); g.stroke(); g.fillStyle = "#e8d81a"; g.fillRect(x - 4, y - 4, 8, 8); } };
+      C.refs.push(()=>requestAnimationFrame(draw)); requestAnimationFrame(draw);
+      C.tx("REPEATS", 676, 180, "utl"); C.knob("rep", 676, 250, 76, "black");
+      for (let i = 1; i <= 16; i++){ const a = (-140 + 280 * (i - 1) / 15) * Math.PI / 180; const e = C.tx(String(i), 676 + 56 * Math.sin(a), 250 - 56 * Math.cos(a), "uts abclk"); e.addEventListener("click", ()=>setP("rep", i, null)); }
+      C.knob("mode", 837, 250, 70, "black");
+      clickLbl(C, "mode", [["JUMP", "JUMP", 797, 207], ["FOCUS", "FOCUS", 883, 207], ["MOVE", "MOVE", 797, 290], ["SPREAD", "SPREAD", 887, 290]], "utl");
+      kk("slp", 985, 250, 66, "black", "SLOPE", "-6", "dB", "6");
+    });
+  }
+  /* modulele comune ale PHASER / TREMOLO: sina albastra, LFO (SPEED, PHASE L/R, SHAPE), ENVELOPE (ATTACK, HOLD, RELEASE + graficul) */
+  const mdRail = (C, x, w)=>{ C.deco("mdrail", x, 0, w, 336); C.deco("mdrailin", x + (w - 40) / 2, 40, 40, 260, "<i></i>"); };
+  function mdLfo(C, x0, phLbl){
+    C.deco("mdlfo", x0, 0, 179, 336); C.tx("LFO", x0 + 152, 25, "mdlfot");
+    C.knob("spd", x0 + 52, 72, 52, "black"); C.tx("SPEED", x0 + 118, 72, "mdl"); C.tx("0.05", x0 + 30, 108, "mds"); C.tx("Hz", x0 + 52, 114, "mds"); C.tx("5", x0 + 74, 108, "mds");
+    C.tx("PHASE", x0 + 42, 168, "mdl"); C.tx("L/R", x0 + 34, 182, "mdl"); C.knob("phase", x0 + 118, 170, 62, "black"); C.tx(phLbl, x0 + 98, 213, "mds"); C.tx("180°", x0 + 142, 213, "mds");
+    C.tx("∿", x0 + 52, 218, "mds"); C.knob("wave", x0 + 52, 262, 52, "black"); C.tx("SHAPE", x0 + 120, 262, "mdl"); C.tx("⋀⋀", x0 + 30, 298, "mds"); C.tx("⊓⊔", x0 + 76, 298, "mds");
+  }
+  function mdEnv(C, x0, hmax){
+    C.deco("mdenv", x0, 0, 273, 336); C.tx("ENVELOPE", x0 + 125, 65, "mdenvt");
+    const gd = C.deco("mdenvg", x0 + 37, 85, 178, 100, "<canvas></canvas>"), cv = gd.querySelector("canvas"); let Pc = C.P;
+    const draw = ()=>{ if (!cv.isConnected || !cv.clientWidth) return; const {g, W, H} = WM.prepCanvas(cv, cv.clientHeight); g.clearRect(0, 0, W, H);
+      const lu = (v, a, b)=> Math.log(v / a) / Math.log(b / a), a = lu(+(Pc.att ?? 20), 10, 1000), h = lu(+(Pc.hld ?? 50), 10, hmax), r = lu(+(Pc.rel ?? 200), 10, 1000);
+      const x1 = 6 + a * W * 0.22, x2 = x1 + 4 + h * W * 0.25, x3 = Math.min(W - 4, x2 + 10 + r * W * 0.45), top = H * 0.25, bot = H - 6;
+      g.strokeStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.moveTo(x1, 4); g.lineTo(x1, bot); g.moveTo(x2, 4); g.lineTo(x2, bot); g.stroke();
+      g.beginPath(); g.moveTo(4, bot); g.lineTo(x1, top); g.lineTo(x2, top); g.lineTo(x3, bot); g.closePath(); g.fillStyle = "rgba(30,120,40,.55)"; g.fill();
+      g.strokeStyle = "#2aff2a"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(4, bot); g.lineTo(x1, top); g.lineTo(x2, top); g.lineTo(x3, bot); g.stroke(); };
+    C.refs.push((Q)=>{ Pc = Q; requestAnimationFrame(draw); }); requestAnimationFrame(draw);
+    for (const [k, t, x, hi] of [["att", "ATTACK", x0 + 37, "1000"], ["hld", "HOLD", x0 + 125, String(hmax)], ["rel", "RELEASE", x0 + 210, "1000"]]){
+      C.tx(t, x, 213, "mdl"); C.knob(k, x, 262, 52, "black"); C.tx("10", x - 16, 300, "mds"); C.tx("ms", x, 312, "mds"); C.tx(hi, x + 20, 300, "mds"); }
+  }
+
+  /* MULTI PHASER (PHASER): MIX, RESONANCE, STAGES pe glisor, RANGE, DEPTH, ENV.MOD, LFO, ENVELOPE */
+  function phaser(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxmod", 1096, 336, (C)=>{
+      C.deco("mdbg", 0, 0, 1096, 336); mdRail(C, 35, 62);
+      C.deco("mdphs", 97, 0, 413, 336);
+      C.deco("mdmix", 140, 26, 40, 13, "<span>MIX</span>"); C.knob("mix", 155, 73, 50, "black"); C.tx("DRY", 140, 118, "mdl s"); C.tx("WET", 182, 118, "mdl s");
+      C.tx("MULTI", 270, 62, "mdphl"); C.tx("PHASER", 296, 102, "mdphl");
+      C.tx("RESONANCE", 420, 18, "mdl"); C.knob("reso", 420, 62, 70, "silverb"); C.tx("MIN", 398, 118, "mdl s"); C.tx("MAX", 444, 118, "mdl s");
+      // STAGES: glisor
+      const p = C.par("stg"), sl = C.deco("mdsl", 165, 153, 245, 38, "<i></i><b></b>"), cap = sl.querySelector("b"); sl.dataset.key = "stg"; sl.tabIndex = 0;
+      for (let i = 0; i <= 10; i++) C.deco("mdslt", 186 + i * 19.9, 150, 1, i % 5 ? 5 : 8);
+      C.tx("2", 186, 140, "mdl s"); C.tx("12", 385, 140, "mdl s"); C.tx("STAGES", 441, 172, "mdl");
+      let v = C.P.stg ?? p.def; const show = ()=>{ cap.style.left = (21 + WP.uOf(p, v) * 199 - 22).toFixed(1) + "px"; sl.title = "STAGES: " + v; };
+      WP.bindValue(sl, p, ()=>v, (nv)=>{ v = nv; show(); setP("stg", nv, sl); WP.bubble(sl, "STAGES  " + v); }, {onDrag:(x)=>{ if (!x) WP.bubble(null); }});
+      sl.setValue = (nv)=>{ v = nv; show(); }; reg("stg", sl); show();
+      for (const [k, t, x] of [["range", "RANGE", 175], ["depth", "DEPTH", 298], ["emod", "ENV. MOD", 420]]){ C.tx(t, x, 212, "mdl"); C.knob(k, x, 262, 76, "silverb"); C.tx("MIN", x - 22, 316, "mdl s"); C.tx("MAX", x + 24, 316, "mdl s"); }
+      mdRail(C, 510, 58); mdLfo(C, 568, "0°"); mdRail(C, 747, 28); mdEnv(C, 775, 2000); mdRail(C, 1048, 48);
+    });
+  }
+
+  /* TREMOLO / PANNER: ENVELOPE MODULATION (DEPTH, SPEED), TREMOLO DEPTH, acul L / R, LFO, ENVELOPE */
+  function panner(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxmod", 1096, 336, (C)=>{
+      C.deco("mdbg", 0, 0, 1096, 336); mdRail(C, 35, 82);
+      C.deco("mdgal", 117, 0, 388, 336); C.deco("mdemfr", 130, 15, 125, 303);
+      C.tx("ENVELOPE", 190, 30, "mdl b"); C.tx("MODULATION", 190, 44, "mdl b");
+      C.tx("DEPTH", 190, 67, "mdl b"); C.knob("edep", 190, 125, 74, "silverb"); C.tx("MIN", 160, 170, "mdl b s"); C.tx("MAX", 215, 170, "mdl b s");
+      C.tx("SPEED", 190, 192, "mdl b"); C.knob("espd", 190, 248, 74, "silverb"); C.tx("MIN", 165, 300, "mdl b s"); C.tx("MAX", 220, 300, "mdl b s");
+      C.tx("TREMOLO", 323, 100, "mdtrl"); C.tx("DEPTH", 316, 137, "mdl b"); C.knob("depth", 316, 195, 74, "silverb"); C.tx("MIN", 292, 250, "mdl b s"); C.tx("MAX", 343, 250, "mdl b s");
+      const pm = C.deco("mdpan", 392, 42, 96, 250, "<i></i><b><span>L</span><span>R</span></b>"), nd = pm.querySelector("i"); let ph = 0, Pc = C.P;
+      C.refs.push((Q)=>{ Pc = Q; });
+      C.mets.push(()=>{ ph += 2 * Math.PI * (+(Pc.spd ?? 1)) / 30; const a = Math.sin(ph) * 32 * (+(Pc.depth ?? 100)) / 100; nd.style.transform = "rotate(" + a.toFixed(1) + "deg)"; });
+      mdRail(C, 505, 63); mdLfo(C, 568, "-180°"); mdRail(C, 747, 28); mdEnv(C, 775, 2000); mdRail(C, 1048, 48);
+    });
+  }
+  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2, deq3, enh, wdrev, delrev, spitch, dpitch, dimcrs, dbl, e84, e88, vroom, spring, shimmer, chorus, flanger, tapedl, oilcan, bbd, ultratap, phaser, panner};
 
   /* ---------- fata ---------- */
   function build(model, def, P, setP, reg){
