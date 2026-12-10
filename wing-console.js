@@ -64,6 +64,10 @@ function consSet(id, v){
   CONS[id] = v;
   if (id === "ceg.srcdisp" && typeof buildSurface === "function") buildSurface();
   if ((id === "ceg.cf_load" || id === "ceg.cf_upd") && typeof renderShow === "function"){ SHOW.armed = null; SHOW.updArmed = null; renderShow(); }
+  if ((id === "aeg.usbacfg" || id === "aeg.sccfg") && typeof buildRouting === "function"){ // cate porturi USB / SC are ROUTING-ul
+    buildRouting(); if (typeof buildSurface === "function") buildSurface();
+    $("status").textContent = (id === "aeg.usbacfg" ? "USB AUDIO " : "SC CONFIG ") + v + ": ROUTING-ul arată " + rtNin(id === "aeg.usbacfg" ? "USB" : "SC") + " intrări / " + rtNout(id === "aeg.usbacfg" ? "USB" : "SC") + " ieșiri.";
+  }
 }
 /* EXPORT: doar cheile care sunt deja in scena */
 function consExport(d){

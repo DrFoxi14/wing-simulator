@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.0 — USB AUDIO, SC CONFIG și DOUBLE CLICK SELECT)
+
+- **USB AUDIO** (SETUP → Consolă → SISTEM, `usbacfg`): 2/2, 8/8, 16/16,
+  32/32 sau 48/48. ROUTING-ul arată câte porturi USB are consola, la
+  intrări și la ieșiri, ca pe WING.
+- **SC CONFIG** (`sccfg`): împarte cele 32 de canale StageConnect, de
+  exemplu 24/8 = 24 de intrări și 8 ieșiri. AUTO = toate.
+- **DOUBLE CLICK SELECT** (`cfg/seldblclick`):
+  - **HOME:** dublu-clic pe o fâșie deschide pagina HOME a canalului;
+  - **BUSFX:** dublu-clic pe un bus, main sau matrice cu FX pe insert
+    deschide FX-ul lui în EFFECTS;
+  - **OFF:** dublu-clicul nu face nimic în plus.
+- Toate se scriu la EXPORT.
+
 ## Ce face (v8.9 — iconițele WING și scena exact cum e salvată)
 
 - **Iconițele:** canalele, AUX-urile, busurile, matricele, mainurile și

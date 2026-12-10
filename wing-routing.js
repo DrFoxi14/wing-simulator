@@ -27,8 +27,15 @@ let rtTab = "in", rtGrp = {in:"A", out:"CRD"}, rtSel = {in:0, out:0};
 
 const rtEsc = (t)=> String(t ?? "").replace(/[&<>"]/g, (c)=>({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
 const rtGrpName = (g)=> (RT_IN_GROUPS.find(x=>x[0] === g) || RT_OUT_GROUPS.find(x=>x[0] === g) || RT_INT_GROUPS.find(x=>x[0] === g) || [g, g])[1];
-function rtNin(g){ return (ioState.nin && ioState.nin[g]) || RT_DEF_IN[g] || 0; }
-function rtNout(g){ return (ioState.nout && ioState.nout[g]) || RT_DEF_OUT[g] || 0; }
+/* USB AUDIO (usbacfg) si SC CONFIG (sccfg) din SETUP: cate porturi USB / StageConnect
+   are consola, "intrari/iesiri" (ex. 8/8, 16/16; SC 24/8). AUTO = toate. */
+function rtCfgLim(g, i){
+  if (typeof CONS === "undefined" || (g !== "USB" && g !== "SC")) return Infinity;
+  const m = /^(\d+)\/(\d+)$/.exec(String(CONS[g === "USB" ? "aeg.usbacfg" : "aeg.sccfg"] || ""));
+  return m ? +m[i] : Infinity;
+}
+function rtNin(g){ return Math.min((ioState.nin && ioState.nin[g]) || RT_DEF_IN[g] || 0, rtCfgLim(g, 1)); }
+function rtNout(g){ return Math.min((ioState.nout && ioState.nout[g]) || RT_DEF_OUT[g] || 0, rtCfgLim(g, 2)); }
 function rtInEntry(g, n, make){
   if (!ioState.in) ioState.in = {};
   if (!ioState.in[g]) ioState.in[g] = {};

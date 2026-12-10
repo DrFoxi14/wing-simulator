@@ -2272,6 +2272,7 @@ function mkChStrip(c){
   }, true);
   d.appendChild(bankBtn("mute", "MUTE", ()=>muteToggle(c)));
   d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); surfOnSelect(c.id); });
+  d.addEventListener("dblclick", (e)=>{ if (!e.target.closest("button,input,.bpan,.wfad")) dblSelect(c.id); });
   return d;
 }
 /* ---------- straturile (ca in WING Edit) -------------------------------- */
@@ -2542,6 +2543,7 @@ function mkRouteStrip(kind, r){
   }, true);
   el.appendChild(bankBtn("mute", "MUTE", ()=>muteToggle(r)));
   el.addEventListener("click", ()=>{ loadRoute(kind, r.id); showHome(); surfOnSelect(r.id); });
+  el.addEventListener("dblclick", (e)=>{ if (!e.target.closest("button,input,.bpan,.wfad")) dblSelect(r.id); });
   return el;
 }
 /* MAIN 1-4 stau mereu in dreapta; busurile si matricele apar in stratul ales */
@@ -2604,6 +2606,20 @@ let fxSel = 1, fxPage = null, insFxPage = null;
 function fxCtx(k){
   return {slot:k, data:()=>fxRack[k], setModel:(m)=>setFxModel(k, m), setParam:(key, v)=>setFxParam(k, key, v),
     usedAt:()=>fxUsedText(k), meter:()=>fxMeters[k]};
+}
+/* DOUBLE CLICK SELECT (SETUP -> Consola, cfg/seldblclick), ca pe WING:
+   HOME = dublu-clic pe fasie deschide pagina HOME a canalului;
+   BUSFX = pe un bus / main / matrice cu FX pe insert deschide FX-ul lui (pe canale, HOME);
+   OFF = dublu-clicul nu face nimic in plus. */
+function dblSelect(id){
+  const m = (typeof CONS !== "undefined" && CONS["cfg.seldblclick"]) || "HOME";
+  if (m === "OFF") return;
+  const o = anyById(id); if (!o) return;
+  if (m === "BUSFX" && isRoute(o)){
+    const cfg = insCfgOf(id) || {}, x = ["1", "2"].map(n=>cfg[n]).find(x=>x && slotNum(x.fx));
+    if (x){ fxSel = slotNum(x.fx); showView("effects"); buildFxRack(); $("status").textContent = id + ": FX" + fxSel + " (DOUBLE CLICK SELECT = BUSFX)"; return; }
+  }
+  showHome(isRoute(o) ? undefined : "ch"); showChTab("home");
 }
 function buildFxRack(){
   const box = $("fxRack"); if (!box) return;
