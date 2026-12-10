@@ -157,7 +157,7 @@ function buildRtMain(){
     for (const m of MAIN_DEFS) r2.appendChild(cell(m.id, m.id.replace("MAIN", "M"), m.name));
   }
   const grids = [["MATRIX SENDS", MTX_DEFS, (d)=>d.id.replace("MTX", "MX")]];
-  if (kind === "bus") grids.push(["BUS SENDS", BUS_DEFS.filter(d=>d.id !== r.id), (d)=>d.id.replace("BUS", "B")]);
+  if (kind === "bus") grids.push(["BUS -> BUS SENDS", BUS_DEFS.filter(d=>d.id !== r.id), (d)=>d.id.replace("BUS", "B")]);
   for (const [title, defs, lab] of grids){
     box.appendChild(WP.el("div", "whst wsndh", title));
     const grid = WP.el("div", "wsndgrid"); box.appendChild(grid);

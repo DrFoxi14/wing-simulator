@@ -72,6 +72,8 @@ async function showfNew(){
   const nm = await weAskName("CREATE SHOW", "NEW SHOW: numele show-ului", "");
   if (nm == null) return false;
   if (!nm){ await weAsk("CREATE SHOW", ["INVALID NAME", {t:"show-ul are nevoie de un nume", cls:"dim"}], [["ok", "OK"]]); return false; }
+  if (SHOWF.name && nm.slice(0, 32).toLowerCase() === SHOWF.name.toLowerCase() && showfItems().length
+    && await weAsk("SHOW EXISTS", ["„" + SHOWF.name + "”", {t:"OVERWRITE EXISTING SHOW?", cls:"warn"}], [[null, "CANCEL"], ["ow", "OVERWRITE"]]) !== "ow") return false;
   await showfClear(); SHOWF.name = nm.slice(0, 32); showfMark();
   $("status").textContent = "NEW SHOW „" + SHOWF.name + "”: gol. STORE pune scene în el, SAVE SHOW îl scrie într-un fișier.";
   return true;

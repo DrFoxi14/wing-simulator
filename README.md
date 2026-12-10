@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.1 — SNAPSHOT LOAD ERROR, SHOW EXISTS, BUS -> BUS SENDS)
+
+- Un `.snap` stricat sau care nu e de la WING dă dialogul **SNAPSHOT LOAD ERROR /
+  INVALID FILE**, ca în WING Edit. Scena de acum rămâne neatinsă.
+- **NEW SHOW** cu același nume ca show-ul deschis (și cu scene în el) întreabă
+  **SHOW EXISTS / OVERWRITE EXISTING SHOW?**.
+- Pe pagina SENDS a unui bus, grila de trimiteri spre alte busuri se numește
+  **BUS -> BUS SENDS**, ca în WING Edit.
+
 ## Ce face (v13.0 — OPERATION (WING Edit), GO PREV / GO NEXT)
 
 - **SETUP → CONSOLE** are acum secțiunea **OPERATION (WING Edit)**, ca în

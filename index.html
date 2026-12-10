@@ -4836,7 +4836,11 @@ $("chDemoBtn").addEventListener("click", ()=>{
 });
 $("snapFile").addEventListener("change", async (e)=>{
   const f = e.target.files[0]; if (!f) return;
-  await loadSceneText(await f.text(), f.name.replace(/\.snap$/i, ""));
+  const ok = await loadSceneText(await f.text(), f.name.replace(/\.snap$/i, ""));
+  e.target.value = ""; // acelasi fisier se poate alege din nou
+  if (!ok && typeof weAsk === "function") // SNAPSHOT LOAD ERROR, ca in WING Edit; scena de acum ramane
+    await weAsk("SNAPSHOT LOAD ERROR", [f.name, {t:"INVALID FILE", cls:"warn"}, {t:$("status").textContent, cls:"dim"},
+      {t:"scena de acum a rămas neatinsă", cls:"dim"}], [["ok", "OK"]]);
 });
 /* incarca o scena (.snap ca text): LOAD si SCENES -> RECALL */
 async function loadSceneText(text, name){
