@@ -878,7 +878,17 @@ class OnePole { constructor(f){ this.z = 0; this.setF(f || 1000); } setF(f){ thi
 const fxDb = (x)=> 20 * Math.log10(Math.max(Math.abs(x), 1e-9));
 function bqChain(st){ return st.map(s=>new BQ().set(s[0], s[1], s[2], s[3] || 0)); }
 function runChain(ch, x){ for (let k = 0; k < ch.length; k++) x = ch[k].run(x); return x; }
-function cutChain(kind, type, f){ const q = cutQs(type) || [Math.SQRT1_2]; return q.map(x=>new BQ().set(kind, f, x, 0)); }
+/* tipurile de filtru din SPEAKER MANAGER (WING): FLAT = fara filtru, BW6 / BW18 = ordin 1 / 3,
+   BS12 / BS24 = Bessel (Q-urile si frecventele polilor, normate la -3 dB) */
+const BESSEL_Q = {BS12:[[0.5773, 1.2720]], BS24:[[0.5219, 1.4192], [0.8055, 1.5912]]};
+function cutChain(kind, type, f){
+  if (type === "FLAT" || type === "OFF") return [];
+  const k1 = kind === "lp" ? "lp1" : "hp1";
+  if (type === "BW6") return [new BQ().set(k1, f)];
+  if (type === "BW18") return [new BQ().set(k1, f), new BQ().set(kind, f, 1.0, 0)];
+  if (BESSEL_Q[type]) return BESSEL_Q[type].map(([q, m])=>new BQ().set(kind, kind === "lp" ? f * m : f / m, q, 0));
+  const q = cutQs(type) || [Math.SQRT1_2]; return q.map(x=>new BQ().set(kind, f, x, 0));
+}
 /* plicul unui compresor: atac / release in ms, pe dB */
 class GrEnv { constructor(){ this.g = 0; this.set(5, 100); } set(a, r){ this.ca = coefMs(a); this.cr = coefMs(r); return this; }
   run(t){ const c = t < this.g ? this.ca : this.cr; this.g = c * this.g + (1 - c) * t; return this.g; } }
@@ -939,7 +949,12 @@ class FxVRev {
 /* ---------- ST-DL: delay stereo (timp x factor, model L:R, feedback filtrat) */
 function fxFact(v){ const m = /^\s*(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?\s*([DT])?\s*$/i.exec(String(v ?? "1")); if (!m) return 1;
   let f = (+m[1]) / (+(m[2] || 1)); if (m[3] && m[3].toUpperCase() === "D") f *= 1.5; if (m[3] && m[3].toUpperCase() === "T") f *= 2 / 3; return f; }
-function fxPat(v){ const m = /^\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)\s*$/.exec(String(v || "1:1")); return m ? [+m[1], +m[2]] : [1, 1]; }
+/* PATTERN L:R, ca in WING: "1/2:1", "1:9/8", ... (si vechile "4:3") */
+function fxPat(v){
+  const fr = (s)=>{ const m = /^\s*(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?\s*$/.exec(s); return m ? (+m[1]) / (+(m[2] || 1)) : NaN; };
+  const p = String(v || "1:1").split(":"); if (p.length !== 2) return [1, 1];
+  const a = fr(p[0]), b = fr(p[1]); return a > 0 && b > 0 ? [a, b] : [1, 1];
+}
 class FxStDl {
   constructor(){ this.L = new DLine(sampleRate * 3.1); this.R = new DLine(sampleRate * 3.1); this.set({}); }
   set(p){
@@ -1108,8 +1123,8 @@ class FxSpkman {
     this.deq = FXB(p, "dyneq"); this.dthr = FXP(p, "deqthr", 0); this.dratio = Math.max(FXP(p, "deqratio", 4), 1);
     this.dlow = (p && p.deqmode) === "low";
     this.dg = FXP(p, "deqg", -6); this.df = FXP(p, "deqf", 100); this.dq = FXP(p, "deqq", 2);
-    const fm = {BP:"bp", LP:"lp", HP:"hp", LP12:"lp", HP12:"hp"};
-    this.det = new BQ().set(fm[(p && p.deqfilt) || "BP"] || "bp", this.df, this.dq, 0);
+    const fm = {BP:"bp", LP:"lp", HP:"hp", LP6:"lp1", LP12:"lp", HP6:"hp1", HP12:"hp"}, dfl = String((p && p.deqfilt) || "BP");
+    this.det = dfl === "OFF" ? {run:(x)=>x} : new BQ().set(fm[dfl] || "bp", this.df, this.dq, 0); // OFF = detectie pe tot semnalul
     this.peq = [new BQ().set("peak", this.df, this.dq, 0), new BQ().set("peak", this.df, this.dq, 0)];
     this.env.set(FXP(p, "deqatt", 20), FXP(p, "deqrel", 200));
     this.limOn = FXB(p, "lim"); this.lthr = FXP(p, "limthr", 0); this.lrms = FXB(p, "limrms");
@@ -1212,7 +1227,7 @@ function geqTrue(tgt){
 }
 function geqStages(p){
   const tgt = GEQ_BANDS.map(([k])=>FXP(p, k, 0));
-  const g = String((p && p.type) || "STD").toUpperCase() === "TRUE" && tgt.some(v=>Math.abs(v) > 0.01) ? geqTrue(tgt) : tgt;
+  const g = /^TRU/.test(String((p && p.type) || "STD").toUpperCase()) && tgt.some(v=>Math.abs(v) > 0.01) ? geqTrue(tgt) : tgt;
   const st = GEQ_BANDS.map(([k, f], i)=>["peak", f, 4.32, g[i]]).filter(s=>Math.abs(s[3]) > 0.01);
   if (Math.abs(FXP(p, "TRIM", 0)) > 0.01) st.push(["gain", 1000, 1, FXP(p, "TRIM", 0)]);
   return st;

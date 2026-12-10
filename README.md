@@ -6,6 +6,27 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v14.4 — parametrii FX ca în WING Edit)
+
+- Butoanele FX au acum **intervalele și opțiunile din WING Edit**, ca valorile din
+  scenă să nu mai fie tăiate:
+  - **ST-DL**: FACTOR (1/4 … 5/4 … 2), PATTERN (1/2:1 … 1:3/2), OFFSET ±50 ms,
+    FEED LC / LO CUT 20–400 Hz.
+  - **C5-CMB**: THRESHOLD −40…0, RATIO 1.1…100, SLOPE 24 / 48, ATTACK 0–20,
+    1–5-THR / GAIN ±10 dB, SELECTED BAND, SBC SPEED 1–10.
+  - **SPEAKER MANAGER**: HIGH / LOW 20 Hz–20 kHz cu toate tipurile WING
+    (FLAT, BW6, BW12, BS12, LR12, BW18, BW24, BS24, LR24, BW48, LR48),
+    TILT GAIN ±6 dB, DISTANCE 0–5 m, RATIO 1.20…10, DEQFILT OFF / BP / LP6 / LP12 / HP6 / HP12,
+    QUAL 0.44–10, LIMITER −24…0 dB.
+  - **PITCH CORRECTION**: SPEED 1–100, AMOUNT 0–50, A4 PITCH 410–470 Hz, plus cele
+    12 note (C … B) de pe WING. Fără nicio notă = toate.
+  - **GEQ**: GEQ TYPE STD / TRU.
+  - **V-REV**: etichetele MOD SPEED, OUTPUT, TRANSFORMER. HIGH MULT rămâne 0.25–1,
+    pentru că implicitul real din WING e 0.7.
+- **Sunetul**: FLAT înseamnă fără filtru. BW6 / BW18 sunt filtre de ordin 1 / 3,
+  BS12 / BS24 sunt filtre Bessel. PATTERN cu fracții (1/2:1, 1:9/8) împarte corect
+  timpul pe stânga / dreapta.
+
 ## Ce face (v14.3 — RESTORE WINDOWS AT STARTUP)
 
 - În **SETUP → Consolă → OPERATION (WING Edit)** apare **RESTORE WINDOWS AT STARTUP**,

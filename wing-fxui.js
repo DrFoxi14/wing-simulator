@@ -17,44 +17,45 @@ const WFX = (()=>{
   const MS = (key, label, a, b, def)=> G(key, label, a, b, 241, "ms", def);
   const K10 = (key, label)=> L(key, label, 0, 10, 101, "", 5);
   const CUTS = ["BW12", "BW24", "BW48", "LR12", "LR24", "LR48"];
+  const SPK_CUTS = ["FLAT", "BW6", "BW12", "BS12", "LR12", "BW18", "BW24", "BS24", "LR24", "BW48", "LR48"]; // ordinea din WING Edit
 
   /* sections: [titlu, [parametri]]; ns = chei afisate dar nesimulate inca */
   const DEFS = {
     "V-REV": {name:"Vintage Reverb", graph:"rev", sections:[
       ["REVERB", [L("pdel", "PRE DELAY", 0, 120, 121, "ms", 20), L("dcy", "DECAY", 0.4, 4.5, 42, "s", 1.5),
-        G("lmult", "LOW MULT", 0.5, 2, 51, "x", 1), G("hmult", "HIGH MULT", 0.25, 1, 51, "x", 0.7), PCT("mod", "MOD", 100)]],
+        G("lmult", "LOW MULT", 0.5, 2, 51, "x", 1), G("hmult", "HIGH MULT", 0.25, 1, 51, "x", 0.7) /* WING Edit: 0.25–0.67, dar implicitul real e 0.7 */, PCT("mod", "MOD SPEED", 100)]],
       ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 75), HZ("hc", "HI CUT", 5000, 20000, 12000)]],
-      ["IEȘIRE", [E("out", "OUT", ["FRONT", "REAR"], "FRONT"), B("trans", "TRANS", false)]]],
+      ["IEȘIRE", [E("out", "OUTPUT", ["FRONT", "REAR"], "FRONT"), B("trans", "TRANSFORMER", false)]]],
       note:"Reverb FDN cu 8 linii; DECAY = timpul de cădere cu 60 dB la mijloc, LOW / HIGH MULT îl înmulțesc pe joase / înalte. TRANS pune transformatoarele de intrare ale aparatului original: saturație blândă și bandă puțin mai îngustă."},
     "ST-DL": {name:"Stereo Delay", graph:"dly", sections:[
-      ["DELAY", [MS("time", "TIME", 1, 3000, 333), E("fact", "FACTOR", ["1/4", "1/3", "3/8", "1/2", "2/3", "3/4", "1", "4/3", "3/2", "2", "3"], "1"),
-        E("pat", "PATTERN L:R", ["1:1", "4:3", "3:2", "2:1", "3:1", "4:1", "1:4", "1:3", "1:2", "2:3", "3:4"], "1:1"),
-        L("offs", "OFFSET L/R", -100, 100, 201, "ms", 0), E("mode", "MODE", ["ST", "X", "M"], "ST")]],
-      ["FEEDBACK", [PCT("feed", "FEEDBACK", 35), HZ("flc", "FB LO CUT", 10, 1000, 100), HZ("fhc", "FB HI CUT", 200, 20000, 8000)]],
-      ["FILTRE", [HZ("lc", "LO CUT", 10, 1000, 100), HZ("hc", "HI CUT", 200, 20000, 10000)]]],
-      note:"Timpul real = TIME × FACTOR; PATTERN împarte timpul între stânga și dreapta. MODE X = feedback încrucișat (ping-pong), M = intrare mono."},
+      ["DELAY", [MS("time", "TIME", 1, 3000, 333), E("fact", "FACTOR", ["1/4", "1/3", "1/2", "2/3", "3/4", "1", "3/8", "5/4", "4/3", "3/2", "2"], "1"),
+        E("pat", "PATTERN", ["1/2:1", "2/3:1", "3/4:1", "7/8:1", "1:1", "1:9/8", "1:5/4", "1:4/3", "1:3/2"], "1:1"),
+        L("offs", "OFFSET", -50, 50, 101, "ms", 0), E("mode", "MODE", ["ST", "X", "M"], "ST")]],
+      ["FEEDBACK", [PCT("feed", "FEEDBACK", 35), HZ("flc", "FEED LC", 20, 400, 100), HZ("fhc", "FEED HC", 200, 20000, 8000)]],
+      ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 100), HZ("hc", "HI CUT", 200, 20000, 10000)]]],
+      note:"Timpul real = TIME × FACTOR; PATTERN împarte timpul între stânga și dreapta (L:R, ex. 1/2:1 = stânga la jumătate). MODE X = feedback încrucișat (ping-pong), M = intrare mono."},
     "RACKAMP": {name:"Rack Amp", graph:"meter", sections:[
       ["AMP", [K10("pre", "PREAMP"), K10("drive", "DRIVE"), K10("buzz", "BUZZ"), K10("punch", "PUNCH"), K10("crunch", "CRUNCH")]],
       ["TON", [K10("leq", "LOW"), K10("heq", "HIGH"), K10("out", "OUTPUT"), B("cab", "CABINET", true)]]],
       note:"Preamp de chitară: ton înainte de distorsiune (BUZZ / PUNCH / CRUNCH), egalizare după, simulare de difuzor cu CABINET."},
     "C5-CMB": {name:"Combinator (5 benzi)", graph:"cmb", sections:[
-      ["GLOBAL", [L("thr", "THRESHOLD", -60, 0, 601, "dB", 0), L("ratio", "RATIO", 1, 10, 91, "", 2.5), DB("gain", "GAIN", -12, 12),
-        MS("att", "ATTACK", 0.5, 100, 5), MS("rel", "RELEASE", 20, 3000, 500), B("arel", "AUTO REL", true),
-        E("slope", "XOVER SLOPE", ["12", "24", "48"], "48"), PCT("mix", "MIX", 100)]],
-      ...[1, 2, 3, 4, 5].map(k=>["BANDA " + k, [DB("thr_" + k, "THR", -24, 24), DB("gain_" + k, "GAIN", -12, 12),
-        L("width_" + k, "WIDTH", -50, 50, 101, "%", 0), B("byp_" + k, "BYPASS", false)]]),
-      ["SBC", [L("sbc", "SBC", 0, 10, 101, "", 5), B("sbcon", "SBC ON", true)]]],
+      ["GLOBAL", [L("thr", "THRESHOLD", -40, 0, 401, "dB", 0), E("ratio", "RATIO", [1.1, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3, 3.5, 4, 5, 7, 10, 100], 2.5),
+        L("gain", "GAIN", -10, 10, 201, "dB", 0), L("att", "ATTACK", 0, 20, 21, "", 5), G("rel", "RELEASE", 20, 3000, 201, "ms", 500), B("arel", "AUTO RELEASE", true),
+        E("slope", "SLOPE", ["24", "48"], "48"), L("bandsel", "SELECTED BAND", 1, 5, 5, "", 3), PCT("mix", "MIX", 100)]],
+      ...[1, 2, 3, 4, 5].map(k=>["BANDA " + k, [L("thr_" + k, k + "-THR", -10, 10, 201, "dB", 0), L("gain_" + k, k + "-GAIN", -10, 10, 201, "dB", 0),
+        L("width_" + k, k + "-XOVER", -50, 50, 101, "", 0), B("byp_" + k, k + "-BYP", false)]]),
+      ["SBC", [L("sbc", "SBC SPEED", 1, 10, 10, "", 5), B("sbcon", "SBC ON", true)]]],
       note:"Compresor pe 5 benzi cu detecție legată stereo. SBC (Spectral Balance Control) echilibrează automat benzile: cele comprimate mai mult decât media sunt eliberate, celelalte coborâte; SBC = viteza (0 lent ... 10 rapid). Pragul unei benzi = THRESHOLD + THR-ul benzii. Frecvențele de tăiere (120 / 500 / 2k / 7k Hz) nu sunt în scenă — sunt presupuse."},
     "SPKMAN": {name:"Speaker Manager", graph:"spk", sections:[
-      ["CROSSOVER", [HZ("hpf", "HPF", 10, 1000, 100), E("hptype", "HPF TYPE", ["FLAT", ...CUTS], "FLAT"), HZ("lpf", "LPF", 20, 20000, 2000),
-        E("lptype", "LPF TYPE", ["FLAT", ...CUTS], "FLAT"), HZ("tiltf", "TILT FREQ", 100, 10000, 1000), DB("tiltg", "TILT", -12, 12)]],
-      ["ALINIERE", [L("phase", "PHASE", 0, 180, 181, "°", 0), B("invert", "INVERT", false), L("dist", "DISTANCE", 0, 50, 501, "m", 0), L("pos", "POS", -100, 100, 201, "", 0)]],
-      ["EQ DINAMIC", [B("dyneq", "DYN EQ", false), L("deqthr", "THR", -60, 0, 601, "dB", -20), L("deqratio", "RATIO", 1, 20, 191, "", 2),
-        MS("deqatt", "ATTACK", 1, 500, 50), MS("deqrel", "RELEASE", 10, 3000, 300), E("deqfilt", "FILTER", ["BP", "LP12", "HP12"], "BP"),
-        DB("deqg", "GAIN", -15, 15), HZ("deqf", "FREQ", 20, 20000, 1000), G("deqq", "Q", 0.5, 16, 121, "", 1), E("deqmode", "MODE", ["low", "high"], "high")]],
-      ["LIMITER", [B("lim", "LIM ON", false), L("limthr", "THR", -60, 0, 601, "dB", 0), B("limrms", "RMS", true), MS("limrel", "RELEASE", 10, 2000, 150)]]],
+      ["CROSSOVER", [G("hpf", "HIGH", 20, 20000, 961, "Hz", 100), E("hptype", "TYPE", SPK_CUTS, "FLAT"), G("lpf", "LOW", 20, 20000, 961, "Hz", 2000),
+        E("lptype", "TYPE", SPK_CUTS, "FLAT"), G("tiltf", "TILT", 100, 10000, 121, "Hz", 1000), L("tiltg", "TILT GAIN", -6, 6, 121, "dB", 0)]],
+      ["ALINIERE", [L("phase", "PHASE", 0, 180, 37, "°", 0), B("invert", "INVERT", false), L("dist", "DISTANCE", 0, 5, 501, "m", 0), L("pos", "MTRS, POS.", -5, 5, 1001, "", 0)]],
+      ["EQ DINAMIC", [B("dyneq", "DEQ", false), L("deqthr", "THRESHOLD", -60, 0, 121, "dB", -20), E("deqratio", "RATIO", [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
+        L("deqatt", "ATTACK", 0, 200, 201, "ms", 50), G("deqrel", "RELEASE", 20, 4000, 130, "ms", 300), E("deqfilt", "DEQFILT", ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"),
+        L("deqg", "GAIN", -15, 15, 301, "dB", 0), G("deqf", "FREQ", 20, 20000, 961, "Hz", 1000), G("deqq", "QUAL", 0.44, 10, 181, "", 1), E("deqmode", "MODE", ["low", "high"], "high")]],
+      ["LIMITER", [B("lim", "LIMITER", false), L("limthr", "THRESHOLD", -24, 0, 241, "dB", 0), B("limrms", "RMS", true), G("limrel", "RELEASE", 50, 2000, 121, "ms", 150)]]],
       ns:["pos"],
-      note:"Crossover pentru difuzor: HPF și LPF (Butterworth / Linkwitz-Riley), tilt, EQ dinamic (MODE low = lucrează sub prag, high = peste prag) și limiter."},
+      note:"Crossover pentru difuzor: HIGH (trece-sus) și LOW (trece-jos), cu tipurile din WING: FLAT = fără filtru, BW = Butterworth, BS = Bessel, LR = Linkwitz-Riley (6–48 dB/oct); DISTANCE (m) = întârzierea până la difuzor; tilt, EQ dinamic (MODE low = lucrează sub prag, high = peste prag) și limiter."},
     "SUB": {name:"Sub Octaver", graph:"meter", sections:[
       ["SUB", [E("rng", "RANGE", ["LOW", "MID", "HIGH"], "LOW"), PCT("oct1", "OCT -1", 50), PCT("oct2", "OCT -2", 0)]]],
       note:"Generează o octavă (OCT -1) și două octave (OCT -2) sub notele de bas; RANGE alege zona din care ascultă."},
@@ -63,10 +64,11 @@ const WFX = (()=>{
         PCT("hrm", "HARMONICS", 30), PCT("mix", "MIX", 30), B("solo", "SOLO", false)]]],
       note:"Adaugă armonici peste TUNE; PEAK și ZERO FILL modelează panta filtrului din sidechain (ZERO FILL o face mai blândă, umple zona de sub TUNE); HARMONICS = cât de tare e saturată banda, TIMBRE = pare / impare, MIX = cât se adaugă peste semnal."},
     "GEQ": {name:"Graphic EQ (31 benzi)", graph:"geq", sections:[
-      ["GEQ", [E("type", "TYPE", ["STD", "TRUE"], "STD"), DB("TRIM", "TRIM", -15, 15)]]],
-      note:"TYPE TRUE compensează suprapunerea benzilor vecine: curba e chiar poziția faderelor (STD le adună). 31 de benzi de 1/3 octavă (20 Hz – 20 kHz), Q constant 4,32 (presupunere: scena nu ține Q-ul). Trage fiecare bandă; dublu-clic = 0 dB."},
+      ["GEQ", [E("type", "GEQ TYPE", ["STD", "TRU"], "STD"), L("TRIM", "TRIM", -15, 15, 121, "dB", 0)]]],
+      note:"GEQ TYPE TRU (TRUE) compensează suprapunerea benzilor vecine: curba e chiar poziția faderelor (STD le adună). 31 de benzi de 1/3 octavă (20 Hz – 20 kHz), Q constant 4,32 (presupunere: scena nu ține Q-ul). Trage fiecare bandă; dublu-clic = 0 dB."},
     "PCORR": {name:"Pitch Correction", graph:"pitch", sections:[
-      ["PITCH", [PCT("spd", "SPEED", 50), PCT("amnt", "AMOUNT", 25), L("a4", "A4", 430, 450, 201, "Hz", 440)]]],
+      ["PITCH", [L("spd", "SPEED", 1, 100, 100, "", 50), L("amnt", "AMOUNT", 0, 50, 51, "", 25), L("a4", "A4 PITCH", 410, 470, 601, "Hz", 440)]],
+      ["NOTE", [["c", "C"], ["db", "D♭"], ["d", "D"], ["eb", "E♭"], ["e", "E"], ["f", "F"], ["gb", "G♭"], ["g", "G"], ["ab", "A♭"], ["a", "A"], ["bb", "B♭"], ["b", "B"]].map(([k, n])=>B("sw_" + k, n, false))]],
       note:"Detectează tonul (YIN) și îl trage spre cea mai apropiată notă aleasă; fără nicio notă aleasă = toate cele 12. SPEED mare = corecție rapidă (efect robotic)."}
   };
   /* ---------- v6.0: celelalte modele din anexa FX (wing-fxspec.js), cu cheile si
