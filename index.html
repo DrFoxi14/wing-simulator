@@ -5125,6 +5125,14 @@ function talkButton(k){
   for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, up);
 }
 talkButton("A"); talkButton("B");
+/* SET SOURCE LISTEN / TALKBACK MIC CHANNEL, ca in WING Edit: canalul ales poate primi numele potrivit */
+async function askChCustom(title, id, name){
+  const c = stripById(id); if (!c || typeof weAsk !== "function") return false;
+  if (await weAsk(title, ["DO YOU WANT TO SET " + id + " CUSTOMIZATION?", {t:id + " se va numi „" + name + "”", cls:"dim"}], [[null, "NO"], ["yes", "YES"]]) !== "yes") return false;
+  const t = (cur && cur.id === c.id) ? cur : c;
+  setChLook(t, "name", name); nameRefreshUI();
+  $("status").textContent = title + ": " + id + " se numește „" + name + "”."; return true;
+}
 function buildTalkSetup(){
   const box = $("talkSetup"); if (!box) return;
   box.innerHTML = "";
@@ -5142,7 +5150,8 @@ function buildTalkSetup(){
     i.addEventListener("input", ()=>{ b.textContent = +i.value ? "−" + i.value + " dB" : "0 dB"; fn(+i.value); }); return d;
   };
   const a = el("div", "moncol"); a.appendChild(el("h3", "", "TALKBACK"));
-  a.appendChild(sel("ASSIGN", ["OFF", "CH40", "AUX8"], talkCfg.assign || "CH40", (v)=>{ talkCfg.assign = v; wireTalk(); }));
+  a.appendChild(sel("ASSIGN", ["OFF", "CH40", "AUX8"], talkCfg.assign || "CH40", (v)=>{ talkCfg.assign = v; wireTalk();
+    if (v !== "OFF") askChCustom("SET TALKBACK MIC CHANNEL", v, "TALKBACK"); }));
   a.appendChild(el("p", "note", "Canalul pe care e microfonul de talkback. TALK A / B (în dreapta) îl trimit pe destinațiile alese, după procesare, chiar dacă e pe mute."));
   box.appendChild(a);
   for (const k of ["A", "B"]){
@@ -5213,7 +5222,8 @@ function buildMonSetup(){
     sel("BUS TAP", ["PFL", "AFL"], S.bustap || "AFL", (v)=>{ S.bustap = v; re(); }),
     sel("MAIN TAP", ["PFL", "AFL"], S.maintap || "PFL", (v)=>{ S.maintap = v; re(); }),
     sel("MTX TAP", ["PFL", "AFL"], S.mtxtap || "PFL", (v)=>{ S.mtxtap = v; re(); }),
-    sel("SOURCE SOLO ENABLE", [["OFF", "OFF"], ["CH39", "pe CH39"], ["AUX7", "pe AUX7"]], S.srcsolo || "OFF", (v)=>{ S.srcsolo = v; if (v === "OFF" && outListen && outListen.src) stopOutListen(); }));
+    sel("SOURCE SOLO ENABLE", [["OFF", "OFF"], ["CH39", "pe CH39"], ["AUX7", "pe AUX7"]], S.srcsolo || "OFF", (v)=>{ S.srcsolo = v; if (v === "OFF" && outListen && outListen.src) stopOutListen();
+      if (v !== "OFF") askChCustom("SET SOURCE LISTEN CHANNEL", v, "SRC SOLO"); }));
   so.appendChild(el("p", "note", S.mode === "SIP"
     ? "SIP: canalele fără SOLO tac în mix (mainuri și busuri), cât timp e un canal pe SOLO. Doar pentru mixat acasă — niciodată în slujbă."
     : S.mode === "STUDIO" ? "STUDIO: un singur SOLO odată; noul SOLO îl stinge pe cel vechi."
