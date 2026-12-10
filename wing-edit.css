@@ -653,6 +653,9 @@
 .rtp.used{border-color:#34502a}
 .rtp.muted b{color:#e5484d}
 .rtp.sel{border-color:var(--wy);box-shadow:inset 0 0 0 1px var(--wy)}
+/* v10.9: mai multe surse selectate (SHIFT / CMD-clic sau tras), ca pe WING 3.1 */
+.rtp.msel{border-color:var(--wy);background:rgba(242,194,0,.12)}
+#rtGrid{user-select:none}
 .rtedit{display:flex;flex-direction:column;gap:8px;padding:8px;background:#111;border:1px solid #262626;border-radius:3px;min-width:0}
 .rtedit h3{margin:0;color:#fff;font:800 14px var(--wfont);letter-spacing:.06em}
 .rtedit .note{margin:0;color:#9a9a9a;font-size:12px}

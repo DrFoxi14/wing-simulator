@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.9 — mai multe surse deodată în ROUTING, ca în firmware 3.1)
+
+- În **ROUTING → INPUTS** poți selecta mai multe surse deodată:
+  - SHIFT-clic: de la sursa aleasă până la cea pe care dai clic;
+  - CMD-clic (CTRL pe Windows): adaugi sau scoți o sursă;
+  - tragi cu mouse-ul peste ele.
+- Ce schimbi se aplică pe toate cele selectate: CULOARE, ICONIȚA, MODE,
+  MUTE, Ø, GAIN, 48V, RCV CUST și HA REMOTE.
+  - NUMELE și TAGS rămân ale fiecărei surse, deci nu apar la selecția
+    multiplă.
+  - „doar A3” sau un clic simplu te întoarce la o singură sursă.
+- Totul intră în SAVE, ca la o singură sursă.
+
 ## Ce face (v10.8 — dinamica în ambele sloturi, ca în firmware 3.1)
 
 - Ca pe WING cu firmware 3.1, **orice model de gate sau compresor merge în
