@@ -1,5 +1,6 @@
 "use strict";
-/* CONSOLA: restul setarilor din scena, ca in SETUP pe WING / WING Edit:
+/* CONSOLA: restul setarilor din scena, ca in SETUP pe WING / WING Edit (v10.9: TOUCH FADER SELECT,
+   LAYER LINK si AUTO SELECT au si efect pe simulator, vezi wing-sections.js / bankFader):
    suprafata, SOF, Compact / Rack, lumini, ecranul (ce_globals), MIDI, DAW,
    OSC si sistemul (ae_globals: ceas, USB, SC). Se citesc, se editeaza si se
    scriu la EXPORT (doar cheile care exista in scena). Cateva schimba si
@@ -103,5 +104,5 @@ function buildConsole(){
     }
     sec.appendChild(row); box.appendChild(sec);
   }
-  box.appendChild(WP.el("p", "note", "Setările consolei: se citesc din scenă și se scriu la EXPORT. Pe simulator contează CONFIRM LOAD / UPDATE (scenele din LIBRARY), SOURCE ON SCRIBBLE (fâșiile) și MOUSE SPEED (butoanele rotative); restul sunt pentru consolă (lumini, MIDI, DAW, ceas, USB)."));
+  box.appendChild(WP.el("p", "note", "Setările consolei: se citesc din scenă și se scriu la EXPORT. Pe simulator contează CONFIRM LOAD / UPDATE (scenele din LIBRARY), SOURCE ON SCRIBBLE (fâșiile), MOUSE SPEED (butoanele rotative), TOUCH FADER SELECT (atingi faderul și fâșia se selectează), LAYER LINK L/C și C/R (secțiunile legate trec pe același strat) și AUTO SELECT L / C / R (stratul nou selectează prima fâșie); restul sunt pentru consolă (lumini, MIDI, DAW, ceas, USB)."));
 }

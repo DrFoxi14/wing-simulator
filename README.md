@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v11.0 — setările de suprafață din scenă au efect)
+
+- Setările de suprafață din SETUP (din scenă, `ce_data/cfg` și `ce_globals`)
+  nu mai sunt doar citite și salvate, ci schimbă și simulatorul, ca pe WING:
+  - **LAYER LINK L/C și C/R**: când alegi un strat pe o secțiune, secțiunea
+    legată trece pe același strat. Cu amândouă pornite, L, C și R se mișcă
+    împreună.
+  - **AUTO SELECT L / C / R**: stratul nou selectează prima fâșie care se
+    vede în el.
+  - **TOUCH FADER SELECT**: atingi faderul unei fâșii și fâșia se
+    selectează (fără să dai clic pe nume).
+- Bara de stare spune ce a făcut LAYER LINK / AUTO SELECT.
+
 ## Ce face (v10.9 — mai multe surse deodată în ROUTING, ca în firmware 3.1)
 
 - În **ROUTING → INPUTS** poți selecta mai multe surse deodată:

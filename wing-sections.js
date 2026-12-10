@@ -29,15 +29,38 @@ function consLayerObj(){
   if (!L.name) L.name = "";
   return L;
 }
+/* LAYER LINK L/C si C/R (ce_data/cfg/layerlinkl, layerlinkr), ca pe WING: cand schimbi stratul
+   unei sectiuni, sectiunea legata trece pe acelasi strat (L -> C -> R daca sunt legate amandoua) */
+const sectLinked = (sec)=>{
+  const on = (k)=> typeof CONS !== "undefined" && !!CONS["cfg." + k], o = [];
+  if (sec === "L" && on("layerlinkl")){ o.push("C"); if (on("layerlinkr")) o.push("R"); }
+  if (sec === "C"){ if (on("layerlinkl")) o.push("L"); if (on("layerlinkr")) o.push("R"); }
+  if (sec === "R" && on("layerlinkr")){ o.push("C"); if (on("layerlinkl")) o.push("L"); }
+  return o;
+};
+/* AUTO SELECT L / C / R (cfg/autosel_*): stratul nou selecteaza prima fasie care se vede */
+function sectAutoSel(sec, L){
+  if (typeof CONS === "undefined" || !CONS["cfg.autosel_" + sec] || !L) return "";
+  const id = L.items[L.ofs || 0] || L.items[0]; if (!id) return "";
+  const k = itemKind(id);
+  if (k === "ch" || k === "aux"){ if (stripOf(id)){ loadChannel(id); return id; } }
+  else if (k === "bus" || k === "mtx" || k === "main"){ if (routeEntry(k, id)){ loadRoute(k, id); return id; } }
+  return "";
+}
 function setConsLayer(sec, i){
   if (typeof dcaSpill !== "undefined" && dcaSpill) dcaSpill = null;
   const s = SECT[sec]; if (!s || !s.layers[i]) return;
   consLy = {sec, i}; lyCol = sec; s.sel = i + 1;
+  const linked = sectLinked(sec).filter(k=>SECT[k] && SECT[k].layers[i]);
+  for (const k of linked) SECT[k].sel = i + 1;
   buildLayerButtons(); buildSurface();
   if (typeof layerEditOn === "function" && layerEditOn()) buildLayerEdit();
   const d = sectDef(sec), L = s.layers[i], w = d ? d[2] : 0;
+  const asel = sectAutoSel(sec, L);
   $("status").textContent = (d ? d[1] : sec) + " · " + sectName(sec, i) + ": " + L.items.length + " fășii"
-    + (w && L.items.length > w ? " · pe consolă se văd " + (L.ofs + 1) + "–" + Math.min(L.items.length, L.ofs + w) + " (" + w + " fadere)" : "");
+    + (w && L.items.length > w ? " · pe consolă se văd " + (L.ofs + 1) + "–" + Math.min(L.items.length, L.ofs + w) + " (" + w + " fadere)" : "")
+    + (linked.length ? " · LAYER LINK: și " + linked.map(k=>sectDef(k)[1] + " → " + sectName(k, i)).join(", ") : "")
+    + (asel ? " · AUTO SELECT: " + asel : "");
 }
 /* coloana de straturi: tab-urile WE / L / C / R (+ sectiunile cu ceva in ele) */
 function sectTabs(box){

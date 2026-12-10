@@ -2299,6 +2299,8 @@ function bankFader(el, value, onInput, meter){
   inp.addEventListener("input", ()=>{ db.textContent = fdrTxt(+inp.value); onInput(+inp.value); });
   el.appendChild(fd); el.appendChild(inp); el.appendChild(db);
   fd.addEventListener("click", (e)=>e.stopPropagation());
+  // TOUCH FADER SELECT (ce_globals/fdrsel), ca pe WING: atingi faderul si fasia se selecteaza
+  fd.addEventListener("pointerdown", ()=>{ if (typeof CONS !== "undefined" && CONS["ceg.fdrsel"] && el._sel) el._sel(); });
   el._wf = WP.fader(fd, ()=>+inp.value, (v)=>{ inp.value = v; inp.dispatchEvent(new Event("input")); });
   el._setF = (v)=>{ inp.value = fdrNum(v); db.textContent = fdrTxt(v); el._wf.show(); };
   return inp;
@@ -2355,6 +2357,7 @@ function mkChStrip(c){
     else { setChField(c, "fader_db", v <= -60 ? "-inf" : v); applyChannel(c); }
   }, true);
   d.appendChild(bankBtn("mute", "MUTE", ()=>muteToggle(c)));
+  d._sel = ()=>{ if (!cur || cur.id !== c.id){ loadChannel(c.id); showHome("ch"); surfOnSelect(c.id); } };
   d.addEventListener("click", ()=>{ loadChannel(c.id); showHome("ch"); surfOnSelect(c.id); });
   d.addEventListener("dblclick", (e)=>{ if (!e.target.closest("button,input,.bpan,.wfad")) dblSelect(c.id); });
   return d;
@@ -2651,6 +2654,7 @@ function mkRouteStrip(kind, r){
     if (cur === r){ $("faderRange").value = fdrNum(r.fader_db); updateLabels(); refreshChain(); refreshFlow(); }
   }, true);
   el.appendChild(bankBtn("mute", "MUTE", ()=>muteToggle(r)));
+  el._sel = ()=>{ if (!cur || cur.id !== r.id){ loadRoute(kind, r.id); showHome(); surfOnSelect(r.id); } };
   el.addEventListener("click", ()=>{ loadRoute(kind, r.id); showHome(); surfOnSelect(r.id); });
   el.addEventListener("dblclick", (e)=>{ if (!e.target.closest("button,input,.bpan,.wfad")) dblSelect(r.id); });
   return el;
