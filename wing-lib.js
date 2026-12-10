@@ -265,6 +265,14 @@ async function libImport(file){
 }
 /* UI: SCOPE + COPY / PASTE + preset-urile de canal (HOME -> LIBRARY) si de FX (LIBRARY) */
 function libEl(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+/* SAVE CHANNEL / SAVE FX PRESET, ca in WING Edit: numele se confirma in dialog (propus din campul de langa) */
+async function libAskSave(title, def, save){
+  if (typeof weAskName !== "function") return save(def);
+  const v = await weAskName(title, "Numele preset-ului", String(def || "").trim().slice(0, 32));
+  if (v == null) return libStatus("LIBRARY: SAVE anulat.");
+  if (!v){ await weAsk(title, ["INVALID NAME", {t:"preset-ul are nevoie de un nume", cls:"dim"}], [["ok", "OK"]]); return; }
+  return save(v);
+}
 function libSync(){
   const pb = document.getElementById("chPaste");
   if (pb){ pb.disabled = !chClip; pb.title = chClip ? "PASTE de pe " + chClip.from + " (" + LIB_SCOPES.filter(([k])=>libScope[k]).map(x=>x[1]).join(", ") + ")" : "întâi COPY pe alt canal"; }
@@ -286,7 +294,7 @@ function renderChLib(){
   cp.append(bc, bp, libEl("span", "note", chClip ? "În clipboard: " + chClip.from + (chClip.name ? " · " + chClip.name : "") : "COPY ia tot de pe fâșie; PASTE pune doar ce e aprins în SCOPE."));
   box.appendChild(cp);
   const sv = libEl("div", "librow"), nm = libEl("input", "libname"); nm.placeholder = "numele preset-ului"; nm.value = cur ? (cur.name || cur.id) : "";
-  const bs = libEl("button", "libbtn", "SAVE PRESET"); bs.addEventListener("click", ()=>libSaveCh(nm.value));
+  const bs = libEl("button", "libbtn libsavech", "SAVE PRESET"); bs.addEventListener("click", ()=>libAskSave("SAVE CHANNEL", nm.value, (v)=>libSaveCh(v)));
   sv.append(nm, bs); box.appendChild(sv);
   const L = libRead(), grp = cur ? (isRoute(cur) ? "route" : "ch") : "ch", list = libEl("div", "liblist");
   L.ch.forEach((x, i)=>{
@@ -317,7 +325,7 @@ function renderFxLib(){
   for (let k = 1; k <= 16; k++){ const o = document.createElement("option"); o.value = k; o.textContent = "FX" + k + " · " + ((fxRack[k] || {}).model || "NONE"); sl.appendChild(o); }
   sl.value = libFxSlot; sl.addEventListener("change", ()=>{ libFxSlot = +sl.value; renderFxLib(); });
   const nm = libEl("input", "libname"); nm.placeholder = "numele preset-ului"; nm.value = ((fxRack[libFxSlot] || {}).model || "") + " · FX" + libFxSlot;
-  const bs = libEl("button", "libbtn", "SAVE din FX" + libFxSlot); bs.addEventListener("click", ()=>libSaveFx(libFxSlot, nm.value));
+  const bs = libEl("button", "libbtn libsavefx", "SAVE din FX" + libFxSlot); bs.addEventListener("click", ()=>libAskSave("SAVE FX PRESET", nm.value, (v)=>libSaveFx(libFxSlot, v)));
   top.append(libEl("b", "", "SLOT"), sl, nm, bs); box.appendChild(top);
   const L = libRead(), list = libEl("div", "liblist");
   L.fx.forEach((x, i)=>{

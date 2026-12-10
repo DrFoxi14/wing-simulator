@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.7 — SAVE CHANNEL / SAVE FX PRESET în LIBRARY)
+
+- **SAVE PRESET** (canal) și **SAVE din FX** deschid dialogul din WING Edit:
+  **SAVE CHANNEL** sau **SAVE FX PRESET**.
+  - Numele e propus din câmpul de lângă buton și se poate schimba în dialog.
+  - Un nume gol dă `INVALID NAME`.
+  - Un nume care există deja întreabă `PRESET EXISTS / OVERWRITE EXISTING PRESET?`.
+
 ## Ce face (v13.6 — SAVE SNAPSHOT / SAVE SNIPPET, FILE NAME EXISTS)
 
 - **STORE** fără nume scris deschide dialogul **SAVE SNAPSHOT**, ca în WING Edit.
