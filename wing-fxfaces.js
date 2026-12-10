@@ -1781,7 +1781,7 @@ const WFXF = (()=>{
   function chBtn(C, k, text, x, y, w, h, onV, led, cls){
     const p = k === "on" ? {label:"ON", t:"bool", def:true} : C.par(k); if (!p || (k === "on" && C.m.noOn)) return null;
     if (onV === undefined) onV = true;
-    const offV = p.t === "bool" ? false : p.opts.find(o=>String(o) !== String(onV));
+    const offV = p.t === "bool" ? !onV : p.opts.find(o=>String(o) !== String(onV));
     const b = el("button", "abb chb " + (cls || ""), text), L = led ? C.deco("chlamp " + (cls || ""), led[0] - 5, led[1] - 5, 10, 10) : null;
     let v = C.P[k] ?? p.def;
     const lit = ()=> p.t === "bool" ? !!v === !!onV : String(v) === String(onV);
@@ -1828,13 +1828,17 @@ const WFXF = (()=>{
       g.strokeStyle = g.fillStyle = o.ink; g.lineWidth = o.lw || 1.4; g.lineCap = "round";
       if (o.arc !== false){ g.beginPath(); g.arc(px, py, o.r0, (M[0][2] - 90) * RAD, (M[M.length - 1][2] - 90) * RAD); g.stroke(); }
       const tick = (a, r0, r1)=>{ const [x0, y0] = P(r0, a), [x1, y1] = P(r1, a); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+      if (o.red !== undefined){ g.save(); g.strokeStyle = o.redc || "#d2452c"; g.lineWidth = o.redw || 5; g.beginPath(); g.arc(px, py, o.r0 + (o.redw || 5) / 2, (angOf(o.red) - 90) * RAD, (M[M.length - 1][2] - 90) * RAD); g.stroke(); g.restore(); }
       for (let i = 0; i < M.length; i++){
+        g.strokeStyle = o.red !== undefined && M[i][1] >= o.red ? (o.redc || "#d2452c") : o.ink;
         tick(M[i][2], o.t0 ?? o.r0, o.r1);
         if (o.minor && i < M.length - 1) tick((M[i][2] + M[i + 1][2]) / 2, o.r0, o.r0 + (o.r1 - o.r0) * 0.55);
       }
       fam = fam || getComputedStyle(cv).fontFamily; g.font = o.font || "700 11px " + fam; g.textAlign = "center"; g.textBaseline = "middle";
-      for (const [s, , a] of M){ const [x, y] = P(o.rl, a); g.fillText(s, x, y); }
-      for (const [s, x, y, f] of o.texts || []){ g.font = f || g.font; g.fillText(s, x - o.x, y - o.y); }
+      for (const [s, val, a] of M){ const [x, y] = P(o.rl, a); g.fillStyle = o.red !== undefined && val >= o.red ? (o.redc || "#d2452c") : o.ink; g.fillText(s, x, y); }
+      g.fillStyle = o.ink;
+      if (o.sub){ const f0 = g.font; g.font = o.subf || "700 9px " + fam; for (const [s, a] of o.sub){ const [x, y] = P(o.rs, a); g.fillText(s, x, y); const [x0, y0] = P(o.rs + 9, a), [x1, y1] = P(o.rs + 14, a); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); } g.font = f0; }
+      for (const [s, x, y, f, c] of o.texts || []){ g.font = f || g.font; g.fillStyle = c || o.ink; g.fillText(s, x - o.x, y - o.y); }
       const a = angOf(v), [x0, y0] = P(o.n0 || 0, a), [x1, y1] = P(o.r1 + (o.nx ?? 4), a);
       g.strokeStyle = o.needle || o.ink; g.lineWidth = o.nw || 1.6; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
     };
@@ -2048,6 +2052,388 @@ const WFXF = (()=>{
     chBtn(C, "knee", "HARD", 451, 244, 60, 28, "HARD", [498, 244], "neve");
     chBtn(C, "att", "FAST", 751, 244, 60, 28, "FAST", [798, 244], "neve");
     C.knob("thr", 305, 148, 56, "black", {arc:[-150, 150]}); C.knob("ratio", 605, 148, 56, "black", {arc:[-148, 148]}); C.knob("rel", 905, 148, 56, "black", {arc:[-148, 148]});
+  }};
+
+  /* ---- lotul 2 ---- */
+  // unghiul dupa un tabel [valoare, grade] (lg: interpolare logaritmica); idxTab: pentru o lista (enum), dupa pozitia in lista
+  const tabAng = (T, lg)=> (v)=>{ v = +v; const f = (x)=> lg ? Math.log(Math.max(x, 1e-9)) : x;
+    if (v <= T[0][0]) return T[0][1];
+    for (let i = 1; i < T.length; i++) if (v <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (f(v) - f(T[i - 1][0])) / (f(T[i][0]) - f(T[i - 1][0]));
+    return T[T.length - 1][1]; };
+  const idxTab = (p, known)=>{ // known: [[valoare, grade]] pentru cateva optiuni; restul se intercaleaza dupa pozitie
+    const K = known.map(([v, a])=>[p.opts.findIndex(o=>String(o) === String(v)), a]).filter(k=>k[0] >= 0).sort((a, b)=>a[0] - b[0]);
+    const A = p.opts.map((o, i)=>{ if (i <= K[0][0]) return K[0][1]; for (let j = 1; j < K.length; j++) if (i <= K[j][0]) return K[j - 1][1] + (K[j][1] - K[j - 1][1]) * (i - K[j - 1][0]) / (K[j][0] - K[j - 1][0]); return K[K.length - 1][1]; });
+    return (v)=> A[Math.max(0, p.opts.findIndex(o=>String(o) === String(v)))];
+  };
+  const idxAng = (p, angs)=> (v)=> angs[Math.max(0, p.opts.findIndex(o=>String(o) === String(v)))];
+  // rand de LED-uri; val(m) = cat arata; lit(mk, x) = aprins
+  function chLedRow(C, pts, marks, w, h, cls, val, lit){
+    const L = pts.map(([x, y])=> C.deco("chled " + (cls || ""), x - w / 2, y - h / 2, w, h));
+    C.mets.push((m)=>{ const on = m.on !== false, x = on ? val(m) : null; marks.forEach((mk, i)=> L[i].classList.toggle("lit", on && x !== null && lit(mk, x, i))); });
+    return L;
+  }
+  // buton care apasa KEY SOLO din antetul paginii (SOLO la de-esser)
+  function chSolo(C, x, y, w, h, cls){
+    const b = el("button", "abb chb " + (cls || "")); b.title = "SOLO: asculți doar ce prinde de-esser-ul (KEY SOLO)";
+    const ks = ()=> [...((b.closest(".wpg") || {}).querySelectorAll ? b.closest(".wpg").querySelectorAll(".whdr button") : [])].find(x=>/KEY SOLO/.test(x.textContent));
+    b.addEventListener("click", ()=>{ const k = ks(); if (k){ k.click(); b.classList.toggle("on", k.classList.contains("on")); } });
+    const sync = ()=>{ const k = ks(); if (k) b.classList.toggle("on", k.classList.contains("on")); else b.disabled = true; };
+    requestAnimationFrame(sync); C.refs.push(sync); C.mets.push(()=>{ if (!b.disabled) sync(); });
+    return C.put(b, x, y, {w, h});
+  }
+  const bdxLogo = (x, y, num, sub)=> `<text x="${x}" y="${y}" class="bdxl"><tspan class="r">bdx</tspan> ${num}</text>` + sv.t(sub, x, y + 30, "bdxs");
+
+  /* BDX 160 COMP (dbx 160): THRESHOLD (BELOW / ABOVE), COMPRESSION, OUTPUT GAIN, VU-ul DECIBELS, POWER */
+  CHF.B160 = {skin:"sk-chb16", make(C){
+    const ta = [-110, -66.5, -24, 25, 63, 113], ga = lin(-152, 152, 7);
+    chSvg(C, sv.rect(0, 0, 46, 336, "wood") + sv.rect(1050, 0, 46, 336, "wood") + sv.rect(46, 0, 1004, 22, "rail") + sv.rect(46, 314, 1004, 22, "rail")
+      + sv.ts([["THRESHOLD", 168, 62], ["COMPRESSION", 368, 62], ["OUTPUT GAIN", 568, 62]], "bh")
+      + sv.ts([["BELOW", 100, 96], ["ABOVE", 236, 96], ["POWER", 168, 248]], "bl")
+      + sv.rays(168, 170, 42, 50, ta, "bt") + sv.ts([["0.01", 106, 193], ["0.05", 106, 143], ["0.1", 141, 110], ["0.5", 196, 110], ["1", 222, 143], ["5", 222, 193]], "bn")
+      + sv.rays(368, 160, 54, 63, lin(-150, 150, 11), "bt") + sv.ts([["1:1.1", 332, 228], ["1:50", 414, 228]], "bn")
+      + sv.rays(568, 165, 40, 47, ga, "bt") + sv.labs(568, 165, 60, ["-6", "-3", "0", "+3", "+6", "+9", "+12"].map((s, i)=>[s, ga[i]]), "bn")
+      + bdxLogo(852, 260, "160", "Compressor/Limiter"));
+    chVU(C, {cls:"orng", fcls:"blk", frame:[722, 55, 263, 175], x:742, y:76, w:222, h:134, px:852, py:235, r0:104, r1:115, rl:131, minor:true, ink:"#1a1008",
+      marks:[["-20", -20, -44.9], ["-15", -15, -30.3], ["-10", -10, -15.7], ["-5", -5, -0.4], ["0", 0, 15.3], ["+5", 5, 30.6], ["+10", 10, 44.6]],
+      texts:[["DECIBELS", 852, 190, "800 11px system-ui"]], pick:grOf, rest:0});
+    C.deco("chlamp red pwr", 163, 222, 10, 10); C.refs.push((Q)=> C.box.querySelector(".pwr").classList.toggle("lit", Q.on !== false)); C.box.querySelector(".pwr").classList.toggle("lit", C.P.on !== false);
+    chLedRow(C, [[100, 114]], [0], 10, 10, "round grn2", (m)=> m.gr || 0, (mk, x)=> x >= -0.3);
+    chLedRow(C, [[236, 114]], [1], 10, 10, "round grn2 r", (m)=> m.gr || 0, (mk, x)=> x < -0.3);
+    C.knob("thr", 168, 170, 76, "black", {angf:tabAng([[0.01, -110], [0.05, -66.5], [0.1, -24], [0.5, 25], [1, 63], [5, 113]], true)});
+    C.knob("comp", 368, 160, 90, "black", {arc:[-150, 150]}); C.knob("gain", 568, 165, 72, "black", {arc:[-152, 152]});
+  }};
+
+  /* BDX 560 EASY (dbx 560A): BYPASS, LED-urile, BELOW / ABOVE, EASY, THRESHOLD, COMPRESSION RATIO, OUTPUT GAIN */
+  CHF.B560 = {skin:"sk-chbdx", make(C){
+    const xs = [367, 399, 431, 463, 495, 527, 559, 591, 623, 655, 687, 719, 751, 783, 815, 847, 879, 911, 941], vals = [40, 30, 20, 15, 10, 8, 6, 5, 4, 3, 2, 1, 0, 1, 2, 4, 6, 10, 20];
+    const RA = [-140, -120, -100, -79, -64, -46, -28.5, 2, 33.5, 49, 64, 79.5, 98.6, 116, 138];
+    chSvg(C, sv.ts(vals.map((v, i)=>[i === 18 ? "+20" : String(v), xs[i], 66]), "bn") + sv.line([[735, 97], [775, 97]], "bw") + sv.t("GAIN REDUCTION", 840, 97, "bl")
+      + sv.ts([["BYPASS", 134, 70], ["BELOW", 102, 201], ["ABOVE", 167, 201], ["EASY", 134, 264]], "bl") + sv.line([[134, 183], [134, 225]], "bw")
+      + sv.arc(327, 235, 47, -140, 140, "bw") + sv.dots(327, 235, 52, lin(-150, 150, 7), 2, "sd")
+      + sv.ts([["-40", 287, 280], ["-30", 264, 240], ["-20", 276, 193], ["-10", 327, 172], ["0", 373, 193], ["10", 388, 240], ["20", 366, 280], ["dB", 327, 284]], "bn")
+      + sv.arc(624, 235, 47, -140, 140, "bw") + sv.dots(624, 235, 52, RA, 2, "sd")
+      + sv.ts([["1:1", 587, 280], ["2:1", 560, 223], ["3:1", 563, 205], ["4:1", 575, 188], ["5:1", 592, 176], ["10:1", 661, 179], ["∞:1", 684, 206], ["-5:1", 689, 223], ["-3:1", 690, 245], ["-2:1", 684, 264], ["-1:1", 664, 280]], "bn")
+      + sv.arc(920, 235, 47, -140, 140, "bw") + sv.ts([["-6", 884, 280], ["dB", 920, 284], ["+12", 960, 280]], "bn")
+      + sv.ts([["THRESHOLD", 327, 297], ["COMPRESSION", 624, 296], ["RATIO", 624, 310], ["OUTPUT GAIN", 920, 297]], "bl")
+      + bdxLogo(1023, 60, "560", "EasyCompressor"));
+    chScrews(C, [[42, 15], [1052, 15], [42, 320], [1052, 320]], "dk");
+    // stanga: reducerea (1..40 dB); dreapta: cat e intrarea peste prag (1..+20 dB)
+    chLedRow(C, xs.map(x=>[x, 84]), vals, 9, 7, "bdx", (m)=>[-(m.gr || 0), (m.inp ?? -120) + 18 - (+C.P.thr || 0)],
+      (mk, x, i)=> i < 12 ? x[0] >= mk : i === 12 ? x[0] > 0.3 : x[1] >= mk);
+    C.refs.push((Q)=>{ C.P = Q; });
+    chLedRow(C, [[70, 201]], [0], 10, 10, "round grn2", (m)=> (m.inp ?? -120) + 18 - (+C.P.thr || 0), (mk, x)=> x <= 0);
+    chLedRow(C, [[199, 201]], [1], 10, 10, "round grn2 r", (m)=> (m.inp ?? -120) + 18 - (+C.P.thr || 0), (mk, x)=> x > 0);
+    chBtn(C, "on", "", 134, 98, 34, 20, false, null, "bdxs");
+    chBtn(C, "easy", "", 134, 240, 34, 20, true, null, "bdxs");
+    C.knob("thr", 327, 235, 78, "black", {arc:[-150, 150]}); C.knob("ratio", 624, 235, 78, "black", {angf:idxAng(C.par("ratio"), RA)}); C.knob("gain", 920, 235, 78, "black", {arc:[-140, 140]});
+  }};
+
+  /* BDX902 DEESSER (dbx 902): LED-urile GAIN REDUCTION, IN, SOLO, HF ONLY, FREQUENCY, RANGE */
+  CHF.DS902 = {skin:"sk-chbdx", make(C){
+    const xs = [336, 368, 400, 432, 464, 496, 528, 560, 592, 624], vals = [20, 15, 10, 8, 6, 5, 4, 3, 2, 1];
+    chSvg(C, sv.ts(vals.map((v, i)=>[String(v), xs[i], 62]), "bn") + sv.line([[640, 95], [680, 95]], "bw") + sv.t("GAIN REDUCTION", 742, 95, "bl")
+      + sv.ts([["IN", 135, 264], ["SOLO", 271, 264], ["HF ONLY", 406, 264]], "bl")
+      + sv.arc(623, 240, 47, -140, 140, "bw") + sv.dots(623, 240, 52, [-65, 0, 65], 2, "sd")
+      + sv.ts([["800", 581, 280], ["1.4k", 558, 210], ["2.6k", 622, 170], ["4.4k", 690, 210], ["8k", 661, 280], ["Hz", 623, 282]], "bn")
+      + sv.arc(920, 240, 47, -140, 140, "bw") + sv.arc(920, 240, 54, -100, -62, "bthk") + sv.dots(920, 240, 52, [0], 2, "sd")
+      + sv.ts([["NORM", 860, 185], ["0", 885, 280], ["6", 920, 168], ["12", 955, 280], ["dB", 920, 284]], "bn")
+      + sv.ts([["FREQUENCY", 623, 297], ["RANGE", 920, 297]], "bl") + bdxLogo(1023, 60, "902", "De - Esser"));
+    chScrews(C, [[42, 15], [1052, 15], [42, 320], [1052, 320]], "dk");
+    chLedRow(C, xs.map(x=>[x, 80]), vals, 9, 7, "bdx", (m)=> -(m.gr || 0), (mk, x)=> x >= mk);
+    chBtn(C, "on", "", 135, 233, 36, 36, true, null, "round bdxr"); chSolo(C, 271, 233, 36, 36, "round bdxr"); chBtn(C, "mode", "", 406, 233, 36, 36, "HF", null, "round bdxr");
+    C.knob("f", 623, 240, 78, "black"); C.knob("range", 920, 240, 78, "black", {angf:(v)=> -135 + 270 * Math.max(0, Math.min(12, +v)) / 12});
+  }};
+
+  /* ETERNAL BLISS (Elysia mpressor): LED-urile GR, Threshold, Attack, Release, Ratio, Gr Limit, Gain, Auto Fast, Anti Log, On, Active */
+  CHF.BLISS = {skin:"sk-chbl", make(C){
+    const A12 = lin(-150, 150, 12), D11 = lin(-150, 150, 11), grl = [1.5, 3, 4.5, 6, 7.5, 9, 10.5, 12, 13.5, 15, 16.5, 18, 19.5];
+    chSvg(C, `<defs><linearGradient id="chblg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1430"/><stop offset=".6" stop-color="#1c2e58"/><stop offset="1" stop-color="#0c1430"/></linearGradient></defs>`
+      + `<path d="M118 88Q118 28 178 28H1003Q1035 28 1035 60V196L1000 286Q996 297 984 297H130Q118 297 118 285Z" class="blp"/>`);
+    C.deco("bllogo", 272, 150, 126, 126, "<i></i><b>eternal</b><u>bliss</u>");
+    chSvg(C, sv.ts([...grl.map((v, i)=>[v.toFixed(1), 72, 38 + i * 20]), ["GRL", 68, 298]], "bln dk")
+      + sv.dots(215, 103, 45, D11, 2.4, "sd") + sv.dots(455, 103, 45, A12, 2.4, "sd") + sv.dots(695, 103, 45, A12, 2.4, "sd") + sv.dots(935, 103, 45, A12, 2.4, "sd")
+      + sv.dots(695, 230, 45, A12, 2.4, "sd") + sv.dots(935, 230, 45, D11, 2.4, "sd")
+      + sv.ts([["Threshold", 283, 60], ["Attack", 510, 60], ["Release", 755, 60], ["Ratio", 885, 60], ["Gr Limit", 755, 187], ["Gain", 978, 187]], "blh")
+      + sv.ts([["-35", 186, 153], ["dB", 215, 155], ["0", 237, 153],
+        ["0.6", 406, 136], ["1.1", 399, 110], ["1.9", 399, 85], ["3.4", 417, 62], ["6.0", 442, 48], ["10", 467, 48], ["30", 507, 85], ["50", 512, 110], ["100", 505, 136], ["0.4", 428, 155], ["ms", 456, 157], ["150", 483, 155],
+        ["8", 652, 136], ["13", 642, 110], ["21", 643, 85], ["36", 659, 62], ["60", 684, 48], ["100", 711, 48], ["280", 753, 85], ["450", 756, 110], ["780", 746, 136], ["5", 674, 155], ["ms", 697, 157], ["1k2", 724, 155],
+        ["1.2", 909, 155], ["1.3", 890, 136], ["1.6", 881, 110], ["2.0", 882, 85], ["5.0", 922, 48], ["10", 948, 48], ["-0.3", 1005, 62], ["-1.0", 1013, 85], ["-2.0", 1012, 110], ["-3.0", 1006, 136], ["-4.0", 968, 155], ["1:X", 937, 157],
+        ["13", 660, 192], ["11", 685, 180], ["9", 709, 180], ["5", 743, 212], ["3", 747, 239], ["1.5", 741, 265], ["-0", 720, 283], ["dB", 695, 285], ["21", 672, 283], ["19", 651, 265], ["17", 643, 240], ["15", 645, 213],
+        ["-6", 910, 283], ["dB", 935, 285], ["+12", 962, 283]], "bln")
+      + sv.ts([["Auto Fast", 559, 153], ["Anti Log", 800, 153], ["On", 799, 280], ["Active", 229, 256]], "blh sm"));
+    chScrews(C, [[25, 98], [25, 240], [1070, 98], [1070, 240]], "lt");
+    chLedRow(C, [...grl.map((v, i)=>[101, 38 + i * 20]), [101, 298]], [...grl, -1], 12, 8, "bl", (m)=>[-(m.gr || 0), C.P.glon ? -(+C.P.glim || 0) : 99],
+      (mk, x)=> mk < 0 ? x[0] >= x[1] - 0.5 : x[0] >= mk);
+    C.refs.push((Q)=>{ C.P = Q; });
+    C.deco("chlamp grn act", 224, 232, 10, 10); C.mets.push((m)=> C.box.querySelector(".act").classList.toggle("lit", m.on !== false && (m.gr || 0) < -0.5));
+    chBtn(C, "afast", "", 559, 128, 22, 22, true, null, "round blb"); chBtn(C, "alog", "", 800, 128, 22, 22, true, null, "round blb"); chBtn(C, "glon", "", 799, 256, 22, 22, true, null, "round blb");
+    const RW = {"1.2":0, "1.3":1, "1.6":2, "2":3, "3":4, "-1":8, "-2":9, "-3":10, "-4":11};
+    C.knob("thr", 215, 103, 70, "black", {arc:[-150, 150]}); C.knob("att", 455, 103, 70, "black", {angf:(v)=> -150 + 300 * Math.log(Math.max(0.4, +v) / 0.4) / Math.log(375)});
+    C.knob("rel", 695, 103, 70, "black", {arc:[-150, 150]}); C.knob("ratio", 935, 103, 70, "black", {angf:(v)=> A12[RW[String(v)] ?? 0]});
+    C.knob("glim", 695, 230, 70, "black", {arc:[-150, 150]}); C.knob("gain", 935, 230, 70, "black", {arc:[-150, 150]});
+  }};
+
+  /* DRAW MORE 241 (Drawmer DL241): compresorul (COMPRESSOR + PEAK) sau poarta (EXP/GATE), dupa slot */
+  const dmFrame = (x0, y0, x1, y1, top, bot)=> sv.rect(x0, y0, x1 - x0, y1 - y0, "dmf", 12)
+    + top.map(([s, x])=> sv.rect(x - s.length * 5.2 - 8, y0 - 8, s.length * 10.4 + 16, 16, "dmk") + sv.t(s, x, y0, "dmh")).join("")
+    + bot.map(([s, x])=> sv.rect(x - s.length * 5.2 - 8, y1 - 8, s.length * 10.4 + 16, 16, "dmk") + sv.t(s, x, y1, "dmh")).join("");
+  function d241c(C){
+    const g = lin(-151, 151, 7), xs = [56, 88, 120, 152, 184, 216, 248, 280], vals = [30, 20, 15, 10, 6, 4, 2, 1];
+    const relT = tabAng([[50, -151], [200, -67], [500, 0], [1000, 49], [5000, 151]], true);
+    const tick = (cx, cy, angs)=> sv.rays(cx, cy, 38, 45, angs, "dmt");
+    chSvg(C, dmFrame(28, 32, 795, 303, [["COMPRESSOR", 384]], [["THRESHOLD", 96], ["RATIO", 240], ["ATTACK", 384], ["RELEASE", 528], ["GAIN", 672]])
+      + dmFrame(797, 32, 1080, 303, [["PEAK", 937]], [["THRESHOLD", 884], ["RELEASE", 1006]])
+      + sv.line([[385, 290], [385, 260], [528, 260], [528, 290]], "dmf") + sv.rect(436, 252, 40, 16, "dmk") + sv.t("AUTO", 456, 253, "dms") + sv.t("BYPASS", 744, 253, "dms")
+      + sv.t("GAIN REDUCTION", 168, 46, "dms") + sv.ts(vals.map((v, i)=>[String(v), xs[i], 64]), "dmn") + sv.ts(vals.map((v, i)=>[String(v), 824 + i * 32, 64]), "dmn")
+      + sv.t("DRAW MORE", 600, 48, "dmlogo") + sv.t("D241", 600, 72, "dms")
+      + tick(96, 165, [-140, -93, -47, 0, 47, 93, 140]) + sv.ts([["0", 68, 217], ["-10", 40, 180], ["-20", 48, 131], ["-30", 96, 111], ["-40", 146, 131], ["-50", 155, 180], ["-60", 124, 217], ["dB", 96, 218]], "dmn")
+      + tick(240, 165, [-151, -96, -63.4, -20, 35.7, 77, 114.8, 150]) + sv.ts([["1.1", 211, 217], ["1.5", 183, 171], ["2", 196, 143], ["3", 221, 113], ["5", 268, 126], ["8", 292, 153], ["20", 294, 190], ["100", 270, 217]], "dmn")
+      + tick(384, 165, [-151, -72, 0, 65, 151]) + sv.ts([[".5", 355, 217], ["2", 338, 150], ["7", 384, 111], ["20", 435, 141], ["100", 412, 217], ["mS", 384, 224]], "dmn")
+      + tick(528, 165, [-151, -67, 0, 49, 151]) + sv.ts([[".05", 499, 217], [".2", 480, 145], [".5", 528, 111], ["1", 567, 131], ["5", 556, 217], ["Sec", 528, 224]], "dmn")
+      + tick(672, 165, g) + sv.ts([["-6", 643, 217], ["-3", 614, 176], ["0", 628, 138], ["3", 672, 111], ["6", 718, 138], ["9", 726, 174], ["12", 700, 217], ["dB", 672, 224]], "dmn")
+      + tick(864, 165, [-151, -100, 0, 92, 151]) + sv.ts([["-20", 834, 217], ["-15", 808, 155], ["-10", 864, 111], ["-4", 921, 167], ["0", 893, 217], ["dB", 864, 224]], "dmn")
+      + tick(1008, 165, [-151, -67, 0, 49, 151]) + sv.ts([[".05", 979, 217], [".2", 962, 145], [".5", 1008, 111], ["1", 1047, 131], ["5", 1036, 217], ["Sec", 1008, 224]], "dmn"));
+    chScrews(C, [[1080, 14], [1080, 322]], "dk");
+    chLedRow(C, xs.map(x=>[x, 82]), vals, 10, 6, "dm", (m)=> -(m.gr || 0), (mk, x)=> x >= mk);
+    chLedRow(C, vals.map((v, i)=>[824 + i * 32, 82]), vals, 10, 6, "dm red", (m)=> (m.out ?? -120) + 18 - (+C.P.lim || 0), (mk, x)=> x >= mk);
+    C.refs.push((Q)=>{ C.P = Q; });
+    chBtn(C, "auto", "", 456, 278, 30, 18, true, null, "dmb"); chBtn(C, "on", "", 744, 278, 30, 18, false, null, "dmb red");
+    C.knob("thr", 96, 165, 68, "black", {angf:(v)=> 140 - 280 * (+v + 60) / 60});
+    C.knob("ratio", 240, 165, 68, "black", {angf:idxTab(C.par("ratio"), [[1.1, -151], [1.5, -96], [2, -63.4], [3, -20], [5, 35.7], [8, 77], [20, 114.8], [100, 150]])});
+    C.knob("att", 384, 165, 68, "black", {angf:tabAng([[0.5, -151], [2, -72], [7, 0], [20, 65], [100, 151]], true)});
+    C.knob("rel", 528, 165, 68, "black", {angf:relT}); C.knob("gain", 672, 165, 68, "black", {arc:[-151, 151]});
+    C.knob("lim", 864, 165, 68, "black", {arc:[-151, 151]}); C.knob("lrel", 1008, 165, 68, "black", {angf:relT});
+  }
+  function d241g(C){
+    chSvg(C, dmFrame(208, 30, 895, 303, [["EXP/GATE", 551]], [["THRESHOLD", 551]]) + sv.line([[408, 100], [408, 86], [551, 86], [551, 100]], "dmf")
+      + sv.t("DRAW MORE", 336, 167, "dmlogo") + sv.t("EXPANDER/GATE 241", 336, 190, "dms")
+      + sv.rays(551, 170, 38, 45, lin(-142.5, 142.5, 11), "dmt")
+      + sv.labs(551, 170, 58, ["-80", "-72", "-64", "-56", "-48", "-40", "-32", "-24", "-16", "-8", "0"].map((s, i)=>[s, lin(-142.5, 142.5, 11)[i]]), "dmn") + sv.t("dB", 551, 224, "dmn")
+      + sv.ts([["SLOW", 696, 143], ["RELEASE", 696, 195], ["BYPASS", 839, 195]], "dms"));
+    C.deco("chjack", 24, 142, 40, 40); C.deco("chjack", 1028, 142, 40, 40);
+    chBtn(C, "slow", "", 696, 169, 30, 18, true, null, "dmb"); chBtn(C, "on", "", 839, 169, 30, 18, false, null, "dmb red");
+    C.knob("thr", 551, 170, 68, "black", {arc:[-142.5, 142.5]});
+  }
+  CHF.D241 = {skin:"sk-chdm", make(C){ if (C.m.params.some(p=>p.key === "ratio")) d241c(C); else d241g(C); }};
+
+  /* DYNAMIC EQ / DUAL DYNAMIC EQ: Attack, Release, Above / Below, Gain, Freq, Q, Threshold, Filter Types, Ratio si ecranul cu curba */
+  function deqFace(C, two){
+    const ray = (cx, cy, r0, r1, n)=> sv.rays(cx, cy, r0, r1, lin(-145, 145, n), "dqr");
+    C.deco("dqpanel", 38, 50, 557, 238); C.deco("dqscr", 640, 52, 416, 232, '<canvas class="dqcv"></canvas>');
+    chSvg(C, sv.t(two ? "Dual Dynamic EQ" : "Dynamic Equalizer", 52, two ? 22 : 27, "dqt l")
+      + sv.ts([["Attack", 95, 73], ["Release", 183, 73], ["Above", 272, 73], ["Gain", 360, 73], ["Freq", 447, 73], ["Q", 535, 73], ["Below", 272, 150], ["Threshold", 140, 180], ["Filter Types", 316, 180], ["Ratio", 492, 180]], "dql")
+      + [95, 183, 360, 447, 535].map(x=>ray(x, 113, 15, 26, 31)).join("") + ray(140, 232, 24, 40, 41)
+      + sv.ts([["1.2", 474, 264], ["1.3", 455, 238], ["1.5", 463, 208], ["2.0", 492, 195], ["3.0", 521, 208], ["5.0", 529, 238], ["10", 510, 264]], "dqn")
+      + (two ? sv.t("BAND", 568, 205, "dqn") : ""));
+    chScrews(C, [[18, 18], [1080, 18], [18, 318], [1080, 318]], "plus");
+    const bands = two ? ["1", "2"] : [""], grp = {};
+    const F = ["LP6", "OFF", "HP6", "LP12", "BP", "HP12"], FL = {LP6:"LP 6dB", OFF:"Flat", HP6:"HP 6dB", LP12:"LP 12dB", BP:"BP", HP12:"HP 12dB"};
+    for (const b of bands){
+      const k = (s)=> b ? b + "-" + s : s, G = grp[b] = [];
+      G.push(C.knob(k("att"), 95, 113, 30, "black", {arc:[-145, 145]}), C.knob(k("rel"), 183, 113, 30, "black", {arc:[-145, 145]}),
+        C.knob(k("g"), 360, 113, 30, "black", {arc:[-145, 145]}), C.knob(k("f"), 447, 113, 30, "black", {arc:[-145, 145]}), C.knob(k("q"), 535, 113, 30, "black", {arc:[-145, 145]}),
+        C.knob(k("thr"), 140, 232, 48, "black", {arc:[-145, 145]}), C.knob(k("ratio"), 492, 238, 52, "black", {arc:[-145, 145]}), chTog(C, k("mode"), 272, 113, "high", "hex"));
+      G.push(...C.bset(k("filt"), F.map((f, i)=>[f, FL[f], 270 + (i % 3) * 46, 214 + Math.floor(i / 3) * 28, 44, 24]), "dqb"));
+    }
+    let cur = bands[0];
+    const showB = ()=> bands.forEach(b=> grp[b].forEach(e=>{ if (e) e.style.display = b === cur ? "" : "none"; }));
+    // BAND 1 / 2: aceeasi banda ca DEQ PAGE de pe randul de jos al paginii
+    let bb = [];
+    const seg = ()=>{ const pg = bb[0] && bb[0].closest(".wpg"); return pg ? [...pg.querySelectorAll(".bandpg .wsgb button")] : []; };
+    const pick = (b)=>{ cur = b; showB(); bb.forEach((y)=>y.classList.toggle("on", y.textContent === b)); draw(); };
+    if (two){
+      bb = ["1", "2"].map((b, i)=>{ const x = el("button", "abb dqb dqband", b); x.title = "Banda " + b;
+        x.addEventListener("click", ()=>{ const s2 = seg(); if (s2[i] && !s2[i].classList.contains("on")) s2[i].click(); pick(b); }); return C.put(x, 556 + i * 26, 228, {w:24, h:22}); });
+      const sync = ()=>{ const s2 = seg(), i = s2.findIndex(x=>x.classList.contains("on")); if (i >= 0 && String(i + 1) !== cur) pick(String(i + 1)); };
+      requestAnimationFrame(sync); C.mets.push(sync); C.refs.push(sync);
+    }
+    showB(); bb.forEach((y)=>y.classList.toggle("on", y.textContent === cur));
+    // ecranul: curba EQ-ului (gri punctat = cat poate, portocaliu = cat lucreaza acum)
+    const cv = C.box.querySelector(".dqcv"); let Q = C.P, dyn = null;
+    const draw = ()=>{
+      if (!cv.isConnected || !cv.clientWidth) return;
+      const {g, W, H} = WM.prepCanvas(cv, 232); g.clearRect(0, 0, W, H);
+      g.strokeStyle = "#161616"; g.lineWidth = 1;
+      for (let i = 1; i < 10; i++){ const x = Math.round(i / 10 * W) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+      for (let i = 1; i < 6; i++){ const y = Math.round(i / 6 * H) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      const fx = (x)=> 20 * Math.pow(1000, x / W), fy = (db)=> H / 2 - db / 18 * (H / 2 - 6);
+      const bq = (b, gain)=> WM.mkBQ(["peak", +Q[b ? b + "-f" : "f"] || 1000, +Q[b ? b + "-q" : "q"] || 1, gain]);
+      const line = (gains, col, dash)=>{ const B = bands.map((b, i)=>bq(b, gains[i])); g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = 1.8; g.beginPath();
+        for (let x = 0; x <= W; x += 2){ const y = fy(WM.respDb(B, fx(x))); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); };
+      line(bands.map(b=> +Q[b ? b + "-g" : "g"] || 0), "#6c6c6c", [4, 4]);
+      line(bands.map((b, i)=> dyn ? (two ? (dyn[i] || 0) : dyn[0] || 0) : 0), "#f0a030");
+    };
+    requestAnimationFrame(draw);
+    C.refs.push((P2)=>{ Q = P2; draw(); });
+    C.mets.push((m)=>{ dyn = m.on === false ? null : two ? (m.grB || [0, 0]) : [m.gr || 0]; draw(); });
+  }
+  CHF.DEQ = {skin:"sk-chdq", make(C){ deqFace(C, false); }};
+  CHF.DEQ2 = {skin:"sk-chdq b", make(C){ deqFace(C, true); }};
+
+  /* FAIR KID (Fairchild 670): ON, VU-ul DECIBELS, OUT GAIN, INPUT GAIN, THRESHOLD, TIME CONSTANT, DC BIAS */
+  CHF.F670 = {skin:"sk-chfk", make(C){
+    const og = lin(-145, 145, 7), ig = lin(-150, 150, 11), th = lin(-148, 148, 11), tc = lin(-58, 58, 6), rt = (a)=> a;
+    chSvg(C, sv.ts([["ON", 63, 42], ["OUT GAIN", 488, 78], ["INPUT GAIN", 655, 78], ["THRESHOLD", 823, 78], ["TIME CONSTANT", 991, 78], ["DC BIAS", 505, 291]], "fkh")
+      + sv.dots(487, 167, 52, lin(-145, 145, 37), 1.8, "sd") + sv.labs(487, 167, 64, ["-6", "-3", "0", "+3", "+6", "+9", "+12"].map((s, i)=>[s, og[i]]), "fkn", rt)
+      + sv.dots(655, 167, 50, lin(-150, 150, 31), 1.8, "sd") + sv.labs(655, 167, 64, ["20", "18", "16", "14", "12", "10", "8", "6", "4", "2", "0"].map((s, i)=>[s, ig[i]]), "fkn", rt)
+      + sv.labs(823, 167, 64, Array.from({length:11}, (_, i)=>[String(i), th[i]]), "fkn b", rt)
+      + sv.labs(990, 170, 46, Array.from({length:6}, (_, i)=>[String(i + 1), tc[i]]), "fkn", rt)
+      + sv.t("Factory", 618, 290, "fkn l") + sv.t("Cal", 618, 304, "fkn l") + sv.line([[586, 286], [600, 296]], "fkl")
+      + `<text x="993" y="262" class="fklogo">FAIRKID</text>` + sv.t("MODEL 670", 993, 297, "fksub"));
+    chScrews(C, [[20, 20], [1076, 20], [20, 316], [1076, 316]], "dk");
+    C.deco("fkvu", 122, 40, 250, 258, "<i></i>");
+    chVU(C, {cls:"gold dome", x:148, y:52, w:197, h:130, px:247, py:238, r0:112, r1:122, rl:138, minor:true, ink:"#1a1208",
+      marks:[["-20", -20, -42.1], ["-10", -10, -29.4], ["-7", -7, -17.9], ["-5", -5, -6.2], ["-3", -3, 6.6], ["-2", -2, 18.1], ["-1", -1, 29.6], ["0", 0, 43]],
+      texts:[["DECIBELS", 247, 163, "800 11px system-ui"]], pick:grOf, rest:0});
+    chBtn(C, "on", "", 63, 68, 24, 24, true, null, "round fkon");
+    C.knob("gain", 487, 167, 74, "black", {arc:[-145, 145]}); C.knob("in", 655, 167, 74, "black", {arc:[-150, 150]});
+    C.knob("thr", 823, 167, 74, "black", {arc:[-148, 148]}); C.knob("time", 990, 170, 62, "black", {arc:[-58, 58]});
+    C.knob("bias", 571, 272, 32, "black");
+  }};
+
+  /* LMT COMPRESSOR (Listen Mic Toolkit): SPEED, TRANSIENTS, GAIN, SHAPER, COMPRESSION, GAIN, COMP */
+  CHF.LMT = {skin:"sk-chlm", make(C){
+    const ring = (cx, cy, lo, hi, u)=> sv.dots(cx, cy, 44, lin(-150, 150, 11), 2.6, "sd") + sv.t(lo, cx - 32, cy + 46, "lmn") + sv.t(hi, cx + 32, cy + 46, "lmn") + (u ? sv.t(u, cx, cy + 48, "lmn sm") : "");
+    chSvg(C, `<text x="102" y="40" class="lmt l"><tspan class="c">L</tspan>isten</text><text x="102" y="62" class="lmt l"><tspan class="c">M</tspan>ic</text><text x="102" y="84" class="lmt l"><tspan class="c">T</tspan>oolkit</text>`
+      + ring(148, 225, "0", "1") + ring(348, 225, "-10", "10") + ring(548, 123, "-12", "12", "dB") + ring(748, 225, "0", "100") + ring(948, 123, "-12", "12", "dB")
+      + sv.ts([["SPEED", 148, 286], ["TRANSIENTS", 348, 286], ["GAIN", 548, 186], ["SHAPER", 548, 231], ["COMPRESSION", 748, 286], ["GAIN", 948, 186], ["COMP", 948, 231]], "lml"));
+    C.deco("chjack", 24, 142, 40, 40); C.deco("chjack lit", 1028, 142, 40, 40);
+    chBtn(C, "ton", "IN", 538, 260, 50, 26, true, [588, 260], "ssl"); chBtn(C, "con", "IN", 938, 260, 50, 26, true, [988, 260], "ssl");
+    C.knob("tspd", 148, 225, 62, "black", {arc:[-150, 150]}); C.knob("trans", 348, 225, 62, "black", {arc:[-150, 150]}); C.knob("tgain", 548, 123, 62, "black", {arc:[-150, 150]});
+    C.knob("comp", 748, 225, 62, "black", {arc:[-150, 150]}); C.knob("cgain", 948, 123, 62, "black", {arc:[-150, 150]});
+  }};
+
+  /* LTA100 LEVELER (Summit TLA-100A): ATTACK, RELEASE, GAIN, VU-ul, GAIN REDUCTION, ACTIVE, DRY / WET */
+  CHF.L100 = {skin:"sk-chl1", make(C){
+    const sel = (cx, cy, y0)=> sv.ts([["MEDIUM", cx, y0], ["FAST", cx - 56, y0 + 25], ["SLOW", cx + 56, y0 + 25]], "l1l");
+    const disc = (cx, cy)=> sv.labs(cx, cy, 72, Array.from({length:11}, (_, i)=>[String(i), lin(-150, 150, 11)[i]]), "l1n");
+    chSvg(C, sel(129, 98, 45) + sel(129, 242, 190) + sv.ts([["ATTACK", 129, 145], ["RELEASE", 129, 290], ["GAIN", 323, 269], ["GAIN REDUCTION", 832, 269], ["ACTIVE", 999, 45], ["DRY", 968, 293], ["WET", 1031, 293]], "l1h")
+      + disc(322, 178) + disc(832, 178) + sv.t("LTA100Be", 580, 243, "l1t") + sv.t("Leveling Tube Amplifier", 578, 270, "l1t b"));
+    chScrews(C, [[18, 22], [1078, 22], [18, 314], [1078, 314]], "lt");
+    chVU(C, {cls:"ivory", frame:[425, 50, 305, 140], x:440, y:62, w:278, h:116, px:580, py:709, r0:593, r1:605, rl:614, minor:true, ink:"#2a1c10", red:0, redw:6,
+      marks:[["-20", -20, -11.1], ["-10", -10, -7.7], ["-7", -7, -4.6], ["-5", -5, -2.5], ["-3", -3, 0.3], ["-1", -1, 3.8], ["0", 0, 5.8], ["+1", 1, 7.5], ["+2", 2, 9.4], ["+3", 3, 11.3]],
+      sub:[["0", -9.3], ["20", -7.8], ["40", -4.5], ["60", -1], ["80", 2.1], ["100", 4.9]], rs:572, font:"700 13px system-ui",
+      texts:[["VU", 458, 78, "800 13px system-ui", "#6a3a1a"], ["VU", 699, 78, "800 13px system-ui", "#d2452c"]], pick:(m)=> Math.max(-22, Math.min(4, (m.out ?? -120) + 18)), rest:-22, n0:560});
+    C.deco("chlamp red act", 994, 66, 10, 10); C.mets.push((m)=> C.box.querySelector(".act").classList.toggle("lit", m.on !== false && (m.gr || 0) < -0.5));
+    const tri = idxAng(C.par("att"), [-63, 0, 63]);
+    C.knob("att", 129, 98, 44, "black", {angf:tri}); C.knob("rel", 129, 242, 44, "black", {angf:idxAng(C.par("rel"), [-63, 0, 63])});
+    C.knob("ingain", 322, 178, 116, "navy", {arc:[-150, 150]}); C.knob("gr", 832, 178, 116, "navy", {arc:[-150, 150]});
+    if (C.par("mix")) C.knob("mix", 999, 237, 44, "black", {arc:[-135, 135]});
+    C.deco("chsvg top", 0, 0, 1096, 336, '<svg viewBox="0 0 1096 336">' + sv.rays(322, 178, 50, 57, lin(-150, 150, 51), "l1r") + sv.rays(832, 178, 50, 57, lin(-150, 150, 51), "l1r") + "</svg>");
+  }};
+
+  /* NO-STRESSOR (Distressor): LED-urile GAIN REDUCTION, INPUT, ATTACK, RELEASE, OUTPUT, RATIO, BYPASS */
+  CHF.NSTR = {skin:"sk-chns", make(C){
+    const vals = [26, 23, 20, 17, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], xs = vals.map((v, i)=> 57 + i * 32);
+    const rx = [106, 153, 201, 249, 297, 345, 393, 440], rl = ["1:1.5", "2:1", "3:1", "4:1", "6:1", "10:1", "20:1", "NUKE"];
+    chSvg(C, sv.ts(vals.map((v, i)=>[String(v), xs[i], 79]), "nsn")
+      + sv.ts([["INPUT", 625, 79], ["ATTACK", 753, 79], ["RELEASE", 881, 79], ["OUTPUT", 1008, 79]], "nsh")
+      + `<path d="M40 79H32Q22 79 22 89V243Q22 253 32 253H65M553 79H597M653 79H721M785 79H846M916 79H976M1040 79H1073Q1083 79 1083 89V243Q1083 253 1073 253H562" class="nsf" fill="none"/>`
+      + `<path d="M90 208H84Q74 208 74 218V245Q74 255 84 255H258M312 255H542Q552 255 552 245V218Q552 208 542 208H535" class="nsf" fill="none"/>`
+      + [625, 753, 881, 1008].map(x=> sv.line([[x, 90], [x, 101]], "nsf")).join("")
+      + sv.ts(rl.map((s, i)=>[s, rx[i], 208, i === 7 ? "nsn i" : "nsn"])) + sv.ts([["RATIO", 285, 256], ["RATIO", 505, 240], ["GAIN REDUCTION", 297, 127], ["BYPASS", 305, 167]], "nsh")
+      + sv.t("NoStressor", 123, 165, "nslogo"));
+    chScrews(C, [[14, 24], [1080, 24], [14, 312], [1080, 312]], "dk");
+    chLedRow(C, xs.map(x=>[x, 100]), vals, 10, 6, "ns", (m)=> -(m.gr || 0), (mk, x)=> x >= mk);
+    C.bset("ratio", C.par("ratio").opts.map((o, i)=>[o, "", rx[i], 230, 14, 14]), "nsr");
+    const rb = el("button", "abb chb nsstep"); rb.title = "RATIO: trece la următorul"; rb.addEventListener("click", ()=>{ const p = C.par("ratio"), i = p.opts.findIndex(o=>String(o) === String(C.P.ratio ?? p.def)); C.setP("ratio", p.opts[(i + 1) % p.opts.length], null); });
+    C.put(rb, 505, 218, {w:44, h:18}); C.refs.push((Q)=>{ C.P = Q; });
+    chBtn(C, "on", "", 305, 190, 40, 18, false, null, "nsb");
+    for (const [k, x] of [["in", 625], ["att", 753], ["rel", 881], ["out", 1008]]) C.knob(k, x, 172, 84, "black", {arc:[-150, 150]});
+  }};
+
+  /* ONE KNOB COMP: modul de 500 intr-un rack, GAIN REDUCTION si AUTO GAIN */
+  const rack500 = (C, mods, blue)=>{
+    let s = sv.rect(0, 0, 1096, 336, "rkbg") + sv.rect(0, 0, 56, 336, "rkside") + sv.rect(1050, 0, 46, 336, blue ? "rkside b" : "rkside") + sv.rect(56, 0, 994, 14, "rkrail") + sv.rect(56, 322, 994, 14, "rkrail");
+    for (const x of mods) s += sv.rect(x - 10, 62, 20, 203, blue ? "rkcon b" : "rkcon", 2) + Array.from({length:18}, (_, i)=> sv.rect(x - 4, 72 + i * 10.5, 8, 4, "rkpin")).join("");
+    return s;
+  };
+  CHF.ONEC = {skin:"sk-ch500", make(C){
+    chSvg(C, rack500(C, [77, 174, 271, 368, 465, 660, 757, 854, 951]));
+    C.deco("rkmod", 537, 0, 100, 336);
+    chSvg(C, sv.ts([["One Knob", 586, 28], ["Compressor", 586, 44]], "onl") + sv.rays(586, 116, 12, 38, lin(-140, 140, 29), "onr")
+      + sv.ts([["0", 564, 155], ["10", 609, 155], ["GAIN", 590, 172], ["REDUCTION", 590, 186], ["AUTO", 586, 288], ["GAIN", 586, 300]], "onl b"));
+    chScrews(C, [[1078, 8], [1078, 328]], "dk");
+    C.knob("gr", 586, 116, 22, "silverb", {arc:[-140, 140]});
+    chBtn(C, "dag", "", 586, 248, 44, 44, true, null, "round onb");
+  }};
+
+  /* PIA2250 RACK (API 2500): GAIN REDUCTION, TRESH, RATIO, ATTACK, RELEASE, KNEE, TYPE */
+  CHF["2250"] = {skin:"sk-ch500 b", make(C){
+    chSvg(C, rack500(C, [77, 174, 920, 1003], true));
+    C.deco("rkmod2", 256, 0, 582, 336);
+    const tr = [-151.6, -90, -59, -29.6, 29.6, 59, 90, 151.6], ra = [-150, -90, -29.6, 29.6, 60.6, 90, 150], re = [-150, -86, -32, 48, 99, 150];
+    chSvg(C, sv.t("GAIN REDUCTION", 548, 35, "pih") + sv.ts([["12", 510, 70], ["6", 528, 70], ["3", 548, 70], ["2", 567, 70], ["1", 586, 70]], "pin") + `<text x="762" y="52" class="pilogo">Pia 2250</text>`
+      + sv.dots(331, 160, 42, tr, 2.6, "pid") + sv.ts([["+10", 302, 208], ["+8", 275, 160], ["+4", 281, 136], ["0", 302, 116], ["-4", 362, 116], ["-8", 381, 136], ["-12", 389, 160], ["-20", 362, 208]], "pin")
+      + sv.dots(463, 160, 42, ra, 2.6, "pid") + sv.ts([["1", 441, 208], ["2", 412, 160], ["3", 436, 116], ["5", 490, 116], ["10", 511, 137], ["20", 519, 160], ["∞", 490, 208]], "pin")
+      + sv.dots(612, 160, 37, [180, -90, 0], 2.6, "pid") + sv.ts([["FAST", 593, 208], ["MED", 577, 160], ["SLOW", 590, 116]], "pin")
+      + sv.dots(762, 160, 42, re, 2.6, "pid") + sv.ts([[".05s", 729, 208], [".12s", 700, 160], [".25s", 723, 116], [".75s", 806, 125], ["1.5s", 822, 160], ["3s", 790, 208]], "pin")
+      + sv.ts([["TRESH", 331, 226], ["RATIO", 463, 226], ["ATTACK", 633, 226], ["RELEASE", 762, 226]], "pih")
+      + sv.ts([["HARD", 432, 276], ["SOFT", 508, 276], ["OLD", 590, 276], ["NEW", 663, 276]], "pin") + sv.ts([["KNEE", 472, 302], ["TYPE", 626, 302]], "pih b"));
+    chScrews(C, [[272, 10], [820, 10], [272, 322], [820, 322], [1078, 8], [1078, 328]], "dk");
+    chLedRow(C, [[510, 84], [528, 84], [548, 84], [567, 84], [586, 84]], [12, 6, 3, 2, 1], 8, 6, "pi", (m)=> -(m.gr || 0), (mk, x)=> x >= mk);
+    C.knob("thr", 331, 160, 54, "black", {arc:[-151.6, 151.6]}); C.knob("ratio", 463, 160, 54, "black", {arc:[-150, 150]});
+    C.knob("att", 612, 160, 50, "black", {angf:idxAng(C.par("att"), [-180, -90, 0])}); C.knob("rel", 762, 160, 54, "black", {arc:[-150, 150]});
+    C.knob("knee", 466, 276, 26, "black", {angf:idxAng(C.par("knee"), [-90, 90])}); C.knob("type", 626, 276, 26, "black", {angf:idxAng(C.par("type"), [-90, 90])});
+  }};
+
+  /* RED3 COMPRESSOR (Focusrite Red 3): RATIO, THRESHOLD, MAKE UP GAIN, ATTACK, RELEASE, AUTO, VU-ul rotund GAIN REDUCTION, IN */
+  CHF.RED3 = {skin:"sk-chred", make(C){
+    const ring = (cx, cy, n, a)=> sv.circ(cx, cy, 42, "rdg") + sv.rays(cx, cy, 34, 42, lin(-a, a, n), "rdg");
+    chSvg(C, `<defs><linearGradient id="chredgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd4cc"/><stop offset=".3" stop-color="#ff3a2a"/><stop offset=".7" stop-color="#d6140c"/><stop offset="1" stop-color="#7a0604"/></linearGradient></defs>`
+      + `<text x="152" y="95" class="rdlogo">RED</text>` + sv.t("Compressor", 152, 157, "rdsub")
+      + ring(360, 98, 13, 138) + ring(567, 98, 11, 145) + ring(152, 240, 11, 145) + ring(360, 240, 11, 145) + ring(567, 240, 11, 140)
+      + sv.ts([["3", 360, 45], ["1.5", 307, 72], ["5", 410, 80], ["1.1", 325, 137], ["10", 391, 137], ["-48", 539, 140], ["dB", 567, 148], ["0", 595, 140],
+        ["-6", 125, 282], ["dB", 152, 285], ["+12", 181, 282], ["1", 336, 282], ["mS", 360, 288], ["50", 389, 282], ["0.6", 568, 190], ["0.25", 515, 225], ["1.5", 619, 225], ["0.1", 533, 282], ["4", 598, 282]], "rdn")
+      + sv.ts([["RATIO", 360, 160], ["THRESHOLD", 567, 160], ["MAKE UP GAIN", 152, 302], ["ATTACK", 360, 302], ["RELEASE", 567, 302], ["AUTO", 685, 305], ["GAIN REDUCTION", 842, 317], ["IN", 976, 305]], "rdh"));
+    chScrews(C, [[22, 15], [1072, 15], [22, 320], [1072, 320]], "dk");
+    C.deco("rdvu", 710, 35, 250, 250, "<i></i>");
+    chVU(C, {cls:"gold", x:716, y:52, w:238, h:122, px:833, py:209, r0:104, r1:114, rl:131, minor:true, ink:"#1a1208",
+      marks:[["-20", -20, -44.3], ["-15", -15, -30.3], ["-10", -10, -15.8], ["-5", -5, -0.4], ["0", 0, 15.8], ["+5", 5, 30.3], ["+10", 10, 44.6]],
+      texts:[["dB", 833, 132, "800 11px system-ui"], ["VU", 913, 157, "800 11px system-ui"]], pick:grOf, rest:0});
+    chBtn(C, "auto", "", 685, 282, 28, 16, true, null, "rdb"); chBtn(C, "on", "", 976, 282, 28, 16, true, null, "rdb");
+    C.knob("ratio", 360, 98, 76, "red", {arc:[-138, 138]}); C.knob("thr", 567, 98, 76, "red", {arc:[-145, 145]});
+    C.knob("gain", 152, 240, 76, "red", {arc:[-145, 145]}); C.knob("att", 360, 240, 76, "red", {arc:[-145, 145]}); C.knob("rel", 567, 240, 76, "red", {arc:[-140, 140]});
+  }};
+
+  /* AUTO RIDER: THRESHOLD, TARGET, SPEED, RATIO, HOLD, RANGE, ON, scala RIDE (-15..+15), IN / OUT */
+  CHF.RIDE = {skin:"sk-chrd", make(C){
+    const sc = [15, 10, 5, 0, -5, -10, -15], db = [0, -6, -12, -18, -24, -30, -36, -42, -48, -54];
+    let S = sv.rect(40, 12, 518, 310, "rdbx") + sv.rect(570, 12, 165, 310, "rdbx") + sv.rect(747, 12, 309, 310, "rdbx")
+      + sv.ts([["THRESHOLD", 168, 30], ["TARGET", 304, 30], ["SPEED", 440, 30], ["RATIO", 168, 158], ["HOLD", 304, 158], ["RANGE", 440, 158]], "rih")
+      + sv.t("ON", 110, 296, "ril") + sv.t("AUTO RIDER", 305, 295, "rit") + sv.rect(653, 40, 6, 222, "ribar")
+      + sv.ts(sc.map((v, i)=>[(v > 0 ? "+" : "") + v, 608, 47 + i * 35]), "rin") + sv.ts(sc.map((v, i)=>[(v > 0 ? "+" : "") + v, 704, 47 + i * 35]), "rin")
+      + sv.ts([["IN", 820, 55], ["OUT", 976, 55]], "rih") + sv.ts([["THRESHOLD", 823, 296], ["TARGET", 978, 296]], "ril") + sv.ts(db.map((v, i)=>[String(v), 899, 80 + i * 19.6]), "rin");
+    for (let i = 0; i <= 30; i++){ const y = 47 + i * 7, w = i % 5 ? 10 : 18; S += sv.line([[652 - w, y], [646, y]], "ritk") + sv.line([[666, y], [666 + w - 6, y]], "ritk"); }
+    for (let i = 0; i < 10; i++){ const y = 80 + i * 19.6; S += sv.line([[856, y], [866, y]], "ritk") + sv.line([[934, y], [944, y]], "ritk"); }
+    chSvg(C, S);
+    chScrews(C, [[18, 22], [1076, 22], [18, 308], [1076, 308]], "lt");
+    const bar = (x, k)=>{ const d = C.deco("ribarm", x - 17, 70, 34, 198, "<i></i><b></b>"); return d; };
+    const bi = bar(825), bo = bar(979), mk = C.deco("rimark", 636, 149, 40, 6);
+    const yOf = (v)=> 80 + Math.min(54, Math.max(0, -v)) * (176.4 / 54) - 70; // in bara (0 sus, -54 jos)
+    const pos = (Q)=>{ bi.querySelector("b").style.top = yOf(+Q.thr || 0) + "px"; bo.querySelector("b").style.top = yOf(+Q.tgt || 0) + "px"; };
+    pos(C.P); C.refs.push(pos);
+    C.mets.push((m)=>{ const on = m.on !== false, h = (db)=> Math.max(0, Math.min(1, ((db ?? -120) + 60) / 60)) * 198;
+      bi.querySelector("i").style.height = h(m.inp) + "px"; bo.querySelector("i").style.height = h(m.out) + "px";
+      mk.style.top = (152 - 3 - Math.max(-15, Math.min(15, on ? m.gr || 0 : 0)) * 7) + "px"; });
+    chBtn(C, "on", "", 73, 295, 26, 26, true, null, "rion");
+    for (const [k, x, y] of [["thr", 168, 80], ["tgt", 304, 80], ["spd", 440, 80], ["ratio", 168, 208], ["hld", 304, 208], ["range", 440, 208]]) C.knob(k, x, y, 68, "black");
+  }};
+
+  /* WAVE DESIGNER (SPL Transient Designer): ATTACK (OVL / SIG), SUSTAIN, ON, OUTPUT GAIN */
+  CHF.WAVE = {skin:"sk-chwd", make(C){
+    const ab = lin(-148, 148, 11), gb = lin(-140, 145, 10), rot = (a)=> a;
+    C.deco("wdpill", 100, 52, 900, 230); C.deco("wdscr", 34, 138, 40, 40); C.deco("wdscr", 1022, 138, 40, 40);
+    chSvg(C, sv.dots(213, 170, 58, lin(-148, 148, 31), 1.6, "sd") + sv.labs(213, 170, 70, ["-15", "-13", "-10", "-6", "-3", "0", "+3", "+6", "+10", "+13", "+15"].map((s, i)=>[s, ab[i]]), "wdn", rot)
+      + sv.dots(430, 170, 58, lin(-148, 148, 31), 1.6, "sd") + sv.labs(430, 170, 70, ["-24", "-18", "-12", "-6", "", "0", "", "+6", "+12", "+18", "+24"].map((s, i)=>[s, ab[i]]), "wdn", rot)
+      + sv.dots(868, 170, 66, lin(-140, 145, 37), 1.6, "sd") + sv.labs(868, 170, 80, ["-18", "-15", "-12", "-9", "-6", "-3", "+0", "+3", "+6", "+9"].map((s, i)=>[s, gb[i]]), "wdn", rot)
+      + sv.ts([["dB", 213, 233], ["dB", 430, 233], ["dB", 870, 255]], "wdn") + sv.ts([["ATTACK", 213, 92], ["SUSTAIN", 430, 92]], "wdh")
+      + sv.t("OVL", 155, 100, "wdn", -32) + sv.t("SIG.", 156, 238, "wdn", 212) + sv.t("WAVE DESIGNER", 648, 120, "wdt") + sv.t("ON", 648, 165, "wdh")
+      + sv.t("OUTPUT GAIN", 983, 165, "wdh", 90));
+    chLedRow(C, [[170, 116]], [-3], 8, 8, "round wd r", (m)=> m.inp ?? -120, (mk, x)=> x > mk);
+    chLedRow(C, [[171, 224]], [-50], 8, 8, "round wd", (m)=> m.inp ?? -120, (mk, x)=> x > mk);
+    chBtn(C, "on", "", 648, 192, 26, 14, true, null, "wdon");
+    C.knob("att", 213, 170, 96, "black", {arc:[-148, 148]}); C.knob("sust", 430, 170, 96, "black", {arc:[-148, 148]}); C.knob("g", 868, 170, 108, "black", {arc:[-140, 145]});
   }};
 
   function chBuild(slot, m, d, setP, reg){

@@ -6,6 +6,31 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.33 — poarta și compresorul de canal cu fața din WING Edit, lotul 2)
+
+- **BDX 160 COMP, BDX 560 EASY, BDX902 DEESSER, ETERNAL BLISS, DRAW MORE 241 (compresor și poartă), DYNAMIC EQ,
+  DUAL DYNAMIC EQ, FAIR KID, LMT COMPRESSOR, LTA100 LEVELER, NO-STRESSOR, ONE KNOB COMP, PIA2250 RACK, RED3 COMPRESSOR,
+  AUTO RIDER și WAVE DESIGNER** au acum fața desenată după imaginea lor din WING Edit, ca lotul 1.
+  - BDX 160: THRESHOLD 0.01–5 cu BELOW / ABOVE, COMPRESSION, OUTPUT GAIN, VU-ul portocaliu DECIBELS și POWER.
+  - BDX 560: șirul de LED-uri 40 … 0 … +20 (stânga = cât reduce, dreapta = cât e peste prag), BYPASS, EASY,
+    RATIO cu toate cele 15 trepte (1:1 … ∞:1 … −1:1) pe locul lor de pe scală.
+  - BDX902: LED-urile GAIN REDUCTION, IN, SOLO (același buton cu KEY SOLO din antet), HF ONLY, FREQUENCY, RANGE cu NORM.
+  - ETERNAL BLISS: panoul albastru, LED-urile GR 1.5–19.5 și GRL, Auto Fast, Anti Log, Gr Limit On; RATIO sare
+    peste pozițiile 5 / 10 / −0.3 din WING Edit, pe care WING nu le are.
+  - DRAW MORE 241: COMPRESSOR + PEAK cu LED-urile lor, AUTO, BYPASS; poarta EXP/GATE cu SLOW și BYPASS.
+  - DYNAMIC EQ / DUAL DYNAMIC EQ: Attack, Release, Above / Below, Gain, Freq, Q, Threshold, Filter Types, Ratio și ecranul
+    cu curba (gri = cât poate, portocaliu = cât lucrează acum). La DUAL, BAND 1 / 2 de pe față e același cu DEQ PAGE de jos.
+  - FAIR KID: VU-ul DECIBELS, OUT GAIN, INPUT GAIN, THRESHOLD, TIME CONSTANT 1–6, DC BIAS.
+  - LTA100: ATTACK / RELEASE FAST / MEDIUM / SLOW, discurile GAIN și GAIN REDUCTION, VU-ul ieșirii, ACTIVE, DRY / WET.
+  - NO-STRESSOR: 16 LED-uri GAIN REDUCTION, INPUT / ATTACK / RELEASE / OUTPUT, RATIO cu LED-uri (clic pe LED sau pe RATIO
+    ca să treci la următorul), BYPASS.
+  - ONE KNOB și PIA2250 sunt module de 500 într-un rack, ca în WING Edit; PIA2250 are TRESH, RATIO, ATTACK FAST / MED / SLOW,
+    RELEASE, KNEE, TYPE și LED-urile 12 / 6 / 3 / 2 / 1.
+  - RED3: RATIO, THRESHOLD, MAKE UP GAIN, ATTACK, RELEASE, AUTO, IN și VU-ul rotund GAIN REDUCTION.
+  - AUTO RIDER: cele șase butoane, ON, scala −15…+15 cu reperul roșu care arată cât ridică / coboară, barele IN / OUT
+    cu THRESHOLD și TARGET pe ele.
+  - WAVE DESIGNER: ATTACK (cu OVL / SIG), SUSTAIN, ON, OUTPUT GAIN.
+
 ## Ce face (v17.32 — poarta și compresorul de canal cu fața din WING Edit, lotul 1)
 
 - **LA LEVELER, 76 LIMITER AMP, PSE/LA COMBO, SOURCE EXTRACTOR, SOUL 9000, SOUL 9000 GATE, SOUL BUS COMP,
