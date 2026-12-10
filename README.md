@@ -6,6 +6,25 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v16.5 — pagina NAME ca în WING Edit)
+
+- Pe pagina NAME a canalului: eticheta NAME, butonul LINK CUSTOMIZATION TO SOURCE (sursa legată se
+  vede când ții mouse-ul pe el) și LIGHT (lumina scribble-ului), cu textele din WING Edit.
+
+## Ce face (v16.4 — etichetele tuturor FX-urilor ca în WING Edit)
+
+- Reverb-uri și delay-uri: PRE DLY, MOD SPD, FEED, HI FREQ / HI GAIN (GATED, REVERSE),
+  DLY->REV / IN->REV / REV LCUT (DEL/REV), ER LEFT / ER RIGHT (VINTAGE ROOM).
+- VSS3: ER PDLY, ER LCUT, ER COL, REV WID, REV PDLY, REV LVL, LO DCY / LOMID DCY / HIMID DCY / HI DCY,
+  LO X/O / MID X/O / HI X/O, LO SHV, MOD WID.
+- TRIPLE DEQ: 1-THR, 1-RATIO, 1-ATT, 1-REL, 1-FILTER, 1-GAIN, 1-FREQ, 1-Q, 1-MODE (la fel 2- și 3-).
+- COMBINATOR: 1-WIDTH … 5-WIDTH; SUB OCTAVER: OCTAVE 1 / OCTAVE 2; EXCITER: ZFILL, HARM;
+  DIMENSION: SW 1 … SW 4; DUAL PITCH: SEMITONES 1 / 2; DE-ESSER: LOW (S) / HIGH (S);
+  ENHANCER: ST LVL, LMF SPRD, MONO LVL; ROTARY: DRUM ACCEL / HORN ACCEL; amplificatoare: CAB SIM.
+- Channel strip (EVEN / SOUL / VINTAGE / BUS / MASTERING): G-THR, G-RANGE, G-HOLD, G-REL, G-FAST,
+  G-MODE, G-ON, EQ-ON, EQMIX, D-ON, D-THR, D-RATIO, D-FAST, D-REL, D-PEAK, W-TRIM, W-MIX, W-ON,
+  LVL-ON, T-ON, ENH-ON, LIM-ON.
+
 ## Ce face (v16.3 — parametrii de gate, dinamică și EQ cu etichetele din WING Edit)
 
 - Butoanele modelelor au etichetele scurte din WING Edit:

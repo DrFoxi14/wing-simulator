@@ -23,7 +23,7 @@ const WFX = (()=>{
   const DEFS = {
     "V-REV": {name:"Vintage Reverb", graph:"rev", sections:[
       ["REVERB", [L("pdel", "PRE DLY", 0, 120, 121, "ms", 20), L("dcy", "DECAY", 0.4, 4.5, 42, "s", 1.5),
-        G("lmult", "LO MULT", 0.5, 2, 51, "x", 1), G("hmult", "HI MULT", 0.25, 1, 51, "x", 0.7) /* WING Edit: 0.25–0.67, dar implicitul real e 0.7 */, PCT("mod", "MOD SPEED", 100)]],
+        G("lmult", "LO MULT", 0.5, 2, 51, "x", 1), G("hmult", "HI MULT", 0.25, 1, 51, "x", 0.7) /* WING Edit: 0.25–0.67, dar implicitul real e 0.7 */, PCT("mod", "MOD", 100)]],
       ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 75), HZ("hc", "HI CUT", 5000, 20000, 12000)]],
       ["IEȘIRE", [E("out", "OUTPUT", ["FRONT", "REAR"], "FRONT"), B("trans", "XFORMER", false)]]],
       note:"Reverb FDN cu 8 linii; DECAY = timpul de cădere cu 60 dB la mijloc, LO / HI MULT îl înmulțesc pe joase / înalte. XFORMER pune transformatoarele de intrare ale aparatului original: saturație blândă și bandă puțin mai îngustă."},
@@ -31,7 +31,7 @@ const WFX = (()=>{
       ["DELAY", [MS("time", "TIME", 1, 3000, 333), E("fact", "FACTOR", ["1/4", "1/3", "1/2", "2/3", "3/4", "1", "3/8", "5/4", "4/3", "3/2", "2"], "1"),
         E("pat", "PATTERN", ["1/2:1", "2/3:1", "3/4:1", "7/8:1", "1:1", "1:9/8", "1:5/4", "1:4/3", "1:3/2"], "1:1"),
         L("offs", "OFFSET", -50, 50, 101, "ms", 0), E("mode", "MODE", ["ST", "X", "M"], "ST")]],
-      ["FEEDBACK", [PCT("feed", "FEEDBACK", 35), HZ("flc", "FEED LC", 20, 400, 100), HZ("fhc", "FEED HC", 200, 20000, 8000)]],
+      ["FEEDBACK", [PCT("feed", "FEED", 35), HZ("flc", "FEED LC", 20, 400, 100), HZ("fhc", "FEED HC", 200, 20000, 8000)]],
       ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 100), HZ("hc", "HI CUT", 200, 20000, 10000)]]],
       note:"Timpul real = TIME × FACTOR; PATTERN împarte timpul între stânga și dreapta (L:R, ex. 1/2:1 = stânga la jumătate). MODE X = feedback încrucișat (ping-pong), M = intrare mono."},
     "RACKAMP": {name:"Rack Amp", graph:"meter", sections:[
@@ -43,7 +43,7 @@ const WFX = (()=>{
         L("gain", "GAIN", -10, 10, 201, "dB", 0), L("att", "ATTACK", 0, 20, 21, "", 5), G("rel", "RELEASE", 20, 3000, 201, "ms", 500), B("arel", "AUTO REL", true),
         E("slope", "SLOPE", ["24", "48"], "48"), L("bandsel", "BAND SELECT", 1, 5, 5, "", 3), PCT("mix", "MIX", 100)]],
       ...[1, 2, 3, 4, 5].map(k=>["BANDA " + k, [L("thr_" + k, k + "-THR", -10, 10, 201, "dB", 0), L("gain_" + k, k + "-GAIN", -10, 10, 201, "dB", 0),
-        L("width_" + k, k + "-XOVER", -50, 50, 101, "", 0), B("byp_" + k, k + "-BYP", false)]]),
+        L("width_" + k, k + "-WIDTH", -50, 50, 101, "", 0), B("byp_" + k, k + "-BYP", false)]]),
       ["SBC", [L("sbc", "SBC SPEED", 1, 10, 10, "", 5), B("sbcon", "SBC ON", true)]]],
       note:"Compresor pe 5 benzi cu detecție legată stereo. SBC (Spectral Balance Control) echilibrează automat benzile: cele comprimate mai mult decât media sunt eliberate, celelalte coborâte; SBC = viteza (0 lent ... 10 rapid). Pragul unei benzi = THRESHOLD + THR-ul benzii. Frecvențele de tăiere (120 / 500 / 2k / 7k Hz) nu sunt în scenă — sunt presupuse."},
     "SPKMAN": {name:"Speaker Manager", graph:"spk", sections:[
@@ -57,12 +57,12 @@ const WFX = (()=>{
       ns:["pos"],
       note:"Crossover pentru difuzor: HIGH (trece-sus) și LOW (trece-jos), cu tipurile din WING: FLAT = fără filtru, BW = Butterworth, BS = Bessel, LR = Linkwitz-Riley (6–48 dB/oct); DISTANCE (m) = întârzierea până la difuzor; tilt, EQ dinamic (MODE low = lucrează sub prag, high = peste prag) și limiter."},
     "SUB": {name:"Sub Octaver", graph:"meter", sections:[
-      ["SUB", [E("rng", "RANGE", ["LOW", "MID", "HIGH"], "LOW"), PCT("oct1", "OCT -1", 50), PCT("oct2", "OCT -2", 0)]]],
-      note:"Generează o octavă (OCT -1) și două octave (OCT -2) sub notele de bas; RANGE alege zona din care ascultă."},
+      ["SUB", [E("rng", "RANGE", ["LOW", "MID", "HIGH"], "LOW"), PCT("oct1", "OCTAVE 1", 50), PCT("oct2", "OCTAVE 2", 0)]]],
+      note:"Generează o octavă (OCTAVE 1) și două octave (OCTAVE 2) sub notele de bas; RANGE alege zona din care ascultă."},
     "EXCITER": {name:"Exciter", graph:"meter", sections:[
-      ["EXCITER", [HZ("tune", "TUNE", 1000, 10000, 3500), PCT("peak", "PEAK", 28), PCT("zero", "ZERO FILL", 24), L("tmb", "TIMBRE", -50, 50, 101, "", 14),
-        PCT("hrm", "HARMONICS", 30), PCT("mix", "MIX", 30), B("solo", "SOLO", false)]]],
-      note:"Adaugă armonici peste TUNE; PEAK și ZERO FILL modelează panta filtrului din sidechain (ZERO FILL o face mai blândă, umple zona de sub TUNE); HARMONICS = cât de tare e saturată banda, TIMBRE = pare / impare, MIX = cât se adaugă peste semnal."},
+      ["EXCITER", [HZ("tune", "TUNE", 1000, 10000, 3500), PCT("peak", "PEAK", 28), PCT("zero", "ZFILL", 24), L("tmb", "TIMBRE", -50, 50, 101, "", 14),
+        PCT("hrm", "HARM", 30), PCT("mix", "MIX", 30), B("solo", "SOLO", false)]]],
+      note:"Adaugă armonici peste TUNE; PEAK și ZFILL modelează panta filtrului din sidechain (ZFILL o face mai blândă, umple zona de sub TUNE); HARM = cât de tare e saturată banda, TIMBRE = pare / impare, MIX = cât se adaugă peste semnal."},
     "GEQ": {name:"Graphic EQ (31 benzi)", graph:"geq", sections:[
       ["GEQ", [E("type", "GEQ TYPE", ["STD", "TRU"], "STD"), L("TRIM", "TRIM", -15, 15, 121, "dB", 0)]]],
       note:"GEQ TYPE TRU (TRUE) compensează suprapunerea benzilor vecine: curba e chiar poziția faderelor (STD le adună). 31 de benzi de 1/3 octavă (20 Hz – 20 kHz), Q constant 4,32 (presupunere: scena nu ține Q-ul). Trage fiecare bandă; dublu-clic = 0 dB."},
@@ -91,6 +91,14 @@ const WFX = (()=>{
     "*VINTAGE*":{d_:["76 LIMITER", "dyn", "76LA"], l_:["LEVELING AMP", "dyn", "LA"], eq:"PULSAR"},
     "*BUS*":{w_:["WARMTH", "dyn", "WARM"], d_:["BUS COMP", "dyn", "SBUS"], eq:"E84"},
     "*MASTER*":{t_:["TAPE"], e_:["ENHANCER"], l_:["LIMITER"], eq:"MACH4"}};
+  /* etichetele din WING Edit la channel strip: G- = gate, D- = dinamica, W- = warmth, T- = tape */
+  const STRIP_LAB = {
+    "*EVEN*":{g_on:"G-ON", eq_on:"EQ-ON", mix:"EQMIX", d_lon:"LIM ON", d_con:"CMP ON"},
+    "*SOUL*":{g_thr:"G-THR", g_range:"G-RANGE", g_hld:"G-HOLD", g_rel:"G-REL", g_fast:"G-FAST", g_mode:"G-MODE", g_on:"G-ON", eq_on:"EQ-ON", mix:"EQMIX",
+      d_on:"D-ON", d_thr:"D-THR", d_ratio:"D-RATIO", d_fast:"D-FAST", d_rel:"D-REL", d_peak:"D-PEAK"},
+    "*VINTAGE*":{d_rel:"D-REL", d_ratio:"D-RATIO", d_on:"D-ON", mix:"EQMIX", l_on:"LVL-ON"},
+    "*BUS*":{w_trim:"W-TRIM", w_mix:"W-MIX", w_on:"W-ON", eq_on:"EQ-ON", mix:"EQMIX", d_thr:"D-THR", d_ratio:"D-RATIO", d_rel:"D-REL", d_on:"D-ON"},
+    "*MASTER*":{t_on:"T-ON", eq_on:"EQ-ON", e_on:"ENH-ON", l_on:"LIM-ON"}};
   const VEQ_FX = ["SOUL", "E88", "E84", "F110", "PULSAR", "MACH4"];
   const REV_M = ["HALL", "ROOM", "CHAMBER", "PLATE", "CONCERT", "AMBI", "VSS3", "V-ROOM", "V-PLATE", "BPLATE", "GATED", "REVERSE", "DEL/REV", "SHIMMER", "SPRING"];
   /* afisate dar nesimulate: PRESET / LOAD / VIEW la VSS3 sunt comenzi ale
@@ -129,7 +137,7 @@ const WFX = (()=>{
       else if (ECHO_K.includes(k)) title = /^rf/.test(k) ? "REFLEXII" : "ECOU";
       else if (["lc", "hc", "rlc", "flc", "fhc", "hsf", "hfs", "hsg"].includes(k)) title = "FILTRE";
       if (!p) p = specParam(e);
-      if (m === "DEQ3" && p.label) p = Object.assign({}, p, {label:p.label.replace(/ [123]$/, "")});
+      const sl = (STRIP_LAB[m] || {})[k]; if (sl) p = Object.assign({}, p, {label:sl});
       items.push([title, p]);
     }
     const sections = [];

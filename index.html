@@ -513,9 +513,9 @@
           <div class="whsec" data-h="col"><div class="wcols" id="colPick"></div><div class="wicons" id="iconPick"></div>
             <p class="note warnl" id="colLinkNote" hidden>* CUSTOMIZATION LINK IS ENABLED, ICON/COLOR SELECT ARE ASSIGNED TO THE SELECTED SOURCE</p>
             <p class="note">Culoarea canalului (cele 12 culori WING). Se vede pe fader, în bara de sus și în SAVE.</p></div>
-          <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NUMELE CANALULUI</label>
+          <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NAME</label>
             <input id="chNameIn" maxlength="16" autocomplete="off" spellcheck="false">
-            <div class="wlink"><button id="chLink" class="libhb" title="LINK (clink): numele, culoarea și iconița vin de la sursă">LINK</button><button id="chLed" class="libhb" title="LED (led): lumina scribble-ului; stinsă, fâșia e neagră">LED</button><button id="chSrc2Ch" class="libhb" title="SRC->CH: canalul ia o dată numele, culoarea și iconița sursei">SRC-&gt;CH</button><button id="chCh2Src" class="libhb" title="CH->SRC: sursa ia o dată numele, culoarea și iconița canalului">CH-&gt;SRC</button><button id="chLinkAll" class="libhb" title="ENABLE / DISABLE CUSTOMIZATION LINK pentru toate canalele și AUX-urile">LINK ALL…</button><span id="chLinkNote" class="note"></span></div>
+            <div class="wlink"><button id="chLink" class="libhb" title="LINK CUSTOMIZATION TO SOURCE (clink): numele, culoarea și iconița vin de la sursă">LINK CUSTOMIZATION TO SOURCE</button><button id="chLed" class="libhb" title="LIGHT (led): lumina scribble-ului; stinsă, fâșia e neagră">LIGHT</button><button id="chSrc2Ch" class="libhb" title="SRC->CH: canalul ia o dată numele, culoarea și iconița sursei">SRC-&gt;CH</button><button id="chCh2Src" class="libhb" title="CH->SRC: sursa ia o dată numele, culoarea și iconița canalului">CH-&gt;SRC</button><button id="chLinkAll" class="libhb" title="ENABLE / DISABLE CUSTOMIZATION LINK pentru toate canalele și AUX-urile">LINK ALL…</button><span id="chLinkNote" class="note"></span></div>
             <label for="chTagsIn" style="margin-top:12px">TAGS</label>
             <input id="chTagsIn" maxlength="80" autocomplete="off" spellcheck="false" placeholder="ex. Cor,Voce (DCA-urile și mute group-urile se pun separat)">
             <div id="chTagChips" class="tagchips"></div>
@@ -2360,11 +2360,11 @@ function setChLed(o, v){
   buildSurface(); syncLinkUI();
 }
 function syncLinkUI(){
-  const lb = $("chLed"); if (lb && cur){ const on = (isRoute(cur) ? cur.led : workFor(cur).led) !== false; lb.classList.toggle("on", on); lb.textContent = on ? "LED" : "LED OFF"; }
+  const lb = $("chLed"); if (lb && cur){ const on = (isRoute(cur) ? cur.led : workFor(cur).led) !== false; lb.classList.toggle("on", on); lb.textContent = "LIGHT"; lb.title = "LIGHT " + (on ? "ON" : "OFF") + " (led): lumina scribble-ului; stinsă, fâșia e neagră"; }
   const b = $("chLink"); if (!b || !cur) return;
   const route = isRoute(cur), p = route ? null : srcParts(cur.source || "");
   b.disabled = route || !p; b.classList.toggle("on", !route && !!cur.clink);
-  b.textContent = "LINK" + (p ? " · " + cur.source : "");
+  b.textContent = "LINK CUSTOMIZATION TO SOURCE"; b.title = "LINK CUSTOMIZATION TO SOURCE" + (p ? " · " + cur.source : "") + ": numele, culoarea și iconița vin de la sursă";
   for (const id of ["chSrc2Ch", "chCh2Src"]){ const x = $(id); if (x) x.disabled = route || !p; }
   const la = $("chLinkAll"); if (la) la.disabled = route;
   { const cn = $("colLinkNote"); if (cn) cn.hidden = route || !cur.clink || !p; }
