@@ -27,12 +27,12 @@ const WFXF = (()=>{
     "V-REV":F("vrev", {custom:"vrev"}),
     "V-PLATE":F("vpl", {custom:"vplate"}), // VINTAGE PLATE (otel, lampa rosie, COLOUR, VU)
     BPLATE:F("bpl", {custom:"bplate"}), // "Plate REVERB" albastru cu doua afisaje
-    GATED:F("wdark", {logo:"WING", lcls:"lg-wing", lcd:{keys:["dcy"], st:"seg", title:"GATED REVERB"}, kn:"black"}),
-    REVERSE:F("wdark", {logo:"WING", lcls:"lg-wing", lcd:{keys:["rise"], st:"seg", title:"REVERSE REVERB"}, kn:"black"}),
-    "DEL/REV":F("lex", {logo:"Dual", sub:"FX", lcls:"lg-lex", lcd:{keys:["time", "dcy"], st:"seg"}, kn:"black", ksz:"S"}),
+    GATED:F("wdr", {custom:"wdrev"}),
+    REVERSE:F("wdr", {custom:"wdrev"}),
+    "DEL/REV":F("drv", {custom:"delrev"}),
     SHIMMER:F("pedal", {pd:{"SHIMMER REVERB":"pd-mag", "FILTRE":"pd-purple"}, logo:"Shimmer", lcls:"lg-script", kn:"black"}),
     SPRING:F("spring", {logo:"SPRING REVERB", lcls:"lg-wide", disp:{k:"dcy", st:"green"}, kn:"black", ksz:"L"}),
-    DIMCRS:F("dim", {logo:"DIMENSION", sub:"CHORUS", lcls:"lg-wide", kn:"black"}),
+    DIMCRS:F("dim", {custom:"dimcrs"}),
     CHORUS:F("pedal", {pd:{"STEREO CHORUS":"pd-cyan", "FILTRE":"pd-purple"}, logo:"CHORUS", lcls:"lg-ped", kn:"black", ksz:"S"}),
     FLANGER:F("pedal", {pd:{"STEREO FLANGER":"pd-yellow", "FILTRE":"pd-purple"}, logo:"Flanger", lcls:"lg-script", kn:"black", ksz:"S"}),
     "ST-DL":F("wdl", {custom:"stdl"}),
@@ -40,23 +40,23 @@ const WFXF = (()=>{
     "TAPE-DL":F("echo", {logo:"TAPE-ECHO", lcls:"lg-wide", kn:"silver", big:["time"], vu:"cream", vulvl:true}),
     OILCAN:F("oil", {logo:"OIL CAN", lcls:"lg-plate", kn:"black", ksz:"L"}),
     "BBD-DL":F("pedal", {pd:{"BBD DELAY":"pd-purple"}, logo:"BBD DELAY", lcls:"lg-ped", kn:"black", ksz:"L"}),
-    PITCH:F("lex", {logo:"Stereo", sub:"Pitch", lcls:"lg-lex", lcd:{keys:["semi", "cent", "dly"], st:"seg"}, kn:"black"}),
-    "D-PITCH":F("dp", {logo:"DUAL PITCH", lcls:"lg-wide", lcd:{keys:["semi1", "cent1", "semi2", "cent2"], st:"red"}, kn:"grey", ksz:"S"}),
+    PITCH:F("spt", {custom:"spitch"}),
+    "D-PITCH":F("dp", {custom:"dpitch"}),
     EXT:F("ext", {logo:"EXTERNAL EFFECT", lcls:"lg-thin", kn:"black"}),
     GEQ:F("geq", {custom:"geq", hide:["TRIM"]}), // TRIM nu e pe fata din WING Edit (ramane in randul de jos)
     PIA:F("pia", {logo:"pia", sub:"560", lcls:"lg-pia", klab:(p)=>/^\d/.test(p.key) ? p.key : null, fadk:["31", "63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"], kn:"black", flat:true, rowMax:14}),
     SPKMAN:F("spk", {custom:"spk", graph:{w:414, h:230}}),
-    DEQ3:F("deq", {logo:"TRIPLE DYNAMIC EQ", lcls:"lg-thin", graph:{w:320, h:120}, kn:"black", ksz:"S", rowMax:10}),
+    DEQ3:F("deq", {custom:"deq3", graph:{w:416, h:230}}),
     "C5-CMB":F("cmb", {custom:"c5", hideRe:/^(thr|gain|width|byp)_\d$/}), // ca in WING Edit: doar banda aleasa (BAND SELECT)
     LIMITER:F("lim", {custom:"plim"}),
     "DE-S2":F("des", {custom:"des2"}),
-    ENHANCE:F("enh", {logo:"ULTRA ENHANCER", lcls:"lg-wide", kn:"cream", ksz:"S"}),
+    ENHANCE:F("enh", {custom:"enh"}),
     EXCITER:F("exc", {custom:"exc"}),
     "P-BASS":F("pb", {logo:"PSYCHO", sub:"BASS", lcls:"lg-wide", kn:"navy", ksz:"L"}),
     SUB:F("pedal", {custom:"sub"}),
     "SUB-M":F("subm", {logo:"SUB Monster", lcls:"lg-script", fadk:["bd1", "bd2", "bd3", "bd4", "bd5"], kn:"grey", flat:true}),
     "V-IMG":F("vimg", {logo:"velvet", sub:"IMAGER", lcls:"lg-thin", kn:"black", ksz:"L"}),
-    DOUBLE:F("dbl", {logo:"DOUBLE VOCAL", lcls:"lg-flat", kn:"orange", ksz:"L"}),
+    DOUBLE:F("dbl", {custom:"dbl"}),
     PCORR:F("pfix", {custom:"pcorr"}),
     ROTARY:F("rot", {logo:"Rotary", lcls:"lg-script", kn:"black"}),
     PHASER:F("phs", {logo:"MULTI PHASER", lcls:"lg-wide", kn:"silver", ksz:"S", pdall:"pd-blue"}),
@@ -70,8 +70,8 @@ const WFXF = (()=>{
     JAZZC:F("jazz", {logo:"JAZZ CLEAN", lcls:"lg-wide", kn:"silver", ksz:"S"}),
     DELUXE:F("dlx", {logo:"Deluxe", sub:"Amplifier", lcls:"lg-script", kn:"black", ksz:"S", pdall:"pd-brown"}),
     SOUL:F("soul", {logo:"SOUL Analog", lcls:"lg-thin", skn:{LF:"black", LMF:"blue", HMF:"green", HF:"red"}, kn:"grey", ksz:"S"}),
-    E88:F("e88", {logo:"Even", sub:"88 FORMANT", lcls:"lg-even", skn:{LF:"blue", LMF:"green", HMF:"blue", HF:"green"}, kn:"grey", ksz:"S"}),
-    E84:F("e84", {logo:"Even", sub:"84", lcls:"lg-even", skn:{LF:"red", MID:"blue", HF:"grey", OUTPUT:"red"}, kn:"grey", ksz:"S"}),
+    E88:F("e88", {custom:"e88"}),
+    E84:F("e84", {custom:"e84"}),
     F110:F("f110", {logo:"FORTISSIMO", sub:"110", lcls:"lg-thin", kn:"black", ksz:"S"}),
     PULSAR:F("puls", {logo:"PULSAR EQ", sub:"P1a / M5", lcls:"lg-thin", kn:"black", ksz:"S"}),
     MACH4:F("mach", {logo:"mach", sub:"EQ4", lcls:"lg-mach", knc:{sub:"blue", "40":"green", "160":"yellow", "650":"orange", "2k5":"red", air:"purple"}, kn:"white"}),
@@ -664,7 +664,322 @@ const WFXF = (()=>{
       C.mets.push((m)=>{ const g = (m.grB && m.grB.length ? m.grB : [m.gr || 0, m.gr || 0]); leds.forEach((l, i)=>l.classList.toggle("on", (g[i % 2] || 0) < -1)); });
     });
   }
-  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2};
+  /* TRIPLE DYNAMIC EQ (DEQ3): DEQ 1 / 2 / 3 aleg banda; Attack, Release, Above / Below, Gain, Freq, Q,
+     Threshold, Filter Types, Ratio; graficul in dreapta */
+  let deqBand = 1;
+  function deq3(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxdeq", 1096, 336, (C)=>{
+      for (const [x, y] of [[18, 16], [1078, 16], [18, 320], [1078, 320]]) C.deco("dqscr", x - 10, y - 10, 20, 20);
+      C.tx("Dynamic Equalizer", 147, 26, "dqtitle");
+      C.deco("dqpanel", 40, 50, 555, 238);
+      C.deco("fxgr dqgr", 640, 52, 416, 230);
+      const pages = {};
+      const tabs = [1, 2, 3].map((b)=>{ const t = el("button", "abb dqtab", "DEQ " + b); t.addEventListener("click", ()=>{ deqBand = b; show(); });
+        C.put(t, 329 + (b - 1) * 87, 24, {w:82, h:26}); return [b, t]; });
+      const pg = (b, fn)=>{ const g = []; const n0 = C.box.childElementCount; fn(); for (let i = n0; i < C.box.childElementCount; i++) g.push(C.box.children[i]); pages[b] = g; };
+      for (const b of [1, 2, 3]) pg(b, ()=>{
+        const k = (s)=> b + "-" + s;
+        const lk = (s, lbl, x)=>{ C.tx(lbl, x, 73, "dql"); C.knob(k(s), x, 113, 46, "silver"); C.val(k(s), x, 152, "dqv"); };
+        lk("att", "Attack", 95); lk("rel", "Release", 183);
+        // Above / Below: comutatorul cu maneta (MODE high = Above, low = Below)
+        C.tx("Above", 270, 73, "dql"); C.tx("Below", 270, 152, "dql");
+        const mp = C.par(k("mode")), sw = el("button", "abb dqsw"); sw.dataset.key = k("mode"); sw.innerHTML = "<i></i>";
+        let mv = C.P[k("mode")] ?? mp.def; const ms = ()=>{ sw.classList.toggle("dn", String(mv) === "low"); sw.title = mp.label + ": " + (String(mv) === "low" ? "Below" : "Above"); };
+        sw.addEventListener("click", ()=>{ mv = String(mv) === "low" ? "high" : "low"; ms(); setP(k("mode"), mv, sw); });
+        sw.setValue = (nv)=>{ mv = nv; ms(); }; ms(); reg(k("mode"), sw); C.put(sw, 270, 113, {w:34, h:44});
+        lk("g", "Gain", 358); lk("f", "Freq", 444); lk("q", "Q", 533);
+        C.tx("Threshold", 140, 181, "dql"); C.deco("dqtk", 101, 189, 78, 78, dqTicks()); C.knob(k("thr"), 140, 228, 60, "silver"); C.val(k("thr"), 140, 273, "dqv");
+        C.tx("Filter Types", 314, 181, "dql");
+        C.bset(k("filt"), [["LP6", "LP 6dB", 252, 210, 50, 32], ["OFF", "Flat", 315, 210, 50, 32], ["HP6", "HP 6dB", 377, 210, 50, 32],
+          ["LP12", "LP 12dB", 252, 256, 50, 32], ["BP", "BP", 315, 256, 50, 32], ["HP12", "HP 12dB", 377, 256, 50, 32]], "dqft");
+        C.deco("dqbr", 432, 180, 118, 102); C.tx("Ratio", 491, 180, "dql");
+        for (const [t, x, y] of [["2.0", 491, 196], ["1.5", 461, 210], ["3.0", 521, 210], ["1.3", 452, 239], ["5.0", 530, 239], ["1.2", 470, 266], ["10", 511, 266]]) C.tx(t, x, y, "dqrs");
+        C.knob(k("ratio"), 491, 232, 50, "white");
+      });
+      const show = ()=>{ for (const [b, t] of tabs) t.classList.toggle("on", b === deqBand); for (const b in pages) for (const n of pages[b]) n.classList.toggle("off", +b !== deqBand); };
+      show();
+    });
+  }
+  const dqTicks = ()=>{ let s = ""; for (let i = 0; i <= 24; i++){ const a = (-135 + 270 * i / 24) * Math.PI / 180, r1 = i % 3 ? 33 : 31; s += `<line x1="${39 + r1 * Math.sin(a)}" y1="${39 - r1 * Math.cos(a)}" x2="${39 + 38 * Math.sin(a)}" y2="${39 - 38 * Math.cos(a)}"/>`; }
+    return `<svg viewBox="0 0 78 78">${s}</svg>`; };
+
+  /* VU rotunjit (ENHANCER): fata galbena, -20 ... +3, zona rosie, acul */
+  function vuDome(C, x, y, w, h, pick){
+    const d = C.deco("vudome", x, y, w, h, "<canvas></canvas><i></i>"), cv = d.querySelector("canvas"); let lvl = -40;
+    const draw = ()=>{ if (!cv.isConnected || !cv.clientWidth) return; const {g, W, H} = WM.prepCanvas(cv, cv.clientHeight);
+      g.clearRect(0, 0, W, H); const cx = W / 2, cy = H * 1.05, r = H * 0.86, ang = (db)=> (-48 + 96 * Math.min(1, Math.max(0, (db + 20) / 23))) * Math.PI / 180;
+      g.strokeStyle = "#3a3020"; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2 + ang(-20), -Math.PI / 2 + ang(0)); g.stroke();
+      g.strokeStyle = "#d01818"; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, r - 3, -Math.PI / 2 + ang(0), -Math.PI / 2 + ang(3)); g.stroke();
+      g.font = "bold 7px system-ui"; g.textAlign = "center";
+      for (const m of [-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3]){ const a = ang(m); g.fillStyle = m >= 0 ? "#d01818" : "#3a3020"; g.fillText(String(m), cx + (r + 8) * Math.sin(a), cy - (r + 8) * Math.cos(a) + 2);
+        g.strokeStyle = g.fillStyle; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + (r - 4) * Math.sin(a), cy - (r - 4) * Math.cos(a)); g.lineTo(cx + r * Math.sin(a), cy - r * Math.cos(a)); g.stroke(); }
+      g.fillStyle = "#3a3020"; g.font = "bold 8px system-ui"; g.fillText("VU", cx, cy - r * 0.45);
+      const a = ang(lvl); g.strokeStyle = "#1a1a1a"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * 1.04 * Math.sin(a), cy - r * 1.04 * Math.cos(a)); g.stroke(); };
+    C.mets.push((m)=>{ const db = (pick(m) ?? -120) + 18; lvl = lvl * 0.7 + Math.max(-25, db) * 0.3; draw(); });
+    requestAnimationFrame(draw); return d;
+  }
+
+  /* ULTRA ENHANCER (ENHANCE): BASS / MID / HIGH, STEREO si MONO cu VU-urile lor, SOLO, GAIN */
+  function enh(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxenh", 1096, 336, (C)=>{
+      for (const [x, y] of [[26, 27], [1068, 22], [30, 300], [1068, 302]]) C.deco("plscr", x - 10, y - 10, 20, 20);
+      C.tx("Enhancer", 46, 168, "enlogo");
+      const bx = (x0, x1, t)=>{ C.deco("enbox", x0, 15, x1 - x0, 297); C.tx(t, (x0 + x1) / 2, 40, "enl"); };
+      bx(100, 198, "BASS"); bx(205, 303, "MID"); bx(310, 408, "HIGH"); bx(415, 748, "STEREO"); bx(757, 978, "MONO");
+      const sc = (x, y, l, m, r, w)=>{ C.tx(l, x - w, y, "ens"); if (m) C.tx(m, x, y + 4, "ens"); C.tx(r, x + w, y, "ens"); };
+      const kb = (k, x, y, lbl)=>{ C.knob(k, x, y, 60, "cream"); C.tx(lbl, x, y + 57, "enl"); };
+      kb("bassf", 150, 108, "FREQ"); sc(150, 147, "min", "", "max", 20); kb("bass", 150, 238, "GAIN"); sc(150, 277, "0", "%", "100", 18);
+      kb("midq", 255, 108, "Q"); sc(255, 147, "min", "", "max", 20); kb("mid", 255, 238, "GAIN"); sc(255, 277, "0", "%", "100", 18);
+      kb("highf", 359, 108, "FREQ"); sc(359, 147, "min", "", "max", 20); kb("high", 359, 238, "GAIN"); sc(359, 277, "0", "%", "100", 18);
+      vuDome(C, 520, 52, 125, 118, (m)=>m.out);
+      kb("lmf", 471, 238, "LMF SPREAD"); sc(471, 277, "-100", "%", "100", 20);
+      kb("stlvl", 583, 238, "LEVEL"); sc(583, 277, "-100", "%", "100", 20);
+      kb("st", 695, 238, "PAN"); sc(695, 277, "L", "", "R", 14);
+      vuDome(C, 803, 52, 125, 118, (m)=>m.inp);
+      kb("mlvl", 815, 238, "LEVEL"); sc(815, 277, "-100", "", "100", 20);
+      kb("m", 918, 238, "PAN"); sc(918, 277, "L", "", "R", 14);
+      const led = C.deco("enled", 1024, 59, 13, 13), fl = (Q)=>{ led.classList.toggle("on", !!(Q.solo ?? false)); }; fl(C.P); C.refs.push(fl);
+      C.tog("solo", "", 1031, 120, 50, 50, "ensolo"); C.tx("SOLO", 1031, 163, "enl");
+      kb("g", 1031, 238, "GAIN"); sc(1031, 277, "-12", "dB", "12", 20);
+    });
+  }
+  /* WING DIGITAL REVERB (GATED / REVERSE): afisajul cu LED-urile de intrare, numele pe LCD verde, cifrele rosii
+     (ultimul buton miscat; la inceput DECAY / RISE), LO CUT, HIGH SHELV FREQ / GAIN si randul de jos */
+  function wdrev(model, def, P, setP, reg){
+    const gated = model === "GATED", all = def.sections.flatMap(s=>s[1]), par = (k)=> all.find(p=>p.key === k);
+    let last = gated ? "dcy" : "rise";
+    const setP2 = (k, v, f)=>{ last = k; setP(k, v, f); };
+    return abFace(model, def, P, setP2, reg, "sk-fxwdr", 1096, 336, (C)=>{
+      for (const [x, y] of [[18, 18], [1074, 18], [18, 314], [1074, 314]]) C.deco("plscr", x - 9, y - 9, 18, 18);
+      C.deco("wdrdisp", 55, 24, 583, 143);
+      C.tx("WING", 110, 95, "wdrlogo"); C.tx("DIGITAL REVERB", 110, 116, "wdrsub");
+      const lv = [["CLIP", 3], ["0", 0], ["-3", -3], ["-6", -6], ["-10", -10], ["-15", -15], ["-20", -20], ["-30", -30]], leds = [];
+      lv.forEach(([t, db], i)=>{ leds.push([db, C.deco("wdrled" + (i ? "" : " clip"), 158, 60 + i * 10, 12, 4)]); C.tx(t, 186, 63 + i * 10, "wdrls"); });
+      C.mets.push((m)=>{ const x = m.inp ?? -120; for (const [db, l] of leds) l.classList.toggle("on", x >= db); });
+      C.deco("wdrlcd", 220, 80, 223, 33, "<b>" + (gated ? "GATED REVERB" : "REVERSE REVERB") + "</b>");
+      const red = C.deco("wdrseg", 448, 62, 172, 74, '<i class="gh">888</i><b class="n"></b><span class="un"></span>');
+      const f = (Q)=>{ const p = par(last) || par("dcy"), v = +(Q[p.key] ?? p.def), u = String(p.unit || "").toUpperCase();
+        let n = Number.isInteger(v) ? String(v) : v < 10 ? v.toFixed(2) : v < 1000 ? v.toFixed(0) : (v / 1000).toFixed(1);
+        red.querySelector(".n").textContent = n; red.querySelector(".un").textContent = u === "S" ? "S" : u === "HZ" ? (v >= 1000 ? "K" : "") : u === "DB" ? "dB" : u === "MS" ? "MS" : "";
+        red.title = p.label + ": " + WP.vtxt(p, v); };
+      f(C.P); C.refs.push(f);
+      const kn = (k, x, y, D, lbl, ly, lo, hi, w)=>{ C.tx(lbl, x, ly, "wdrl"); C.deco("wdrtk", x - D / 2 - 14, y - D / 2 - 14, D + 28, D + 28, wdrTicks(D + 28)); C.knob(k, x, y, D, "black");
+        C.tx(lo, x - w, y + D / 2 + 22, "wdrs"); C.tx(hi, x + w, y + D / 2 + 22, "wdrs"); };
+      kn("lc", 702, 98, 72, "LO CUT", 40, gated ? "20" : "10", gated ? "400" : "500", 30);
+      C.deco("wdrln", 782, 12, 2, 148); C.deco("wdrln", 668, 177, 404, 2);
+      C.tx("HIGH SHELV", 963, 40, "wdrl"); C.deco("wdrbr", 858, 40, 50, 8); C.deco("wdrbr r", 1018, 40, 4, 8);
+      kn("hsf", 856, 115, 56, "FREQ", 58, gated ? "200" : "0.2", gated ? "20k" : "20", 26);
+      kn("hsg", 1022, 115, 56, "GAIN", 58, "-30", "0", 26);
+      const row = gated ? [["pdel", "PRE DELAY", 143, "0", "200"], ["dcy", "DECAY", 303, "0.14", "1"], ["att", "ATTACK", 465, "0", "30"], ["dens", "DENSITY", 622, "1", "50"], ["sprd", "SPREAD", 782, "0", "100"], ["diff", "DIFFUSE", 942, "1", "30"]]
+        : [["pdel", "PRE DELAY", 143, "0", "200"], ["dcy", "DECAY", 303, "0.14", "1"], ["rise", "RISE", 465, "0", "50"], ["sprd", "SPREAD", 782, "0", "100"], ["diff", "DIFFUSE", 942, "1", "30"]];
+      for (const [k, l, x, lo, hi] of row) kn(k, x, 266, 74, l, 200, lo, hi, 30);
+    });
+  }
+  const wdrTicks = (S)=>{ let s = ""; const c = S / 2; for (let i = 0; i <= 10; i++){ const a = (-135 + 27 * i) * Math.PI / 180; s += `<line x1="${c + (c - 9) * Math.sin(a)}" y1="${c - (c - 9) * Math.cos(a)}" x2="${c + (c - 2) * Math.sin(a)}" y2="${c - (c - 2) * Math.cos(a)}"/>`; }
+    return `<svg viewBox="0 0 ${S} ${S}">${s}</svg>`; };
+  /* afisaj albastru cu cifre: numarul (cu 8-urile stinse in spate), numele si unitatea parametrului */
+  function blueDisp(C, x, y, w, getKey, cls, nmOf){
+    const d = C.deco("bpld " + (cls || ""), x, y, w, 82, '<i class="gh">88.88</i><b class="n"></b><span class="nm"></span><span class="un"></span>');
+    let Pc = C.P;
+    const f = (Q)=>{ Pc = Q; const p = C.par(getKey()); if (!p) return; const [n, u] = segTxt(p, Q[p.key] ?? p.def); d.querySelector(".n").textContent = n;
+      d.querySelector(".nm").textContent = nmOf ? nmOf(p) : p.label.replace(/ /g, "").toUpperCase(); d.querySelector(".un").textContent = u; d.title = p.label + ": " + WP.vtxt(p, Q[p.key] ?? p.def); };
+    f(C.P); C.refs.push(f);
+    bindDyn(d, ()=>C.par(getKey()), ()=>{ const p = C.par(getKey()); return Pc[p.key] ?? p.def; }, (v)=>{ C.setP(getKey(), v, null); });
+    return d;
+  }
+
+  /* DUAL FX (DEL/REV): afisajul DELAY (Time, Feedback, Level; HiCut) si REVERB (Input Delay / Direct, Decay;
+     Size, PreDel, Damp, LoCut) */
+  function delrev(model, def, P, setP, reg){
+    let lastD = "time", lastR = "d2r", pickD = null, pickR = null;
+    const setP2 = (k, v, f)=>{ if (["time", "feed", "dly"].includes(k)) lastD = k; if (["d2r", "i2r", "dcy"].includes(k)) lastR = k; setP(k, v, f); };
+    return abFace(model, def, P, setP2, reg, "sk-fxbpl sk-fxdrv", 1096, 336, (C)=>{
+      C.setP = setP2;
+      C.deco("bplblue", 0, 246, 468, 90); C.deco("bplblue", 548, 246, 324, 90); C.deco("bplblue", 872, 0, 168, 336); C.deco("bplside", 1040, 0, 56, 336);
+      C.tx("Dual", 65, 72, "bplogo"); C.tx("FX", 104, 102, "bpltag");
+      blueDisp(C, 165, 37, 310, ()=>pickD || lastD); blueDisp(C, 540, 37, 310, ()=>pickR || lastR);
+      C.tx("DELAY", 400, 167, "drvt"); C.tx("REVERB", 617, 167, "drvt"); C.tx("Input", 700, 262, "bpll");
+      const pb = (k, t, x, y, side)=>{ const b = el("button", "abb bplbt", t); b.dataset.key = k; b.title = C.par(k).label + " (pe afișaj: trage sau rotița)";
+        b.addEventListener("click", ()=>{ if (side === "D") pickD = pickD === k ? null : k; else pickR = pickR === k ? null : k;
+          C.box.querySelectorAll("button.bplbt").forEach(x=>x.classList.toggle("on", x.dataset.key === pickD || x.dataset.key === pickR)); for (const f of C.refs) f(C.cur()); });
+        return C.put(b, x, y, {w:56, h:28}); };
+      let Pc = C.P; C.refs.push((Q)=>{ Pc = Q; }); C.cur = ()=>Pc;
+      pb("fhc", "HiCut", 272, 167, "D"); pb("size", "Size", 912, 48, "R"); pb("pdel", "PreDel", 991, 48, "R"); pb("damp", "Damp", 912, 128, "R"); pb("rlc", "LoCut", 991, 128, "R");
+      for (const [k, t, x] of [["time", "Time", 142], ["feed", "Feedback", 270], ["dly", "Level", 397], ["d2r", "Delay", 612], ["i2r", "Direct", 783], ["dcy", "Decay", 950]]){
+        C.knob(k, x, 243, 70, "black"); C.tx(t, x, 297, "bpll"); }
+    });
+  }
+
+  /* STEREO PITCH (PITCH): SEMI, CENTS si MS pe afisaj; Mix, cele trei butoane mari, HiCut / LoCut */
+  function spitch(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxbpl sk-fxspt", 1096, 336, (C)=>{
+      C.setP = setP;
+      C.deco("bplblue", 336, 137, 216, 199); C.deco("bplblue", 892, 0, 120, 336);
+      C.tx("Stereo", 80, 72, "bplogo"); C.tx("Pitch", 98, 102, "bpltag");
+      C.deco("bpld sptwide", 165, 37, 685, 100);
+      const NM = {semi:"SEMI", cent:"CENTS", dly:"MS"}, seg = (k, x, w)=> blueDisp(C, x, 45, w, ()=>k, "sptd", (p)=>NM[p.key]);
+      seg("semi", 175, 225); seg("cent", 405, 225); seg("dly", 632, 214);
+      C.tx("Mix", 147, 183, "bpll"); C.deco("sptdots", 99, 199, 96, 96, sptDots(96)); C.knob("mix", 147, 247, 66, "black"); C.tx("0", 120, 292, "bpll"); C.tx("100", 170, 292, "bpll dim");
+      C.knob("semi", 335, 243, 80, "black"); C.tx("Pitch", 444, 247, "sptl"); C.knob("cent", 546, 243, 80, "black"); C.tx("Delay", 659, 247, "sptl"); C.knob("dly", 767, 243, 80, "black");
+      C.tx("HiCut", 952, 24, "bpll"); C.deco("sptdots", 906, 54, 92, 92, sptDots(92)); C.knob("hc", 952, 100, 64, "black"); C.tx("200", 928, 130, "bpll"); C.tx("20k", 978, 130, "bpll dim");
+      C.tx("LoCut", 952, 184, "bpll"); C.deco("sptdots", 906, 194, 92, 92, sptDots(92)); C.knob("lc", 952, 240, 64, "black"); C.tx("20", 928, 292, "bpll"); C.tx("400", 978, 292, "bpll dim");
+    });
+  }
+  const sptDots = (S)=>{ let s = ""; const c = S / 2; for (let i = 0; i <= 8; i++){ const a = (-135 + 33.75 * i) * Math.PI / 180; s += `<circle cx="${c + (c - 3) * Math.sin(a)}" cy="${c - (c - 3) * Math.cos(a)}" r="2"/>`; }
+    return `<svg viewBox="0 0 ${S} ${S}">${s}</svg>`; };
+  /* DUAL PITCH (D-PITCH): partile A si B (DELAY, PAN, SEMITONES, CENTS, LEVEL), HI / LO CUT, LED-urile de iesire */
+  function dpitch(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxplim sk-fxdp", 1096, 336, (C)=>{
+      for (const [x, y] of [[26, 22], [1072, 22], [26, 312], [1072, 312]]) C.deco("plscr", x - 9, y - 9, 18, 18);
+      C.tx("DUAL", 64, 120, "dplogo"); C.tx("PITCH", 89, 120, "dplogo2");
+      const led = C.deco("dpled", 68, 217, 14, 14); led.classList.add("on");
+      C.deco("dppwr", 42, 244, 66, 18, "<i>⏻</i><b>—</b>"); C.tx("POWER", 75, 277, "dps");
+      for (const [x0, t, n] of [[150, "A", 1], [677, "B", 2]]){
+        C.deco("dppanel", x0, 12, 380, 311); const o = x0 - 150;
+        C.deco("dplcd", 167 + o, 38, 341, 34, '<b style="left:18px">DELAY</b><b style="right:30px">PAN</b>');
+        C.deco("dplcd", 167 + o, 180, 341, 34, '<b style="left:4px">SEMITONES</b><b style="left:136px">CENTS</b><b style="right:18px">LEVEL</b>');
+        C.tx(t, 337 + o, 121, "dpab");
+        for (const [k, x, y] of [["dly", 217, 113], ["pan", 458, 113], ["semi", 217, 258], ["cent", 336, 258], ["lvl", 458, 258]]) C.knob(k + n, x + o, y, 70, "silver");
+      }
+      C.tx("HI CUT", 604, 22, "dps b"); C.knob("hc", 604, 58, 56, "silver"); C.tx("200", 580, 93, "dps"); C.tx("Hz", 604, 97, "dps"); C.tx("20K", 628, 93, "dps");
+      C.tx("LO CUT", 604, 112, "dps b"); C.knob("lc", 604, 146, 56, "silver"); C.tx("20", 582, 184, "dps"); C.tx("Hz", 604, 188, "dps"); C.tx("400", 628, 184, "dps");
+      C.deco("dpmet", 567, 198, 74, 125);
+      const cols = ["r", "y", "y", "g", "g", "g"], dbs = [-1, -6, -12, -18, -30, -45], segs = [];
+      for (let c = 0; c < 2; c++) for (let i = 0; i < 6; i++){ const s = C.deco("dpm " + cols[i], 578 + c * 30, 205 + i * 19, 20, 14); segs.push([dbs[i], s]); }
+      C.mets.push((m)=>{ const x = m.out ?? -120; for (const [db, s] of segs) s.classList.toggle("on", x >= db); });
+    });
+  }
+  /* DIMENSION CHORUS (DIMCRS): MODE (STEREO), OUTPUT dB, MIX (DRY), OFF / 1 / 2 / 3 / 4, POWER */
+  function dimcrs(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxdim", 1096, 336, (C)=>{
+      for (const [x, y] of [[18, 18], [1078, 18], [18, 52], [1078, 52], [18, 278], [1078, 278], [18, 314], [1078, 314]]) C.deco("dqscr", x - 8, y - 8, 16, 16);
+      // MODE: IN MODE MONO / STEREO (LED galben = STEREO)
+      const mp = C.par("in"), mb = el("button", "abb dimbt"); mb.dataset.key = "in"; let mv = C.P.in ?? mp.def;
+      const ml = C.deco("dimled y", 91, 74, 12, 12); C.tx("STEREO", 136, 80, "dims");
+      const ms = ()=>{ ml.classList.toggle("on", String(mv) === "STEREO"); mb.title = "MODE: " + mv; };
+      mb.addEventListener("click", ()=>{ mv = String(mv) === "STEREO" ? "MONO" : "STEREO"; ms(); setP("in", mv, mb); });
+      mb.setValue = (nv)=>{ mv = nv; ms(); }; ms(); reg("in", mb); C.put(mb, 120, 121, {w:86, h:50}); C.tx("MODE", 120, 164, "diml");
+      const gr = C.deco("dimgrill", 82, 186, 84, 112); for (let i = 0; i < 9; i++){ const s = el("i"); s.style.top = (6 + i * 12) + "px"; gr.appendChild(s); }
+      C.tx("OUTPUT", 261, 42, "diml"); C.tx("dB", 255, 62, "dims");
+      const segs = [], mt = C.deco("dimmet", 241, 78, 30, 222);
+      for (let i = 0; i < 18; i++){ const s = el("i"); mt.appendChild(s); segs.push(12 - i * (84 / 17)); }
+      [["+12", 80], ["+6", 106], ["0", 132], ["-12", 159], ["-24", 185], ["-36", 211], ["-48", 237], ["-60", 263], ["-72", 289]].forEach(([t, y])=>C.tx(t, 292, y, "dims"));
+      C.mets.push((m)=>{ const x = (m.out ?? -120); [...mt.children].forEach((s, i)=>s.classList.toggle("on", x >= segs[i])); });
+      // MIX: DRY
+      const dl = C.deco("dimled r", 396, 74, 12, 12); C.tx("DRY", 428, 80, "dims");
+      C.tog("drysw", "", 422, 121, 86, 50, "dimbt"); C.tx("MIX", 422, 164, "diml");
+      const fd = (Q)=>{ dl.classList.toggle("on", !!(Q.drysw ?? true)); }; fd(C.P); C.refs.push(fd);
+      // OFF / 1 / 2 / 3 / 4
+      const sws = ["sw1", "sw2", "sw3", "sw4"], cur = {}; for (const k of sws) cur[k] = !!(C.P[k] ?? C.par(k).def);
+      const off = el("button", "abb dimsw off"); off.title = "OFF: toate oprite";
+      const showOff = ()=> off.classList.toggle("on", sws.every(k=>!cur[k]));
+      off.addEventListener("click", ()=>{ for (const k of sws) if (cur[k]){ cur[k] = false; setP(k, false, null); } showOff(); });
+      C.put(off, 590, 121, {w:58, h:36}); C.tx("OFF", 590, 73, "diml");
+      sws.forEach((k, i)=>{ const b = C.tog(k, "", 651 + i * 60, 121, 58, 36, "dimsw s" + (i + 1)); C.tx(String(i + 1), 651 + i * 60, 73, "diml");
+        const f = (Q)=>{ cur[k] = !!(Q[k] ?? false); showOff(); }; C.refs.push(f); void b; });
+      showOff();
+      C.deco("dimled r on", 949, 74, 12, 12); C.tx("ON", 975, 80, "dims");
+      C.deco("dimbt dimpw", 933, 96, 86, 50).title = "POWER: FX-ul e pornit (se oprește din INSERT)"; C.tx("POWER", 976, 164, "diml");
+      C.deco("dimln", 750, 270, 275, 1); C.tx("DIMENSION", 888, 256, "dimlogo"); C.tx("CHORUS", 888, 279, "dimlogo2");
+    });
+  }
+  /* DOUBLE VOCAL (DOUBLE): MODE (Tight / Loose / Group / Detune / Thick), MIX si SPREAD cu arcul portocaliu */
+  function dbl(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxdbl", 1096, 336, (C)=>{
+      C.deco("dblhead", 0, 0, 1096, 76); C.deco("dblicon", 0, 0, 76, 76, dblIcon()); C.tx("DOUBLE VOCAL", 287, 38, "dbltitle");
+      const drag = (node, k, draw)=>{ const p = C.par(k); let v = C.P[k] ?? p.def;
+        WP.bindValue(node, p, ()=>v, (nv)=>{ v = nv; draw(v); setP(k, nv, node); WP.bubble(node, p.label + "  " + WP.vtxt(p, v)); }, {onDrag:(x)=>{ if (!x) WP.bubble(null); }});
+        node.dataset.key = k; node.tabIndex = 0; node.setValue = (nv)=>{ v = nv; draw(v); }; reg(k, node); draw(v); return ()=>v; };
+      // MODE
+      const mp = C.par("mode"), md = C.deco("dblmode", 125, 125, 140, 140, dblRings() + '<b></b><i></i>'), ptr = md.querySelector("i");
+      const ang = (v)=> -120 + 60 * Math.max(0, mp.opts.indexOf(String(v)));
+      drag(md, "mode", (v)=>{ ptr.style.transform = "rotate(" + ang(v) + "deg)"; md.title = "MODE: " + v; C.box.querySelectorAll(".dblopt").forEach(o=>o.classList.toggle("on", o.dataset.v === String(v))); });
+      [["TIGHT", "Tight", 88, 246], ["LOOSE", "Loose", 87, 168], ["GROUP", "Group", 196, 117], ["DETUNE", "Detune", 310, 168], ["THICK", "Thick", 303, 246]].forEach(([v, t, x, y])=>{
+        const o = C.tx(t, x, y, "dblopt"); o.dataset.v = v; if (String(C.P.mode ?? mp.def) === v) o.classList.add("on"); o.addEventListener("click", ()=>{ md.setValue(v); setP("mode", v, md); }); });
+      C.tx("MODE", 196, 308, "dbll");
+      // MIX / SPREAD: arcul gri, cel portocaliu pana la valoare, bara alba
+      const arc = (k, x, lbl)=>{ const p = C.par(k), R = 58, S = 2 * R + 12, c = S / 2;
+        const d = C.deco("dblarc", x - c, 205 - c, S, S, `<svg viewBox="0 0 ${S} ${S}"><path class="bg" d="${WM.arcPath(c, c, R, -135 * Math.PI / 180, 135 * Math.PI / 180)}"/><path class="va"/></svg><i></i>`);
+        const va = d.querySelector(".va"), bar = d.querySelector("i");
+        drag(d, k, (v)=>{ const u = WP.uOf(p, v), a = (-135 + 270 * u); va.setAttribute("d", u > 0.001 ? WM.arcPath(c, c, R, -135 * Math.PI / 180, a * Math.PI / 180) : ""); bar.style.transform = "rotate(" + a + "deg)"; d.title = p.label + ": " + WP.vtxt(p, v); });
+        C.tx("0", x - 78, 266, "dbls"); C.tx("50", x, 128, "dbls"); C.tx("100", x + 77, 266, "dbls"); C.tx(lbl, x, 303, "dbll"); };
+      arc("mix", 550, "MIX"); arc("sprd", 869, "SPREAD");
+    });
+  }
+  const dblRings = ()=>{ let s = '<svg viewBox="0 0 140 140">'; for (let r = 0; r < 6; r++){ let d = ""; const R = 40 + r * 5;
+      for (let i = 0; i <= 72; i++){ const a = i / 72 * 2 * Math.PI, rr = R + 2.2 * Math.sin(a * 10 + r * 1.3); d += (i ? "L" : "M") + (70 + rr * Math.sin(a)).toFixed(1) + " " + (70 - rr * Math.cos(a)).toFixed(1); }
+      s += `<path d="${d}Z" style="opacity:${(1 - r * 0.13).toFixed(2)}"/>`; } return s + "</svg>"; };
+  const dblIcon = ()=>{ let s = '<svg viewBox="0 0 76 76">'; for (let r = 0; r < 4; r++){ let d = ""; const R = 20 + r * 4;
+      for (let i = 0; i <= 60; i++){ const a = i / 60 * 2 * Math.PI, rr = R + 1.6 * Math.sin(a * 9 + r); d += (i ? "L" : "M") + (38 + rr * Math.sin(a)).toFixed(1) + " " + (38 - rr * Math.cos(a)).toFixed(1); }
+      s += `<path d="${d}Z"/>`; } return s + '<circle cx="38" cy="38" r="15"/></svg>'; };
+  /* scala in jurul unui buton (liniute pe arc) */
+  const evTicks = (S, n, r0, r1, a0, a1)=>{ let s = ""; const c = S / 2; a0 = a0 ?? -135; a1 = a1 ?? 135;
+    for (let i = 0; i < n; i++){ const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180; s += `<line x1="${(c + r0 * Math.sin(a)).toFixed(1)}" y1="${(c - r0 * Math.cos(a)).toFixed(1)}" x2="${(c + r1 * Math.sin(a)).toFixed(1)}" y2="${(c - r1 * Math.cos(a)).toFixed(1)}"/>`; }
+    return `<svg viewBox="0 0 ${S} ${S}"><circle cx="${c}" cy="${c}" r="${r1}" class="rim"/>${s}</svg>`; };
+  const evIcon = (t)=> t === "lo" ? '<svg viewBox="0 0 24 12"><path d="M1 3H9C12 3 12 9 15 9H23"/></svg>' : t === "hi" ? '<svg viewBox="0 0 24 12"><path d="M1 9H9C12 9 12 3 15 3H23"/></svg>'
+    : '<svg viewBox="0 0 24 12"><path d="M1 6H8"/><path d="M16 6H23"/><ellipse cx="12" cy="6" rx="4" ry="3.5"/></svg>';
+
+  /* EVEN 84 (E84): GAIN, LOW / MID / HIGH cu inelul de frecventa (enum) in jurul butonului de castig, HI-Q, MIX */
+  function e84(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxeven", 1096, 336, (C)=>{
+      for (const [x, y] of [[18, 30], [1078, 30], [18, 306], [1078, 306]]) C.deco("dqscr", x - 8, y - 8, 16, 16);
+      C.tx("GAIN", 143, 73, "evl"); C.deco("evtk", 81, 96, 124, 124, evTicks(124, 21, 46, 56)); C.knob("g", 143, 158, 62, "red");
+      [["0", 143, 106], ["-10", 84, 148], ["+10", 205, 148], ["-20", 102, 213], ["+20", 185, 213], ["dB", 143, 233]].forEach(([t, x, y])=>C.tx(t, x, y, "evs"));
+      // inelul de frecventa: trage / rotita / clic pe eticheta
+      const ring = (k, x, lbls, angs)=>{ const p = C.par(k), d = C.deco("evring", x - 50, 108, 100, 100, '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38" class="in"/></svg><i></i>'), ptr = d.querySelector("i");
+        let v = C.P[k] ?? p.def; d.dataset.key = k; d.tabIndex = 0;
+        const draw = ()=>{ const i = Math.max(0, p.opts.indexOf(String(v))); ptr.style.transform = "rotate(" + angs[i] + "deg)"; d.title = p.label + ": " + v;
+          lb.forEach((l, j)=>l.classList.toggle("on", j === i)); };
+        const lb = p.opts.map((o, i)=>{ const a = angs[i] * Math.PI / 180, t = C.tx(lbls[i], x + 66 * Math.sin(a), 158 - 66 * Math.cos(a), "evs evopt");
+          t.addEventListener("click", ()=>{ v = o; draw(); setP(k, o, d); }); return t; });
+        WP.bindValue(d, p, ()=>v, (nv)=>{ v = nv; draw(); setP(k, nv, d); WP.bubble(d, p.label + "  " + v); }, {onDrag:(x)=>{ if (!x) WP.bubble(null); }});
+        d.setValue = (nv)=>{ v = nv; draw(); }; reg(k, d); draw(); };
+      const band = (fk, gk, x, icon, name, unit, lbls, angs)=>{ C.deco("evic", x - 12, 66, 24, 12, evIcon(icon)); ring(fk, x, lbls, angs); C.knob(gk, x, 158, 54, "cyan");
+        C.tx("−", x - 26, 220, "evs"); C.tx("+", x + 38, 220, "evs"); C.tx(unit, x, 233, "evs"); C.tx(name, x, 258, "evl"); };
+      band("lf", "lg", 298, "lo", "LOW", "Hz", ["off", "35", "60", "110", "220"], [-115, -72, -38, 0, 45]);
+      band("mf", "mg", 560, "bell", "MID", "kHz", ["off", "0.35", "0.7", "1.6", "3.2", "4.8", "7.2"], [-115, -80, -45, 0, 40, 75, 108]);
+      band("hf", "hg", 721, "hi", "HIGH", "kHz", ["10", "12", "16", "off"], [-3, 38, 75, 112]);
+      C.bset("mq", [["HIGH", "HI-Q", 415, 168, 58, 30]], "evbt");
+      const hq = C.box.querySelector('button.evbt[data-key="mq"]'); hq.addEventListener("click", (e)=>{ if (String(C.cur().mq) === "HIGH"){ e.stopImmediatePropagation(); setP("mq", "LOW", null); } }, true);
+      let Pc = C.P; C.refs.push((Q)=>{ Pc = Q; }); C.cur = ()=>Pc;
+      C.tx("MIX", 870, 73, "evl"); C.deco("evtk", 808, 108, 124, 124, evTicks(124, 21, 46, 56, -135, 135)); C.knob("mix", 870, 170, 62, "grey");
+      [["50", 851, 116], ["100", 942, 168], ["0", 845, 215], ["125", 918, 215], ["%", 880, 233]].forEach(([t, x, y])=>C.tx(t, x, y, "evs"));
+      const eq = C.deco("evbt evdeco on", 971, 153, 58, 30, "EQ"); eq.title = "EQ: FX-ul e pornit (se oprește din INSERT)";
+      C.tx("Even", 850, 305, "evlogo"); C.tx("84", 919, 310, "evsub");
+    });
+  }
+
+  /* EVEN 88-FORMANT (E88): LOW, LOW MID, HIGH MID, HIGH cu scalele lor, HI-Q, LF / HF TYPE, MIX */
+  function e88(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxeven", 1096, 336, (C)=>{
+      for (const [x, y] of [[44, 22], [1052, 22], [44, 306], [1052, 306]]) C.deco("dqscr", x - 8, y - 8, 16, 16);
+      const eq = C.deco("evbt evdeco on", 42, 48, 58, 30, "EQ"); eq.title = "EQ: FX-ul e pornit (se oprește din INSERT)";
+      const kn = (k, x, y, kc, lbls)=>{ C.deco("evtk", x - 48, y - 48, 96, 96, evTicks(96, 11, 40, 47, -140, 140)); C.knob(k, x, y, 54, kc);
+        if (lbls) lbls.forEach(([t, dx, dy])=>C.tx(t, x + dx, y + dy, "evs")); };
+      const typ = (k, x, y, icon)=>{ const p = C.par(k), b = el("button", "abb evbt evtyp"); b.dataset.key = k; b.innerHTML = evIcon(icon); let v = C.P[k] ?? p.def;
+        const s = ()=>{ b.classList.toggle("on", String(v) === "SHELV"); b.title = p.label + ": " + v; };
+        b.addEventListener("click", ()=>{ v = String(v) === "SHELV" ? "BELL" : "SHELV"; s(); setP(k, v, b); }); b.setValue = (nv)=>{ v = nv; s(); }; s(); reg(k, b); C.put(b, x, y, {w:58, h:30}); };
+      const hiq = (k, x, y)=>{ const p = C.par(k), b = el("button", "abb evbt", "HI-Q"); b.dataset.key = k; let v = C.P[k] ?? p.def;
+        const s = ()=>{ b.classList.toggle("on", String(v) !== "LOW"); b.title = p.label + ": " + v; };
+        b.addEventListener("click", ()=>{ v = String(v) === "LOW" ? p.opts[1] : "LOW"; s(); setP(k, v, b); }); b.setValue = (nv)=>{ v = nv; s(); }; s(); reg(k, b); C.put(b, x, y, {w:58, h:30}); };
+      typ("lt", 71, 141, "lo"); typ("ht", 1030, 145, "hi");
+      kn("lmq", 167, 108, "cyan", [["Q", 0, 47]]); C.deco("evic", 120, 146, 20, 10, evIcon("bell")); C.deco("evic", 196, 146, 20, 10, evIcon("bell"));
+      kn("lmf", 353, 108, "cyan", [["120", -23, 47], ["330", -44, 5], ["570", -20, -38], ["940", 34, -38], ["1.4k", 55, 5], ["2k", 30, 47], ["Hz", 0, 52]]);
+      kn("hmf", 553, 108, "blue", [["0.8", -25, 47], ["1.4", -49, 5], ["2.4", -23, -38], ["3.7", 24, -38], ["6.0", 46, 5], ["9.0", 22, 47], ["kHz", 0, 52]]);
+      kn("hmq", 745, 108, "blue", [["Q", 0, 47]]);
+      kn("mix", 915, 108, "grey"); C.tx("MIX", 915, 152, "evs");
+      kn("lf", 68, 220, "black", [["33", -23, 48], ["73", -46, 2], ["120", -25, -40], ["200", 29, -40], ["300", 50, 2], ["440", 27, 48], ["Hz", 0, 50]]);
+      hiq("lq", 168, 236); C.tx("LOW", 168, 275, "evl");
+      kn("lg", 263, 215, "black", [["−", -20, 45], ["dB", 0, 47], ["+", 22, 45]]);
+      kn("lmg", 447, 215, "cyan", [["−", -20, 45], ["dB", 0, 47], ["+", 22, 45]]); C.tx("LOW MID", 447, 296, "evl");
+      kn("hmg", 648, 215, "blue", [["−", -20, 45], ["dB", 0, 47], ["+", 22, 45]]); C.tx("HIGH MID", 648, 296, "evl");
+      kn("hg", 840, 215, "green", [["−", -20, 45], ["dB", 0, 47], ["+", 22, 45]]);
+      hiq("hq", 936, 236); C.tx("HIGH", 936, 275, "evl");
+      kn("hf", 1030, 220, "green", [["1.5", -26, 48], ["3.2", -46, 2], ["5.3", -23, -40], ["8", 24, -40], ["13", 46, 2], ["18", 24, 48], ["kHz", 0, 50]]);
+      C.tx("Even", 850, 305, "evlogo"); C.tx("88-FORMANT", 965, 310, "evsub");
+    });
+  }
+  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2, deq3, enh, wdrev, delrev, spitch, dpitch, dimcrs, dbl, e84, e88};
 
   /* ---------- fata ---------- */
   function build(model, def, P, setP, reg){

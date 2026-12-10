@@ -6,6 +6,23 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.27 — DYNAMIC EQ, ENHANCER, GATED / REVERSE, DUAL FX, PITCH, DIMENSION, DOUBLE VOCAL, EVEN 84 / 88)
+
+- Încă zece FX-uri au fața așezată ca în WING Edit:
+  - **TRIPLE DYNAMIC EQ**: DEQ 1 / 2 / 3 aleg banda. Fiecare are Attack, Release, comutatorul Above / Below, Gain,
+    Freq, Q, Threshold, Filter Types (LP 6dB, Flat, HP 6dB, LP 12dB, BP, HP 12dB) și Ratio. Graficul e în dreapta.
+  - **ULTRA ENHANCER**: BASS / MID / HIGH, STEREO și MONO cu VU-ul lor, SOLO cu LED și GAIN.
+  - **GATED / REVERSE REVERB**: LED-urile de intrare, numele pe LCD-ul verde și cifrele roșii. Cifrele arată
+    DECAY / RISE, apoi ultimul buton mișcat. Mai are LO CUT, HIGH SHELV FREQ / GAIN și rândul de jos.
+  - **DUAL FX** (DEL/REV): afișajul DELAY (Time, Feedback, Level; HiCut) și REVERB (Input Delay / Direct, Decay;
+    Size, PreDel, Damp, LoCut). Pe afișaj valoarea se schimbă trăgând sau cu rotița.
+  - **STEREO PITCH**: SEMI, CENTS și MS pe afișaj (se schimbă și de acolo), Mix, HiCut / LoCut.
+  - **DUAL PITCH**: părțile A și B (DELAY, PAN, SEMITONES, CENTS, LEVEL), HI / LO CUT și LED-urile de ieșire.
+  - **DIMENSION CHORUS**: MODE (STEREO), OUTPUT dB, MIX (DRY), OFF / 1 / 2 / 3 / 4. OFF le stinge pe toate.
+  - **DOUBLE VOCAL**: MODE (Tight / Loose / Group / Detune / Thick; clic pe nume sau trage), MIX și SPREAD cu arcul lor.
+  - **EVEN 84**: inelul de frecvență în jurul butonului de câștig la LOW / MID / HIGH (trage sau clic pe valoare),
+    HI-Q, GAIN și MIX. **EVEN 88-FORMANT**: LOW, LOW MID, HIGH MID și HIGH cu scalele lor, HI-Q, LF / HF TYPE și MIX.
+
 ## Ce face (v17.26 — reverb-urile WING, plăcile, PRECISION LIMITER, DUAL DE-ESSER, culorile strip-urilor)
 
 - Și restul FX-urilor au acum fața așezată ca în WING Edit:
