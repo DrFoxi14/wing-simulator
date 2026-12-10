@@ -4814,6 +4814,7 @@ async function loadSceneText(text, name){
     $("status").textContent = "scena " + sceneName + ": " + (parsed.length - nAux) + " canale, " + (nAux ? nAux + " aux, " : "")
       + "16 busuri, 8 matrice, 4 mainuri, " + layers.length + " straturi."
       + (mList ? " Pe mute din scenă: " + mList + "." : "");
+    markSaved(); // de aici incolo, LOAD stie daca mixul s-a schimbat
     return true;
   }catch(err){ $("status").textContent = "nu pot citi .snap-ul: " + err.message; return false; }
 }
@@ -5170,7 +5171,25 @@ $("mainMute").addEventListener("click", ()=>{ if (cur) muteToggle(cur); });
 $("mainSolo").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); });
 
 /* ---------- LOAD / SAVE / nav / banci ------------------------------------- */
-$("loadBtn").addEventListener("click", ()=>{ $("snapFile").click(); });
+/* THERE ARE UNSAVED CHANGES, ca in WING Edit: LOAD intreaba daca mixul s-a
+   schimbat de la ultimul LOAD / SAVE (se compara .snap-ul care ar iesi la SAVE) */
+let savedSig = null;
+function mixSig(){ try{ const d = buildSnapExport(); return d ? JSON.stringify(d) : null; }catch(_){ return null; } }
+function markSaved(){ savedSig = mixSig(); }
+function mixUnsaved(){ if (savedSig == null) return false; const s = mixSig(); return s != null && s !== savedSig; }
+$("loadBtn").addEventListener("click", async ()=>{
+  if (mixUnsaved() && typeof weAsk === "function"){
+    const r = await weAsk("WARNING", ["THERE ARE UNSAVED CHANGES",
+      {t:"„" + sceneName + "” are modificări care nu sunt salvate. SAVE NOW face un .snap nou (originalul rămâne); LOAD le pierde.", cls:"dim"}],
+      [[null, "CANCEL"], ["save", "SAVE NOW"], ["load", "LOAD"]]);
+    if (!r) return;
+    if (r === "save"){
+      if (preset === "bypass"){ $("status").textContent = "SAVE: ești pe Bypass (ascultare fără procesare). Treci pe Actual sau Rețeta, apoi salvează."; return; }
+      if (!exportSnap()) return;
+    }
+  }
+  $("snapFile").click();
+});
 function saveJson(){
   const data = {scene: sceneName, preset,
     dcas: dcas.map(d=>({id:d.id, name:d.name, col:d.col, gain_db:d.gain_db, muted:d.muted,

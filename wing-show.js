@@ -260,7 +260,14 @@ async function snipRec(){
   const items = snipDiff(SNIP.base, now, [], []); SNIP.base = null;
   if (!items.length){ $("status").textContent = "SNIPPET: nimic schimbat de la REC, nu s-a salvat."; return; }
   const nm = String($("showName").value || "").trim() || ("SNIP " + (SHOW.list.filter(x=>x.type === "snip").length + 1)); $("showName").value = "";
-  await showTx("readwrite", (st)=>showReq(st.put({type:"snip", name:nm.slice(0, 32), date:new Date().toLocaleString("ro-RO"), from:sceneName, items})));
+  const rec = {type:"snip", name:nm.slice(0, 32), date:new Date().toLocaleString("ro-RO"), from:sceneName, items};
+  const ex = SHOW.list.find(x=>x.type === "snip" && x.name === rec.name);
+  if (ex && typeof weAsk === "function"){ // ca in WING Edit
+    const r = await weAsk("SNIPPET EXISTS", ["„" + ex.name + "”", {t:"OVERWRITE EXISTING SNIPPET?", cls:"warn"}], [[null, "CANCEL"], ["new", "SAVE AS NEW"], ["ow", "OVERWRITE"]]);
+    if (!r){ $("status").textContent = "SNIPPET: nesalvat (CANCEL)."; return; }
+    if (r === "ow") rec.id = ex.id;
+  }
+  await showTx("readwrite", (st)=>showReq(st.put(rec)));
   $("status").textContent = "SNIPPET „" + nm + "”: " + items.length + " parametri (" + items.slice(0, 3).map(snipTxt).join(", ") + (items.length > 3 ? " …" : "") + ").";
   await showRefresh();
 }
@@ -299,7 +306,13 @@ function buildSnipEditor(box, rec){
   const add = document.createElement("button"); add.className = "libhb"; add.textContent = "+ ADD ITEM";
   add.title = "adaugă parametrul fâșiei selectate, cu valoarea de acum"; add.addEventListener("click", ()=>snipAdd(rec, sel.value));
   const note = document.createElement("span"); note.className = "note"; note.textContent = rec.items.length + " parametri. ✕ scoate unul (REMOVE ITEM).";
-  head.append(sel, add, note); box.appendChild(head); fill();
+  const clr = document.createElement("button"); clr.className = "libhb snipclr"; clr.textContent = "CLEAR"; clr.title = "CLEAR SNIPPET DATA";
+  clr.disabled = !rec.items.length;
+  clr.addEventListener("click", async ()=>{ // ca in WING Edit: CLEAR SNIPPET DATA / ALL RECORDED PARAMETERS WILL BE REMOVED
+    if (typeof weAsk === "function" && await weAsk("CLEAR SNIPPET DATA", ["ALL RECORDED PARAMETERS WILL BE REMOVED", {t:"„" + rec.name + "”: " + rec.items.length + " parametri", cls:"dim"}, "ARE YOU SURE?"], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
+    snipSetItems(rec, []);
+  });
+  head.append(sel, add, clr, note); box.appendChild(head); fill();
   const list = document.createElement("div"); list.className = "snipitems"; box.appendChild(list);
   rec.items.forEach((it, i)=>{
     const r = document.createElement("div"); r.className = "snipitem";

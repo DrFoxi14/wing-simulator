@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.0 — UNSAVED CHANGES și întrebările la SNIPPETS)
+
+- **LOAD** cu mixul schimbat de la ultimul LOAD sau SAVE: apare
+  `THERE ARE UNSAVED CHANGES`, ca în WING Edit.
+  - **CANCEL** rămâi pe scena de acum;
+  - **SAVE NOW** face întâi `.snap`-ul nou (originalul rămâne), apoi alegi fișierul;
+  - **LOAD** renunță la modificări.
+- Fără modificări, LOAD deschide direct alegerea fișierului.
+- **SNIPPETS**:
+  - REC cu numele unui snippet care există deja: `SNIPPET EXISTS` /
+    `OVERWRITE EXISTING SNIPPET?` (OVERWRITE sau SAVE AS NEW);
+  - **CLEAR** în EDIT: `CLEAR SNIPPET DATA` / `ALL RECORDED PARAMETERS WILL BE REMOVED`.
+
 ## Ce face (v11.9 — MONO pe busuri și FEED CONFIGURATION complet)
 
 - Pagina busului, matricei sau mainului are acum rândul **CONFIG**:

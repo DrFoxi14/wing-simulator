@@ -390,6 +390,7 @@ function exportSnap(){
   const name = (sceneName || "scena") + "-simulator-" + t.getFullYear() + p(t.getMonth() + 1) + p(t.getDate()) + "-" + p(t.getHours()) + p(t.getMinutes()) + ".snap";
   const blob = new Blob([JSON.stringify(d)], {type:"application/octet-stream"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  if (typeof markSaved === "function") markSaved(); // LOAD nu mai intreaba de UNSAVED CHANGES
   $("status").textContent = "exportat " + name + " — fișier NOU; " + sceneName + ".snap a rămas neatins."
     + (preset === "reteta" ? " Include și rețeta (preset Rețeta); pentru scena fără ea, treci pe Actual și exportă din nou." : "")
     + " Testează-l pe consolă înainte de slujbă.";
