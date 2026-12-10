@@ -2622,3 +2622,19 @@ body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dc
 .wfcard .wfaudio .row{gap:10px;align-items:center}
 .wfcard .wfgain{display:flex;align-items:center;gap:6px;font-family:var(--wfont);font-size:11px;color:#aaa}
 .wfcard .wfgain b{min-width:34px;color:#ddd;font-weight:normal}
+
+/* WING-LIVE: metrele pistelor (1 — 8 … 57 — 64) */
+.wlmeters{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px}
+.wlmhalf{display:flex;align-items:flex-start;gap:6px}
+.wlmhalf.off{opacity:.35}
+.wlmcard{font:700 11px var(--wfont);color:#e2bf1d;padding-top:2px}
+.wlmgroups{display:flex;gap:8px}
+.wlmrow{display:flex;gap:2px;height:72px}
+.wlmb{position:relative;width:7px;background:#141414;border:1px solid #2a2a2a;overflow:hidden}
+.wlmb.off{background:#0c0c0c;border-color:#1c1c1c}
+.wlmb .f{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,#2fb24a 0,#2fb24a 79%,#e2bf1d 81%,#e2bf1d 93%,#e33 95%,#e33 100%);background-size:100% 72px;background-position:bottom}
+.wlmb .h{position:absolute;left:0;right:0;height:1px;bottom:0;background:#eee;opacity:0}
+.wlmb .c{position:absolute;left:0;right:0;top:0;height:4px;background:#3a0f0f}
+.wlmb .c.on{background:#f22}
+.wlmlab{display:flex;align-items:center;gap:3px;font:600 9px var(--wfont);color:#8a8a8a;margin-top:3px}
+.wlmlab b{flex:1;height:1px;background:#555}

@@ -66,6 +66,7 @@ function wlSdInfo(){
   for (const [lab, f] of rows){ const r = t.insertRow(); r.dataset.k = lab; r.insertCell().textContent = lab; C.forEach((c, i)=>{ r.insertCell().textContent = f(c, i); }); }
   box.innerHTML = ""; box.appendChild(t);
   box.title = "SD SIZE / SD FREE: pe simulator ai doar folderul copiat de pe card, nu cardul";
+  if (typeof wlmBuild === "function") wlmBuild();
 }
 function markJump(dir){
   if (!MARK.list.length || !REC.len) return;

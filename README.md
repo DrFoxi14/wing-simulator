@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.41 — WING-LIVE: metrele pistelor)
+
+- În WING-LIVE, sub SD CARD 1/2, **TRACKS** arată metrele tuturor pistelor de pe card, ca în WING Edit:
+  `[1]` pistele 1–32, `[2]` pistele 33–64, în grupe de câte 8. Se văd și pistele care nu sunt pe niciun
+  canal (cu WING-LIVE deschis se citesc toate). Vârful rămâne 1,5 s, iar o pistă care atinge 0 dBFS aprinde
+  roșu sus 2 s. Mouse-ul pe o bară spune pista și canalul ei (de ex. „SD CARD 1 · pista 1 → CH1 Cor 1”).
+- Reparat: ▶ apăsat imediat după ce alegeai cardul putea da „wing-player is not defined”
+  (pornirea sunetului nu aștepta încărcarea worklet-ului).
+
 ## Ce face (v17.40 — SCENES și SHOW în WORKING FOLDER)
 
 - Cu un WORKING FOLDER deschis, ⇩ .snap / ⇩ .snip din SCENES și **SAVE SHOW** scriu direct în dosar

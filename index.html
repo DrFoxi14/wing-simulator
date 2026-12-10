@@ -705,6 +705,8 @@
         </div>
         <h3 class="markh">SD CARD 1/2</h3>
         <div id="wlSdInfo"></div>
+        <h3 class="markh" title="vârful fiecărei piste de pe card, ca în panoul WING-LIVE din WING Edit">TRACKS</h3>
+        <div id="wlMeters" class="wlmeters"></div>
         <h3 class="markh">MARKERS</h3>
         <p class="note" style="margin:0">Markerii puși la repetiție (butonul MARKER de pe consolă) vin din SE_LOG.BIN-ul
         sesiunii. Sus: ◂M / M▸ sar la ei, +M pune unul nou aici (rămâne în browser; clic dreapta pe el îl șterge).</p>
@@ -900,6 +902,7 @@
 <script src="wing-libfiles.js"></script>
 <script src="wing-libfolder.js"></script>
 <script src="wing-wlive.js"></script>
+<script src="wing-wlmeter.js"></script>
 <script src="wing-scope.js"></script>
 <script src="wing-console.js"></script>
 <script src="wing-cc.js"></script>
@@ -3842,7 +3845,14 @@ function setRouteMono(r, on){
 }
 
 /* ---------- audio: mixer intreg ---------- */
-async function ensureAudio(){
+/* un singur drum de pornire: cine vine in timp ce worklet.js inca se incarca asteapta si el
+   (altfel ▶ apasat imediat dupa ce s-a ales cardul dadea „wing-player is not defined”) */
+let audioReady = null;
+function ensureAudio(){
+  if (!audioReady) audioReady = ensureAudio0().catch((e)=>{ audioReady = null; throw e; });
+  return audioReady;
+}
+async function ensureAudio0(){
   if (actx) return;
   // 48 kHz: rata WING-ului; inregistrarea de pe card trebuie redata la aceeasi rata
   actx = new (window.AudioContext || window.webkitAudioContext)({sampleRate:48000});
@@ -4664,7 +4674,7 @@ function decodeInto(out, tracks, bytes, info, k, at){
   });
 }
 /* citeste n cadre de la f0 (poate fi negativ / dupa sfarsit: liniste) */
-async function readCard(card, f0, n, tracks){
+async function readCard(card, f0, n, tracks, pk){
   const out = tracks.map(()=>new Float32Array(n));
   let done = 0;
   while (done < n){
@@ -4678,6 +4688,7 @@ async function readCard(card, f0, n, tracks){
     const b0 = info.dataOff + lf*info.blockAlign;
     const bytes = await info.file.slice(b0, b0 + k*info.blockAlign).arrayBuffer();
     decodeInto(out, tracks, bytes, info, k, done);
+    if (pk && typeof cardPeaks === "function") cardPeaks(card, g, bytes, info, k); // WING-LIVE: metrele pistelor
     done += k;
   }
   return out;
@@ -4773,9 +4784,9 @@ async function pump(){
       for (const cn of [1,2]){
         const card = REC.cards[cn]; if (!card) continue;
         const idx = []; REC.outs.forEach((o,k)=>{ if (o.card === cn) idx.push(k); });
-        if (!idx.length) continue;
+        if (!idx.length && !(typeof WLM !== "undefined" && WLM.vis)) continue; // cu WING-LIVE deschis se citesc si pistele de pe niciun canal
         const off = cn === 2 ? Math.round(REC.offset2Ms/1000*REC.rate) : 0;
-        const arrs = await readCard(card, start - off, n, idx.map(k=>REC.outs[k].track));
+        const arrs = await readCard(card, start - off, n, idx.map(k=>REC.outs[k].track), true);
         idx.forEach((k, j)=>{ data[k] = arrs[j]; });
       }
       if (gen !== REC.gen) continue; // a sarit intre timp in alta parte
@@ -5513,6 +5524,7 @@ function showView(v){
   if (v === "mixview" && typeof initMixView === "function"){ initMixView(); if (MV.tab === "mix") buildMixView(); }
   if (v === "setup" && typeof initSetupTabs === "function") initSetupTabs();
   if (v === "groups" && typeof buildGroupEdit === "function") buildGroupEdit();
+  if (v === "cards" && typeof wlmBuild === "function") wlmBuild(); // WING-LIVE: metrele pistelor
   if (typeof sofSync === "function") sofSync(); // BUS SOF -> SOLO
 }
 function showHome(){ // canalul, busul, matricea sau mainul selectat: acelasi ecran, ca in WING Edit
