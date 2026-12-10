@@ -594,7 +594,7 @@ function buildCCSetup(){
   md.value = CC.mode; md.addEventListener("change", ()=>{ CC.mode = md.value; buildCC(); });
   const cm = document.createElement("select"); for (const m of (CC_CMODES.includes(CC.cmode) ? CC_CMODES : [CC.cmode, ...CC_CMODES])){ const o = el("option", "", m); o.value = m; cm.appendChild(o); }
   cm.value = CC.cmode; cm.addEventListener("change", ()=>{ CC.cmode = cm.value; if (typeof buildSurface === "function") buildSurface(); });
-  top.append(lab("SET", s), lab("BUTOANE (mod)", md), lab("ENCODERE FĂȘII", cm));
+  top.append(lab("SEL LAYER", s), lab("BUTTON MODE", md), lab("CHANNEL MODE", cm)); // etichetele din WING Edit (user/sel, mode, cmode)
   for (const k of [1, 2, 3]){ // F1-F3: spre ce send merg encoderele fasiilor
     const f = document.createElement("select");
     for (let v = 1; v <= 24; v++){ const o = el("option", "", v <= 16 ? "BUS " + v : "MTX " + (v - 16)); o.value = v; f.appendChild(o); }

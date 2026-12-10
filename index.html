@@ -518,6 +518,7 @@
             <div class="wlink"><button id="chLink" class="libhb" title="LINK (clink): numele, culoarea și iconița vin de la sursă">LINK</button><button id="chLed" class="libhb" title="LED (led): lumina scribble-ului; stinsă, fâșia e neagră">LED</button><button id="chSrc2Ch" class="libhb" title="SRC->CH: canalul ia o dată numele, culoarea și iconița sursei">SRC-&gt;CH</button><button id="chCh2Src" class="libhb" title="CH->SRC: sursa ia o dată numele, culoarea și iconița canalului">CH-&gt;SRC</button><button id="chLinkAll" class="libhb" title="ENABLE / DISABLE CUSTOMIZATION LINK pentru toate canalele și AUX-urile">LINK ALL…</button><span id="chLinkNote" class="note"></span></div>
             <label for="chTagsIn" style="margin-top:12px">TAGS</label>
             <input id="chTagsIn" maxlength="80" autocomplete="off" spellcheck="false" placeholder="ex. Cor,Voce (DCA-urile și mute group-urile se pun separat)">
+            <div id="chTagChips" class="tagchips"></div>
             <p class="note">Numele se schimbă doar în simulator și în SAVE; fișierul .snap original nu se atinge.</p></div></div>
           <div class="whsec" data-h="info"><pre id="stripSummary"></pre>
             <p class="note">Tot ce e pe canal vine din scenă: filtru, gate, EQ, dinamică, ordinea.
@@ -3329,6 +3330,7 @@ function buildHomeExtras(){
   });
   $("chNameIn").value = cur.name || "";
   $("chTagsIn").value = cur.utags || "";
+  if ($("chTagsIn")._chips) $("chTagsIn")._chips(); else if (typeof tagChips === "function") tagChips($("chTagsIn"), $("chTagChips"));
   syncLinkUI();
 }
 $("chTagsIn").addEventListener("change", ()=>{

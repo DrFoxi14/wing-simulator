@@ -176,6 +176,33 @@ function rtSrcLook(box, src, e){
   const tg = document.createElement("input"); tg.type = "text"; tg.value = e.tags || ""; tg.maxLength = 80; tg.placeholder = "ex. Cor,Voce"; tg.className = "rtname";
   tg.addEventListener("change", ()=>setSrcField(src, "tags", tg.value.trim()));
   const lt = WP.el("label", "rtlab", "TAGS"); lt.appendChild(tg); box.appendChild(lt);
+  tagChips(tg);
+}
+/* TAGS ca in WING Edit: fiecare tag e o eticheta cu x, plus ADD TAG si CLEAR. Lucreaza peste
+   campul de text (care ramane): schimbarile trec prin "change"-ul lui, deci si prin regulile lui. */
+function tagChips(input, holder){
+  const box = holder || WP.el("div", "tagchips"); if (!holder) input.insertAdjacentElement("afterend", box);
+  const list = ()=> String(input.value || "").split(",").map(t=>t.trim()).filter(Boolean);
+  const put = (L)=>{ input.value = L.join(","); input.dispatchEvent(new Event("change")); render(); };
+  function render(){
+    box.innerHTML = "";
+    for (const t of list()){
+      const c = WP.el("span", "tagchip"); c.appendChild(WP.el("b", "", t));
+      const x = WP.el("button", "tagx", "×"); x.title = "scoate tag-ul " + t;
+      x.addEventListener("click", ()=>put(list().filter(q=>q !== t))); c.appendChild(x); box.appendChild(c);
+    }
+    const add = WP.el("button", "tagadd", "ADD TAG");
+    add.addEventListener("click", async ()=>{
+      const v = typeof weAskName === "function" ? await weAskName("ADD TAG", "Tag nou (fără virgulă)", "") : prompt("ADD TAG");
+      if (v == null) return; const t = String(v).replace(/,/g, " ").trim(); if (!t) return;
+      if (!list().includes(t)) put([...list(), t]);
+    });
+    const clr = WP.el("button", "tagclr", "CLEAR"); clr.disabled = !list().length;
+    clr.addEventListener("click", ()=>put([]));
+    box.append(add, clr);
+  }
+  input.addEventListener("change", ()=>setTimeout(render, 0));
+  input._chips = render; render(); return box;
 }
 /* USER SIGNAL (1-24): SOURCE + numar, TAP, TAKE; USER PATCH (25-48): intrarea fizica */
 function rtUsrEdit(box, i){

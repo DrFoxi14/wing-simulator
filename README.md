@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v14.7 — TAGS cu ADD TAG / CLEAR)
+
+- **TAGS** la surse (ROUTING → INPUTS) și la canale (pagina HOME a canalului) arată
+  fiecare tag ca o etichetă cu „×”, ca în WING Edit.
+  - **ADD TAG** adaugă unul nou prin dialog.
+  - **CLEAR** le scoate pe toate.
+  - Câmpul de text rămâne, pentru scris rapid (separat prin virgulă).
+- Tag-urile se scriu la EXPORT exact ca înainte. DCA-urile și mute group-urile rămân separate.
+
+## Ce face (v14.6 — CUSTOM CONTROLS: SEL LAYER / BUTTON MODE / CHANNEL MODE)
+
+- În **SETUP → Custom Controls**, cele trei liste de sus au numele din WING Edit:
+  - **SEL LAYER**: pagina USER (1–16), USER LAYER, GPIO sau DAW 1–4 pe care o editezi;
+  - **BUTTON MODE**: ce fac butoanele de jos;
+  - **CHANNEL MODE**: ce schimbă encoderul fiecărei fâșii.
+
 ## Ce face (v14.5 — BUS SENDS, FADER MODE FINE, CLEAR ALL)
 
 - Vederea **SENDS** are rândul de butoane **BUS SENDS** din WING Edit: BUS 1–16,
