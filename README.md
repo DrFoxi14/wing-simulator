@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.8 — etichetele parametrilor FX din WING Edit)
+
+- Am comparat fiecare model FX cu tabelul de etichete din WING Edit și am corectat ce era altfel: DIFFUSION (reverb-uri),
+  XFORMER / LO MULT / HI MULT (V-REV), DLY LVL (DEL/REV), IN MODE (DIMCRS), WAVEFORM (CHORUS), FEED LCUT / FEED HCUT
+  (ST-DL), FLUTTER (TAPE-DL), SEMITONES (PITCH), BASS / MID / HIGH GAIN (ENHANCE), DRY OFF (EXCITER), SPD CTL (ROTARY),
+  LOW BUMP / HIGH SHELV (TAPE), ENV / LFO WAVE (MOOD), CAB SIM, MIDDLE, LM FREQ, HM x3, HF FREQ (E88), HF GAIN (F110),
+  EQ1 ON / EQ5 ON / HF ATT F (PULSAR).
+- KEY SOURCE / KEY TAP: nota veche („încă nu”) era greșită; cheia din alt canal merge de mult.
+
 ## Ce face (v17.7 — ultimele etichete în engleză)
 
 - SENDS: SEND TO; meterul mixului: OUTPUT; LAYER EDIT: IN LAYER și ADD; antetul FX: ASSIGNED; FEED: WITH SEND. Ce ține doar de simulator (take-urile demo,

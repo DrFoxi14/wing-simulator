@@ -31,12 +31,12 @@ const WFX = (()=>{
       ["DELAY", [MS("time", "TIME", 1, 3000, 333), E("fact", "FACTOR", ["1/4", "1/3", "1/2", "2/3", "3/4", "1", "3/8", "5/4", "4/3", "3/2", "2"], "1"),
         E("pat", "PATTERN", ["1/2:1", "2/3:1", "3/4:1", "7/8:1", "1:1", "1:9/8", "1:5/4", "1:4/3", "1:3/2"], "1:1"),
         L("offs", "OFFSET", -50, 50, 101, "ms", 0), E("mode", "MODE", ["ST", "X", "M"], "ST")]],
-      ["FEEDBACK", [PCT("feed", "FEED", 35), HZ("flc", "FEED LC", 20, 400, 100), HZ("fhc", "FEED HC", 200, 20000, 8000)]],
+      ["FEEDBACK", [PCT("feed", "FEED", 35), HZ("flc", "FEED LCUT", 20, 400, 100), HZ("fhc", "FEED HCUT", 200, 20000, 8000)]],
       ["FILTER", [HZ("lc", "LO CUT", 20, 400, 100), HZ("hc", "HI CUT", 200, 20000, 10000)]]],
       note:"Timpul real = TIME × FACTOR; PATTERN împarte timpul între stânga și dreapta (L:R, ex. 1/2:1 = stânga la jumătate). MODE X = feedback încrucișat (ping-pong), M = intrare mono."},
     "RACKAMP": {name:"Rack Amp", graph:"meter", sections:[
       ["AMP", [K10("pre", "PREAMP"), K10("drive", "DRIVE"), K10("buzz", "BUZZ"), K10("punch", "PUNCH"), K10("crunch", "CRUNCH")]],
-      ["TON", [K10("leq", "LOW EQ"), K10("heq", "HIGH EQ"), K10("out", "OUTPUT"), B("cab", "CAB SIM", true)]]],
+      ["TONE", [K10("leq", "LOW EQ"), K10("heq", "HIGH EQ"), K10("out", "OUTPUT"), B("cab", "CAB SIM", true)]]],
       note:"Preamp de chitară: ton înainte de distorsiune (BUZZ / PUNCH / CRUNCH), egalizare după, simulare de difuzor cu CAB SIM."},
     "C5-CMB": {name:"Combinator (5 benzi)", graph:"cmb", sections:[
       ["GLOBAL", [L("thr", "THR", -40, 0, 401, "dB", 0), E("ratio", "RATIO", [1.1, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3, 3.5, 4, 5, 7, 10, 100], 2.5),
@@ -50,7 +50,7 @@ const WFX = (()=>{
       ["CROSSOVER", [G("hpf", "HP FREQ", 20, 20000, 961, "Hz", 100), E("hptype", "HP TYPE", SPK_CUTS, "FLAT"), G("lpf", "LP FREQ", 20, 20000, 961, "Hz", 2000),
         E("lptype", "LP TYPE", SPK_CUTS, "FLAT"), G("tiltf", "TILT F", 100, 10000, 121, "Hz", 1000), L("tiltg", "TILT", -6, 6, 121, "dB", 0)]],
       ["ALIGNMENT", [L("phase", "PHASE", 0, 180, 37, "°", 0), B("invert", "INVERT", false), L("dist", "DISTANCE", 0, 5, 501, "m", 0), L("pos", "POS", -5, 5, 1001, "", 0)]],
-      ["EQ DINAMIC", [B("dyneq", "DYN EQ", false), L("deqthr", "THR", -60, 0, 121, "dB", -20), E("deqratio", "RATIO", [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
+      ["DYN EQ", [B("dyneq", "DYN EQ", false), L("deqthr", "THR", -60, 0, 121, "dB", -20), E("deqratio", "RATIO", [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
         L("deqatt", "ATTACK", 0, 200, 201, "ms", 50), G("deqrel", "RELEASE", 20, 4000, 130, "ms", 300), E("deqfilt", "FILTER", ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"),
         L("deqg", "GAIN", -15, 15, 301, "dB", 0), G("deqf", "FREQ", 20, 20000, 961, "Hz", 1000), G("deqq", "Q", 0.44, 10, 181, "", 1), E("deqmode", "MODE", ["low", "high"], "high")]],
       ["LIMITER", [B("lim", "LIMITER", false), L("limthr", "LIM THR", -24, 0, 241, "dB", 0), B("limrms", "LIMRMS", true), G("limrel", "LIM REL", 50, 2000, 121, "ms", 150)]]],
@@ -61,7 +61,7 @@ const WFX = (()=>{
       note:"Generează o octavă (OCTAVE 1) și două octave (OCTAVE 2) sub notele de bas; RANGE alege zona din care ascultă."},
     "EXCITER": {name:"Exciter", graph:"meter", sections:[
       ["EXCITER", [HZ("tune", "TUNE", 1000, 10000, 3500), PCT("peak", "PEAK", 28), PCT("zero", "ZFILL", 24), L("tmb", "TIMBRE", -50, 50, 101, "", 14),
-        PCT("hrm", "HARM", 30), PCT("mix", "MIX", 30), B("solo", "SOLO", false)]]],
+        PCT("hrm", "HARM", 30), PCT("mix", "MIX", 30), B("solo", "DRY OFF", false)]]],
       note:"Adaugă armonici peste TUNE; PEAK și ZFILL modelează panta filtrului din sidechain (ZFILL o face mai blândă, umple zona de sub TUNE); HARM = cât de tare e saturată banda, TIMBRE = pare / impare, MIX = cât se adaugă peste semnal."},
     "GEQ": {name:"Graphic EQ (31 benzi)", graph:"geq", sections:[
       ["GEQ", [E("type", "GEQ TYPE", ["STD", "TRU"], "STD"), L("TRIM", "TRIM", -15, 15, 121, "dB", 0)]]],

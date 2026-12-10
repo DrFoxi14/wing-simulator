@@ -696,7 +696,7 @@ const WM = (()=>{
     scRow.appendChild(knob(G("q", "Q", 0.44, 10, 181, "", 2), numv(sc.q, 2), (v)=>ctx.setSc("q", v)));
     const src = el("div", "scsrc");
     src.append(el("div", "wkl", "SOURCE"), el("b", "", sc.src || "SELF"), el("div", "wkl", "TAP"), el("b", "", sc.tap || "IN"));
-    src.title = "Sidechain din alt canal: încă nu; simulatorul ascultă doar canalul însuși (SELF).";
+    src.title = "KEY SOURCE / KEY TAP: cheia (sidechain), SELF sau alt canal / bus; se aleg în antetul paginii, la KEY SOURCE și KEY FILTER.";
     scRow.appendChild(src);
     box.appendChild(scRow);
     if (slot === "dyn"){
