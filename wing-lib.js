@@ -6,9 +6,29 @@
      exportate / importate ca fisier .json (wing-library.json).
    Scena .snap nu se atinge: ce lipesti ajunge in ea doar la EXPORT. */
 const LIB_KEY = "wingsim.library.v1";
-const LIB_SCOPES = [["inp", "INPUT"], ["flt", "FILTER"], ["gate", "GATE"], ["eq", "EQ"], ["dyn", "DYNAMICS"],
-  ["ins", "INSERTS"], ["sends", "SENDS"], ["name", "NAME / COLOR"], ["conn", "SOURCE (GAIN / 48V)"]];
-const libScope = {inp:true, flt:true, gate:true, eq:true, dyn:true, ins:true, sends:false, name:false, conn:false};
+/* SCOPE ca in WING Edit (LIBRARY -> SCOPE si CHANNEL COPY/INIT folosesc aceleasi casete, ca SCOPE-ul scenelor):
+   CUST TAGS CONN IN FILTER DELAY GATE DYN PRE POST EQ PAN MAIN SEND FDR MUTE CONFIG, plus FEED la busuri / matrice / mainuri
+   (ce trimit canalele in ele, "Bus Presets contain Channel feeds into the bus"). */
+const LIB_SCOPES = [["cust", "CUST"], ["tags", "TAGS"], ["conn", "CONN"], ["in", "IN"], ["flt", "FILTER"], ["dly", "DELAY"], ["gate", "GATE"],
+  ["dyn", "DYN"], ["pre", "PRE"], ["post", "POST"], ["eq", "EQ"], ["pan", "PAN"], ["main", "MAIN"], ["send", "SEND"], ["fdr", "FDR"],
+  ["mute", "MUTE"], ["cfg", "CONFIG"], ["feed", "FEED"]];
+const LIB_SCOPE_TIP = {cust:"nume, culoare, iconiță, LED", tags:"tag-uri, DCA-uri, mute groups", conn:"GAIN și 48V ale sursei, AUTO SOURCE",
+  in:"TRIM, BALANCE, Ø", flt:"LC / HC / TILT", dly:"DELAY (on, timp, mod)", gate:"gate-ul (model, setări, sidechain)", dyn:"dinamica (model, setări, sidechain, XOVER)",
+  pre:"INSERT 1 (PRE) și FX-ul din el", post:"INSERT 2 (POST) și FX-ul din el, AUTOMIX", eq:"EQ-ul (și TAP EQ)", pan:"PAN și WIDTH",
+  main:"trimiterile spre MAIN 1–4", send:"trimiterile spre busuri / matrice", fdr:"fader-ul", mute:"mute-ul",
+  cfg:"ordinea procesării, tap point-ul senduri", feed:"busuri / matrice / mainuri: ce trimit canalele în ele"};
+const libScope = {cust:false, tags:false, conn:false, in:true, flt:true, dly:true, gate:true, dyn:true, pre:true, post:true, eq:true,
+  pan:false, main:false, send:false, fdr:false, mute:false, cfg:true, feed:false};
+/* cheile vechi (INPUT, INSERTS, SENDS, NAME / COLOR) inca merg */
+const LIB_OLD = {inp:["in", "dly"], ins:["pre", "post"], sends:["main", "send"], name:["cust"]};
+function libScopeOf(sc){
+  sc = sc || {}; const S = {};
+  for (const [k] of LIB_SCOPES) S[k] = !!sc[k];
+  for (const [o, ks] of Object.entries(LIB_OLD)) if (sc[o] !== undefined) for (const k of ks) S[k] = !!sc[o];
+  return S;
+}
+function libScopeFix(){ const S = libScopeOf(libScope); for (const k of Object.keys(libScope)) delete libScope[k]; Object.assign(libScope, S); }
+const libScopeTxt = (sc)=>{ const S = libScopeOf(sc); return LIB_SCOPES.filter(([k])=>S[k]).map(x=>x[1]).join(", "); };
 let chClip = null; // ce a luat COPY
 const libNow = ()=>{ const d = new Date(), z = (n)=>String(n).padStart(2, "0"); // ora locala, nu UTC
   return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); };
@@ -36,7 +56,15 @@ function chSnapshot(o){
     }
   } else P.sends = {mtx:libClone(o.mtxSends || null), mtxPre:libClone(o.mtxPre || []), main:libClone(o.mainSends || null),
     mainPre:libClone(o.mainPre || []), bus:libClone(o.busSends || null), busPre:libClone(o.busPre || []), off:libClone(o.sndOff || {})};
-  P.name = o.name || ""; P.col = o.col;
+  P.name = o.name || ""; P.col = o.col; P.icon = +o.icon || 0; P.led = o.led !== false;
+  { const w = route ? o : workFor(o); // TAGS, PAN, FDR, MUTE
+    P.tags = {utags:String(w.utags || ""), dcaIds:libClone(w.dcaIds || []), mgIds:libClone(w.mgIds || [])};
+    P.pan = +w.pan || 0; if (W.wid != null) P.wid = W.wid; P.fdr = w.fader_db; P.muted = !!w.muted; }
+  if (route){ // FEED: ce trimit canalele (si, la matrice, busurile / mainurile) in fasia asta
+    P.feed = {};
+    for (const c of strips) P.feed[c.id] = libClone(chSend(workFor(c), o.kind, o.id));
+    if (o.kind === "mtx") for (const r of [...busState, ...mainState]) P.feed[r.id] = {lvl:(r.mtxSends || {})[o.id], pre:(r.mtxPre || []).includes(o.id)};
+  }
   if (route) P.rin = {trim_db:o.trim_db ?? null, pol:!!o.pol, bal_db:+o.bal_db || 0, dly:libClone(o.dly || null)}; // INPUT pe bus / main / matrice: TRIM, BAL, Ø, OUT DELAY
   if (!route && typeof ioIn === "function"){ const se = ioIn(srcOf(o)) || {}; P.conn = {g:se.g ?? null, vph:!!se.vph}; } // gain-ul si 48V ale sursei
   return P;
@@ -45,29 +73,62 @@ function chSnapshot(o){
    Intoarce lista partilor puse sau un text cu motivul pentru care nu merge. */
 function chApply(o, P, scope){
   if (!o || !P) return "nimic de pus";
-  const route = isRoute(o);
+  const route = isRoute(o), S = libScopeOf(scope);
   if (libGroup(P.kind) !== (route ? "route" : "ch")) return P.kind === "ch" ? "e un preset de canal; alege un canal sau un AUX" : "e un preset de bus / matrice / main; alege o rută";
   const W = libWingOf(o), done = [];
   const put = (node, v)=>{ if (v !== undefined && v !== null) setWing(o, node, null, libClone(v)); };
-  if (scope.inp && !route && P.inp){
-    const keep = W.inp || {}, v = libClone(P.inp); // sursa ALT ramane a canalului
-    if ("alt" in keep) v.alt = keep.alt; else delete v.alt;
-    if ("altsrc" in keep) v.altsrc = keep.altsrc; else delete v.altsrc;
-    put("inp", v); done.push("INPUT");
+  // CUST: nume, culoare, iconita, LED (canalul ia numele copiat, LINK oprit)
+  if (S.cust){
+    if (route){ o.name = P.name; if (P.col) o.col = P.col; if (P.icon != null) o.icon = P.icon; if (P.led != null) o.led = P.led; }
+    else { setChField(o, "clink", false); setChField(o, "oname", P.name); if (P.col) setChField(o, "ocol", P.col);
+      if (P.icon != null) setChField(o, "oicon", P.icon); if (P.led != null) setChField(o, "led", P.led); syncLink(o); }
+    done.push("CUST");
   }
-  if (scope.inp && route && P.rin){ o.trim_db = P.rin.trim_db; o.pol = !!P.rin.pol; o.bal_db = +P.rin.bal_db || 0;
-    if (P.rin.dly && typeof setRouteDly === "function"){ o.dly = libClone(P.rin.dly); setRouteDly(o, "on", !!o.dly.on); } // OUT DELAY
-    applyRoute(o.kind, o); done.push("INPUT"); }
-  if (scope.flt && !route && P.flt){ put("flt", P.flt); done.push("FILTER"); }
-  if (scope.gate && !route && P.gate){ put("gate", P.gate); put("gatesc", P.gatesc || {}); done.push("GATE"); }
-  if (scope.eq && P.eq){ put("eq", P.eq); done.push("EQ"); }
-  if (scope.dyn && P.dyn){ put("dyn", P.dyn); put("dynsc", P.dynsc); put("dynxo", P.dynxo); done.push("DYNAMICS"); }
-  if (!route && P.proc && (scope.gate || scope.eq || scope.dyn)) setWing(o, "proc", null, P.proc); // ordinea blocurilor vine cu procesarea
-  if (scope.ins && P.ins){
+  // TAGS: tag-urile, DCA-urile, mute group-urile
+  if (S.tags && P.tags){
+    setChField(o, "utags", String(P.tags.utags || "")); setChField(o, "dcaIds", libClone(P.tags.dcaIds || [])); setChField(o, "mgIds", libClone(P.tags.mgIds || []));
+    if (typeof applyDcas === "function") applyDcas();
+    done.push("TAGS");
+  }
+  // IN (TRIM, BAL, O), DELAY, CONN (AUTO SOURCE) pe canal: fiecare doar partea lui; sursa ALT ramane a canalului
+  if (!route && P.inp && (S.in || S.dly || S.conn)){
+    const v = libClone(W.inp || {}), parts = {dly:["dlyon", "dly", "dlymode"], conn:["srcauto"]};
+    for (const [k, x] of Object.entries(P.inp)){
+      if (k === "alt" || k === "altsrc") continue;
+      const grp = parts.dly.includes(k) ? "dly" : parts.conn.includes(k) ? "conn" : "in";
+      if (S[grp]) v[k] = libClone(x);
+    }
+    put("inp", v);
+    if (S.in) done.push("IN"); if (S.dly) done.push("DELAY");
+  }
+  if (route && P.rin && (S.in || S.dly)){
+    if (S.in){ o.trim_db = P.rin.trim_db; o.pol = !!P.rin.pol; o.bal_db = +P.rin.bal_db || 0; done.push("IN"); }
+    if (S.dly && P.rin.dly && typeof setRouteDly === "function"){ o.dly = libClone(P.rin.dly); setRouteDly(o, "on", !!o.dly.on); done.push("DELAY"); } // OUT DELAY
+    applyRoute(o.kind, o);
+  }
+  if (S.flt && !route && P.flt){ put("flt", P.flt); done.push("FILTER"); }
+  if (S.gate && !route && P.gate){ put("gate", P.gate); put("gatesc", P.gatesc || {}); done.push("GATE"); }
+  if (S.eq && P.eq){ put("eq", P.eq); if (!route) put("peq", P.peq); done.push("EQ"); }
+  if (S.dyn && P.dyn){ put("dyn", P.dyn); put("dynsc", P.dynsc); put("dynxo", P.dynxo); done.push("DYN"); }
+  // CONFIG: ordinea procesarii, tap point-ul sendurilor
+  if (S.cfg && !route){
+    if (P.proc) setWing(o, "proc", null, P.proc);
+    if (P.ptap != null) setWing(o, "ptap", null, P.ptap);
+    if (P.tapwid != null) setWing(o, "tapwid", null, P.tapwid);
+    done.push("CONFIG");
+  }
+  // PAN: PAN si WIDTH
+  if (S.pan && P.pan != null){
+    setChField(o, "pan", +P.pan || 0); if (P.wid != null) setWing(o, "wid", null, P.wid);
+    done.push("PAN");
+  }
+  if (S.fdr && P.fdr !== undefined){ setChField(o, "fader_db", P.fdr); done.push("FDR"); }
+  if (S.mute && P.muted !== undefined){ setChField(o, "muted", !!P.muted); if (route && typeof syncRouteUI === "function") syncRouteUI(); done.push("MUTE"); }
+  if ((S.pre || S.post) && P.ins){
     // inserturile ca la LOAD CHANNEL pe WING: FX-ul din preset intra pe slotul insertului ("INSERT FXk WILL BE UPDATED");
     // fara slot, pe slotul din preset daca nu e la alt insert ("FX ENGINE IN USE"); un FX de pe fasie care
     // lipseste din preset se scoate ("PRE FX ... WILL BE REMOVED")
-    for (const x of libInsPlan(o, P)){
+    for (const x of libInsPlan(o, P, S)){
       if (x.act === "busy" || x.act === "prem") continue; // nu se poate: insertul ramane cum era
       const src = P.ins[x.n] || {}, v = Object.assign({fx:"NONE"}, (W.ins || {})[x.n] || {}, {on:!!src.on});
       if (src.mode && !route){ v.mode = src.mode; v.fx = "NONE"; } else delete v.mode;
@@ -76,32 +137,48 @@ function chApply(o, P, scope){
       else if (x.act === "rem") v.fx = "NONE";
       setWing(o, "ins", x.n, v);
     }
-    done.push("INSERTS");
+    if (S.pre) done.push("PRE"); if (S.post) done.push("POST");
   }
-  if (scope.sends && P.sends){
+  if ((S.main || S.send) && P.sends){
     if (!route){
-      for (const kind of ["bus", "mtx", "main"]) if (P.sends[kind]) setChField(o, kind + "Sends", libClone(P.sends[kind]));
-      if (P.ptap != null) setWing(o, "ptap", null, P.ptap);
-      put("peq", P.peq);
-      if (P.tapwid != null) setWing(o, "tapwid", null, P.tapwid);
+      if (S.send) for (const kind of ["bus", "mtx"]) if (P.sends[kind]) setChField(o, kind + "Sends", libClone(P.sends[kind]));
+      if (S.main && P.sends.main) setChField(o, "mainSends", libClone(P.sends.main));
     } else {
-      if (P.sends.mtx && o.mtxSends !== undefined){ o.mtxSends = libClone(P.sends.mtx); o.mtxPre = libClone(P.sends.mtxPre || []); }
-      if (P.sends.main && o.mainSends !== undefined){ o.mainSends = libClone(P.sends.main); o.mainPre = libClone(P.sends.mainPre || []); }
-      if (o.kind === "bus" && P.sends.bus !== undefined){ // bus -> bus, fara sendul spre el insusi
+      if (S.send && P.sends.mtx && o.mtxSends !== undefined){ o.mtxSends = libClone(P.sends.mtx); o.mtxPre = libClone(P.sends.mtxPre || []); }
+      if (S.main && P.sends.main && o.mainSends !== undefined){ o.mainSends = libClone(P.sends.main); o.mainPre = libClone(P.sends.mainPre || []); }
+      if (S.send && o.kind === "bus" && P.sends.bus !== undefined){ // bus -> bus, fara sendul spre el insusi
         o.busSends = libClone(P.sends.bus || {}); delete o.busSends[o.id]; o.busPre = (P.sends.busPre || []).filter(x=>x !== o.id); }
-      if (P.sends.off) o.sndOff = Object.fromEntries(Object.entries(libClone(P.sends.off)).filter(([k])=>k !== o.id));
+      if (P.sends.off){ // ON / OFF pe senduri: MAIN cu MAIN, restul cu SEND
+        const off = Object.assign({}, o.sndOff || {}), src = libClone(P.sends.off), isM = (k)=>/^MAIN/.test(k);
+        for (const k of new Set([...Object.keys(off), ...Object.keys(src)])){
+          if (k === o.id || !(isM(k) ? S.main : S.send)) continue;
+          if (k in src) off[k] = src[k]; else delete off[k];
+        }
+        o.sndOff = off;
+      }
     }
-    done.push("SENDS");
+    if (S.main) done.push("MAIN"); if (S.send) done.push("SEND");
   }
-  if (scope.conn && !route && P.conn && typeof setSrcField === "function"){
-    // "conn" pe WING: gain-ul si 48V din preset se pun pe SURSA canalului (o schimba pentru toti cei care o folosesc)
+  if (S.conn && !route && P.conn && typeof setSrcField === "function"){
+    // CONN pe WING: gain-ul si 48V din preset se pun pe SURSA canalului (o schimba pentru toti cei care o folosesc)
     const s = srcOf(o);
-    if (s){ if (P.conn.g != null) setSrcField(s, "g", P.conn.g); setSrcField(s, "vph", !!P.conn.vph); done.push("SOURCE " + s); }
+    if (s){ if (P.conn.g != null) setSrcField(s, "g", P.conn.g); setSrcField(s, "vph", !!P.conn.vph); done.push("CONN " + s); }
   }
-  if (scope.name){
-    if (route){ o.name = P.name; if (P.col) o.col = P.col; }
-    else { setChField(o, "clink", false); setChField(o, "oname", P.name); if (P.col) setChField(o, "ocol", P.col); syncLink(o); } // NAME / COLOR: canalul ia numele copiat (LINK oprit)
-    done.push("NAME / COLOR");
+  // FEED (busuri / matrice / mainuri): ce trimit canalele in fasia asta, ca in WING ("Bus Presets contain Channel feeds")
+  if (S.feed && route && P.feed){
+    let n = 0;
+    for (const c of strips){
+      const f = P.feed[c.id]; if (f === undefined) continue;
+      const w = workFor(c), m = libClone(w[o.kind + "Sends"] || {}); m[o.id] = libClone(f);
+      setChField(w, o.kind + "Sends", m); applyChannel(c); n++;
+    }
+    if (o.kind === "mtx") for (const r of [...busState, ...mainState]){
+      const f = P.feed[r.id]; if (f === undefined || r.id === o.id) continue;
+      r.mtxSends = Object.assign({}, r.mtxSends || {}); if (f.lvl === undefined) delete r.mtxSends[o.id]; else r.mtxSends[o.id] = f.lvl;
+      r.mtxPre = (r.mtxPre || []).filter(x=>x !== o.id); if (f.pre) r.mtxPre.push(o.id);
+      applyRoute(r.kind, r); n++;
+    }
+    if (n) done.push("FEED");
   }
   // sunetul si paginile
   if (route){
@@ -114,6 +191,7 @@ function chApply(o, P, scope){
     applyChannel(base); buildSurface();
     if (cur && cur.id === o.id) loadChannel(o.id);
   }
+  if (S.tags || S.mute){ if (typeof buildDcaBank === "function") buildDcaBank(); if (typeof syncMuteSoloUI === "function") syncMuteSoloUI(); }
   if (typeof wireKeys === "function") wireKeys();
   if (typeof afterInsChange === "function") afterInsChange();
   return done;
@@ -125,9 +203,10 @@ const libInsLab = (n)=> n === "1" ? "PRE FX" : "POST FX";
    busy = slotul e la alt insert (FX ENGINE IN USE); prem = FX PREMIUM pe FX9-16; flag = doar ON */
 /* cine tine fiecare slot FX dupa scena (si pentru fasiile fara lant audio), fara sa schimbe fxOwner */
 function libOwners(){ const keep = fxOwner; calcFxOwner(); const m = fxOwner; fxOwner = keep; return m; }
-function libInsPlan(o, P){
+function libInsPlan(o, P, S){
   const route = isRoute(o), cur = libWingOf(o).ins || {}, out = [], fxOwner = libOwners();
   for (const n of Object.keys(P.ins || {}).sort()){
+    if (S && !(n === "1" ? S.pre : S.post)) continue; // PRE = INSERT 1, POST = INSERT 2
     if (route && n === "2" && !cur[n]) continue;
     const src = P.ins[n] || {}, tk = slotNum((cur[n] || {}).fx), pk = slotNum(src.fx);
     const fx = P.insFx && P.insFx[n] && P.insFx[n].model && P.insFx[n].model !== "NONE" ? P.insFx[n] : null;
@@ -143,9 +222,9 @@ function libInsPlan(o, P){
   return out;
 }
 /* liniile ferestrei LOAD CHANNEL despre inserturi (textele din WING Edit) */
-function libInsLines(o, P){
+function libInsLines(o, P, S){
   const L = [], rem = [];
-  for (const x of libInsPlan(o, P)){
+  for (const x of libInsPlan(o, P, S)){
     if (x.act === "upd") L.push({t:"INSERT FX" + x.k + " WILL BE UPDATED", cls:"warn"},
       {t:libInsLab(x.n) + " " + x.k + "  " + x.model + (x.was !== x.model ? "  (acum " + x.was + ")" : ""), cls:"dim"});
     else if ((x.act === "rem" || x.act === "mode") && x.k) rem.push(libInsLab(x.n) + " " + x.k + "  " + x.model);
@@ -209,8 +288,9 @@ async function libLoadCh(i){
     await weAsk("PRESET LOAD FAILED", ["CHANNEL IS SAFE", {t:libLabel(o) + " e SAFE în SHOW → SAFES", cls:"dim"}], [["ok", "OK"]]);
     return;
   }
-  if (libGroup(x.data.kind) === (isRoute(o) ? "route" : "ch") && libScope.ins){
-    const lines = libInsLines(o, x.data);
+  const S = libScopeOf(libScope);
+  if (libGroup(x.data.kind) === (isRoute(o) ? "route" : "ch") && (S.pre || S.post)){
+    const lines = libInsLines(o, x.data, S);
     if (lines.length && await weAsk("LOAD CHANNEL", [{t:"„" + x.name + "” → " + libLabel(o), cls:"dim"}].concat(lines), [[null, "CANCEL"], ["load", "LOAD"]]) !== "load")
       return libStatus("LIBRARY: LOAD anulat.");
   }
@@ -275,16 +355,19 @@ async function libAskSave(title, def, save){
 }
 function libSync(){
   const pb = document.getElementById("chPaste");
-  if (pb){ pb.disabled = !chClip; pb.title = chClip ? "PASTE de pe " + chClip.from + " (" + LIB_SCOPES.filter(([k])=>libScope[k]).map(x=>x[1]).join(", ") + ")" : "întâi COPY pe alt canal"; }
+  if (pb){ pb.disabled = !chClip; pb.title = chClip ? "PASTE de pe " + chClip.from + " (" + libScopeTxt(libScope) + ")" : "întâi COPY pe alt canal"; }
   renderChLib(); renderFxLib();
 }
 function renderChLib(){
   const box = document.getElementById("chLib"); if (!box) return;
   box.innerHTML = "";
   const sc = libEl("div", "libscope"); sc.appendChild(libEl("b", "", "SCOPE"));
+  const S = libScopeOf(libScope), feedOk = !!(cur && isRoute(cur));
   for (const [k, nm] of LIB_SCOPES){
-    const b = libEl("button", "libsc" + (libScope[k] ? " on" : ""), nm);
-    b.addEventListener("click", ()=>{ libScope[k] = !libScope[k]; libSync(); });
+    if (k === "feed" && !feedOk) continue; // FEED doar la busuri / matrice / mainuri
+    const b = libEl("button", "libsc" + (S[k] ? " on" : ""), nm); b.dataset.k = k;
+    b.title = nm + ": " + (LIB_SCOPE_TIP[k] || "") + (S[k] ? " · în scope" : " · rămâne cum e");
+    b.addEventListener("click", ()=>{ libScopeFix(); libScope[k] = !libScope[k]; libSync(); });
     sc.appendChild(b);
   }
   box.appendChild(sc);

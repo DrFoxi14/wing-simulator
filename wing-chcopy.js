@@ -1,7 +1,7 @@
 "use strict";
 /* CHANNEL COPY / INIT, ca in WING Edit: setarile fasiei selectate (COPY CHANNEL)
    sau valorile de pornire (INIT CHANNEL) puse pe mai multe fasii odata, doar pe
-   partile din SCOPE (INPUT, FILTER, GATE, EQ, DYNAMICS, INSERTS, SENDS, NAME).
+   partile din SCOPE (CUST TAGS CONN IN FILTER DELAY GATE DYN PRE POST EQ PAN MAIN SEND FDR MUTE CONFIG, ca LIBRARY in WING Edit).
    Tintele: CH 1-16, CH 17-32, CH 33-A8, BUSES, MAIN, MTX sau ALL. COPY merge
    doar pe fasii de acelasi fel (canal / AUX pe canale, bus / main / matrice pe
    rute); INIT merge pe toate. Fara tinta: "PLEASE SELECT AT LEAST ONE TARGET". */
@@ -17,7 +17,8 @@ function cciInitSnap(o){
   P.dyn = md("dyn", "COMP"); P.dynsc = libClone(W.dynsc || {}); P.dynxo = libClone(W.dynxo || {});
   P.ins = {}; for (const n of Object.keys(W.ins || {"1":1})) P.ins[n] = {fx:"NONE", on:false};
   P.insFx = {};
-  P.name = ""; P.col = 1;
+  P.name = ""; P.col = 1; P.icon = 0; P.led = true; // ca fasiile neatinse din scene
+  P.tags = {utags:"", dcaIds:[], mgIds:[]}; P.pan = 0; P.wid = 100; P.fdr = "-inf"; P.muted = false;
   if (route){ P.rin = {trim_db:0, pol:false, bal_db:0, dly:{on:false, mode:"M", v:0.1}}; return P; }
   const F = WM.FLT;
   P.inp = {trim:0, inv:false, bal:0, dlyon:false, dly:0, dlymode:"M", srcauto:false};
@@ -42,8 +43,9 @@ function cciApply(mode, src, targets, scope){
     if (mode === "copy" && (!src || t.id === src.id || isRoute(t) !== isRoute(src))) continue;
     const o = isRoute(t) ? t : workFor(t), r = chApply(o, mode === "copy" ? P0 : cciInitSnap(o), scope);
     if (Array.isArray(r)) n++;
-    if (mode === "init" && scope.ins){ // INIT: niciun insert, oricum ar fi fost (si oprit, si AUTOMIX)
-      const W = libWingOf(o); for (const k of Object.keys(W.ins || {})) setWing(o, "ins", k, {fx:"NONE", on:false});
+    const S = libScopeOf(scope);
+    if (mode === "init" && (S.pre || S.post)){ // INIT: niciun insert, oricum ar fi fost (si oprit, si AUTOMIX)
+      const W = libWingOf(o); for (const k of Object.keys(W.ins || {})) if (k === "1" ? S.pre : S.post) setWing(o, "ins", k, {fx:"NONE", on:false});
       if (isRoute(o)){ pushRouteWing(o.kind, o); applyRoute(o.kind, o); } else applyChannel(o);
       insInit = true;
     }
@@ -57,7 +59,7 @@ function cciApply(mode, src, targets, scope){
 function cciOpen(mode0){
   if (!cur) return null;
   const src = cur, route = isRoute(src), all = [...strips, ...CCI_ROUTES()];
-  const st = {mode:mode0 === "init" ? "init" : "copy", sel:new Set(), scope:Object.assign({}, libScope)};
+  const st = {mode:mode0 === "init" ? "init" : "copy", sel:new Set(), scope:libScopeOf(libScope)};
   const E = (t, c, x)=>{ const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const ov = E("div", "wedlg"), box = E("div", "wedlg-box feedbox cci"), body = E("div", "wedlg-b"), row = E("div", "wedlg-r");
   const ttl = E("div", "wedlg-t"); box.appendChild(ttl);
@@ -97,6 +99,7 @@ function cciOpen(mode0){
   const srow = E("div", "feedrow"); srow.appendChild(E("b", "", "SCOPE"));
   for (const [k, t] of LIB_SCOPES){
     const b = E("button", "libsc" + (st.scope[k] ? " on" : ""), t); b.dataset.k = k;
+    b.title = t + ": " + (LIB_SCOPE_TIP[k] || "");
     b.addEventListener("click", ()=>{ st.scope[k] = !st.scope[k]; b.classList.toggle("on", st.scope[k]); });
     srow.appendChild(b);
   }
@@ -113,7 +116,7 @@ function cciOpen(mode0){
     ap.textContent = st.mode === "copy" ? "COPY" : "INIT";
     note.textContent = st.mode === "copy"
       ? "COPY CHANNEL pune setările lui " + src.id + " (doar ce e aprins în SCOPE) pe țintele alese. Merge doar pe fâșii de același fel: " + (route ? "busuri, mainuri, matrice." : "canale și AUX.")
-      : "INIT CHANNEL pune țintele pe valorile de pornire (filtru, gate și dinamică oprite, EQ drept, fără inserturi, senduri oprite în afară de MAIN 1), doar pe ce e aprins în SCOPE.";
+      : "INIT CHANNEL pune țintele pe valorile de pornire (filtru, gate și dinamică oprite, EQ drept, fără inserturi, senduri oprite în afară de MAIN 1, fader −oo, pan 0, fără nume, tag-uri și DCA), doar pe ce e aprins în SCOPE.";
   }
   const done = async (apply)=>{
     if (apply && !st.sel.size){
@@ -124,7 +127,7 @@ function cciOpen(mode0){
     if (!apply) return;
     const n = cciApply(st.mode, src, all.filter(o=>st.sel.has(o.id)), st.scope), s = document.getElementById("status");
     if (s) s.textContent = (st.mode === "copy" ? "CHANNEL COPY de pe " + src.id : "CHANNEL INIT") + ": " + n + " fâșii ("
-      + LIB_SCOPES.filter(([k])=>st.scope[k]).map(x=>x[1]).join(", ") + ").";
+      + libScopeTxt(st.scope) + ").";
   };
   const key = (e)=>{ if (e.key === "Escape" && !document.querySelectorAll(".wedlg")[1]){ e.preventDefault(); e.stopPropagation(); done(false); } };
   ca.addEventListener("click", ()=>done(false)); ap.addEventListener("click", ()=>done(true));

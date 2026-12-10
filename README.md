@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.22 — SCOPE ca în WING Edit la CHANNEL COPY/INIT și LIBRARY)
+
+- **CHANNEL COPY/INIT** și presetările de canal din **LIBRARY** au aceleași casete de SCOPE ca WING Edit (și ca SCOPE-ul scenelor):
+  CUST · TAGS · CONN · IN · FILTER · DELAY · GATE · DYN · PRE · POST · EQ · PAN · MAIN · SEND · FDR · MUTE · CONFIG.
+- Noi față de înainte: **TAGS** (tag-uri, DCA, mute groups), **PAN** (și WIDTH), **FDR**, **MUTE**, iconița și LED-ul la CUST;
+  PRE și POST se aleg separat (INSERT 1 / INSERT 2), MAIN separat de SEND, DELAY separat de IN.
+- **FEED** la busuri / matrice / mainuri: un preset de bus duce și ce trimit canalele în bus („Bus Presets contain Channel feeds”).
+- INIT CHANNEL cu FDR / PAN / TAGS / CUST aprinse pune fâșia ca pe una neatinsă din scenă: fader −oo, pan 0, WIDTH 100, fără nume, tag-uri, DCA.
+
 ## Ce face (v17.21 — pașii reali ai WING, verificați pe scene)
 
 - Valorile implicite cu scară logaritmică (timpi, frecvențe, Q), la schimbarea modelului și la dublu-clic, se pun pe **grila WING**,
