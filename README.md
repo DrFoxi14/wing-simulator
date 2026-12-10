@@ -6,6 +6,24 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.3 — SCOPE și MAIN LINK)
+
+- **METERS → SCOPE**: osciloscopul consolei (`cfg/mtr/scopesrc`,
+  `scopetap`).
+  - SOURCE folosește aceeași numerotare ca RTA-ul: canalul selectat, CH,
+    AUX, BUS, MAIN, MTX.
+  - TAP poate fi: IN, POST, FILT, PREEQ, POSTEQ, PREFDR, GATEK, DYNK,
+    DYNXO, PRETAP, SOLO, MON.PH, MON.SPK.
+  - Stânga se vede verde, dreapta albastru.
+  - TIME: 5–100 ms. TRIG (pe trecerea prin zero) ține unda pe loc, HOLD
+    îngheață ecranul.
+  - Vârful se afișează în dBFS.
+- **SETUP → Surface → MAIN LINK** (`cfg/mainlink`: OFF / 2 / 2-3 / 2-4):
+  - mainurile legate merg cu MAIN 1, și invers;
+  - faderul se mișcă relativ, deci diferența dintre ele rămâne;
+  - MUTE-ul se aplică pe toate.
+- Ambele se citesc din scenă și se scriu la EXPORT.
+
 ## Ce face (v8.2 — toți parametrii FX se aud)
 
 Parametrii care până acum erau doar afișați se aud și ei:

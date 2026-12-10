@@ -633,6 +633,11 @@
         <canvas id="rtaCanvas" class="rtacv"></canvas>
         <p class="note" id="rtaInfo"></p>
       </div>
+      <div class="card" id="scopeCard"><h2>SCOPE</h2>
+        <div id="scopeCtl" class="rtactl"></div>
+        <canvas id="scopeCanvas" class="rtacv"></canvas>
+        <p class="note" id="scopeInfo"></p>
+      </div>
     </section>
     <section class="view" data-view="routing">
       <div class="card" id="routingCard">
@@ -842,6 +847,7 @@
 <script src="wing-surf.js"></script>
 <script src="wing-show.js"></script>
 <script src="wing-wlive.js"></script>
+<script src="wing-scope.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -2502,8 +2508,9 @@ function mkRouteStrip(kind, r){
   el.innerHTML = scribHTML(wingColor(r.col), r.name, r.id) + '<div class="bpan none"></div>';
   el.appendChild(bankBtn("solo", "SOLO", ()=>setRouteSolo(kind, r, !r.solo)));
   bankFader(el, r.fader_db, (v)=>{
+    const old = fdrNum(r.fader_db);
     r.fader_db = (v <= -60) ? "-inf" : v;
-    applyRoute(kind, r); syncRouteFaderUI(kind, r, el);
+    applyRoute(kind, r); syncRouteFaderUI(kind, r, el); mainLinkFollow(r, "fdr", old);
     if (cur === r){ $("faderRange").value = fdrNum(r.fader_db); updateLabels(); refreshChain(); refreshFlow(); }
   }, true);
   el.appendChild(bankBtn("mute", "MUTE", ()=>muteToggle(r)));
@@ -2526,6 +2533,7 @@ function syncRouteFaderUI(kind, r, skip){
 function setRouteMute(kind, r, v){
   r.muted = v; syncRouteUI(); applyRoute(kind, r);
   if (cur === r){ syncMuteSoloUI(); updateSummary(); }
+  mainLinkFollow(r, "mute");
 }
 function setRouteSolo(kind, r, v){
   if (v && soloIsExcl()) soloExclusive(r.id);
@@ -3974,7 +3982,7 @@ function meterLoop(){
     setM(fill, calc(an));
   });
   fxMeterTick();
-  rtaTick();
+  rtaTick(); scopeTick();
   meterRaf = requestAnimationFrame(meterLoop);
 }
 async function togglePlay(){
@@ -4461,7 +4469,7 @@ async function loadSceneText(text, name){
     rtav = parseRtav(JSON.parse(text)); rtaBuild(); // RTA VIEW (ce_data/cfg/rta)
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
-    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); scopeCfg = parseScope(JSON.parse(text).ae_data || {}); mainLink = parseMainLink(JSON.parse(text).ae_data || {}); scopeBuild(); buildSurfSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -4500,7 +4508,7 @@ $("snapReset").addEventListener("click", ()=>{
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
-  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync(); PLAYER.repeat = true; playerSync();
+  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); scopeCfg = parseScope(null); mainLink = parseMainLink(null); scopeBuild(); buildSurfSetup(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync(); PLAYER.repeat = true; playerSync();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
@@ -4564,8 +4572,9 @@ function buildDcaGrid(){
 }
 $("faderRange").addEventListener("input", ()=>{
   if (isRoute(cur)){
+    const old = fdrNum(cur.fader_db);
     cur.fader_db = (+$("faderRange").value <= -60) ? "-inf" : +$("faderRange").value;
-    updateLabels(); updateSummary(); applyRoute(cur.kind, cur); return;
+    updateLabels(); updateSummary(); applyRoute(cur.kind, cur); syncRouteFaderUI(cur.kind, cur); mainLinkFollow(cur, "fdr", old); return;
   }
   setChField(cur, "fader_db", (+$("faderRange").value <= -60) ? "-inf" : +$("faderRange").value);
   updateLabels(); updateSummary(); applyChannel(cur);
@@ -4932,6 +4941,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup(); showInit(); buildWlive();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup(); showInit(); buildWlive(); scopeBuild();</script>
 </body>
 </html>

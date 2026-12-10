@@ -51,6 +51,7 @@ function buildSurfSetup(){
     b.addEventListener("click", ()=>{ surfCfg[k] = !surfCfg[k]; b.classList.toggle("on", surfCfg[k]); if (k === "sof2solo") sofSync(); });
     box.appendChild(b);
   }
+  if (typeof mainLinkUI === "function") box.appendChild(mainLinkUI()); // MAIN LINK (cfg/mainlink)
 }
 /* BUS SOF -> SOLO (sof2solo): cat stai in SENDS (sends on fader), busul /
    matricea tinta e pe SOLO; iesi din SENDS sau schimbi tinta: SOLO-ul pleaca */
