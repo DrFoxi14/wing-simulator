@@ -6,6 +6,18 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v14.2 — MIDI / DAW / OSC cu numele din WING Edit)
+
+- **SETUP → Consolă** folosește acum etichetele din WING Edit:
+  - **MIDI CONTROL**: CH CONTROL (FDR/MUTE/PAN), FX PARAMETER CONTROL,
+    CUSTOM CONTROLS (RX ONLY), SYSEX CONTROL, EXTERNAL MIDI CONTROL, SCENE CHANGE,
+    SHOW CONTROL, SCENE MIDI TX.
+  - **DAW CONTROL**: DAW ENABLE, CONNECTION, EMULATION, CONFIG, USE UPPER CC FOR DAW,
+    DISABLE WHEEL DURING PLAY, LAST LOADED PRESET.
+  - **OPEN SOUND CONTROL**: READ ONLY.
+  - La SENDS ON FADER: **SOF MODE**.
+- Valorile și ce se scrie la EXPORT au rămas la fel.
+
 ## Ce face (v14.1 — OUTPUTS: mai multe porturi deodată, UNASSIGN)
 
 - În **ROUTING → OUTPUTS** poți selecta mai multe porturi, ca la INPUTS:
