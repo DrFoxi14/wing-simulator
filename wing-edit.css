@@ -1121,3 +1121,9 @@ body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dc
 .consinf{display:flex;flex-direction:column;gap:2px;min-width:120px;padding:5px 10px;background:#141414;border:1px solid #2b2b2b;border-radius:2px}
 .consinf small{color:#9aa;font-size:10px;letter-spacing:.04em}
 .consinf b{color:#e8e8e8;font-size:13px}
+
+/* BUS SENDS (vederea SENDS): butoanele tintelor, ca in WING Edit */
+.sofbtns{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0 0}
+.sofbtns .sofb{min-width:58px;max-width:112px;padding:4px 7px;font-size:11px;background:#1b1b1b;color:#cfcfcf;border:1px solid #333;border-top:3px solid var(--sc,#444);
+  border-radius:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.sofbtns .sofb.on{background:#e2bf1d;color:#111;border-color:#e2bf1d}

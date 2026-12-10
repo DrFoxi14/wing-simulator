@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v14.5 — BUS SENDS, FADER MODE FINE, CLEAR ALL)
+
+- Vederea **SENDS** are rândul de butoane **BUS SENDS** din WING Edit: BUS 1–16,
+  MTX 1–8 și MAIN 1–4, fiecare cu culoarea lui. Un clic face faderele trimiteri
+  spre ținta aleasă.
+- **OPERATION (WING Edit)** are două opțiuni noi:
+  - **SHOW BUS SENDS BUTTON NAMES**: pe butoane apare numele busului
+    (ex. „Monitor 1”) în loc de „BUS 1”.
+  - **FADER MODE FINE**: faderele se mișcă de 5 ori mai fin la tras și la rotiță,
+    ca atunci când ții SHIFT.
+- În editorul de straturi, **GOLEȘTE** se numește acum **CLEAR ALL**, ca în
+  WING Edit. Întreabă „Remove all channels from fader layer?”.
+
 ## Ce face (v14.4 — parametrii FX ca în WING Edit)
 
 - Butoanele FX au acum **intervalele și opțiunile din WING Edit**, ca valorile din

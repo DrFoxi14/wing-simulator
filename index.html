@@ -610,6 +610,7 @@
       <select id="sendTargetSel"></select>
       <span class="note" id="sendTargetNote"></span>
     </div>
+    <div class="sofbtns" id="sofBtns" title="BUS SENDS, ca în WING Edit: alegi ținta sends on faders"></div>
     <div class="surface" id="sendsSurface" style="margin-top:10px"></div>
     <p class="note">Sends on faders, ca pe WING: alegi ținta și faderele
     canalelor devin trimiteri spre ea. Valorile sunt cele din scenă
@@ -768,7 +769,7 @@
           <label class="lyname"><small>NAME</small><input id="lyName" maxlength="16" spellcheck="false"></label>
           <span class="sp"></span>
           <button id="lyNew">+ STRAT NOU</button>
-          <button id="lyClear">GOLEȘTE</button>
+          <button id="lyClear" title="Remove all channels from fader layer?">CLEAR ALL</button>
           <button id="lyDel">ȘTERGE STRATUL</button>
           <button id="lyReset" title="straturile din scena încărcată">DIN SCENĂ</button>
           <button id="lyInitAll" title="INITIALIZE WING EDIT FADER LAYERS: straturile de pornire">INIT FADER LAYERS</button>
@@ -2723,9 +2724,24 @@ function refreshSendCtl(){
   if (kind === "main"){ btn.textContent = "POST"; btn.classList.remove("pre"); btn.disabled = true; }
   else { btn.disabled = false; btn.textContent = s.tap || "PRE"; btn.classList.toggle("pre", (s.tap||"PRE")==="PRE"); }
 }
+/* BUS SENDS, ca in WING Edit: un buton pe fiecare bus / matrice / main; cu SHOW BUS SENDS
+   BUTTON NAMES (OPERATION) apare numele lor in loc de numar */
+function buildSofBtns(t){
+  const bb = $("sofBtns"); if (!bb) return; bb.innerHTML = "";
+  const names = typeof OPS !== "undefined" && OPS.busnames;
+  for (const [kind, defs] of [["bus", BUS_DEFS], ["mtx", MTX_DEFS], ["main", MAIN_DEFS]]) for (const d of defs){
+    const r = routeEntry(kind, d.id), nm = ((r && r.name) || d.name || "").trim(), col = (r && r.col) || d.col;
+    const b = document.createElement("button"); b.className = "sofb" + (d.id === t ? " on" : ""); b.dataset.t = d.id;
+    b.textContent = names && nm ? nm : d.id.replace(/^([A-Z]+)(\d+)$/, "$1 $2"); b.title = d.id + (nm ? " · " + nm : "");
+    if (col && typeof wingColor === "function") b.style.setProperty("--sc", wingColor(col));
+    b.addEventListener("click", ()=>{ sendTarget = d.id; $("sendTargetSel").value = d.id; buildSendsSurface(); if (typeof sofSync === "function") sofSync(); });
+    bb.appendChild(b);
+  }
+}
 function buildSendsSurface(){
   const box = $("sendsSurface"); if (!box) return; box.innerHTML = "";
   const t = sendTarget, kind = sendTargetKind(t);
+  buildSofBtns(t);
   const note = $("sendTargetNote");
   if (note){
     const d = routeDef(kind, t);

@@ -851,13 +851,14 @@ const WP = (()=>{
     });
     box.addEventListener("pointermove", (e)=>{
       if (!drag) return;
-      const p = clampN(drag.p + (drag.y - e.clientY) / drag.h * (e.shiftKey ? 0.2 : 1), 0, 1);
+      const fine = e.shiftKey || (typeof OPS !== "undefined" && OPS.fdrfine); // FADER MODE FINE (OPERATION)
+      const p = clampN(drag.p + (drag.y - e.clientY) / drag.h * (fine ? 0.2 : 1), 0, 1);
       set(q(fpos2db(p))); show();
     });
     const end = ()=>{ drag = null; };
     box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
     const step = (dir, fine)=>{ const cur = +get(); const nd = cur <= -60 && dir > 0 ? -59 : cur + dir * (fine ? 0.1 : 1); set(q(Math.min(nd, 10))); show(); };
-    box.addEventListener("wheel", (e)=>{ if (typeof weWheelOn === "function" && !weWheelOn()) return; e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey); }, {passive:false});
+    box.addEventListener("wheel", (e)=>{ if (typeof weWheelOn === "function" && !weWheelOn()) return; e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey || (typeof OPS !== "undefined" && OPS.fdrfine)); }, {passive:false});
     box.addEventListener("keydown", (e)=>{
       if (e.key === "ArrowUp"){ e.preventDefault(); step(1, e.shiftKey); }
       if (e.key === "ArrowDown"){ e.preventDefault(); step(-1, e.shiftKey); }
