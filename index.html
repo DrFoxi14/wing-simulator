@@ -2107,13 +2107,17 @@ function buildRouteInput(){
   const row = (k, v)=>{ const d = document.createElement("div"); d.className = "row2";
     d.innerHTML = "<span></span><b></b>"; d.firstChild.textContent = k; d.lastChild.textContent = v; box.appendChild(d); };
   row("Sursă", $("inSrc").textContent);
-  box.appendChild(sliderRow("TRIM (dB)", -18, 18, 0.5, +(r.trim_db || 0), (v)=>{
-    r.trim_db = v; routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); }));
-  if (!r.mono) box.appendChild(sliderRow("BAL (dB)", -9, 9, 0.5, +(r.bal_db || 0), (v)=>{
-    r.bal_db = v; routeInHdr(); applyRoute(r.kind, r); updateSummary(); }));
-  const pb = document.createElement("button"); pb.textContent = "Ø POLARITATE"; pb.className = r.pol ? "on" : "";
-  pb.addEventListener("click", ()=>{ r.pol = !r.pol; pb.classList.toggle("on", r.pol); routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); });
-  box.appendChild(pb);
+  { // INPUT ca in WING Edit: TRIM si BAL pe butoane rotative (rotita, tras, dublu-clic = 0), INVERT
+    const wrap = document.createElement("div"); wrap.className = "rtdly rtinp";
+    const kT = WP.wpar(WM.L("trim", "TRIM", -18, 18, 73, "dB", 0), +(r.trim_db || 0), (v)=>{
+      r.trim_db = v; routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); });
+    const pb = WP.obtn("INVERT", !!r.pol, (v)=>{ r.pol = !!v; routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); });
+    pb.title = "Ø: polaritatea întoarsă (in.set/inv)";
+    wrap.append(kT);
+    if (!r.mono) wrap.append(WP.wpar(WM.L("bal", "BAL", -9, 9, 37, "dB", 0), +(r.bal_db || 0), (v)=>{
+      r.bal_db = v; routeInHdr(); applyRoute(r.kind, r); updateSummary(); }));
+    wrap.append(pb); box.appendChild(wrap);
+  }
   { // OUT DELAY, ca in WING Edit: DELAY ON, DELAY, DLY MODE (M / FT / MS / SMP)
     const d = r.dly || (r.dly = {on:false, mode:"M", v:0.1}), h = document.createElement("h3"); h.textContent = "OUT DELAY"; h.style.marginTop = "10px"; box.appendChild(h);
     const wrap = document.createElement("div"); wrap.className = "rtdly";

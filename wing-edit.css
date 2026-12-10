@@ -1106,3 +1106,7 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .showfbar #showfName.dirty{color:#f5c400}
 .showfbar .showfsp{flex:1}
 .wedlg-in{width:100%;box-sizing:border-box;margin-top:8px;background:#0f0f0f;border:1px solid #444;color:#eee;padding:6px 8px;font:inherit}
+/* pagina INPUT a busului: TRIM / BAL / INVERT si OUT DELAY, randuri ca la canal */
+#routeInBox .rtdly{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:6px 0}
+#routeInBox .rtdly .wpar{flex:1 1 180px;min-width:160px}
+#routeInBox .rtdlyms{color:#9aa;font-size:12px;align-self:center}

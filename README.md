@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.7 — pagina INPUT a busului ca în WING Edit)
+
+- **BUS / MAIN / MTX → INPUT** are butoane rotative, ca la canal:
+  - **TRIM** (−18…+18 dB) și **BAL** (−9…+9 dB, doar pe busuri stereo): rotiță,
+    tras cu mausul, dublu-clic = 0;
+  - **INVERT** (polaritatea).
+- Dedesubt e **OUT DELAY** (v12.5), apoi DIRECT IN la matrice.
+
 ## Ce face (v12.6 — SHOW ca fișier: NEW / OPEN / SAVE / CLOSE SHOW)
 
 - În **LIBRARY → Scenes**, deasupra listei: **NEW SHOW**, **OPEN SHOW**,

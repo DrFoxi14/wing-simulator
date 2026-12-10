@@ -204,6 +204,7 @@ const WP = (()=>{
     const set = (nv)=>{ v = nv; show(); onChange(nv); };
     bindValue(d, p, ()=>v, set, {axis:"x"});
     d.setValue = (nv)=>{ v = nv; show(); };
+    d.change = set; // ca un gest al utilizatorului: arata si aplica
     show(); return d;
   }
 
