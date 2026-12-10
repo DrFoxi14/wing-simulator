@@ -6,6 +6,12 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.34 — nivelurile din FX pe legea fader-ului WING)
+
+- Parametrii de nivel din FX (ECHO L / R LVL, REFL LVL, ER LVL, REV LVL, LEVEL 1 / 2 …) merg acum pe legea fader-ului
+  WING, ca în WING Edit: jumătatea de sus a cursei e −10…+10 dB, sfertul de sub ea −30…−10, apoi −60…−30 și −∞ jos.
+  0 dB stă la trei sferturi din cursă; rotița face pași mărunți sus (0,5 dB) și mai mari jos.
+
 ## Ce face (v17.33 — poarta și compresorul de canal cu fața din WING Edit, lotul 2)
 
 - **BDX 160 COMP, BDX 560 EASY, BDX902 DEESSER, ETERNAL BLISS, DRAW MORE 241 (compresor și poartă), DYNAMIC EQ,

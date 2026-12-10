@@ -358,13 +358,19 @@ const WM = (()=>{
     "EDGI", "EDIG", "EIDG", "IEDG", "DEGI", "DEIG", "DIEG", "IDEG", "DGEI", "DGIE", "DIGE", "IDGE"];
 
   /* ---------- valori: pozitia butonului (0..1) <-> valoare ---------- */
+  /* legea fader-ului WING (nivelurile din FX: ECHO LVL, ER LVL, REV LVL ...): 0.5..1 -> -10..+10 dB,
+     0.25..0.5 -> -30..-10, 0.0625..0.25 -> -60..-30, dedesubt -inf */
+  const fdrU = (db)=> db <= -60 ? 0 : db >= -10 ? (db + 30) / 40 : db >= -30 ? (db + 50) / 80 : (db + 70) / 160;
+  const fdrDb = (u)=> u >= 0.5 ? 40 * u - 30 : u >= 0.25 ? 80 * u - 50 : u >= 0.0625 ? 160 * u - 70 : -60;
   function toU(p, v){
     v = +v;
+    if (p.law === "fader") return Math.min(1, Math.max(0, fdrU(v)));
     if (p.t === "log") return Math.log(Math.max(v, p.a) / p.a) / Math.log(p.b / p.a);
     return (v - p.a) / (p.b - p.a);
   }
   function fromU(p, u){
     u = Math.min(Math.max(u, 0), 1);
+    if (p.law === "fader") return Math.min(p.b, Math.max(p.a, Math.round(fdrDb(u) * 10) / 10));
     const n = p.n || 101, k = Math.round(u * (n - 1)) / (n - 1);
     const v = p.t === "log" ? p.a * Math.pow(p.b / p.a, k) : p.a + (p.b - p.a) * k;
     return +v.toPrecision(6);
