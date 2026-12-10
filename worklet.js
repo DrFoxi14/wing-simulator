@@ -1392,9 +1392,9 @@ class FxRev {
         erPdL = v("erl", 20); erPdR = v("err", 25); erAdd = FXB(p, "add"); break; // ER DLY L / R; ADD = reflexiile intra si in coada
       case "V-PLATE": { sc = 0.6; const c = v("col", 0) / 20; hm = 0.5 + 0.35 * c; lm = 1 - 0.35 * c; xh = 4000; diff = 0.7; er = 0; hc = 16000; break; }
       case "BPLATE": sc = 0.5 + 0.9 * nrm01(v("size", 50), 0, 100); lm = v("mult", 1); xl = v("xover", 250); xh = v("damp", 8000); hm = 0.45;
-        diff = 0.45 + 0.3 * nrm01(v("diff", 20), 1, 30); md = 0.2 + 2.5 * nrm01(v("mdep", 20), 1, 50); mr = 0.2 + 1.8 * nrm01(v("msdp", 30), 0, 100); er = 0.05; break;
+        diff = 0.45 + 0.3 * nrm01(v("diff", 20), 1, 30); md = 0.2 + 2.5 * nrm01(v("mdep", 20), 1, 50); mr = 0.2 + 1.8 * nrm01(v("mspd", v("msdp", 30)), 0, 100); er = 0.05; break;
       case "GATED": sc = 0.5; dcy = 1.6; xh = 7000; hm = 0.6; diff = 0.45 + 0.3 * nrm01(v("diff", 60), 0, 100); wid = 0.5 + 0.5 * nrm01(v("sprd", 30), 0, 50);
-        er = 0.15 + 0.3 * nrm01(v("dens", 80), 0, 100); oq.push(["hs", v("hfs", 6000), 0.7, v("hsg", -6)]); break;
+        er = 0.15 + 0.3 * nrm01(v("dens", 80), 0, 100); oq.push(["hs", v("hsf", v("hfs", 6000)), 0.7, v("hsg", -6)]); break;
       case "DEL/REV": sc = 0.4 + 1.1 * nrm01(v("size", 50), 2, 100); xh = v("damp", 7000); hm = 0.35; lc = v("rlc", 80); hc = 18000; er = 0.1; break;
       case "SHIMMER": sc = 0.6 + 1.4 * nrm01(v("size", 30), 2, 50); xh = 3500; hm = 1 - 0.8 * nrm01(v("damp", 40), 0, 100); er = 0; diff = 0.7; break;
       case "VSS3": { const mid = Math.max((v("lmdcy", 1) + v("hmdcy", 0.9)) / 2, 0.1);
@@ -1402,7 +1402,7 @@ class FxRev {
         four = [v("lmdcy", 1) / mid, v("hmdcy", 0.9) / mid]; xm = Math.min(Math.max(v("mxo", 800), xl * 1.2), xh / 1.2); // 4 benzi: LO / LM / HM / HI
         sc = 0.6 + 0.9 * nrm01(dcy, 0.1, 8); hc = v("hcut", 15000); lc = 20;
         diff = 0.5 + 0.25 * nrm01(v("diff", 0), -50, 50); md = 0.2 + 2 * nrm01(v("mwid", 100), 0, 200); mr = 0.7 * Math.pow(2, v("mrate", 0) / 50);
-        wid = {NARROW:0.3, NORMAL:0.7, WIDE:0.9, "X-WIDE":1}[FXS(p, "rvwide", "NORMAL")] || 0.7;
+        wid = {NARROW:0.3, NORMAL:0.7, WIDE:0.9, "X-WIDE":1}[FXS(p, "rvwid", FXS(p, "rvwide", "NORMAL"))] || 0.7;
         er = 0.5 * linOf(v("erlvl", -6)); erS = {SML:0.5, MED:1, LRG:1.8}[FXS(p, "ersize", "MED")] || 1; tail = linOf(v("rvlvl", 0));
         if (v("lsdmp", 0) < 0) oq.push(["ls", v("lshv", 80), 0.7, v("lsdmp", 0)]);
         if (Math.abs(v("hsoft", 0)) > 0.5) oq.push(["hs", xh, 0.5, -v("hsoft", 0) / 50 * 6]); // HI SOFT: inaltele cozii mai moi / mai taioase
@@ -1511,7 +1511,7 @@ class FxRevRev {
     for (let k = 0; k < N; k++){ const side = k & 1 ? 1 : -1; this.gl[k] = g[k] * nm * (1 - side * sp) / 2 * 1.4; this.gR[k] = g[k] * nm * (1 + side * sp) / 2 * 1.4; }
     this.dg = 0.3 + 0.4 * nrm01(FXP(p, "diff", 20), 0, 30);
     this.lc = new BQ().set("hp", FXP(p, "lc", 80), 0.707);
-    const sh = [["hs", FXP(p, "hfs", 6000), 0.7, FXP(p, "hsg", -6)]]; this.sh = [bqChain(sh), bqChain(sh)];
+    const sh = [["hs", FXP(p, "hsf", FXP(p, "hfs", 6000)), 0.7, FXP(p, "hsg", -6)]]; this.sh = [bqChain(sh), bqChain(sh)];
     this.mix = fxMix(p);
   }
   proc(iL, iR, oL, oR, n){
@@ -1600,7 +1600,7 @@ class FxEchoDl {
     const fs = sampleRate, m = this.mdl; let T, lp, hp;
     if (m === "TAPE-DL"){ T = FXP(p, "time", 300); this.fb = FXP(p, "sust", 35) / 100 * 1.05; this.drv = 1 + FXP(p, "drv", 30) / 100 * 4; this.wow = FXP(p, "wf", 20) / 100; lp = 5000; hp = 90; }
     else if (m === "OILCAN"){ T = 40 + FXP(p, "time", 4) / 10 * 260; this.fb = FXP(p, "sust", 4) / 10; this.drv = 1.5; this.wow = FXP(p, "wb", 3) / 10 * 2.5; lp = 1500 * Math.pow(4, FXP(p, "tone", 5) / 10); hp = 150; }
-    else { T = 20 * Math.pow(30, FXP(p, "dly", 30) / 100); this.fb = FXP(p, "feed", 35) / 100 * 1.02; this.drv = 1.2; this.wow = 0.05; lp = 3200; hp = 60; }
+    else { T = 20 * Math.pow(30, FXP(p, "dly", 30) / 100); this.fb = FXP(p, "fb", FXP(p, "feed", 35)) / 100 * 1.02; /* BBD: cheia WING e fb */ this.drv = 1.2; this.wow = 0.05; lp = 3200; hp = 60; }
     this.T = T; this.Ts = Math.min(T * fs / 1000, this.d.n - 260); this.nd = Math.tanh(this.drv);
     this.f = [new BQ().set("lp", lp, 0.6), new BQ().set("hp", hp, 0.707)]; this.wl = new BQ().set("lp", lp * 1.3, 0.707);
     this.mix = fxMix(p);
@@ -1611,7 +1611,7 @@ class FxEchoDl {
       this.ph1 += 0.6 / fs; if (this.ph1 >= 1) this.ph1 -= 1; this.ph2 += 7 / fs; if (this.ph2 >= 1) this.ph2 -= 1;
       const mod = wd * (0.004 * (1 + Math.sin(6.283185307 * this.ph1)) + 0.0006 * (1 + Math.sin(6.283185307 * this.ph2)));
       const y = this.d.read(this.Ts + mod + 2), s = 0.5 * (iL[i] + iR[i]);
-      this.d.write(Math.tanh(this.drv * (s + runChain(this.f, y) * this.fb)) / this.nd);
+      this.d.write(Math.tanh(this.drv * (s + runChain(this.f, y) * this.fb)) / this.drv); // castig 1 la semnal mic: feedback-ul sub 100 % nu creste singur
       const w = this.wl.run(y);
       oL[i] = iL[i] * (1 - mix) + w * mix; oR[i] = iR[i] * (1 - mix) + w * mix;
     }
@@ -1793,8 +1793,8 @@ class FxMood {
     this.fb = FXP(p, "fbase", 500); this.typ = FXS(p, "filt", "LP"); this.two = FXS(p, "slope", "24") === "24";
     this.q = 0.6 + clamp01(FXP(p, "reso", 5) / 10) * 11; const d = FXP(p, "drv", 2) / 10 * 6; this.drv = 1 + d; this.nd = Math.tanh(this.drv);
     this.ea = FXP(p, "env", 50) / 100 * 4; this.env.set(FXP(p, "att", 20), FXP(p, "hld", 50), FXP(p, "rel", 200));
-    this.la = clamp01(FXP(p, "lfo", 0) / 10) * 3; this.spd = FXP(p, "spd", 1); this.po = FXP(p, "phase", 0) / 360; this.wave = FXS(p, "wave", "SIN");
-    this.wet = clamp01(FXP(p, "mix", 10) / 10); this.mix = fxMix(p);
+    this.la = clamp01(FXP(p, "lfo", 100) / 100) * 3; this.spd = FXP(p, "spd", 1); this.po = FXP(p, "phase", 0) / 360; this.wave = FXS(p, "wave", "SIN");
+    this.wet = clamp01(FXP(p, "mix", 100) / 100); this.mix = fxMix(p);
   }
   out(s){ return this.typ === "HP" ? s.hp : this.typ === "BP" ? s.bp : this.typ === "NOTCH" ? s.lp + s.hp : s.lp; }
   proc(iL, iR, oL, oR, n){
@@ -1978,7 +1978,7 @@ class FxSubM {
 class FxVImg {
   constructor(){ this.set({}); }
   set(p){
-    this.sg = Math.max(0, 1 + FXP(p, "wid", 0.3)) * FXP(p, "st", 50) / 50; this.g = linOf(FXP(p, "gain", 0));
+    this.sg = Math.max(0, 1 + FXP(p, "wid", 0.3)) * FXP(p, "st", 50) / 50; this.g = linOf(FXP(p, "g", FXP(p, "gain", 0)));
     const st = []; if (FXS(p, "mode", "VELVET") === "VELVET") st.push(["hs", 6000, 0.7, 2], ["ls", 250, 0.7, -1]); if (FXB(p, "deep")) st.push(["ls", 150, 0.7, 4]);
     this.sf = bqChain(st); this.mix = fxMix(p);
   }
@@ -2072,7 +2072,8 @@ class FxAmp {
     const c = this.c, t = (k)=> (FXP(p, k, 5) - 5) * 2.4, pre = [["hp", 60, 0.707]];
     if (FXB(p, "bri")) pre.push(["hs", 2500, 0.7, 6]); if (FXB(p, "midb")) pre.push(["peak", 700, 0.8, 6]);
     const tone = [["ls", c.bass, 0.7, t("bass")], ["hs", c.treb, 0.7, t("treb")]]; if (c.mid) tone.push(["peak", c.mid, 0.8, t("mid")]);
-    if (FXB(p, "bt")) tone.push(["ls", 90, 0.7, 5]);
+    if (FXB(p, "bot") || FXB(p, "bt")) tone.push(["ls", 90, 0.7, 5]); // BOTTOM
+    if (c.pw) tone.push(["hs", 4500, 0.6, t("pres")]); // PRESENCE (amp-urile cu putere: UK ROCK, ANGEL)
     const cab = FXB(p, "cab") ? c.cab : [];
     this.pS = [bqChain(pre), bqChain(pre)]; this.tS = [bqChain(tone), bqChain(tone)]; this.cS = [bqChain(cab), bqChain(cab)];
     this.k = c.k(p); this.nk = Math.tanh(this.k); this.pk = c.pw ? 1 + FXP(p, "mstr", 5) * 0.5 : 1; this.npk = Math.tanh(this.pk);

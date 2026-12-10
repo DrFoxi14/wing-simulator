@@ -6,6 +6,24 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v11.3 — FX-urile cu cheile și valorile din WING Edit)
+
+- Am comparat toate cele 64 de modele FX cu WING Edit 3.3.3 (și cu scenele
+  tale) și am corectat cheile greșite. Unde erau greșite, butonul nu
+  schimba sunetul și nu citea valoarea din scenă:
+  - GATED / REVERSE `hsf`, ST-DL `offs`, BBD DELAY `fb`, BLUE PLATE `mspd`,
+    VSS3 `rvwid`, VELVET IMAGER `g`, SPEAKER MANAGER `invert` și `deqthr`,
+    PITCH FIX `sw_c` … `sw_b`, ANGEL `bot`.
+  - butoane care lipseau: **DRIVE** la Rack Amp, **PRESENCE** la UK Rock și
+    Angel.
+- Când alegi un model FX, valorile de pornire sunt cele din WING Edit (ex.
+  Hall: PRE DLY 50 ms, DECAY 1,57 s; Stereo Delay 333 ms, feedback 35 %;
+  C5-Combinator THRESHOLD 0, AUTO REL și SBC pornite).
+- Domenii lărgite unde WING Edit pornește în afara lor (ex. MOOD FILTER MIX
+  și LFO 0–100 %, DEL/REV FEED HC până la 20 kHz).
+- BBD / TAPE / OILCAN DELAY: ecoul se stinge la feedback sub 100 %; înainte
+  creștea singur de la ~70 % în sus.
+
 ## Ce face (v11.2 — modelele noi de dinamică din firmware 3.1 / 3.3)
 
 - Codurile și parametrii lor sunt luați din WING Edit 3.3.3, deci scenele
