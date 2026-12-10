@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.5 — LED: lumina scribble-ului)
+
+- Lumina scribble-ului (`led`) se citește din scenă pentru canale, AUX,
+  busuri, matrice, mainuri și DCA.
+- Când e stinsă, fâșia e neagră, cu numele în culoarea ei, ca pe consolă.
+  În Multumirii sunt așa CH40 și DCA 5–15.
+- Butonul **LED**, lângă LINK, o aprinde sau o stinge. Schimbarea se scrie
+  la EXPORT.
+
 ## Ce face (v8.4 — SETUP → Consolă: toate setările rămase din scenă)
 
 - Un card nou, **Consolă**, cu 70 de setări citite din scenă și scrise la

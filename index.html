@@ -507,7 +507,7 @@
             <p class="note">Culoarea canalului (cele 12 culori WING). Se vede pe fader, în bara de sus și în SAVE.</p></div>
           <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NUMELE CANALULUI</label>
             <input id="chNameIn" maxlength="16" autocomplete="off" spellcheck="false">
-            <div class="wlink"><button id="chLink" class="libhb" title="LINK (clink): numele, culoarea și iconița vin de la sursă">LINK</button><span id="chLinkNote" class="note"></span></div>
+            <div class="wlink"><button id="chLink" class="libhb" title="LINK (clink): numele, culoarea și iconița vin de la sursă">LINK</button><button id="chLed" class="libhb" title="LED (led): lumina scribble-ului; stinsă, fâșia e neagră">LED</button><span id="chLinkNote" class="note"></span></div>
             <p class="note">Numele se schimbă doar în simulator și în SAVE; fișierul .snap original nu se atinge.</p></div></div>
           <div class="whsec" data-h="info"><pre id="stripSummary"></pre>
             <p class="note">Tot ce e pe canal vine din scenă: filtru, gate, EQ, dinamică, ordinea.
@@ -909,7 +909,7 @@ function parseSnap(text){
     const ioe = (conn.grp && inGroups[conn.grp]) ? inGroups[conn.grp][String(conn.in)] : null;
     const sends = snapSends(c);
     const look = linkedLook(c, ioe, "CH" + n);
-    out.push({id:"CH"+n, name:look.name, oname:look.oname, ocol:look.ocol, clink:look.clink, fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
+    out.push({id:"CH"+n, name:look.name, oname:look.oname, ocol:look.ocol, clink:look.clink, led:c.led !== false, fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
       eq:bands, dynamics:dynamics, sends:sends, col:look.col,
       muted:!!c.mute, // mute-ul canalului din scena, ca in WING Edit
@@ -934,7 +934,7 @@ function parseSnap(text){
     const dy = a.dyn || {}, nv = (x, d)=>{ const v = +x; return (x != null && Number.isFinite(v)) ? v : d; };
     w.dyn = {on:!!dy.on, mdl:"CMB", thr:nv(dy.thr, -10), depth:nv(dy.depth, 10), fast:!!dy.fast, peak:!!dy.peak,
       ingain:nv(dy.ingain, 50), cpeak:nv(dy.cpeak, 50), cmode:dy.cmode || "COMP"};
-    out.push({id:"AUX"+n, kind:"aux", name:alook.name, oname:alook.oname, ocol:alook.ocol, clink:alook.clink, fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
+    out.push({id:"AUX"+n, kind:"aux", name:alook.name, oname:alook.oname, ocol:alook.ocol, clink:alook.clink, led:a.led !== false, fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
       pan:a.pan||0, low_cut_hz:null, eq:[], dynamics:null, sends:snapSends(a), col:alook.col,
       muted:!!a.mute, solosafe:!!a.solosafe, source:src, input_gain_db:null, phantom_48v:null,
       input_mode:(conn.grp && inGroups[conn.grp] && inGroups[conn.grp][String(conn.in)] || {}).mode || null, stereo:srcStereo(conn),
@@ -1012,7 +1012,7 @@ function parseDcas(d){
     const o = src[String(n)] || {}, f = +o.fdr;
     out.push({id:"DCA" + n, name:String(o.name || "").trim(), col:o.col || 1,
       fader_db:(o.fdr == null || !Number.isFinite(f) || f <= -144) ? "-inf" : +f.toFixed(2),
-      muted:!!o.mute, members:mem["DCA" + n] || []});
+      muted:!!o.mute, led:o.led !== false, members:mem["DCA" + n] || []});
   }
   return out;
 }
@@ -1140,6 +1140,7 @@ function parseRoutes(ae){
         col:o.col || 1, pan:+(+(o.pan || 0)).toFixed(1), wing:w};
       if (kind !== "main") d.mode = o.busmode || "PRE";
       if (o.mute) d.muted = true;
+      if (o.led === false) d.led = false; // scribble light stins
       const ins = [];
       for (const [pos, x] of [["PRE", o.preins], ["POST", o.postins]])
         if (x && x.ins && x.ins !== "NONE") ins.push({pos, fx:x.ins, on:x.on !== false});
@@ -1356,7 +1357,7 @@ function dropChains(){
 let DCA_DEFS = [{"id":"DCA1","name":"COR","col":7,"fader_db":-16.82,"muted":true,"members":["CH1","CH2","CH3","CH4","CH5","CH6","CH7"]},{"id":"DCA2","name":"Amvon","col":1,"fader_db":0.07,"muted":false,"members":["CH11","CH12"]},{"id":"DCA3","name":"Mics LEFT","col":2,"fader_db":-1.01,"muted":false,"members":["CH8","CH14","CH15","CH16","CH17"]},{"id":"DCA4","name":"MIC WRLS","col":3,"fader_db":1.37,"muted":false,"members":["CH18","CH19","CH20","CH21","CH34","CH35"]},{"id":"DCA5","name":"MICS RIGHT","col":1,"fader_db":-84.38,"muted":true,"members":["CH22","CH36"]},{"id":"DCA6","name":"GTRS","col":8,"fader_db":-4.92,"muted":false,"members":["CH25","CH27"]},{"id":"DCA7","name":"","col":1,"fader_db":"-inf","muted":true,"members":[]},{"id":"DCA8","name":"BAND","col":3,"fader_db":-12.85,"muted":false,"members":["CH25","CH27","CH28","CH29","CH30","CH31"]},{"id":"DCA9","name":"ORCHESTRA","col":1,"fader_db":-42.3,"muted":false,"members":["CH13","CH23","CH24","CH37","CH38","CH39"]},{"id":"DCA10","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA11","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA12","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA13","name":"","col":1,"fader_db":-42.9,"muted":false,"members":[]},{"id":"DCA14","name":"","col":1,"fader_db":-75,"muted":false,"members":[]},{"id":"DCA15","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA16","name":"FX","col":12,"fader_db":-5.28,"muted":false,"members":["AUX7","AUX8"]}];
 let dcaDefs = DCA_DEFS; // grupurile scenei curente
 const dcaDb = (v)=>{ const f = +v; return (v === "-inf" || v == null || !Number.isFinite(f) || f <= -60) ? -60 : f; };
-function dcaState(defs){ return defs.map(d=>({id:d.id, name:d.name, col:d.col, members:d.members.slice(),
+function dcaState(defs){ return defs.map(d=>({id:d.id, name:d.name, col:d.col, led:d.led !== false, members:d.members.slice(),
   gain_db:dcaDb(d.fader_db), muted:!!d.muted})); }
 let dcas = dcaState(DCA_DEFS);
 function defaultDcasFor(id){ return dcaDefs.filter(d=>d.members.includes(id)).map(d=>d.id); }
@@ -1455,7 +1456,7 @@ const CH_SENDS = {"CH1":{"bus":{"BUS1":{"lvl":-76.9,"tap":"PRE","on":false},"BUS
 /* Faderele/EQ-urile pornesc din scena (niciun bus/matrice/main nu e pe mute
    in Multumirii). Trimiteile bus->matrice/main sunt toate OFF in scena. */
 let sceneSends = CH_SENDS; // sendurile canalelor din scena curenta
-function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name, col:d.col || 1,
+function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name, col:d.col || 1, led:d.led !== false,
   fader_db:d.fader_db, pan:d.pan || 0, muted:!!d.muted, solo:false,
   wing:JSON.parse(JSON.stringify(d.wing || {})), ins:(d.ins || []).map(x=>Object.assign({}, x)),
   mono:!!d.mono, pol:!!d.pol, trim_db:d.trim_db ?? null, delay_ms:d.delay_ms || 0, mode:d.mode || null,
@@ -2063,7 +2064,9 @@ function inkOn(hex){ // text negru pe culori deschise, alb pe cele inchise
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   return (0.299*r + 0.587*g + 0.114*b) > 150 ? "#111" : "#fff";
 }
-function scribHTML(color, name, id){
+function scribHTML(color, name, id, led){
+  if (led === false) return '<div class="scrib off" style="--sc:' + color + '" title="scribble light stins (led)">'
+    + '<div class="nm">' + esc(name || "") + '</div><div class="id">' + esc(id) + '</div></div>';
   return '<div class="scrib" style="background:' + color + ';color:' + inkOn(color) + '">'
     + '<div class="nm">' + esc(name || "") + '</div><div class="id">' + esc(id) + '</div></div>';
 }
@@ -2148,7 +2151,13 @@ function setChLook(c, key, v){
   setChField(c, key, v);
   if (!isRoute(c)) setChField(c, key === "name" ? "oname" : "ocol", v);
 }
+function setChLed(o, v){
+  if (!o) return;
+  if (isRoute(o)) o.led = !!v; else { setChField(o, "led", !!v); if (cur && cur.id === o.id) cur.led = !!v; }
+  buildSurface(); syncLinkUI();
+}
 function syncLinkUI(){
+  const lb = $("chLed"); if (lb && cur){ const on = (isRoute(cur) ? cur.led : workFor(cur).led) !== false; lb.classList.toggle("on", on); lb.textContent = on ? "LED" : "LED OFF"; }
   const b = $("chLink"); if (!b || !cur) return;
   const route = isRoute(cur), p = route ? null : srcParts(cur.source || "");
   b.disabled = route || !p; b.classList.toggle("on", !route && !!cur.clink);
@@ -2238,7 +2247,7 @@ function syncStrip(c){
 function mkChStrip(c){
   const d = document.createElement("div");
   d.className = "ministrip bstrip chs" + (c.kind === "aux" ? " auxs" : ""); d.dataset.id = c.id;
-  d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c));
+  d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c), workFor(c).led);
   bankPan(d, c);
   d.appendChild(bankBtn("solo", "SOLO", ()=>setSolo(c, !c.solo)));
   bankFader(d, workFor(c).fader_db, (v)=>{
@@ -2423,7 +2432,7 @@ function mkDcaStrip(d){
   const el = document.createElement("div");
   el.className = "dcastrip bstrip"; el.dataset.id = d.id;
   const n = dcaMembers(d).length;
-  el.innerHTML = scribHTML(wingColor(d.col), d.name || d.id, d.id)
+  el.innerHTML = scribHTML(wingColor(d.col), d.name || d.id, d.id, d.led)
     + '<div class="cnt">' + (n ? n + ' fășii' : '—') + '</div>';
   el.title = dcaMembers(d).map(x=>x.id + (x.name ? " " + x.name : "")).join(", ");
   bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyDcas(); syncDcaFaders(d); }, false);
@@ -2479,7 +2488,7 @@ function buildSendsSurface(){
     const lvl = (s.lvl === "-inf" || s.lvl == null) ? -60 : s.lvl;
     const el = document.createElement("div");
     el.className = "ministrip sendstrip bstrip" + (s.on === false ? " sendoff" : ""); el.dataset.id = c.id;
-    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c)) + '<div class="bpan none"></div>';
+    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c), workFor(c).led) + '<div class="bpan none"></div>';
     // ON-ul sendului, separat de nivel (ca pe WING)
     el.appendChild(bankBtn("solo sendon" + (s.on !== false ? " on" : ""), "ON", (b)=>{
       const nv = chSend(workFor(c), kind, t).on === false;
@@ -2507,7 +2516,7 @@ const ROUTE_COLORS = {bus:"#6ea8ff", mtx:"#3fb96b", main:"#e5484d"};
 function mkRouteStrip(kind, r){
   const el = document.createElement("div");
   el.className = "ministrip routestrip bstrip " + kind + "strip"; el.dataset.id = r.id; el.dataset.kind = kind;
-  el.innerHTML = scribHTML(wingColor(r.col), r.name, r.id) + '<div class="bpan none"></div>';
+  el.innerHTML = scribHTML(wingColor(r.col), r.name, r.id, r.led) + '<div class="bpan none"></div>';
   el.appendChild(bankBtn("solo", "SOLO", ()=>setRouteSolo(kind, r, !r.solo)));
   bankFader(el, r.fader_db, (v)=>{
     const old = fdrNum(r.fader_db);
@@ -3033,6 +3042,7 @@ const chFader = WP.fader($("chFader"), ()=>+$("faderRange").value, (db)=>{
 document.querySelector("#chTabs .cb.home").addEventListener("click", ()=>showChTab("home"));
 $("chSoloBtn").addEventListener("click", ()=>{ if (cur) setSolo(cur, !cur.solo); });
 $("chMuteBtn").addEventListener("click", ()=>{ if (cur) muteToggle(cur); });
+$("chLed").addEventListener("click", ()=>{ if (cur) setChLed(cur, ((isRoute(cur) ? cur.led : workFor(cur).led) === false)); });
 /* rezumatul unui bus / unei matrice / unui main */
 function eqBandText(eq, b){
   if (b.pia) return b.lab + " Hz " + (numv(eq[b.gk], 0) >= 0 ? "+" : "") + numv(eq[b.gk], 0).toFixed(1) + " dB";

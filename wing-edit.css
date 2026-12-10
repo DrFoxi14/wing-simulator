@@ -870,3 +870,6 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .consbox .consnum{display:flex;flex-direction:column;gap:2px;min-width:120px}
 .consbox .consnum input{width:120px}
 .consbox .consnum b{font-size:11px;color:#ddd}
+/* scribble light stins (led) */
+.scrib.off{background:#0d0d0d !important;color:var(--sc) !important;box-shadow:inset 0 0 0 1px var(--sc)}
+#chLed{margin-left:6px}
