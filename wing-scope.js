@@ -160,7 +160,7 @@ function mainLinkFollow(r, what, old){
 }
 function mainLinkUI(){
   const row = WP.el("div", "mlrow");
-  row.appendChild(WP.wseg("MAIN LINK", MAINLINK_OPTS, mainLink, (v)=>{ mainLink = v; }, ["OFF", "MAIN 1+2", "MAIN 1–3", "MAIN 1–4"]));
+  row.appendChild(WP.wseg("MAIN LINK", MAINLINK_OPTS, mainLink, (v)=>{ mainLink = v; }, ["OFF", "1 > 2", "1 > 2-3", "1 > 2-4"])); // ca in WING Edit
   row.appendChild(WP.el("small", "", "Mainurile legate merg cu MAIN 1: faderul (relativ) și MUTE-ul."));
   return row;
 }

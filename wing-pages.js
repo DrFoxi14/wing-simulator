@@ -12,6 +12,7 @@
    - FILTER SETUP: LC / HC pe grafic, LOCUT / HICUT / TOOL FILTER.
    Formulele (raspuns, transfer) sunt cele din worklet.js, prin WM. */
 
+const SC_FLT_LAB = {LP12:"LOWPASS", HP12:"HIGHPASS", BP:"BANDPASS"}; // KEY FILTER, ca in WING Edit
 const WP = (()=>{
   const {L, G, E, B, I, fmt, modelOf, slotModels, unknownModel, MODELS, FLT, EQB, TOOL_NAMES, TOOL_PARAMS, toU, fromU, prepCanvas, mkBQ, respDb} = WM;
   const el = (tag, cls, txt)=>{ const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
@@ -332,7 +333,7 @@ const WP = (()=>{
       if (open === "key"){
         const s = ctx.sc() || {};
         sub.appendChild(el("div", "whst", (slot === "gate" ? "GATE SIDE CHAIN" : "DYN SIDE CHAIN") + " · KEY FILTER")); // gatesc / dynsc, ca in WING Edit
-        sub.appendChild(wpar(E("type", "FILTER TYPE", ["OFF", "LP12", "HP12", "BP"], "OFF"), String(s.type || "OFF").toUpperCase(), (v)=>{ ctx.setSc("type", v); kf.setText(fltName(v)); }));
+        sub.appendChild(wpar(Object.assign(E("type", "FILTER TYPE", ["OFF", "LP12", "HP12", "BP"], "OFF"), {vlab:SC_FLT_LAB}), String(s.type || "OFF").toUpperCase(), (v)=>{ ctx.setSc("type", v); kf.setText(fltName(v)); }));
         sub.appendChild(wpar(G("f", "FREQ", 20, 20000, slot === "gate" ? 961 : 901, "Hz", 1000), +(s.f ?? 1000), (v)=>ctx.setSc("f", v)));
         sub.appendChild(wpar(G("q", "Q", 0.44, 10, 181, "", 2), +(s.q ?? 2), (v)=>ctx.setSc("q", v)));
         if (ctx.keyTaps){
@@ -350,7 +351,7 @@ const WP = (()=>{
         sub.appendChild(wpar(L("depth", "DEPTH", 0, 20, 41, "dB", 6), +(s.depth ?? 6), (v)=>ctx.setXo("depth", v)));
       }
     };
-    const fltName = (t)=> !t || String(t).toUpperCase() === "OFF" ? "FLAT" : String(t).toUpperCase();
+    const fltName = (t)=> !t || String(t).toUpperCase() === "OFF" ? "FLAT" : SC_FLT_LAB[String(t).toUpperCase()] || String(t).toUpperCase();
     let xf = null, xsb = null;
     hdr.appendChild(ksrc);
     if (xo){

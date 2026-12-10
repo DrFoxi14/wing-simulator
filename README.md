@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.15 — AUTO - X / AUTO - Y, MAIN LINK 1 > 2, IN-PLACE)
+
+- POST INSERT pe canal, MODE: FX / **AUTO - X** / **AUTO - Y** (postins/mode = AUTO_X / AUTO_Y), cu numele din WING Edit;
+  pagina automixului are același titlu.
+- KEY FILTER (gate / dynamics): OFF / LOWPASS / HIGHPASS / BANDPASS (LP12 / HP12 / BP), ca în WING Edit.
+- MAIN LINK: OFF / 1 > 2 / 1 > 2-3 / 1 > 2-4; SOLO CONFIG → MODE: LIVE / STUDIO / IN-PLACE (SIP), ca în WING Edit.
+
 ## Ce face (v17.14 — FADER/SCREEN LAYER LINK și SET CUST)
 
 - SETUP → CONSOLE → SURFACE: **FADER/SCREEN LAYER LINK** (ce_data/cfg/fdrscrnlink), ca în WING Edit. Se citește din

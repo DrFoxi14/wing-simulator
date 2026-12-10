@@ -690,7 +690,7 @@ const WM = (()=>{
     // sidechain (si crossover pe DYNAMICS)
     const sc = ctx.sc() || {}, scRow = el("div", "scrow");
     scRow.appendChild(el("span", "sclab", "SIDECHAIN"));
-    scRow.appendChild(enumCtl(E("type", "FILTER", ["OFF", "LP12", "HP12", "BP"], "OFF"), String(sc.type || "OFF").toUpperCase(), (v)=>ctx.setSc("type", v)));
+    scRow.appendChild(enumCtl(Object.assign(E("type", "FILTER", ["OFF", "LP12", "HP12", "BP"], "OFF"), {vlab:{LP12:"LOWPASS", HP12:"HIGHPASS", BP:"BANDPASS"}}), String(sc.type || "OFF").toUpperCase(), (v)=>ctx.setSc("type", v)));
     const fN = slot === "gate" ? 961 : 901;
     scRow.appendChild(knob(G("f", "FREQ", 20, 20000, fN, "Hz", 1000), numv(sc.f, 1000), (v)=>ctx.setSc("f", v)));
     scRow.appendChild(knob(G("q", "Q", 0.44, 10, 181, "", 2), numv(sc.q, 2), (v)=>ctx.setSc("q", v)));

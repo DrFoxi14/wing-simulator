@@ -3545,7 +3545,7 @@ let amixUi = null;
 function buildAmixPage(body, c, g, x){
   const key = c.id + ":2", list = amixMap[g] || [];
   const top = WP.el("div", "wparams wfxrow");
-  top.appendChild(WP.el("div", "whst", "AUTOMIX " + g));
+  top.appendChild(WP.el("div", "whst", "AUTO - " + g)); // ca in WING Edit (AUTO_X / AUTO_Y)
   const gon = WP.obtn(g + " ENABLE", !!amixCfg[g.toLowerCase()], (v)=>{ amixCfg[g.toLowerCase()] = v; pushAmix(); });
   gon.title = "cfg/amix: pornește / oprește tot grupul " + g + " (pe WING: SETUP → AUDIO)";
   top.appendChild(gon);
@@ -3595,7 +3595,7 @@ function buildInsertUI(){
     }
     const busy = k && fxOwner[k] && fxOwner[k] !== cur.id + ":" + n;
     const ag = n === "2" && !isRoute(cur) ? amixModeOf(x) : "";
-    const f = WP.hfield(insLabel(cur, n), ag ? "AUTOMIX " + ag : k ? x.fx + " " + (fxRack[k] ? fxRack[k].model : "") + (busy ? " · OCUPAT" : "") : "NONE",
+    const f = WP.hfield(insLabel(cur, n), ag ? "AUTO - " + ag : k ? x.fx + " " + (fxRack[k] ? fxRack[k].model : "") + (busy ? " · OCUPAT" : "") : "NONE",
       {options:opts, value:x.fx || "NONE", onSelect:(v)=>{ pickIns(cur, n, v).then(()=>{ if (cur) buildInsertUI(); }); }, cls:"model"});
     const ed = WP.obtn("EDIT", n === insView, ()=>{ insView = n; buildInsertUI(); });
     // STATUS ($stat pe WING): - fara FX, OK cand FX-ul e al lui, N/A cand slotul e luat sau gol
@@ -3604,7 +3604,7 @@ function buildInsertUI(){
     sf.title = st === "OK" ? "insertul e legat" + (ag ? "" : "; adaugă 32 de eșantioane (0,66 ms)") : st === "N/A" ? "slotul FX e la alt insert sau e gol: nu se aude" : "niciun FX pe insert";
     grp.append(tog);
     if (n === "2" && !isRoute(cur)){ // ca pe WING: INSERT 2 al canalului = FX sau AUTOMIX X / Y
-      const md = WP.hfield("MODE", ag ? "AUTO " + ag : "FX", {options:[["FX", "FX"], ["AUTO_X", "AUTO X"], ["AUTO_Y", "AUTO Y"]], value:ag ? "AUTO_" + ag : "FX",
+      const md = WP.hfield("MODE", ag ? "AUTO - " + ag : "FX", {options:[["FX", "FX"], ["AUTO_X", "AUTO - X"], ["AUTO_Y", "AUTO - Y"]], value:ag ? "AUTO_" + ag : "FX",
         onSelect:(v)=>{ insView = "2"; setInsMode(cur, v); buildInsertUI(); }, cls:"insmode"});
       grp.appendChild(md);
     }
@@ -5330,7 +5330,7 @@ function buildMonSetup(){
   const so = el("div", "moncol"); so.appendChild(el("h3", "", "SOLO BUS"));
   const re = ()=>{ applyRoutingAll(); syncMuteSoloUI(); syncRouteUI(); updateSoloState(); };
   so.append(
-    sel("MODE", [["LIVE", "LIVE"], ["STUDIO", "STUDIO · exclusiv"], ["SIP", "SIP · solo in place"]], S.mode || "LIVE", (v)=>{ S.mode = v; re(); buildMonSetup(); }),
+    sel("MODE", [["LIVE", "LIVE"], ["STUDIO", "STUDIO"], ["SIP", "IN-PLACE"]], S.mode || "LIVE", (v)=>{ S.mode = v; re(); buildMonSetup(); }),
     sel("SOLO MONITOR", [["PH", "PHONES"], ["SPK", "SPEAKERS"], ["PH+SPK", "PHONES + SPEAKERS"]], S.mon || "PH", (v)=>{ S.mon = v; applySoloRouting(); }),
     chk("SOLO MUTE", !!S.mute, (v)=>{ S.mute = v; applySoloRouting(); }),
     sel("CH TAP", ["PFL", "AFL"], S.chtap || "PFL", (v)=>{ S.chtap = v; re(); }),
