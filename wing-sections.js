@@ -21,7 +21,7 @@ function parseSections(raw){
 }
 let SECT = {}, SECT_BASE = {}, consLy = null, lyCol = "WE"; // consLy = {sec, i}: banca arata un strat de consola
 function sectLoad(raw){ SECT = parseSections(raw); SECT_BASE = JSON.parse(JSON.stringify(SECT)); consLy = null; lyCol = "WE"; }
-const sectName = (k, i)=>{ const L = ((SECT[k] || {}).layers || [])[i]; return (L && L.name) || (k + " " + (i + 1)); };
+const sectName = (k, i)=>{ const L = ((SECT[k] || {}).layers || [])[i]; return (L && L.name) || ("LAYER " + (i + 1)); }; // fara nume: LAYER n, ca in WING Edit
 /* stratul de consola ca strat al bancii: {name, items} (acelasi obiect, deci LAYER EDIT il editeaza direct) */
 function consLayerObj(){
   if (!consLy) return null;

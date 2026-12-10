@@ -157,6 +157,25 @@ function setSrcField(src, key, v){
   for (const id of users){ const c = strips.find(x=>x.id === id); if (c) applyChannel(c); }
   rtAfter();
 }
+/* COPY CUSTOMIZATION, ca in WING Edit: SRC->CH da numele, culoarea si iconita sursei canalelor
+   care o folosesc; CH->SRC le ia de la canal (primul, daca sunt mai multe) si le pune pe sursa */
+function rtCopyCust(src, users, toCh){
+  const p = srcParts(src); if (!p || !users.length) return;
+  const e = rtInEntry(p.grp, p.n) || {};
+  if (toCh){
+    for (const id of users){
+      const c = stripById(id); if (!c) continue; const t = (cur && cur.id === id) ? cur : c;
+      setChLook(t, "name", e.name || ""); setChLook(t, "col", +e.col || 1); setChLook(t, "icon", +e.icon || 0);
+    }
+    if (typeof nameRefreshUI === "function") nameRefreshUI();
+    $("status").textContent = "COPY CUSTOMIZATION SRC->CH: " + users.join(", ") + " iau numele, culoarea și iconița lui " + src + (e.name ? " („" + e.name + "”)" : "") + ".";
+  } else {
+    const c = stripById(users[0]), w = c ? workFor(c) : null; if (!w) return;
+    setSrcField(src, "name", String(w.name || "").trim()); setSrcField(src, "col", +w.col > 1 ? +w.col : ""); setSrcField(src, "icon", +w.icon || "");
+    $("status").textContent = "COPY CUSTOMIZATION CH->SRC: " + src + " ia numele, culoarea și iconița lui " + users[0] + (w.name ? " („" + w.name + "”)" : "") + ".";
+  }
+  buildRouting();
+}
 /* SOURCES: culoarea (12 WING), iconita si tag-urile sursei; canalele legate (LINK) le iau */
 function rtSrcLook(box, src, e){
   const cr = WP.el("div", "rtcols");
@@ -452,6 +471,12 @@ function rtEditBuild(){
     const name = document.createElement("input"); name.type = "text"; name.value = e.name || ""; name.placeholder = "nume"; name.className = "rtname";
     name.addEventListener("change", ()=>setSrcField(src, "name", name.value.trim()));
     const lab = WP.el("label", "rtlab", "NUME"); lab.appendChild(name); box.appendChild(lab);
+    const ren = WP.el("button", "rtgo rtren", "RENAME"); ren.title = "RENAME: numele sursei, ca în WING Edit";
+    ren.addEventListener("click", async ()=>{
+      const v = typeof weAskName === "function" ? await weAskName("RENAME", rtGrpName(g) + " " + i, e.name || "") : null;
+      if (v == null) return; setSrcField(src, "name", v.slice(0, 32)); buildRouting();
+    });
+    box.appendChild(ren);
     }
     rtSrcLook(box, src, e); // CULOARE, ICONITA, TAGS (ca pe pagina SOURCES din WING Edit)
     { // INITIALIZE SOURCE, ca in WING Edit (pe toate sursele selectate)
@@ -466,6 +491,19 @@ function rtEditBuild(){
         buildRouting(); $("status").textContent = "INITIALIZE SOURCE: " + lab + " e pe valorile de pornire.";
       });
       box.appendChild(ini);
+    }
+    if (!multi){ // COPY CUSTOMIZATION: SRC->CH sau CH->SRC
+      const cp = WP.el("button", "rtgo rtcopy", "COPY CUSTOMIZATION");
+      cp.title = "SRC->CH: canalele care folosesc sursa iau numele, culoarea și iconița ei · CH->SRC: sursa le ia de la canal";
+      cp.addEventListener("click", async ()=>{
+        const us = rtUsers(src), lab = rtGrpName(g) + " " + i;
+        if (!us.length){ await weAsk("COPY CUSTOMIZATION", [lab, {t:"niciun canal nu folosește sursa asta", cls:"dim"}], [["ok", "OK"]]); return; }
+        const a = await weAsk("COPY CUSTOMIZATION", [lab + "  ⇄  " + us.join(", "),
+          {t:"SRC->CH: " + us.join(", ") + " iau numele, culoarea și iconița sursei", cls:"dim"},
+          {t:"CH->SRC: sursa ia numele, culoarea și iconița lui " + us[0], cls:"dim"}], [[null, "CANCEL"], ["c2s", "CH->SRC"], ["s2c", "SRC->CH"]]);
+        if (a === "s2c" || a === "c2s") rtCopyCust(src, us, a === "s2c");
+      });
+      box.appendChild(cp);
     }
     box.appendChild(WP.wseg("MODE", ["M", "ST"], e.mode === "ST" ? "ST" : "M", (v)=>{ for (const k of (multi ? rtMulti : [i])){ setSrcField(g + k, "mode", v); setSrcField(g + (k % 2 ? k + 1 : k - 1), "mode", v); } if (multi) buildRouting(); }, ["MONO", "STEREO"]));
     const r = WP.el("div", "rtbtns");
@@ -500,7 +538,7 @@ function rtEditBuild(){
     for (const id of users){ const b = WP.el("button", "rtgo", "→ " + id); b.addEventListener("click", ()=>{ loadChannel(id); showHome(); showChTab("input"); }); box.appendChild(b); }
     // SOURCE SOLO (cfg/solo/srcsolo): asculti sursa bruta, inainte de canal
     const en = (SOLO_CFG.srcsolo || "OFF") !== "OFF", on = !!(outListen && outListen.src && outListen.g === g && outListen.i === i);
-    const sb = WP.obtn(on ? "SOLO · ON" : "SOLO", on, (v)=>{
+    const sb = WP.obtn(on ? "SRC SOLO · ON" : "SRC SOLO", on, (v)=>{
       if (v && !startSrcListen(src)) $("status").textContent = "sursa " + src + " nu cântă acum (niciun canal sau mixul e oprit).";
       if (!v) stopOutListen(); buildRouting(); });
     sb.classList.add("rtlisten");

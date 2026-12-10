@@ -6,6 +6,26 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v15.0 — fader layer: SAVE / LOAD în fișier .layer)
+
+- În **LAYER EDIT** sunt butoanele **SAVE** și **LOAD** din WING Edit:
+  - **SAVE** scrie stratul deschis într-un fișier `NUME.layer`: numele și cele 96 de locuri, ca în `wedit_layer`.
+  - **LOAD** pune un fișier `.layer` în stratul deschis, după o întrebare.
+  - Dacă fișierul nu e bun, apare „Layer: Error parsing the file” și stratul rămâne cum era.
+- Așa muți un strat între scene sau între calculatoare.
+
+## Ce face (v14.9 — ROUTING → INPUTS: RENAME, COPY CUSTOMIZATION, SRC SOLO)
+
+- La o sursă (ROUTING → INPUTS) sunt acum butoanele din WING Edit:
+  - **RENAME**: numele sursei, prin dialog.
+  - **COPY CUSTOMIZATION**:
+    - **SRC->CH**: canalele care folosesc sursa iau numele, culoarea și iconița ei;
+    - **CH->SRC**: sursa le ia de la canal (de la primul, dacă sunt mai multe).
+  - **SRC SOLO**: asculți sursa brută (fostul buton SOLO).
+- Butoanele de markere au numele din WING Edit: PREV MARKER, NEXT MARKER, ADD MARKER.
+- Straturile de consolă fără nume (COMPACT, RACK, EXTERN, VIRTUAL) apar ca „LAYER 1”, „LAYER 2”…,
+  ca în WING Edit.
+
 ## Ce face (v14.8 — SHORTCUT KEYS, ca în WING Edit)
 
 - **SETUP → GENERAL → OPERATION → SHORTCUT KEYS** deschide fereastra de taste din

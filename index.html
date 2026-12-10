@@ -459,9 +459,9 @@
         <button id="recBackBtn" class="ghost" title="Înapoi 10 s">−10</button>
         <button id="recPlayBtn" class="ghost">▶</button>
         <button id="recFwdBtn" class="ghost" title="Înainte 10 s">+10</button>
-        <button id="markPrev" class="ghost" title="Markerul de dinainte (WING-LIVE)" disabled>◂M</button>
-        <button id="markNext" class="ghost" title="Markerul următor (WING-LIVE)" disabled>M▸</button>
-        <button id="markAdd" class="ghost" title="Pune un marker aici (ține minte în browser)">+M</button>
+        <button id="markPrev" class="ghost" title="PREV MARKER: markerul de dinainte (WING-LIVE)" disabled>◂M</button>
+        <button id="markNext" class="ghost" title="NEXT MARKER: markerul următor (WING-LIVE)" disabled>M▸</button>
+        <button id="markAdd" class="ghost" title="ADD MARKER: pune un marker aici (ține minte în browser)">+M</button>
         <span class="recseek"><input type="range" id="recSeekRange" min="0" max="1000" step="1" value="0"><span id="markTicks"></span></span>
         <b id="recTime">00:00 / 00:00</b>
       </span>
@@ -774,6 +774,9 @@
           <button id="lyDel">ȘTERGE STRATUL</button>
           <button id="lyReset" title="straturile din scena încărcată">DIN SCENĂ</button>
           <button id="lyInitAll" title="INITIALIZE WING EDIT FADER LAYERS: straturile de pornire">INIT FADER LAYERS</button>
+          <button id="lySave" title="Save fader layer...: stratul ăsta într-un fișier .layer">SAVE</button>
+          <button id="lyLoad" title="Please select fader layer...: încarcă un fișier .layer în stratul ăsta">LOAD</button>
+          <input type="file" id="lyFile" accept=".layer,.json,application/json" hidden>
           <button id="lyDone" class="on">DONE</button>
         </div>
         <div class="lysec lyinit"><div class="lyh"><b>INIT</b><div id="lyInit" class="lytabs"></div></div></div>
@@ -2639,6 +2642,32 @@ async function lyInit(name, list){
   return true;
 }
 { const box = $("lyInit"); for (const [t, f] of LY_INIT){ const b = document.createElement("button"); b.textContent = t; b.dataset.init = t; b.addEventListener("click", ()=>lyInit(t, f())); box.appendChild(b); } }
+/* SAVE / LOAD fader layer, ca in WING Edit: un strat intr-un fisier .layer (faderlayer.1),
+   cu cele 96 de locuri scrise ca in wedit_layer; LOAD il pune in stratul deschis */
+function lyFileData(L){ const o = {type:"faderlayer.1", name:L.name || "", ofs:0}; for (let j = 1; j <= 96; j++) o[String(j)] = sxLayerEntry(L.items[j - 1]); return o; }
+function lyFileItems(d){
+  const src = d && typeof d === "object" ? (d.data && typeof d.data === "object" ? d.data : d) : null;
+  const nums = src ? Object.keys(src).filter(k=>/^\d+$/.test(k)).sort((a, b)=>a - b) : [];
+  if (!src || !nums.length || nums.some(k=>!src[k] || typeof src[k] !== "object" || !("type" in src[k]))) return null;
+  return {name:src.name, items:[...new Set(nums.map(k=>layerItemId(src[k])).filter(Boolean))]};
+}
+$("lySave").addEventListener("click", ()=>{
+  const L = curLayer(), nm = String(L.name || "LAYER").replace(/[\\/:*?"<>|]+/g, "_").trim() || "LAYER";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(lyFileData(L), null, 1)], {type:"application/json"}));
+  a.download = nm + ".layer"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  $("status").textContent = "Save fader layer: " + nm + ".layer (" + L.items.length + " fâșii).";
+});
+$("lyLoad").addEventListener("click", ()=>{ $("lyFile").value = ""; $("lyFile").click(); });
+$("lyFile").addEventListener("change", async (e)=>{
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return; // acelasi fisier se poate alege din nou
+  let d = null; try{ d = JSON.parse(await f.text()); }catch(_){}
+  const got = lyFileItems(d);
+  if (!got){ if (typeof weAsk === "function") await weAsk("ALERT", ["Layer: Error parsing the file", {t:f.name, cls:"dim"}], [["ok", "OK"]]); $("status").textContent = "Failed to open fader layer... " + f.name; return; }
+  const L = curLayer(), nn = String(got.name || "").trim().slice(0, 16) || L.name;
+  if (typeof weAsk === "function" && await weAsk("LOAD", ["Load fader layer " + f.name + "?", {t:(L.name || "LAYER") + " → " + nn + ": " + got.items.length + " fâșii", cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
+  L.items = got.items; L.name = nn; layerChanged();
+  $("status").textContent = "LOAD fader layer: " + f.name + " → " + L.name + " (" + L.items.length + " fâșii).";
+});
 $("lyClear").addEventListener("click", async ()=>{ // ca in WING Edit: intreaba inainte
   const L = curLayer(); if (!L.items.length) return;
   if (typeof weAsk === "function" && await weAsk("QUESTION", ["Remove all channels from fader layer?", {t:(L.name || "LAYER") + ": " + L.items.length + " fășii", cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
