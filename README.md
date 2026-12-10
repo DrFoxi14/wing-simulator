@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.2 — etichetele din SETUP → CONSOLE ca în WING Edit)
+
+- Setările consolei au acum numele din WING Edit. Cheile și ce fac au rămas aceleași.
+  - **SUPRAFAȚĂ**: `SEL DOUBLE CLICK` (fost DOUBLE CLICK SELECT), `AUTO VIEW`,
+    `CSC TOUCH SEL`, `FADER PAGING`, `LAYERLINK_L` / `LAYERLINK_R`,
+    `SHOW FADER VAL`.
+  - **COMPACT / RACK**: `USER BTN MODE` (fost F1-F3), `CSC MODE` (fost
+    16 BUTOANE), `RACK MODE`, `MAIN FADER` (fost FADER 13 / MAIN),
+    `MATRIX SPILL`, `DCA AS CC`.
+  - **LUMINI**: `BACKLIGHT`, `BTNS/LEDS`, `COLOR LED`, `SCRIBBLE`, `SCR CONT`,
+    `CH STRIP`, `MAIN LCD`.
+  - **SISTEM**: `SYNC SOURCE`, `STARTUP MAIN MUTE`, `USB CONFIG` (fost USB AUDIO),
+    `AES50 A/B/C CUST`.
+
 ## Ce face (v13.1 — SNAPSHOT LOAD ERROR, SHOW EXISTS, BUS -> BUS SENDS)
 
 - Un `.snap` stricat sau care nu e de la WING dă dialogul **SNAPSHOT LOAD ERROR /

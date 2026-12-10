@@ -16,20 +16,20 @@ const CONS_SPEC = [
     E_("ceg", "fdrres", "TOUCH FADER RES", ["NORM", "FINE", "AUTO"], "AUTO"), E_("ceg", "fdrspd", "FADER SPEED", ["SLOW", "MED", "FAST"], "MED"),
     B_("ceg", "mousetchdis", "MOUSE DISABLES TOUCH", false), N_("ceg", "mousespd", "MOUSE SPEED", [0.1, 2, 0.01], 1),
     E_("ceg", "tapflash", "TAP FLASH", ["OFF", "8X", "ON"], "ON"), E_("ceg", "filesort", "FILE ORDER", ["NAME", "TYPE", "0->9", "9->0"], "0->9")]],
-  ["SUPRAFAȚĂ", [E_("cfg", "seldblclick", "DOUBLE CLICK SELECT", ["OFF", "HOME", "BUSFX"], "HOME"), B_("cfg", "autoview", "SCREEN FOLLOWS STRIP"),
-    B_("cfg", "csctouch", "STRIP TOUCH SELECT"), B_("cfg", "fdrbanking", "FULL FADER PAGING"), B_("cfg", "layerlinkl", "LAYER LINK L/C"),
-    B_("cfg", "layerlinkr", "LAYER LINK C/R"), B_("cfg", "autosel_L", "AUTO SELECT L"), B_("cfg", "autosel_C", "AUTO SELECT C"),
-    B_("cfg", "autosel_R", "AUTO SELECT R"), B_("cfg", "showfdr", "SHOW FADER VALUE", true)]],
+  ["SUPRAFAȚĂ", [E_("cfg", "seldblclick", "SEL DOUBLE CLICK", ["OFF", "HOME", "BUSFX"], "HOME"), B_("cfg", "autoview", "AUTO VIEW"),
+    B_("cfg", "csctouch", "CSC TOUCH SEL"), B_("cfg", "fdrbanking", "FADER PAGING"), B_("cfg", "layerlinkl", "LAYERLINK_L"),
+    B_("cfg", "layerlinkr", "LAYERLINK_R"), B_("cfg", "autosel_L", "AUTO SELECT L"), B_("cfg", "autosel_C", "AUTO SELECT C"),
+    B_("cfg", "autosel_R", "AUTO SELECT R"), B_("cfg", "showfdr", "SHOW FADER VAL", true)]],
   ["SENDS ON FADER", [E_("cfg", "soffdr", "SOF FADERS", ["L/C", "ALL"], "L/C"), E_("cfg", "sofbutton", "SOF BUTTON", ["AUTO", "ON", "FLASH"], "FLASH"),
     B_("cfg", "sofframe", "SOF FRAME"), B_("cfg", "sofmode", "ALT SOF MODE")]],
-  ["COMPACT / RACK", [B_("cfg", "busspill", "BUS SPILL"), B_("cfg", "mainspill", "MAIN SPILL"), B_("cfg", "mtxspill", "MTX SPILL"), B_("cfg", "dcacc", "DCA CUSTOM CTL"),
-    E_("cfg", "usrmode", "F1-F3", ["BUS", "CC"], "BUS"), E_("cfg", "cscmode", "16 BUTOANE", ["BUS", "DCA", "MAIN", "USER"], "BUS"),
-    E_("cfg", "rackmode", "RACK CC", ["CH", "MGRP", "CC", "USB", "SD-A", "SD-B"], "CH"),
-    E_("cfg", "mfdr", "FADER 13 / MAIN", ["OFF", "MAIN.1", "MAIN.2", "MAIN.3", "MAIN.4", ...[1, 2, 3, 4, 5, 6, 7, 8].map(n=>"MTX." + n), ...Array.from({length:16}, (_, i)=>"DCA." + (i + 1))], "MAIN.1"),
+  ["COMPACT / RACK", [B_("cfg", "busspill", "BUS SPILL"), B_("cfg", "mainspill", "MAIN SPILL"), B_("cfg", "mtxspill", "MATRIX SPILL"), B_("cfg", "dcacc", "DCA AS CC"),
+    E_("cfg", "usrmode", "USER BTN MODE", ["BUS", "CC"], "BUS"), E_("cfg", "cscmode", "CSC MODE", ["BUS", "DCA", "MAIN", "USER"], "BUS"),
+    E_("cfg", "rackmode", "RACK MODE", ["CH", "MGRP", "CC", "USB", "SD-A", "SD-B"], "CH"),
+    E_("cfg", "mfdr", "MAIN FADER", ["OFF", "MAIN.1", "MAIN.2", "MAIN.3", "MAIN.4", ...[1, 2, 3, 4, 5, 6, 7, 8].map(n=>"MTX." + n), ...Array.from({length:16}, (_, i)=>"DCA." + (i + 1))], "MAIN.1"),
     B_("cfg", "autosel_CMPCT", "AUTO SEL COMPACT"), B_("cfg", "autosel_RCK", "AUTO SEL RACK"), B_("cfg", "autosel_EXT", "AUTO SEL EXT"), B_("cfg", "autosel_VRT", "AUTO SEL VIRTUAL")]],
-  ["LUMINI", [N_("lights", "btns", "BUTTONS", P100, 100), N_("lights", "leds", "LEDS", P5, 100), N_("lights", "meters", "METERS", P100, 100),
-    N_("lights", "rgbleds", "SCRIBBLE LEDS", P100, 80), N_("lights", "chlcds", "SCRIBBLE LCD", P5, 75), N_("lights", "chlcdctr", "LCD CONTRAST", P100, 56),
-    N_("lights", "chedit", "CHANNEL STRIP", P5, 98), N_("lights", "main", "TOUCHSCREEN", P5, 80), N_("lights", "glow", "GLOW", P100, 100),
+  ["LUMINI", [N_("lights", "btns", "BACKLIGHT", P100, 100), N_("lights", "leds", "BTNS/LEDS", P5, 100), N_("lights", "meters", "METERS", P100, 100),
+    N_("lights", "rgbleds", "COLOR LED", P100, 80), N_("lights", "chlcds", "SCRIBBLE", P5, 75), N_("lights", "chlcdctr", "SCR CONT", P100, 56),
+    N_("lights", "chedit", "CH STRIP", P5, 98), N_("lights", "main", "MAIN LCD", P5, 80), N_("lights", "glow", "GLOW", P100, 100),
     N_("lights", "patch", "PATCH", P100, 100), N_("lights", "lamp", "LAMP", P100, 62)]],
   ["MIDI", [E_("midi", "enchctl", "CHANNEL CTL", MIDI_O, "OFF"), E_("midi", "enfxctl", "FX CTL", MIDI_O, "OFF"), E_("midi", "encustctl", "CUSTOM CTL", MIDI_O, "OFF"),
     E_("midi", "ensysex", "SYSEX", MIDI_O, "OFF"), E_("midi", "enmidicc", "MIDI CC", MIDI_O, "OFF"), E_("midi", "enscenes", "SCENE CHANGE", MIDI_O, "OFF"),
@@ -37,11 +37,11 @@ const CONS_SPEC = [
   ["DAW", [B_("daw", "on", "DAW"), E_("daw", "conn", "CONN", ["DIN", "USB"], "USB"), E_("daw", "emul", "EMULATION", ["MCU", "HUI"], "MCU"),
     E_("daw", "config", "CONFIG", ["CC", "MSTR", "MSTR1EXT", "MSTR2EXT"], "MSTR"), B_("daw", "ccup", "UPPER CC"), B_("daw", "disjog", "NO JOG IN PLAY", true),
     E_("daw", "preset", "PRESET", ["-", "cubase", "live", "logicx", "nuendo", "protools", "reaper", "studioone"], "-"), B_("osc", "ronly", "OSC READ ONLY")]],
-  ["SISTEM", [E_("aeg", "clkrate", "CLOCK RATE", ["48000", "44100"], "48000"), E_("aeg", "clksrc", "CLOCK SRC", ["INT", "A", "B", "C", "AES", "CARD", "MOD"], "INT"),
-    B_("aeg", "startmute", "MUTE AT STARTUP"), E_("aeg", "usbacfg", "USB AUDIO", ["2/2", "8/8", "16/16", "32/32", "48/48"], "48/48"),
+  ["SISTEM", [E_("aeg", "clkrate", "CLOCK RATE", ["48000", "44100"], "48000"), E_("aeg", "clksrc", "SYNC SOURCE", ["INT", "A", "B", "C", "AES", "CARD", "MOD"], "INT"),
+    B_("aeg", "startmute", "STARTUP MAIN MUTE"), E_("aeg", "usbacfg", "USB CONFIG", ["2/2", "8/8", "16/16", "32/32", "48/48"], "48/48"),
     E_("aeg", "sccfg", "SC CONFIG", ["AUTO", ...Array.from({length:33}, (_, i)=>i + "/" + (32 - i))], "AUTO"),
     B_("harmt", "a", "HA REMOTE AES50 A"), B_("harmt", "b", "HA REMOTE AES50 B"), B_("harmt", "c", "HA REMOTE AES50 C"),
-    B_("csync", "a", "CUSTOM SYNC AES50 A"), B_("csync", "b", "CUSTOM SYNC AES50 B"), B_("csync", "c", "CUSTOM SYNC AES50 C")]]];
+    B_("csync", "a", "AES50 A CUST"), B_("csync", "b", "AES50 B CUST"), B_("csync", "c", "AES50 C CUST")]]];
 /* OPERATION (WING Edit): preferintele aplicatiei, nu ale scenei; se tin in browser (wingsim.ops) */
 const OPS_KEY = "wingsim.ops", OPS_DEF = {wheel:true, mtr50:false, fmch:true, fmmain:true, fmmtx:true};
 const OPS = (()=>{ try{ return Object.assign({}, OPS_DEF, JSON.parse(localStorage.getItem(OPS_KEY) || "{}")); }catch(_){ return Object.assign({}, OPS_DEF); } })();
@@ -81,7 +81,7 @@ function consSet(id, v){
   if ((id === "ceg.cf_load" || id === "ceg.cf_upd") && typeof renderShow === "function"){ SHOW.armed = null; SHOW.updArmed = null; renderShow(); }
   if ((id === "aeg.usbacfg" || id === "aeg.sccfg") && typeof buildRouting === "function"){ // cate porturi USB / SC are ROUTING-ul
     buildRouting(); if (typeof buildSurface === "function") buildSurface();
-    $("status").textContent = (id === "aeg.usbacfg" ? "USB AUDIO " : "SC CONFIG ") + v + ": ROUTING-ul arată " + rtNin(id === "aeg.usbacfg" ? "USB" : "SC") + " intrări / " + rtNout(id === "aeg.usbacfg" ? "USB" : "SC") + " ieșiri.";
+    $("status").textContent = (id === "aeg.usbacfg" ? "USB CONFIG " : "SC CONFIG ") + v + ": ROUTING-ul arată " + rtNin(id === "aeg.usbacfg" ? "USB" : "SC") + " intrări / " + rtNout(id === "aeg.usbacfg" ? "USB" : "SC") + " ieșiri.";
   }
 }
 /* EXPORT: doar cheile care sunt deja in scena */
@@ -124,5 +124,5 @@ function buildConsole(){
     sec.appendChild(WP.el("p", "note", "Ca în WING Edit: țin de aplicație, nu de scenă, și rămân în browser. FADER-METERS ascund metrele de lângă fadere (CHANNEL = canale, AUX și busuri)."));
     box.appendChild(sec);
   }
-  box.appendChild(WP.el("p", "note", "Setările consolei: se citesc din scenă și se scriu la EXPORT. Pe simulator contează CONFIRM LOAD / UPDATE (scenele din LIBRARY), SOURCE ON SCRIBBLE (fâșiile), MOUSE SPEED (butoanele rotative), TOUCH FADER SELECT (atingi faderul și fâșia se selectează), LAYER LINK L/C și C/R (secțiunile legate trec pe același strat) și AUTO SELECT L / C / R (stratul nou selectează prima fâșie); restul sunt pentru consolă (lumini, MIDI, DAW, ceas, USB)."));
+  box.appendChild(WP.el("p", "note", "Setările consolei: se citesc din scenă și se scriu la EXPORT. Etichetele sunt cele din WING Edit. Pe simulator contează CONFIRM LIBRARY LOAD / UPDATE (scenele din LIBRARY), SOURCE ON SCRIBBLE (fâșiile), MOUSE SPEED (butoanele rotative), TOUCH FADER SELECT (atingi faderul și fâșia se selectează), LAYERLINK_L / _R (secțiunile legate trec pe același strat) și AUTO SELECT L / C / R (stratul nou selectează prima fâșie); restul sunt pentru consolă (lumini, MIDI, DAW, ceas, USB). SEL DOUBLE CLICK, AUTO VIEW, CSC TOUCH SEL, USER BTN MODE, CSC MODE, RACK MODE și MAIN FADER sunt numele din WING Edit."));
 }
