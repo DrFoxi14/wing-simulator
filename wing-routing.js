@@ -291,13 +291,29 @@ function buildRouting(){
   const ov = WP.el("button", "rttab rtalt" + (ioState.altovr ? " on" : ""), "OVERRIDE " + (ioState.altovr ? "ON" : "OFF"));
   ov.title = "GLOBAL INPUT SELECT OVERRIDE (io/autoaltovr): ALT SW decide pentru toate canalele, peste MAIN / ALT-ul fiecăruia";
   ov.addEventListener("click", ()=>setAltOvr(!ioState.altovr));
-  tabs.appendChild(WP.el("span", "sp")); tabs.appendChild(ov); tabs.appendChild(sw);
+  tabs.appendChild(WP.el("span", "sp"));
+  if (rtTab === "in"){ // CLEAR HA REMOTE, ca in WING Edit
+    const hr = WP.el("button", "rttab rtalt rthaclr", "CLEAR HA REMOTE");
+    hr.title = "toate comutatoarele HA REMOTE ale surselor pe OFF";
+    hr.addEventListener("click", ()=>rtClearHaRemote()); tabs.appendChild(hr);
+  }
+  tabs.appendChild(ov); tabs.appendChild(sw);
   const wrap = $("rtWrap"), cardBox = $("rtCardBox");
   wrap.style.display = rtTab === "card" ? "none" : "";
   cardBox.style.display = rtTab === "card" ? "" : "none";
   if (rtTab === "card"){ updateCardInfo(); return; }
   if (rtTab === "ch") return rtChannels();
   rtGroupsCol(); rtGridBuild(); rtEditBuild();
+}
+/* CLEAR HA REMOTE: toate sursele cu HA REMOTE pornit trec pe OFF (se scrie la EXPORT) */
+async function rtClearHaRemote(){
+  const on = [];
+  for (const [g, ports] of Object.entries(ioState.in || {})) for (const [n, e] of Object.entries(ports || {})) if (e && e.rmt && e.rmt !== "OFF") on.push(g + n);
+  const info = on.length ? on.length + " surse au HA REMOTE pornit: " + on.slice(0, 12).join(", ") + (on.length > 12 ? "…" : "") : "nicio sursă nu are HA REMOTE pornit";
+  if (typeof weAsk === "function" && await weAsk("CLEAR HA REMOTE", ["ALL SOURCE HA REMOTE SWITCHES WILL BE SET TO OFF", {t:info, cls:"dim"}],
+    [[null, "CANCEL"], ["ok", "OK"]]) !== "ok") return 0;
+  for (const s of on) setSrcField(s, "rmt", "");
+  buildRouting(); $("status").textContent = "CLEAR HA REMOTE: " + on.length + " surse pe OFF."; return on.length;
 }
 function rtGroupsCol(){
   const box = $("rtGroups"); box.innerHTML = ""; box.style.display = "";

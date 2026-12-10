@@ -771,6 +771,7 @@
           <button id="lyClear">GOLEȘTE</button>
           <button id="lyDel">ȘTERGE STRATUL</button>
           <button id="lyReset" title="straturile din scena încărcată">DIN SCENĂ</button>
+          <button id="lyInitAll" title="INITIALIZE WING EDIT FADER LAYERS: straturile de pornire">INIT FADER LAYERS</button>
           <button id="lyDone" class="on">DONE</button>
         </div>
         <div class="lysec lyinit"><div class="lyh"><b>INIT</b><div id="lyInit" class="lytabs"></div></div></div>
@@ -2656,6 +2657,13 @@ $("lyReset").addEventListener("click", ()=>{
   try{ localStorage.removeItem(layerKey()); }catch(_){}
   buildLayerButtons(); buildSurface(); buildLayerEdit();
   $("status").textContent = "straturile din scena " + sceneName + ".";
+});
+/* INIT FADER LAYERS, ca in WING Edit: straturile aplicatiei devin cele de pornire */
+$("lyInitAll").addEventListener("click", async ()=>{
+  if (typeof weAsk === "function" && await weAsk("INIT FADER LAYERS", ["INITIALIZE WING EDIT FADER LAYERS",
+    {t:"devin: " + defaultLayers().map(l=>l.name).join(", "), cls:"dim"}], [[null, "CANCEL"], ["init", "INIT"]]) !== "init") return;
+  layers = defaultLayers(); layerSel = 0; layerChanged();
+  $("status").textContent = "INIT FADER LAYERS: straturile sunt cele de pornire (" + layers.length + ").";
 });
 $("lyDone").addEventListener("click", ()=>showHome());
 function updateSurfaceSel(){

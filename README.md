@@ -6,6 +6,17 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.5 — CLEAR HA REMOTE, INIT FADER LAYERS)
+
+- **ROUTING → INPUTS → CLEAR HA REMOTE**: pune pe OFF comutatoarele HA REMOTE
+  ale tuturor surselor, ca în WING Edit.
+  - Dialogul spune `ALL SOURCE HA REMOTE SWITCHES WILL BE SET TO OFF` și câte
+    surse sunt pornite.
+  - Se scrie la EXPORT.
+- **LAYER EDIT → INIT FADER LAYERS** (`INITIALIZE WING EDIT FADER LAYERS`):
+  straturile devin cele de pornire (CH 1-16 … USER 2). **DIN SCENĂ** le aduce
+  înapoi pe cele din scenă.
+
 ## Ce face (v13.4 — etichetele MONITORS / SOLO / METER CONFIG / TALKBACK ca în WING Edit)
 
 - **MONITORS**: `SRC LEVEL` (fost SOURCE LEVEL), `SRC MIX` (fost SOLO MIX),
