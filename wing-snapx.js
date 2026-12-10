@@ -101,7 +101,8 @@ function sxSends(o, eff, base){
   /* eff / base: {bus:{BUS1:{lvl, tap, on, pan, plink}}, mtx:{MTX1:...}, main:{MAIN1:{lvl, on}}}
      se scrie fiecare camp doar daca s-a schimbat (ON, nivel, PRE / POST, PAN, LINK) */
   const lvN = (x)=> (x === "-inf" || x == null || +x <= -60) ? -144 : +x;
-  const norm = (x)=> x ? {on:x.on !== false && (lvN(x.lvl) > -144 || x.tap === "GRP"), lvl:lvN(x.lvl), tap:x.tap || "PRE", pan:+(x.pan || 0), plink:!!x.plink, pon:!!x.pon}
+  // ON se compara asa cum e (nu legat de nivel): un send ON la -oo ridicat si apoi oprit trebuie sa iasa OFF, nu ON la noul nivel
+  const norm = (x)=> x ? {on:x.on !== false, lvl:lvN(x.lvl), tap:x.tap || "PRE", pan:+(x.pan || 0), plink:!!x.plink, pon:!!x.pon}
     : {on:false, lvl:-144, tap:"PRE", pan:0, plink:false, pon:false};
   const put = (s, k, a, b, v)=>{ if (!sxEq(a, b)) s[k] = sxTyped(s[k], v); };
   if (!o.send) o.send = {};
@@ -122,7 +123,7 @@ function sxSends(o, eff, base){
   if (!o.main) o.main = {};
   const ids = new Set([...Object.keys(eff.main || {}), ...Object.keys((base || {}).main || {})]);
   for (const id of ids){
-    const nm = (x)=> x ? {on:x.on !== false && lvN(x.lvl) > -144, lvl:lvN(x.lvl), pre:!!x.pre} : {on:false, lvl:-144, pre:false};
+    const nm = (x)=> x ? {on:x.on !== false, lvl:lvN(x.lvl), pre:!!x.pre} : {on:false, lvl:-144, pre:false};
     const a = nm((eff.main || {})[id]), b = nm(((base || {}).main || {})[id]);
     if (sxEq(a, b)) continue;
     const k = id.replace(/\D/g, ""), s = o.main[k] || (o.main[k] = {});

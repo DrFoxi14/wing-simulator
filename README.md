@@ -6,6 +6,25 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v11.5 — FEED CONFIGURATION și VECTOR SCOPE, ca în WING Edit)
+
+- **FEED CONFIGURATION** pe busuri și matrice (pagina MAIN a busului): fereastra
+  `BUS 5 FEED CONFIGURATION`, ca în WING Edit.
+  - Alegi canalele (CH 1–40, AUX 1–8, **ALL CH**, **CU SEND** = cele care
+    trimit deja) și le setezi deodată sendul spre bus:
+    - **ON**: SET OFF / SET ON;
+    - **LEVEL**: -oo / -10 / 0 dB / **FROM CH FDR** (nivelul faderului canalului);
+    - **TAP**: PRE / POST / GRP;
+    - **IGNORE CHANNEL MUTE**: sendul PRE trece și pe mute;
+    - **PAN LINK** (pe busurile stereo).
+  - KEEP lasă setarea cum e. **APPLY** pune totul, **CANCEL** nu schimbă nimic.
+- **VECTOR SCOPE** pe METERS → SCOPE (goniometru):
+  - mono = linie verticală, stânga / dreapta pe diagonale, antifază = linie
+    orizontală;
+  - dedesubt bara **CORRELATION** (-1 roșu … +1 verde).
+- EXPORT: un send salvat în scenă ca ON la -oo, ridicat și apoi oprit, iese
+  acum în .snap ca OFF. Înainte ieșea ON, la nivelul nou.
+
 ## Ce face (v11.4 — LIBRARY cu inserturi ca în WING Edit)
 
 - **LOAD** pe un preset de canal (HOME → LIBRARY, cu INSERTS în SCOPE) deschide

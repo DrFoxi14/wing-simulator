@@ -116,6 +116,13 @@ function buildRtMain(){
   const r = cur, kind = r.kind, L = WM.L, rn = routeNode(kind, r.id), stereo = rn ? rn.nch === 2 : !r.mono;
   const P_PAN = L("pan", "PAN", -100, 100, 201, "", 0), P_WID = L("wid", "WIDTH", 0, 150, 151, "%", 100), P_LVL = L("lvl", "LEVEL", -60, 10, 701, "dB", 0);
   const row = (title)=>{ const x = WP.el("div", "wparams wfxrow"); x.appendChild(WP.el("div", "whst", title)); box.appendChild(x); return x; };
+  if (kind === "bus" || kind === "mtx"){ // ca in WING Edit: toate canalele care trimit aici, setate odata
+    const fr = WP.el("div", "feedbar"), fb = WP.el("button", "libbtn feedbtn", "FEED CONFIGURATION");
+    fb.title = "alege canalele și setează-le sendul spre " + r.id + " odată (ON, LEVEL, TAP, PAN LINK)";
+    fb.addEventListener("click", ()=>{ if (typeof feedOpen === "function") feedOpen(r); });
+    fr.append(fb, WP.el("small", "", (kind === "bus" ? "BUS " : "MATRIX ") + r.id.replace(/^\D+/, "") + ": " + strips.filter(c=>feedLive(chSend(workFor(c), kind, r.id))).length + " canale trimit aici"));
+    box.appendChild(fr);
+  }
   const r1 = row("PAN");
   r1.appendChild(WP.wpar(P_PAN, +(r.pan || 0), (v)=>{ r.pan = v; const pr = $("panRange"); if (pr) pr.value = v;
     applyRoute(kind, r); if (typeof updateLabels === "function") updateLabels(); if (typeof refreshChain === "function") refreshChain(); }, {label:stereo ? "BAL" : "PAN"}));
