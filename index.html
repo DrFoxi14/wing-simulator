@@ -484,6 +484,7 @@
     <button data-nav="cards"><i>SD</i>WING-LIVE</button>
     <button data-nav="library"><i>▤</i>LIBRARY</button>
     <button data-nav="setup"><i>⚙</i>SETUP</button>
+    <button data-nav="lab" title="LAB: antrenament pe simulator (microfonie; urmează AI MIX)"><i>AI</i>LAB</button>
   </nav>
 
   <main class="wscreen">
@@ -799,6 +800,10 @@
       <div class="card" id="grpCard"><h2>DCA / MUTE GROUPS</h2><div id="grpBox" class="grpbox"></div></div>
     </section>
 
+    <section class="view" data-view="lab">
+      <div class="card" id="labCard"><h2>LAB — antrenament pe simulator</h2><div id="labBox"></div></div>
+    </section>
+
     <section class="view" data-view="setup">
       <div class="card" id="setupCard">
         <h2>SETUP</h2>
@@ -904,6 +909,8 @@
 <script src="wing-wlive.js"></script>
 <script src="wing-wlmeter.js"></script>
 <script src="wing-xtouch.js"></script>
+<script src="wing-lab.js"></script>
+<script src="wing-feedback.js"></script>
 <script src="wing-scope.js"></script>
 <script src="wing-console.js"></script>
 <script src="wing-cc.js"></script>
@@ -5530,6 +5537,7 @@ function showView(v){
   if (v === "setup" && typeof initSetupTabs === "function") initSetupTabs();
   if (v === "groups" && typeof buildGroupEdit === "function") buildGroupEdit();
   if (v === "cards" && typeof wlmBuild === "function") wlmBuild(); // WING-LIVE: metrele pistelor
+  if (v === "lab" && typeof labBuild === "function") labBuild(); // LAB: microfonie (si, mai tarziu, AI MIX)
   if (typeof sofSync === "function") sofSync(); // BUS SOF -> SOLO
 }
 function showHome(){ // canalul, busul, matricea sau mainul selectat: acelasi ecran, ca in WING Edit

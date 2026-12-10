@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.47 — LAB: simulare de microfonie; planul AI-ului de mixat)
+
+- **LAB** (butonul nou din stânga, nu e o pagină din WING Edit) → **MICROFONIE**: microfoanele bifate „aud” PA-ul (un MAIN sau MTX) și un monitor de scenă (un bus), fiecare cu distanță (întârzierea prin aer), cuplaj și amplificarea dintre mixer și difuzor, plus rezonanțele camerei (BISERICĂ MARE / SALĂ MICĂ / NEUTRĂ).
+- Bucla e cea din sală: canal → mix → difuzor → același microfon. Când trece de 0 dB la o frecvență, aceea țiuie, iar LAB arată „MICROFONIE · 4.2 kHz” pe canalul respectiv.
+- O oprești ca pe scenă: EQ pe canal sau pe monitor, faderul ori sendul mai jos, sau cuplaj mai mic. Nivelul e plafonat, PANIC oprește tot, iar simularea nu intră în scenă și nu pornește singură.
+- **AI-MIX.md**: structura asistentului de mixat (comenzi vocale, solist, echilibrul vocilor), cu limite, moduri ARATĂ / FACE, situații de test și rolurile provizorii din scena Multumirii. Codul vine după.
+
 ## Ce face (v17.46 — reparații după o recitire a modulelor noi)
 
 - USB PLAYER: NEXT apăsat de două ori repede, dublu-clic pe altă piesă sau CLEAR cât se citește un fișier nu mai
