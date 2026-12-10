@@ -8,6 +8,13 @@
 const SAFE_GROUPS = [["ch", "CH", 40], ["aux", "AUX", 8], ["bus", "BUS", 16], ["main", "MAIN", 4], ["mtx", "MTX", 8],
   ["dca", "DCA", 16], ["mute", "MUTE GRP", 8], ["fx", "FX", 16]];
 const SAFE_AE = {ch:"ch", aux:"aux", bus:"bus", main:"main", mtx:"mtx", dca:"dca", mute:"mgrp", fx:"fx"};
+/* AREA: straturile fiecarei sectiuni de fadere (ce_data/layer/L, C, R ...), cate un semn pe strat */
+const SAFE_AREA = [["LEFT", "L", 7], ["CENTER", "C", 6], ["RIGHT", "R", 7], ["COMPACT", "CMPCT", 9], ["RACK", "RCK", 5], ["EXTERN", "EXT", 8], ["VIRTUAL", "VRT", 8]];
+/* CUSTOM: paginile CUSTOM CONTROLS (ce_data/user), in ordinea de pe consola */
+const SAFE_CUSTOM = ["gpio", "user", "daw1", "daw2", "daw3", "daw4", ...Array.from({length:16}, (_, i)=>String(i + 1)), "U1", "U2", "U3", "U4", "MM", "D1", "D2", "D3", "D4"];
+const SAFE_CUSTOM_LAB = (k)=> /^\d+$/.test(k) ? "P" + k : k.toUpperCase();
+/* SETUP: CONFIG (ce_data/cfg), REMOTE (MIDI / DAW / OSC), GPIO */
+const SAFE_SETUP = [["CONFIG", ["cfg"]], ["REMOTE", ["midi", "daw", "osc"]], ["GPIO", ["gpio"]]];
 function parseSafes(raw){
   const s = ((raw && raw.ce_data) || {}).safes || {}, flags = (str, n)=>Array.from({length:n}, (_, i)=>String(str || "")[i] === "+");
   const R = {on:true};
@@ -16,6 +23,8 @@ function parseSafes(raw){
     R[io] = {};
     for (const [g, str] of Object.entries(s[io] || {})) R[io][g] = flags(str, String(str || "").length);
   }
+  R.area = {}; for (const [a, , n] of SAFE_AREA) R.area[a] = flags((s.area || {})[a], Math.max(n, String((s.area || {})[a] || "").length));
+  R.custom = flags(s.custom, SAFE_CUSTOM.length); R.setup = flags(s.setup, SAFE_SETUP.length);
   return R;
 }
 let safesCfg = parseSafes(null);
@@ -38,6 +47,18 @@ function applySafes(scene, now, S){
       fl.forEach((on, i)=>{ if (on && from[String(i + 1)] !== undefined){ put(io[key][g], from, String(i + 1)); kept.push((kind === "source" ? "IN " : "OUT ") + g + (i + 1)); } });
     }
   }
+  // AREA / CUSTOM / SETUP (ce_data): straturile, paginile CC si setarile safe raman cele de acum
+  const ce = out.ce_data || (out.ce_data = {}), nce = (now && now.ce_data) || {};
+  for (const [a, k] of SAFE_AREA){
+    const from = (nce.layer || {})[k]; if (!from) continue;
+    ce.layer = ce.layer || {}; ce.layer[k] = ce.layer[k] || {};
+    ((S.area || {})[a] || []).forEach((on, i)=>{ if (on && from[String(i + 1)] !== undefined){ put(ce.layer[k], from, String(i + 1)); kept.push(a + " L" + (i + 1)); } });
+  }
+  (S.custom || []).forEach((on, i)=>{ const k = SAFE_CUSTOM[i];
+    if (on && k && nce.user && nce.user[k] !== undefined){ ce.user = ce.user || {}; put(ce.user, nce.user, k); kept.push("CC " + SAFE_CUSTOM_LAB(k)); } });
+  (S.setup || []).forEach((on, i)=>{ if (!on || !SAFE_SETUP[i]) return; let any = 0;
+    for (const k of SAFE_SETUP[i][1]) if (nce[k] !== undefined){ put(ce, nce, k); any = 1; }
+    if (any) kept.push("SETUP " + SAFE_SETUP[i][0]); });
   // SAFES sunt globale: raman cele de acum
   if (now && now.ce_data && now.ce_data.safes){ out.ce_data = out.ce_data || {}; out.ce_data.safes = JSON.parse(JSON.stringify(now.ce_data.safes)); }
   return {scene:out, kept};
@@ -153,14 +174,13 @@ function renderShow(){
   }
 }
 function buildSafes(){
-  const box = $("safesBox"); if (!box) return;
+  let box = $("safesBox"); if (!box) return;
   box.innerHTML = "";
   const top = document.createElement("div"); top.className = "safetop";
   const on = document.createElement("button"); on.className = "libhb" + (safesCfg.on ? " on" : ""); on.textContent = "SAFES " + (safesCfg.on ? "ON" : "OFF");
   on.title = "la RECALL, ce e SAFE rămâne cum e acum";
   on.addEventListener("click", ()=>{ safesCfg.on = !safesCfg.on; buildSafes(); });
-  const n = SAFE_GROUPS.reduce((a, [k])=>a + safesCfg[k].filter(Boolean).length, 0)
-    + ["source", "output"].reduce((a, io)=>a + Object.values(safesCfg[io]).reduce((b, f)=>b + f.filter(Boolean).length, 0), 0);
+  const n = safesCount();
   const cnt = document.createElement("span"); cnt.className = "note"; cnt.textContent = n + " SAFE";
   top.append(on, cnt); box.appendChild(top);
   const grid = (lab, arr, pfx)=>{
@@ -172,8 +192,36 @@ function buildSafes(){
     row.appendChild(g); box.appendChild(row);
   };
   for (const [k, lab] of SAFE_GROUPS) grid(lab, safesCfg[k], lab + " ");
-  for (const [io, lab] of [["source", "IN"], ["output", "OUT"]])
-    for (const [g, fl] of Object.entries(safesCfg[io])) if (fl.some(Boolean)) grid(lab + " " + g, fl, lab + " " + g);
+  for (const [io, lab] of [["source", "SOURCE"], ["output", "OUTPUT"]]){
+    const gs = Object.entries(safesCfg[io]); if (!gs.length) continue;
+    const det = document.createElement("details"); det.className = "safedet"; det.open = gs.some(([, fl])=>fl.some(Boolean));
+    det.innerHTML = "<summary>" + lab + "</summary>"; box.appendChild(det);
+    const keep = box; box = det; // grupurile de porturi in sectiunea lor
+    for (const [g, fl] of gs) grid(g, fl, (io === "source" ? "IN " : "OUT ") + g);
+    box = keep;
+  }
+  const area = document.createElement("details"); area.className = "safedet"; area.open = true;
+  area.innerHTML = "<summary>AREA · CUSTOM · SETUP</summary>"; box.appendChild(area);
+  { const keep = box; box = area;
+    for (const [a, , n] of SAFE_AREA) grid(a, safesCfg.area[a].slice(0, n), a + " LAYER ");
+    gridLab("CUSTOM", safesCfg.custom, SAFE_CUSTOM.map(SAFE_CUSTOM_LAB), "CC ");
+    gridLab("SETUP", safesCfg.setup, SAFE_SETUP.map(x=>x[0]), "SETUP ");
+    box = keep; }
+  function gridLab(lab, arr, labs, pfx){
+    const row = document.createElement("div"); row.className = "saferow";
+    const h = document.createElement("small"); h.textContent = lab; row.appendChild(h);
+    const g = document.createElement("div"); g.className = "safegrid";
+    arr.forEach((v, i)=>{ const e = document.createElement("button"); e.className = "safeb wide" + (v ? " on" : ""); e.textContent = labs[i] || String(i + 1);
+      e.title = pfx + (labs[i] || i + 1) + (v ? " SAFE" : ""); e.addEventListener("click", ()=>{ arr[i] = !arr[i]; buildSafes(); }); g.appendChild(e); });
+    row.appendChild(g); box.appendChild(row);
+  }
+  const badge = $("safesBadge"); if (badge){ badge.classList.toggle("on", n > 0 && safesCfg.on); badge.textContent = "GLOBAL SAFES" + (n ? " · " + n : ""); }
+}
+function safesCount(){
+  const c = (a)=> (a || []).filter(Boolean).length;
+  return SAFE_GROUPS.reduce((a, [k])=>a + c(safesCfg[k]), 0)
+    + ["source", "output"].reduce((a, io)=>a + Object.values(safesCfg[io] || {}).reduce((b, f)=>b + c(f), 0), 0)
+    + SAFE_AREA.reduce((a, [k, , n])=>a + c(((safesCfg.area || {})[k] || []).slice(0, n)), 0) + c(safesCfg.custom) + c(safesCfg.setup);
 }
 function showInit(){
   buildSafes(); showRefresh();

@@ -281,6 +281,9 @@ function buildSnapExport(){
     for (const [k] of SAFE_GROUPS) if (typeof sf[k] === "string" && safeStr(safesCfg[k]) !== safeStr(B[k])) sf[k] = safeStr(safesCfg[k]).padEnd(sf[k].length, " ");
     for (const io of ["source", "output"]) for (const [g, fl] of Object.entries(safesCfg[io] || {}))
       if (sf[io] && typeof sf[io][g] === "string" && safeStr(fl) !== safeStr((B[io] || {})[g] || [])) sf[io][g] = safeStr(fl);
+    for (const [a] of SAFE_AREA){ const fl = (safesCfg.area || {})[a], bf = (B.area || {})[a];
+      if (sf.area && typeof sf.area[a] === "string" && fl && safeStr(fl) !== safeStr(bf || [])) sf.area[a] = safeStr(fl).slice(0, Math.max(sf.area[a].length, fl.length)); }
+    for (const k of ["custom", "setup"]) if (typeof sf[k] === "string" && safesCfg[k] && safeStr(safesCfg[k]) !== safeStr(B[k] || [])) sf[k] = safeStr(safesCfg[k]).padEnd(sf[k].length, " ");
   }
   /* ---- SURFACE (ce_data/cfg) */
   if (d.ce_data && d.ce_data.cfg && sceneBase.surf) for (const k of ["soloexcl", "selfsolo", "solofsel", "dcaspill", "sof2solo", "muteovr"]) if (k in d.ce_data.cfg || !!surfCfg[k] !== !!sceneBase.surf[k]) sxSet(d.ce_data.cfg, k, !!surfCfg[k], !!sceneBase.surf[k]);

@@ -6,6 +6,24 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.1 — GLOBAL SAFES complete: AREA, CUSTOM, SETUP)
+
+- Pe lângă canale, AUX-uri, busuri, mainuri, matrice, DCA-uri, mute
+  groups, FX-uri, surse și ieșiri, SAFES (LIBRARY → Scenes) are și:
+  - **AREA:** straturile fiecărei secțiuni de fadere, LEFT 1–7,
+    CENTER 1–6, RIGHT 1–7, plus COMPACT, RACK, EXTERN, VIRTUAL
+    (`ce_data/layer`);
+  - **CUSTOM:** cele 31 de pagini CUSTOM CONTROLS: GPIO, USER, DAW 1–4,
+    P1–P16, U1–U4, MM, D1–D4 (`ce_data/user`);
+  - **SETUP:** CONFIG (`cfg`), REMOTE (MIDI / DAW / OSC) și GPIO.
+- La RECALL sau GO, ce e SAFE rămâne cum e acum, ca pe WING. Mesajul spune
+  ce a rămas pe loc.
+- **GLOBAL SAFES** din antetul Scenes se face roșu când e pus cel puțin un
+  SAFE și arată câte sunt.
+- SOURCE și OUTPUT au acum toate grupurile de porturi (LCL, AUX, A, B, C,
+  SC, USB …), nu doar cele cu SAFE.
+- Totul se scrie la EXPORT în `ce_data/safes`.
+
 ## Ce face (v9.0 — USB AUDIO, SC CONFIG și DOUBLE CLICK SELECT)
 
 - **USB AUDIO** (SETUP → Consolă → SISTEM, `usbacfg`): 2/2, 8/8, 16/16,

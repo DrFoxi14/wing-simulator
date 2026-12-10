@@ -950,3 +950,9 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .witile.on{border-color:var(--wy,#f2c200);background:#2a2614;color:#fff}
 .scrib .sic{width:10px;height:10px;vertical-align:-1px;margin-right:2px}
 #chColor .wicon{width:70%;height:70%;display:block;margin:15% auto}
+/* GLOBAL SAFES: AREA / CUSTOM / SETUP + semnul din antet */
+.safes .safeb.wide{width:auto;min-width:26px;padding:0 5px}
+.safes .safedet{margin:6px 0 2px}
+.safes .safedet>summary{cursor:pointer;font:800 9.5px var(--wfont);letter-spacing:.12em;color:#bbb;margin-bottom:3px}
+.safebadge{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:3px;font:800 10px var(--wfont);letter-spacing:.08em;background:#1d1d1d;color:#777;border:1px solid #333;vertical-align:middle}
+.safebadge.on{background:#e5484d;border-color:#e5484d;color:#fff}
