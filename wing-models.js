@@ -299,34 +299,35 @@ const WM = (()=>{
   const KG = (m, key, label)=> Object.assign(L(key, label, -5, 5, 101, "", 0), {disp:(v)=>{ const d = (+v || 0) * VEQ_GAIN[m]; return (d > 0 ? "+" : "") + d.toFixed(1) + " dB"; }});
   const K10 = (key, label, def)=> Object.assign(L(key, label, 0, 10, 101, "", def || 0), {disp:(v)=>(+v || 0).toFixed(1)});
   const VMIX = ()=>L("mix", "MIX", 0, 125, 126, "%", 100);
+  /* valorile de pornire = cele din WING Edit 3.3.3 (aceleasi ca la FX-urile cu acelasi EQ) */
   const VEQ = {
     SOUL:{name:"SOUL ANALOGUE", hw:"după EQ-ul consolei SSL 4000 E", groups:[
-      ["LF", [KF("SOUL", "lf", "FREQ", 3), KG("SOUL", "lg", "GAIN")]],
-      ["LMF", [KF("SOUL", "lmf", "FREQ", 5), KQ("SOUL", "lmq", "Q"), KG("SOUL", "lmg", "GAIN"), B("lmf3", "÷3")]],
-      ["HMF", [KF("SOUL", "hmf", "FREQ", 5), KQ("SOUL", "hmq", "Q"), KG("SOUL", "hmg", "GAIN"), B("hmf3", "×3")]],
-      ["HF", [KF("SOUL", "hf", "FREQ", 5), KG("SOUL", "hg", "GAIN")]]]},
+      ["LF", [KF("SOUL", "lf", "FREQ", 2), KG("SOUL", "lg", "GAIN")]],
+      ["LMF", [KF("SOUL", "lmf", "FREQ", 6), KQ("SOUL", "lmq", "Q"), KG("SOUL", "lmg", "GAIN"), B("lmf3", "÷3", true)]],
+      ["HMF", [KF("SOUL", "hmf", "FREQ", 3), KQ("SOUL", "hmq", "Q"), KG("SOUL", "hmg", "GAIN"), B("hmf3", "×3")]],
+      ["HF", [KF("SOUL", "hf", "FREQ", 8), KG("SOUL", "hg", "GAIN")]]]},
     E88:{name:"EVEN 88 FORMANT", hw:"după EQ-ul consolei Neve 88RS", groups:[
-      ["LF", [KF("E88", "lf", "FREQ", 3), KG("E88", "lg", "GAIN"), E("lq", "Q", ["LOW", "HIGH"], "LOW"), E("lt", "TYPE", ["BELL", "SHELV"], "SHELV")]],
-      ["LMF", [KF("E88", "lmf", "FREQ", 5), KQ("E88", "lmq", "Q"), KG("E88", "lmg", "GAIN")]],
+      ["LF", [KF("E88", "lf", "FREQ", 2), KG("E88", "lg", "GAIN"), E("lq", "Q", ["LOW", "HIGH"], "LOW"), E("lt", "TYPE", ["BELL", "SHELV"], "SHELV")]],
+      ["LMF", [KF("E88", "lmf", "FREQ", 3), KQ("E88", "lmq", "Q"), KG("E88", "lmg", "GAIN")]],
       ["HMF", [KF("E88", "hmf", "FREQ", 5), KQ("E88", "hmq", "Q"), KG("E88", "hmg", "GAIN")]],
-      ["HF", [KF("E88", "hf", "FREQ", 5), KG("E88", "hg", "GAIN"), E("hq", "Q", ["LOW", "HIGH"], "LOW"), E("ht", "TYPE", ["BELL", "SHELV"], "SHELV")]]]},
+      ["HF", [KF("E88", "hf", "FREQ", 7), KG("E88", "hg", "GAIN"), E("hq", "Q", ["LOW", "HIGH"], "LOW"), E("ht", "TYPE", ["BELL", "SHELV"], "SHELV")]]]},
     E84:{name:"EVEN 84", hw:"după Neve 1084", groups:[
-      ["LF", [E("lf", "FREQ", ["OFF", "35", "60", "110", "220"], "110"), KG("E84", "lg", "GAIN")]],
+      ["LF", [E("lf", "FREQ", ["OFF", "35", "60", "110", "220"], "35"), KG("E84", "lg", "GAIN")]],
       ["MID", [E("mf", "FREQ", ["OFF", "350", "700", "1k6", "3k2", "4k8", "7k2"], "1k6"), KG("E84", "mg", "GAIN"), E("mq", "Q", ["LOW", "HIGH"], "LOW")]],
-      ["HF", [E("hf", "FREQ", ["10k", "12k", "16k", "OFF"], "12k"), KG("E84", "hg", "GAIN")]],
+      ["HF", [E("hf", "FREQ", ["10k", "12k", "16k", "OFF"], "16k"), KG("E84", "hg", "GAIN")]],
       ["OUTPUT", [L("g", "GAIN", -20, 20, 81, "dB", 0)]]]},
     F110:{name:"FORTISSIMO 110", hw:"după Focusrite ISA 110", groups:[
       ["PEQ", [B("peq", "PEQ", true)]],
-      ["LMF", [KF("F110", "lmf", "FREQ", 5), KQ("F110", "lmq", "Q"), KG("F110", "lmg", "GAIN"), B("lmf3", "÷3")]],
-      ["HMF", [KF("F110", "hmf", "FREQ", 5), KQ("F110", "hmq", "Q"), KG("F110", "hmg", "GAIN"), B("hmf3", "×3")]],
-      ["SHELF", [B("shv", "SHELF", true), E("lf", "LF", ["33", "56", "95", "160", "270", "460"], "95"), KG("F110", "lg", "LF GAIN"),
+      ["LMF", [KF("F110", "lmf", "FREQ", 7), KQ("F110", "lmq", "Q"), KG("F110", "lmg", "GAIN"), B("lmf3", "÷3")]],
+      ["HMF", [KF("F110", "hmf", "FREQ", 3), KQ("F110", "hmq", "Q"), KG("F110", "hmg", "GAIN"), B("hmf3", "×3")]],
+      ["SHELF", [B("shv", "SHELF", true), E("lf", "LF", ["33", "56", "95", "160", "270", "460"], "56"), KG("F110", "lg", "LF GAIN"),
         E("hf", "HF", ["3k3", "4k7", "6k8", "10k", "15k", "18k"], "10k"), KG("F110", "hg", "HF GAIN")]],
       ["OUTPUT", [L("g", "GAIN", -18, 18, 73, "dB", 0)]]]},
     PULSAR:{name:"PULSAR", hw:"după Pultec EQP-1A + MEQ-5", groups:[
-      ["P1A LOW", [B("eq1", "P1A", true), E("1lf", "CPS", ["20", "30", "60", "100"], "60"), K10("1lb", "BOOST"), K10("1latt", "ATTEN")]],
-      ["P1A HIGH", [E("1hf", "KCS", ["3k", "4k", "5k", "8k", "10k", "12k", "16k"], "8k"), K10("1hw", "BANDWIDTH", 5), K10("1hb", "BOOST"),
-        E("1hattf", "ATTEN SEL", ["5k", "10k", "20k"], "10k"), K10("1hatt", "ATTEN")]],
-      ["M5 MID", [B("eq5", "M5", true), E("5lf", "LOW FREQ", ["200", "300", "500", "700", "1k"], "200"), K10("5lb", "LOW PEAK"),
+      ["P1A LOW", [B("eq1", "P1A", true), E("1lf", "CPS", ["20", "30", "60", "100"], "30"), K10("1lb", "BOOST"), K10("1latt", "ATTEN")]],
+      ["P1A HIGH", [E("1hf", "KCS", ["3k", "4k", "5k", "8k", "10k", "12k", "16k"], "10k"), K10("1hw", "BANDWIDTH", 5), K10("1hb", "BOOST"),
+        E("1hattf", "ATTEN SEL", ["5k", "10k", "20k"], "20k"), K10("1hatt", "ATTEN")]],
+      ["M5 MID", [B("eq5", "M5", true), E("5lf", "LOW FREQ", ["200", "300", "500", "700", "1k"], "300"), K10("5lb", "LOW PEAK"),
         E("5mf", "DIP FREQ", ["200", "300", "500", "700", "1k", "1k5", "2k", "3k", "4k", "5k", "7k"], "1k"), K10("5md", "DIP"),
         E("5hf", "HIGH FREQ", ["1k5", "2k", "3k", "4k", "5k"], "3k"), K10("5hb", "HIGH PEAK")]]]},
     MACH4:{name:"MACH EQ4", hw:"după Maag EQ4", groups:[

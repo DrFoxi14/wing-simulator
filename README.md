@@ -6,6 +6,25 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v11.4 — LIBRARY cu inserturi ca în WING Edit)
+
+- **LOAD** pe un preset de canal (HOME → LIBRARY, cu INSERTS în SCOPE) deschide
+  fereastra **LOAD CHANNEL**, cu textele din WING Edit:
+  - `INSERT FX7 WILL BE UPDATED`: FX-ul din preset (model + parametri) intră în
+    slotul insertului. Dacă insertul n-are slot, primește slotul din preset.
+  - `FX ENGINE IN USE`: slotul din preset e insert pe alt canal, așa că acel
+    insert nu se încarcă și celălalt canal rămâne neatins.
+  - `PRE FX 7  GEQ WILL BE REMOVED`: dacă presetul n-are FX pe acel insert, FX-ul
+    de pe canal se scoate.
+  - **CANCEL** lasă totul cum era. Fără inserturi afectate, LOAD merge direct.
+- **SAVE** cu un nume care există deja: `PRESET EXISTS` /
+  `OVERWRITE EXISTING PRESET?` (înainte se adăuga un duplicat).
+- **LOAD pe FX** (LIBRARY → FX presets) peste un FX folosit ca insert:
+  fereastra **LOAD FX PRESET** cu `INSERT FXk WILL BE UPDATED`.
+- EQ-urile vintage de canal (Soul Analogue, Even 88, Even 84, Fortissimo 110,
+  Pulsar) pornesc cu valorile din WING Edit (ex. Pulsar CPS 30 Hz, KCS 10k,
+  ATTEN SEL 20k; Even 84 LF 35 Hz, HF 16k).
+
 ## Ce face (v11.3 — FX-urile cu cheile și valorile din WING Edit)
 
 - Am comparat toate cele 64 de modele FX cu WING Edit 3.3.3 (și cu scenele

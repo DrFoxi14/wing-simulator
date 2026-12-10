@@ -62,17 +62,17 @@ function chApply(o, P, scope){
   if (scope.dyn && P.dyn){ put("dyn", P.dyn); put("dynsc", P.dynsc); put("dynxo", P.dynxo); done.push("DYNAMICS"); }
   if (!route && P.proc && (scope.gate || scope.eq || scope.dyn)) setWing(o, "proc", null, P.proc); // ordinea blocurilor vine cu procesarea
   if (scope.ins && P.ins){
-    // inserturile: ON / modul (AUTOMIX) si FX-ul (model + parametri) pe slotul pe care il are deja fasia.
-    // Slotul nu se muta: un FX sta pe un singur insert, ca pe WING.
-    const cur = W.ins || {};
-    for (const n of Object.keys(P.ins)){
-      if (route && n === "2" && !cur[n]) continue;
-      const src = P.ins[n] || {}, tgt = cur[n] || {fx:"NONE"}, k = slotNum(tgt.fx);
-      const v = Object.assign({}, tgt, {on:!!src.on});
-      if (src.mode && !route) v.mode = src.mode; else delete v.mode;
+    // inserturile ca la LOAD CHANNEL pe WING: FX-ul din preset intra pe slotul insertului ("INSERT FXk WILL BE UPDATED");
+    // fara slot, pe slotul din preset daca nu e la alt insert ("FX ENGINE IN USE"); un FX de pe fasie care
+    // lipseste din preset se scoate ("PRE FX ... WILL BE REMOVED")
+    for (const x of libInsPlan(o, P)){
+      if (x.act === "busy" || x.act === "prem") continue; // nu se poate: insertul ramane cum era
+      const src = P.ins[x.n] || {}, v = Object.assign({fx:"NONE"}, (W.ins || {})[x.n] || {}, {on:!!src.on});
+      if (src.mode && !route){ v.mode = src.mode; v.fx = "NONE"; } else delete v.mode;
       if (src.w != null && !route) v.w = src.w; else delete v.w;
-      setWing(o, "ins", n, v);
-      if (k && P.insFx && P.insFx[n]){ fxRack[k] = libClone(P.insFx[n]); pushFx(k); }
+      if (x.act === "upd"){ v.fx = "FX" + x.k; fxRack[x.k] = libClone(P.insFx[x.n]); pushFx(x.k); }
+      else if (x.act === "rem") v.fx = "NONE";
+      setWing(o, "ins", x.n, v);
     }
     done.push("INSERTS");
   }
@@ -116,6 +116,59 @@ function chApply(o, P, scope){
   if (typeof afterInsChange === "function") afterInsChange();
   return done;
 }
+const libPremium = (m)=> typeof WFXSPEC !== "undefined" && (WFXSPEC.groups || []).some(([g, ms])=>g === "PREMIUM" && ms.includes(m));
+const libInsLab = (n)=> n === "1" ? "PRE FX" : "POST FX";
+/* ce se intampla cu fiecare insert la LOAD / PASTE (scope INSERTS):
+   upd = FX-ul din preset intra in FXk; rem = FX-ul de pe fasie se scoate; mode = AUTOMIX in locul FX-ului;
+   busy = slotul e la alt insert (FX ENGINE IN USE); prem = FX PREMIUM pe FX9-16; flag = doar ON */
+/* cine tine fiecare slot FX dupa scena (si pentru fasiile fara lant audio), fara sa schimbe fxOwner */
+function libOwners(){ const keep = fxOwner; calcFxOwner(); const m = fxOwner; fxOwner = keep; return m; }
+function libInsPlan(o, P){
+  const route = isRoute(o), cur = libWingOf(o).ins || {}, out = [], fxOwner = libOwners();
+  for (const n of Object.keys(P.ins || {}).sort()){
+    if (route && n === "2" && !cur[n]) continue;
+    const src = P.ins[n] || {}, tk = slotNum((cur[n] || {}).fx), pk = slotNum(src.fx);
+    const fx = P.insFx && P.insFx[n] && P.insFx[n].model && P.insFx[n].model !== "NONE" ? P.insFx[n] : null;
+    const has = tk && fxRack[tk] && fxRack[tk].model !== "NONE" && fxOwner[tk] === o.id + ":" + n;
+    if (src.mode && !route){ out.push({n, act:"mode", k:has ? tk : 0, model:has ? fxRack[tk].model : ""}); continue; }
+    if (!fx){ out.push(has ? {n, act:"rem", k:tk, model:fxRack[tk].model} : {n, act:"flag"}); continue; }
+    const k = tk || pk, own = fxOwner[k];
+    if (!k || !fxRack[k]) out.push({n, act:"flag"});
+    else if (own && own !== o.id + ":" + n) out.push({n, act:"busy", k, model:fx.model, own});
+    else if (k > 8 && libPremium(fx.model)) out.push({n, act:"prem", k, model:fx.model});
+    else out.push({n, act:"upd", k, model:fx.model, was:(fxRack[k] || {}).model || "NONE", assign:!tk});
+  }
+  return out;
+}
+/* liniile ferestrei LOAD CHANNEL despre inserturi (textele din WING Edit) */
+function libInsLines(o, P){
+  const L = [], rem = [];
+  for (const x of libInsPlan(o, P)){
+    if (x.act === "upd") L.push({t:"INSERT FX" + x.k + " WILL BE UPDATED", cls:"warn"},
+      {t:libInsLab(x.n) + " " + x.k + "  " + x.model + (x.was !== x.model ? "  (acum " + x.was + ")" : ""), cls:"dim"});
+    else if ((x.act === "rem" || x.act === "mode") && x.k) rem.push(libInsLab(x.n) + " " + x.k + "  " + x.model);
+    else if (x.act === "busy"){ const [id, n] = x.own.split(":"), w = anyById(id); L.push({t:"FX ENGINE IN USE", cls:"bad"},
+      {t:"FX" + x.k + " e la " + id + (w && w.name ? " " + w.name : "") + " · " + insShort(w || {}, n) + ": " + libInsLab(x.n) + " " + x.model + " nu se încarcă", cls:"dim"}); }
+    else if (x.act === "prem") L.push({t:x.model + " e PREMIUM: merge doar în FX1–FX8, nu în FX" + x.k, cls:"bad"});
+  }
+  if (rem.length) L.push({t:rem.join(" AND ") + " WILL BE REMOVED", cls:"warn"});
+  return L;
+}
+/* fereastra de confirmare, ca in WING Edit (LOAD CHANNEL, PRESET EXISTS ...). Intoarce valoarea butonului sau null. */
+function weAsk(title, lines, btns){
+  return new Promise((res)=>{
+    const ov = libEl("div", "wedlg"), box = libEl("div", "wedlg-box"), body = libEl("div", "wedlg-b"), row = libEl("div", "wedlg-r");
+    box.appendChild(libEl("div", "wedlg-t", title));
+    for (const l of lines) body.appendChild(libEl("p", typeof l === "string" ? "" : (l.cls || ""), typeof l === "string" ? l : l.t));
+    const done = (v)=>{ document.removeEventListener("keydown", key, true); ov.remove(); res(v); };
+    const key = (e)=>{ if (e.key === "Escape" || e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); done(e.key === "Enter" ? btns[btns.length - 1][0] : null); } };
+    for (const [v, t] of btns){ const b = libEl("button", "libbtn" + (v != null ? " go" : ""), t); b.dataset.v = v == null ? "" : v; b.addEventListener("click", ()=>done(v)); row.appendChild(b); }
+    box.append(body, row); ov.appendChild(box);
+    ov.addEventListener("mousedown", (e)=>{ if (e.target === ov) done(null); });
+    document.addEventListener("keydown", key, true);
+    document.body.appendChild(ov); row.lastChild.focus();
+  });
+}
 function libStatus(t){ const s = document.getElementById("status"); if (s) s.textContent = t; }
 function libDoCopy(){ if (!cur) return; chClip = chSnapshot(cur); libStatus("COPY: " + libLabel(cur) + ". Alege alt canal și apasă PASTE."); libSync(); }
 function libDoPaste(){
@@ -124,30 +177,46 @@ function libDoPaste(){
   libStatus(Array.isArray(r) ? "PASTE pe " + libLabel(cur) + " (de pe " + chClip.from + "): " + (r.join(", ") || "nimic — alege SCOPE") + "." : "PASTE: " + r + ".");
   libSync();
 }
-function libSaveCh(name){
+async function libSaveCh(name){
   if (!cur) return;
-  const L = libRead();
-  L.ch.push({name:(name || "").trim() || libLabel(cur), date:libNow(), data:chSnapshot(cur)});
-  libWrite(L); libStatus("LIBRARY: preset-ul „" + L.ch[L.ch.length - 1].name + "” e salvat în browser."); libSync();
+  const L = libRead(), nm = (name || "").trim() || libLabel(cur), grp = isRoute(cur) ? "route" : "ch";
+  const i = L.ch.findIndex(x=>x && x.data && x.name === nm && libGroup(x.data.kind) === grp);
+  if (i >= 0 && await weAsk("PRESET EXISTS", ["„" + nm + "”", {t:"OVERWRITE EXISTING PRESET?", cls:"warn"}], [[null, "CANCEL"], ["ow", "OVERWRITE"]]) !== "ow")
+    return libStatus("LIBRARY: SAVE anulat — „" + nm + "” a rămas cum era.");
+  const e = {name:nm, date:libNow(), data:chSnapshot(cur)};
+  if (i >= 0) L.ch[i] = e; else L.ch.push(e);
+  libWrite(L); libStatus("LIBRARY: preset-ul „" + nm + "” e salvat în browser" + (i >= 0 ? " (suprascris)" : "") + "."); libSync();
 }
-function libLoadCh(i){
+async function libLoadCh(i){
   const L = libRead(), x = L.ch[i]; if (!x || !cur) return;
-  const r = chApply(cur, x.data, libScope);
-  libStatus(Array.isArray(r) ? "LIBRARY: „" + x.name + "” pe " + libLabel(cur) + ": " + (r.join(", ") || "nimic — alege SCOPE") + "." : "LIBRARY: " + r + ".");
+  const o = cur;
+  if (libGroup(x.data.kind) === (isRoute(o) ? "route" : "ch") && libScope.ins){
+    const lines = libInsLines(o, x.data);
+    if (lines.length && await weAsk("LOAD CHANNEL", [{t:"„" + x.name + "” → " + libLabel(o), cls:"dim"}].concat(lines), [[null, "CANCEL"], ["load", "LOAD"]]) !== "load")
+      return libStatus("LIBRARY: LOAD anulat.");
+  }
+  const r = chApply(o, x.data, libScope);
+  libStatus(Array.isArray(r) ? "LIBRARY: „" + x.name + "” pe " + libLabel(o) + ": " + (r.join(", ") || "nimic — alege SCOPE") + "." : "LIBRARY: " + r + ".");
   libSync();
 }
 function libDel(kind, i){ const L = libRead(); if (!L[kind][i]) return; L[kind].splice(i, 1); libWrite(L); libSync(); }
-function libSaveFx(k, name){
+async function libSaveFx(k, name){
   const s = fxRack[k]; if (!s || s.model === "NONE") return libStatus("FX" + k + " e gol (NONE).");
-  const L = libRead();
-  L.fx.push({name:(name || "").trim() || (s.model + " · FX" + k), date:libNow(), model:s.model, p:libClone(s.p)});
-  libWrite(L); libStatus("LIBRARY: FX-ul „" + L.fx[L.fx.length - 1].name + "” e salvat."); libSync();
+  const L = libRead(), nm = (name || "").trim() || (s.model + " · FX" + k), i = L.fx.findIndex(x=>x && x.name === nm);
+  if (i >= 0 && await weAsk("PRESET EXISTS", ["„" + nm + "”", {t:"OVERWRITE EXISTING PRESET?", cls:"warn"}], [[null, "CANCEL"], ["ow", "OVERWRITE"]]) !== "ow")
+    return libStatus("LIBRARY: SAVE anulat — „" + nm + "” a rămas cum era.");
+  const e = {name:nm, date:libNow(), model:s.model, p:libClone(s.p)};
+  if (i >= 0) L.fx[i] = e; else L.fx.push(e);
+  libWrite(L); libStatus("LIBRARY: FX-ul „" + nm + "” e salvat" + (i >= 0 ? " (suprascris)" : "") + "."); libSync();
 }
-function libLoadFx(i, k){
+async function libLoadFx(i, k){
   const x = libRead().fx[i]; if (!x || !fxRack[k]) return;
   // pe WING: FX-urile PREMIUM merg doar in FX1-8
-  const prem = typeof WFXSPEC !== "undefined" && (WFXSPEC.groups || []).some(([g, ms])=>g === "PREMIUM" && ms.includes(x.model));
-  if (prem && k > 8) return libStatus("„" + x.model + "” e PREMIUM: merge doar în FX1–FX8, ca pe WING.");
+  if (libPremium(x.model) && k > 8) return libStatus("„" + x.model + "” e PREMIUM: merge doar în FX1–FX8, ca pe WING.");
+  const own = libOwners()[k];
+  if (own && await weAsk("LOAD FX PRESET", [{t:"„" + x.name + "” (" + x.model + ") → FX" + k, cls:"dim"}, {t:"INSERT FX" + k + " WILL BE UPDATED", cls:"warn"},
+    {t:"FX" + k + " · " + fxRack[k].model + " e insert pe " + own.split(":")[0] + " · " + insShort(anyById(own.split(":")[0]) || {}, own.split(":")[1]), cls:"dim"}], [[null, "CANCEL"], ["load", "LOAD"]]) !== "load")
+    return libStatus("LIBRARY: LOAD anulat.");
   fxRack[k] = {model:x.model, p:libClone(x.p)}; pushFx(k); resolveInserts();
   if (typeof afterInsChange === "function") afterInsChange();
   if (typeof buildFxView === "function") try{ buildFxView(); }catch(_){}

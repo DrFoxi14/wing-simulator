@@ -1061,3 +1061,14 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .grphd .lyname small{font-size:10px;color:#999}
 .grphd .lyname input{background:#1c1c1c;color:#f2c200;border:1px solid #444;border-radius:2px;padding:4px 8px;font-size:14px;width:180px}
 .grpicon summary{cursor:pointer;font-size:11px;color:#bbb;letter-spacing:.06em;margin:4px 0}
+/* fereastra de confirmare, ca in WING Edit (LOAD CHANNEL, PRESET EXISTS, LOAD FX PRESET) */
+.wedlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999}
+.wedlg-box{min-width:380px;max-width:560px;background:#1a1a1a;border:1px solid #444;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.wedlg-t{background:#2a2a2a;color:#eee;font:800 11px var(--wfont);letter-spacing:.14em;padding:8px 12px;border-bottom:1px solid #3a3a3a}
+.wedlg-b{padding:12px 14px;display:flex;flex-direction:column;gap:6px;font:700 11px var(--wfont);letter-spacing:.04em;color:#ddd}
+.wedlg-b p{margin:0}
+.wedlg-b .warn{color:#f5c400}
+.wedlg-b .bad{color:#e55}
+.wedlg-b .dim{color:#8a8a8a;font-weight:600;letter-spacing:.02em}
+.wedlg-r{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #2a2a2a}
+.wedlg-r .go{background:#f5c400;border-color:#f5c400;color:#000}
