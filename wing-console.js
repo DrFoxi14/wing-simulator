@@ -42,6 +42,18 @@ const CONS_SPEC = [
     E_("aeg", "sccfg", "SC CONFIG", ["AUTO", ...Array.from({length:33}, (_, i)=>i + "/" + (32 - i))], "AUTO"),
     B_("harmt", "a", "HA REMOTE AES50 A"), B_("harmt", "b", "HA REMOTE AES50 B"), B_("harmt", "c", "HA REMOTE AES50 C"),
     B_("csync", "a", "CUSTOM SYNC AES50 A"), B_("csync", "b", "CUSTOM SYNC AES50 B"), B_("csync", "c", "CUSTOM SYNC AES50 C")]]];
+/* OPERATION (WING Edit): preferintele aplicatiei, nu ale scenei; se tin in browser (wingsim.ops) */
+const OPS_KEY = "wingsim.ops", OPS_DEF = {wheel:true, mtr50:false, fmch:true, fmmain:true, fmmtx:true};
+const OPS = (()=>{ try{ return Object.assign({}, OPS_DEF, JSON.parse(localStorage.getItem(OPS_KEY) || "{}")); }catch(_){ return Object.assign({}, OPS_DEF); } })();
+const OPS_SPEC = [["wheel", "ENABLE MOUSE WHEEL"], ["mtr50", "REDUCED METER UPDATE RATE (50%)"],
+  ["fmch", "CHANNEL FADER-METERS"], ["fmmain", "MAIN FADER-METERS"], ["fmmtx", "MATRIX FADER-METERS"]];
+function weWheelOn(){ return OPS.wheel !== false; } // rotita mouse-ului pe butoane, fadere si grafice
+function opsApply(){
+  const b = document.body; if (!b) return;
+  b.classList.toggle("nofm-ch", !OPS.fmch); b.classList.toggle("nofm-main", !OPS.fmmain); b.classList.toggle("nofm-mtx", !OPS.fmmtx);
+}
+function opsSet(k, v){ OPS[k] = !!v; try{ localStorage.setItem(OPS_KEY, JSON.stringify(OPS)); }catch(_){} opsApply(); }
+if (document.body) opsApply(); else document.addEventListener("DOMContentLoaded", opsApply);
 const CONS_ITEMS = CONS_SPEC.flatMap(([g, l])=>l.map(x=>[g, ...x]));
 const consDig = (raw, path)=> path.reduce((o, k)=> (o && typeof o === "object") ? o[k] : undefined, raw);
 function consNorm(v, t, opt, d){
@@ -103,6 +115,14 @@ function buildConsole(){
       i.addEventListener("input", ()=>{ consSet(id, +i.value); show(); }); show(); l.append(i, o); row.appendChild(l);
     }
     sec.appendChild(row); box.appendChild(sec);
+  }
+  { // OPERATION (WING Edit): ale aplicatiei, nu ale scenei (nu se scriu la EXPORT)
+    const sec = WP.el("div", "consgrp consops"); sec.appendChild(WP.el("h3", "consh", "OPERATION (WING Edit)"));
+    const row = WP.el("div", "consrow");
+    for (const [k, lab] of OPS_SPEC){ const b = WP.obtn(lab, !!OPS[k], (nv)=>opsSet(k, nv)); b.dataset.ops = k; row.appendChild(b); }
+    sec.appendChild(row);
+    sec.appendChild(WP.el("p", "note", "Ca în WING Edit: țin de aplicație, nu de scenă, și rămân în browser. FADER-METERS ascund metrele de lângă fadere (CHANNEL = canale, AUX și busuri)."));
+    box.appendChild(sec);
   }
   box.appendChild(WP.el("p", "note", "Setările consolei: se citesc din scenă și se scriu la EXPORT. Pe simulator contează CONFIRM LOAD / UPDATE (scenele din LIBRARY), SOURCE ON SCRIBBLE (fâșiile), MOUSE SPEED (butoanele rotative), TOUCH FADER SELECT (atingi faderul și fâșia se selectează), LAYER LINK L/C și C/R (secțiunile legate trec pe același strat) și AUTO SELECT L / C / R (stratul nou selectează prima fâșie); restul sunt pentru consolă (lumini, MIDI, DAW, ceas, USB)."));
 }

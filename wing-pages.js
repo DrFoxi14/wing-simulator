@@ -97,7 +97,7 @@ const WP = (()=>{
       const nv = vOf(p, uOf(p, get()) + dir * du);
       if (String(nv) !== String(get())) set(nv);
     };
-    node.addEventListener("wheel", (e)=>{ e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey); }, {passive:false});
+    node.addEventListener("wheel", (e)=>{ if (typeof weWheelOn === "function" && !weWheelOn()) return; e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey); }, {passive:false});
     node.addEventListener("keydown", (e)=>{
       if (e.key === "ArrowUp" || e.key === "ArrowRight"){ e.preventDefault(); step(1, e.shiftKey); }
       if (e.key === "ArrowDown" || e.key === "ArrowLeft"){ e.preventDefault(); step(-1, e.shiftKey); }
@@ -707,6 +707,7 @@ const WP = (()=>{
     const end = ()=>{ drag = null; };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
     cv.addEventListener("wheel", (e)=>{
+      if (typeof weWheelOn === "function" && !weWheelOn()) return; 
       const best = hit(e); const i = best ? best.i : sel;
       e.preventDefault(); if (i !== sel) select(i);
       if (bands[i].pia || isCut(bands[i])) return;
@@ -856,7 +857,7 @@ const WP = (()=>{
     const end = ()=>{ drag = null; };
     box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
     const step = (dir, fine)=>{ const cur = +get(); const nd = cur <= -60 && dir > 0 ? -59 : cur + dir * (fine ? 0.1 : 1); set(q(Math.min(nd, 10))); show(); };
-    box.addEventListener("wheel", (e)=>{ e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey); }, {passive:false});
+    box.addEventListener("wheel", (e)=>{ if (typeof weWheelOn === "function" && !weWheelOn()) return; e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey); }, {passive:false});
     box.addEventListener("keydown", (e)=>{
       if (e.key === "ArrowUp"){ e.preventDefault(); step(1, e.shiftKey); }
       if (e.key === "ArrowDown"){ e.preventDefault(); step(-1, e.shiftKey); }

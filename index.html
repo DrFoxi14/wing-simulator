@@ -4308,8 +4308,10 @@ function buildMtrSetup(){
 }
 function syncMainMtrLabel(){ const e = $("mainMtrLab"); if (e) e.textContent = (mtrCfg.mainmtr || "MAIN.1").replace("MON.PH", "PHONES").replace("MON.SPK", "SPEAKERS").replace(".", " "); }
 let eqTick = 0;
+let meterHalf = 0;
 function meterLoop(){
   if (!playing) return;
+  if (typeof OPS !== "undefined" && OPS.mtr50 && (meterHalf ^= 1)){ meterRaf = requestAnimationFrame(meterLoop); return; } // OPERATION: 50%
   const calc = (an)=>{
     const a = new Uint8Array(an.fftSize);
     an.getByteTimeDomainData(a);

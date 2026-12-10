@@ -395,12 +395,12 @@ function renderShow(){
     const bar = document.createElement("div"); bar.className = "showbar";
     const x = SHOW.list[SHOW.sel], cu = SHOW.list.find(y=>y.id === SHOW.cur);
     const info = document.createElement("span"); info.className = "showinfo";
-    info.textContent = (cu ? "ACUM: " + showSplit(cu.name)[0] + "   " : "") + (x ? "GO → " + (SHOW.sel + 1) + " · " + showSplit(x.name)[0] : "alege o scenă cu ◀ / ▶");
+    info.textContent = (cu ? "ACUM: " + showSplit(cu.name)[0] + "   " : "NO SNAPSHOT LOADED   ") + (x ? "GO → " + (SHOW.sel + 1) + " · " + showSplit(x.name)[0] : "alege o scenă cu ◀ / ▶");
     const mk = (t, fn, title)=>{ const e = document.createElement("button"); e.className = "libhb"; e.textContent = t; e.title = title; e.addEventListener("click", fn); return e; };
     bar.append(mk("◀ PREV", ()=>{ showSelMove(-1); if (typeof buildCC === "function") buildCC(); }, "mută cursorul pe scena dinainte"),
       mk("GO", ()=>showGoSel(), "cheamă scena aleasă (cursorul trece pe următoarea)"),
       mk("NEXT ▶", ()=>{ showSelMove(1); if (typeof buildCC === "function") buildCC(); }, "mută cursorul pe scena următoare"),
-      mk("GOPREV", ()=>showGoStep(-1), "scena dinainte, direct"), mk("GONEXT", ()=>showGoStep(1), "scena următoare, direct"), info);
+      mk("GO PREV", ()=>showGoStep(-1), "scena dinainte, direct"), mk("GO NEXT", ()=>showGoStep(1), "scena următoare, direct"), info);
     box.appendChild(bar);
   }
   for (const x of SHOW.list){

@@ -428,7 +428,7 @@ const WM = (()=>{
     const end = ()=>{ drag = null; el.classList.remove("drag"); };
     el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
     const step = (dir, fine)=>{ const n = p.n || 101; set(fromU(p, toU(p, v) + dir / (n - 1) * (fine ? 1 : Math.max(1, Math.round((n - 1) / 60))))); };
-    el.addEventListener("wheel", (e)=>{ e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey); }, {passive:false});
+    el.addEventListener("wheel", (e)=>{ if (typeof weWheelOn === "function" && !weWheelOn()) return; e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey); }, {passive:false});
     el.addEventListener("keydown", (e)=>{
       if (e.key === "ArrowUp" || e.key === "ArrowRight"){ e.preventDefault(); step(1, e.shiftKey); }
       if (e.key === "ArrowDown" || e.key === "ArrowLeft"){ e.preventDefault(); step(-1, e.shiftKey); }
@@ -836,6 +836,7 @@ const WM = (()=>{
     const end = ()=>{ drag = null; };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
     cv.addEventListener("wheel", (e)=>{
+      if (typeof weWheelOn === "function" && !weWheelOn()) return; 
       const {best} = hit(e); const i = best ? best.i : sel; if (i < 0) return;
       e.preventDefault();
       const b = EQB[i], qp = eqQ(b.k), cur = numv(ctx.data()[qp.key], 1);

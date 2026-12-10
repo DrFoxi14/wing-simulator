@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.0 — OPERATION (WING Edit), GO PREV / GO NEXT)
+
+- **SETUP → CONSOLE** are acum secțiunea **OPERATION (WING Edit)**, ca în
+  preferințele WING Edit. Setările țin de aplicație, nu de scenă: rămân în
+  browser și nu se scriu la EXPORT.
+  - **ENABLE MOUSE WHEEL**: rotița mouse-ului pe butoane, fadere și graficul EQ.
+    Oprită, rotița doar derulează pagina.
+  - **REDUCED METER UPDATE RATE (50%)**: metrele se desenează la un cadru din două.
+    Ajută pe laptopuri slabe.
+  - **CHANNEL / MAIN / MATRIX FADER-METERS**: ascund metrele de lângă fadere.
+    CHANNEL înseamnă canale, AUX și busuri.
+- Bara SHOW CONTROL scrie **GO PREV** / **GO NEXT**, ca în WING Edit. În CUSTOM
+  CONTROLS (SHOWCTL) merg și `GONEXT` și `GO NEXT`.
+- Până chemi o scenă, bara spune `NO SNAPSHOT LOADED`.
+
 ## Ce face (v12.9 — INITIALIZE SOURCE în ROUTING)
 
 - **ROUTING → INPUTS**: butonul **INITIALIZE** pe o sursă (`INITIALIZE SOURCE`), ca

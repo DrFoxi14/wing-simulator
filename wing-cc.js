@@ -432,7 +432,7 @@ function buildCC(){
       k.addEventListener("pointermove", (ev)=>{ if (!drag) return; const sp = (typeof consMouse === "function" ? consMouse() : 1) * (ev.shiftKey ? 0.25 : 1);
         A.set(drag.p + (drag.y - ev.clientY) / 160 * sp); show(); });
       const end = ()=>{ drag = null; }; k.addEventListener("pointerup", end); k.addEventListener("pointercancel", end);
-      k.addEventListener("wheel", (ev)=>{ ev.preventDefault(); A.set(A.pos() + (ev.deltaY < 0 ? 1 : -1) / 100); show(); }, {passive:false});
+      k.addEventListener("wheel", (ev)=>{ if (typeof weWheelOn === "function" && !weWheelOn()) return; ev.preventDefault(); A.set(A.pos() + (ev.deltaY < 0 ? 1 : -1) / 100); show(); }, {passive:false});
       k.addEventListener("dblclick", ()=>{ A.reset(); show(); });
     } else { k.classList.add("off"); vv.textContent = ""; }
     for (const [row, host] of [["bu", b1], ["bd", b2]]){
