@@ -52,7 +52,7 @@ function rtNout(g){ return Math.min((ioState.nout && ioState.nout[g]) || RT_DEF_
 function rtSrcInit(src){
   const p = srcParts(src); if (!p) return;
   const e = rtInEntry(p.grp, p.n) || {};
-  if (e.mode === "ST") setSrcField(p.grp + (p.n % 2 ? p.n + 1 : p.n - 1), "mode", "M"); // perechea stereo se desface
+  if (e.mode === "ST" || e.mode === "M/S") setSrcField(p.grp + (p.n % 2 ? p.n + 1 : p.n - 1), "mode", "M"); // perechea stereo se desface
   for (const [k, v] of [["name", ""], ["col", 1], ["icon", 0], ["tags", ""], ["mode", "M"], ["mute", false], ["pol", false], ["vph", false], ["rcvc", false], ["rmt", ""]]) setSrcField(src, k, v);
   if (RT_PRE.includes(p.grp)) setSrcField(src, "g", 0);
 }
@@ -312,8 +312,9 @@ function buildChInput(){
   const hasPre = RT_PRE.includes((srcParts(src) || {}).grp);
   const fG = WP.hfield("GAIN", hasPre && se.g != null ? (se.g > 0 ? "+" : "") + (+se.g).toFixed(1) + " dB" : "—");
   const f48 = WP.hfield("PHANTOM", hasPre ? (se.vph ? "ON" : "OFF") : "—"); f48.title = "PHANTOM (48V) pe sursa canalului";
-  const fMode = WP.hfield("MODE", stereo ? "ST" : "M", {options:[["M", "M · mono"], ["ST", "ST · stereo (perechea " + rtSrcLabel(src, true) + " + următoarea)"]],
-    value:se.mode === "ST" ? "ST" : "M", onSelect:(v)=>{ setSrcField(src, "mode", v); buildChInput(); }});
+  const fMode = WP.hfield("MODE", se.mode === "M/S" ? "M/S" : stereo ? "ST" : "M", {options:[["M", "M · mono"], ["ST", "ST · stereo (perechea " + rtSrcLabel(src, true) + " + următoarea)"],
+    ["M/S", "M/S · mid / side (perechea: MID + SIDE → L / R)"]],
+    value:se.mode === "ST" || se.mode === "M/S" ? se.mode : "M", onSelect:(v)=>{ setSrcField(src, "mode", v); buildChInput(); }});
   if (!srcParts(src) || /^(BUS|MTX|MAIN|MON)$/.test(srcParts(src).grp)) fMode.querySelector("select") && (fMode.querySelector("select").disabled = true);
   const P_TRIM = WM.L("trim", "TRIM", -18, 18, 361, "dB", 0); // ca pe WING: pasi de 0,1 dB
   const rTrim = WP.hring(P_TRIM, +ip.trim || 0, (v)=>setChInp(cur, "trim", v), {label:"TRIM"});
@@ -412,7 +413,7 @@ function rtGridBuild(){
     if (rtTab === "in"){
       const e = rtInEntry(g, i), users = rtUsers(g + i), nm = (e.name || e.tags || "").trim();
       t.classList.toggle("used", users.length > 0);
-      t.innerHTML = "<i class=\"rtcol\"></i>" + (+e.icon && typeof iconSvg === "function" ? iconSvg(e.icon, "rtic") : "") + "<small>" + g + i + (e.mode === "ST" ? " <em>ST</em>" : "") + (e.vph ? " <em class=\"p48\">48V</em>" : "") + "</small>"
+      t.innerHTML = "<i class=\"rtcol\"></i>" + (+e.icon && typeof iconSvg === "function" ? iconSvg(e.icon, "rtic") : "") + "<small>" + g + i + (e.mode === "ST" ? " <em>ST</em>" : e.mode === "M/S" ? " <em>M/S</em>" : "") + (e.vph ? " <em class=\"p48\">48V</em>" : "") + "</small>"
         + "<b>" + rtEsc(nm || "—") + "</b><span>" + rtEsc(users.join(" ") || (RT_PRE.includes(g) && e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "")) + "</span>";
       if (e.col) t.querySelector(".rtcol").style.background = wingColor(e.col);
       if (e.mute) t.classList.add("muted");
@@ -511,7 +512,7 @@ function rtEditBuild(){
       });
       box.appendChild(cp);
     }
-    box.appendChild(WP.wseg("MODE", ["M", "ST"], e.mode === "ST" ? "ST" : "M", (v)=>{ for (const k of (multi ? rtMulti : [i])){ setSrcField(g + k, "mode", v); setSrcField(g + (k % 2 ? k + 1 : k - 1), "mode", v); } if (multi) buildRouting(); }, ["MONO", "STEREO"]));
+    box.appendChild(WP.wseg("MODE", ["M", "ST", "M/S"], e.mode === "ST" || e.mode === "M/S" ? e.mode : "M", (v)=>{ for (const k of (multi ? rtMulti : [i])){ setSrcField(g + k, "mode", v); setSrcField(g + (k % 2 ? k + 1 : k - 1), "mode", v); } if (multi) buildRouting(); }, ["MONO", "STEREO", "M/S"]));
     const r = WP.el("div", "rtbtns");
     r.append(WP.obtn("MUTE", !!e.mute, (v)=>{ rtSrcSet(src, "mute", v ? 1 : 0); if (multi) buildRouting(); }), WP.obtn("Ø", !!e.pol, (v)=>rtSrcSet(src, "pol", v ? 1 : 0)));
     box.appendChild(r);
@@ -603,7 +604,7 @@ function rtChannels(){
     const sm = mk(c.source, (v)=>setChSource(c, "main", v)), sa = mk(ip.alt, (v)=>setChSource(c, "alt", v));
     const ab = WP.obtn("ALT", !!ip.altsrc, (v)=>setChAlt(c, v)); ab.title = ip.srcauto ? "ALT · AUTO: urmează ALT SW" : "ALT";
     if (ip.srcauto) ab.classList.add("auto");
-    const md = WP.el("span", "rtmode", isStereoCh(c) ? "ST" : "M");
+    const md = WP.el("span", "rtmode", isStereoCh(c) ? (srcMS(srcOf(c)) ? "M/S" : "ST") : "M");
     const cd = WP.el("span", "rtcard", card ? "c" + card.card + " p" + card.track + (isStereoCh(c) ? "+" + (card.track + 1) : "") : (internalSrc(c) ? "intern" : "—"));
     r.append(nm, sm, sa, ab, md, cd);
     box.appendChild(r);

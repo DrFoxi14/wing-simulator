@@ -942,7 +942,7 @@ function parseSnap(text){
     const kind = {MTX:"mtx", BUS:"bus", MAIN:"main"}[conn.grp];
     if (kind){ const r = (ae[kind] || {})[String(Math.ceil(conn.in / 2))]; return !!r && !r.busmono; }
     const e = inGroups[conn.grp] && inGroups[conn.grp][String(conn.in)];
-    return !!e && e.mode === "ST";
+    return !!e && (e.mode === "ST" || e.mode === "M/S"); // M/S: tot o pereche, decodata in L / R
   }
   const out = [];
   const chs = ae.ch || {};
@@ -2022,9 +2022,11 @@ function srcStereoNow(src){
   const kind = {MTX:"mtx", BUS:"bus", MAIN:"main"}[p.grp];
   if (kind){ const r = routeEntry(kind, p.grp + Math.ceil(p.n / 2)); return !!r && !r.mono; }
   if (p.grp === "USR" && p.n <= USR_SIG && usrCfg(p.n).lr !== "L+R") return false;
-  return ioIn(src).mode === "ST";
+  const md = ioIn(src).mode; return md === "ST" || md === "M/S";
 }
 const isStereoCh = (c)=> !!c && srcStereoNow(srcOf(c));
+/* M/S, ca pe WING (/io/in/.../mode = M, ST, M/S): perechea sursei e MID (n) + SIDE (n+1), decodata in L = M + S, R = M - S */
+function srcMS(src){ const p = srcParts(src); return !!p && !/^(MTX|BUS|MAIN|USR|MON)$/.test(p.grp) && ioIn(p.grp + (p.n % 2 ? p.n : p.n - 1)).mode === "M/S"; }
 const routeStereo = (d)=> !(d && d.mono);
 
 /* ---------- rutare: busuri / matrice / mainuri (din scena Multumirii) -- */
@@ -4174,7 +4176,12 @@ function buildChannelChain(c){
     const ks = REC.outs.map((o, k)=>o.id === c.id ? k : -1).filter(k=>k >= 0);
     if (nch === 2 && ks.length === 2){ // stereo: doua piste (ex. A9 + A10)
       recMg = actx.createChannelMerger(2); all.push(recMg);
-      REC.player.connect(recMg, ks[0], 0); REC.player.connect(recMg, ks[1], 1);
+      if (srcMS(srcOf(c))){ // M/S: pista 1 = MID, pista 2 = SIDE -> L = M + S, R = M - S
+        const sP = actx.createGain(), sN = actx.createGain(); sN.gain.value = -1; all.push(sP, sN);
+        REC.player.connect(recMg, ks[0], 0); REC.player.connect(recMg, ks[0], 1);
+        REC.player.connect(sP, ks[1]); REC.player.connect(sN, ks[1]); sP.connect(recMg, 0, 0); sN.connect(recMg, 0, 1);
+        run.chain.ms = true;
+      } else { REC.player.connect(recMg, ks[0], 0); REC.player.connect(recMg, ks[1], 1); }
       recMg.connect(rawIn); run.chain.recMg = recMg;
     } else if (ks.length) REC.player.connect(rawIn, ks[0]);
   }

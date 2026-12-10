@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.36 — sursele în modul M/S, ca pe WING)
+
+- ROUTING → INPUTS → MODE are acum **M / ST / M/S** (MONO, STEREO, M/S), ca `/io/in/<grup>/<n>/mode` de pe WING.
+  Pe M/S perechea sursei e MID (n) + SIDE (n+1); canalul o primește stereo, decodată: L = MID + SIDE,
+  R = MID − SIDE. E pentru un microfon M/S (de ex. pe ambianță sau pe cor) înregistrat pe două piste ale cardului.
+- Modul M/S vine din scenă, se vede pe pagina CHANNELS (M/S) și în INPUT-ul canalului, iese la fel în `.snap`.
+  INITIALIZE SOURCE îl desface înapoi în două surse mono.
+
 ## Ce face (v17.35 — fișierele din LIBRARY ca în WING Edit: .chn, .fx, .rout)
 
 - LIBRARY → preset-uri de canal: **SAVE FILE** scrie fâșia aleasă într-un fișier de preset WING: CH → `.chn`,
