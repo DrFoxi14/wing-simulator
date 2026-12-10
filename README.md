@@ -6,6 +6,17 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.5 — BAL pe busuri / mainuri / matrice; graficele FX la mărimea reală)
+
+- **BAL** (in.set/bal, −9…+9 dB) pe intrarea unui bus, main sau matrice
+  stereo, ca la canale. O parte scade, cealaltă rămâne.
+  - Se citește din scenă și se reglează pe pagina INPUT a rutei.
+  - Intră în SAVE și în COPY / PASTE cu INPUT (împreună cu TRIM și Ø).
+- Graficul unui FX (de ex. V-REV) se desenează la mărimea reală, chiar dacă
+  pagina era ascunsă când s-a deschis. Înainte ieșea întins și neclar.
+- Lista „Ce NU face” e la zi: sidechain-ul din alt canal, modelele de EQ,
+  straturile L / C / R și toate FX-urile sunt deja făcute.
+
 ## Ce face (v10.4 — ecranul DCA / MUTE GROUPS)
 
 - **DCA / MUTE GROUPS** au un ecran al lor, ca pe WING. Îl deschizi așa:
@@ -1298,24 +1309,21 @@ Parametrii care până acum erau doar afișați se aud și ei:
 
 ## Ce NU face (încă)
 
-- Modelele FX care nu sunt în lista de mai sus (de ex. alte reverburi,
-  chorus, flanger) se afișează din scenă, dar slotul lor trece semnalul
-  nemodificat.
-- Pe canale e doar WING EQ (STD); pe busuri WING EQ și PIA 560. Celelalte
-  modele de EQ ale WING (SOUL, E88, E84, F110, PULSAR, MACH4) și PRE-SEND EQ
-  nu sunt încă simulate — un canal cu alt model de EQ apare cu EQ-ul ocolit
-  și scrie asta.
-- Balansul (BAL) de la intrarea mainurilor nu e aplicat (pe canale, da).
-- Ieșirile fizice (LOCAL, AES50...) se editează și se salvează, dar nu se
-  aud separat; busul / matricea de pe ele se ascultă cu SOLO.
-- Sidechain din alt canal (SOURCE CH.x) și tap-ul sidechain-ului nu sunt
-  simulate; MAXER, AP 90 și AP 180 din TOOL FILTER sunt aproximări.
-- Straturile consolei (secțiunile L / C / R ale WING-ului fizic) nu sunt
-  folosite; simulatorul are o singură bancă, ca WING Edit.
-- AUX1–AUX6 nu primesc sunet (nu sunt pe card); AUX7 / AUX8 primesc
-  întoarcerea de la MTX7 / MTX8.
+- Toate modelele FX ale WING (reverburi, delay-uri, chorus, flanger, pitch,
+  amp-uri, EQ-uri, channel strip-uri, DEQ3, SPKMAN, C5-CMB …) și toate modelele
+  de EQ (WING EQ, SOUL, E88, E84, F110, PULSAR, MACH4, PIA 560) sunt simulate.
+  Totuși sunt **aproximări** după comportamentul aparatelor, nu DSP-ul
+  Behringer bit cu bit. La fel MAXER, AP 90 și AP 180 din TOOL FILTER.
+- Un EQ salvat cu un model pe care WING-ul nu-l are în lista de mai sus apare
+  ocolit și scrie asta.
+- Ieșirile fizice (LOCAL, AES50 …) se editează și se salvează. Nu le auzi pe
+  toate deodată, ci pe rând: ascultare pe ieșire în ROUTING sau SOLO pe
+  busul / matricea de pe ele.
+- Un AUX cântă doar dacă sursa lui e pe card. În Multumirii, AUX1–AUX6 au
+  surse care nu sunt pe card (AUX IN, USB). AUX7 / AUX8 primesc întoarcerea
+  de la MTX7 / MTX8. În ROUTING le poți da o pistă de pe card.
 - Panourile aparatelor sunt desenate după aparatele reale, dar nu sunt
   copiile pixel cu pixel din WING Edit.
-- Fără simulare de scenă/feedback (unde stau oamenii față de monitoare).
+- Fără simulare de scenă / feedback (unde stau oamenii față de monitoare).
 - Nu încărca niciodată o scenă netestată la biserică și nu schimba scena
   bună în timpul slujbei.

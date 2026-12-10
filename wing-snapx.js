@@ -202,6 +202,7 @@ function buildSnapExport(){
       }
       if (!o.in) o.in = {}; if (!o.in.set) o.in.set = {};
       sxSet(o.in.set, "trim", +(r.trim_db || 0), +(b.trim_db || 0));
+      sxSet(o.in.set, "bal", +(r.bal_db || 0), +(b.bal_db || 0));
       sxSet(o.in.set, "inv", !!r.pol, !!b.pol);
       if (+(r.delay_ms || 0) !== +(b.delay_ms || 0)){
         const dl = o.dly || (o.dly = {}), ms = +(r.delay_ms || 0), mode = dl.mode || "MS";

@@ -245,7 +245,7 @@ const WFX = (()=>{
     return m === "TAP-DL" ? t.length + " prize · ultima la " + Math.round(t[t.length - 1][0]) + " ms" : "timp " + Math.round(t[0][0]) + " ms · " + t.length + " repetiții vizibile";
   }
   function draw(cv, model, p, mt){
-    if (!cv || !cv.isConnected) return;
+    if (!cv || !cv.isConnected || !cv.clientWidth) return; // ascuns: se deseneaza cand apare
     const {g, W, H} = WM.prepCanvas(cv, 170);
     mt = mt || {};
     const io = [["IN", mt.inp ?? -120, "lvl"], ["OUT", mt.out ?? -120, "lvl"]];
@@ -386,6 +386,8 @@ const WFX = (()=>{
       return {redraw(){}, meter(){}};
     }
     cv = el("canvas", "wfxg"); body.appendChild(cv);
+    // graficul se deseneaza la marimea reala: si cand pagina era ascunsa la creare (altfel iese intins)
+    if (window.ResizeObserver){ const ro = new ResizeObserver(()=>{ if (!cv.isConnected){ ro.disconnect(); return; } if (cv.clientWidth) redraw(); }); ro.observe(cv); }
     if (d.model === "GEQ"){
       const row = el("div", "wgeq");
       for (const [k, f] of GEQ_BANDS){

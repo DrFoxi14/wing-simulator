@@ -36,6 +36,7 @@ function chSnapshot(o){
     }
   } else P.sends = {mtx:libClone(o.mtxSends || null), mtxPre:libClone(o.mtxPre || []), main:libClone(o.mainSends || null)};
   P.name = o.name || ""; P.col = o.col;
+  if (route) P.rin = {trim_db:o.trim_db ?? null, pol:!!o.pol, bal_db:+o.bal_db || 0}; // INPUT pe bus / main / matrice: TRIM, BAL, Ø
   if (!route && typeof ioIn === "function"){ const se = ioIn(srcOf(o)) || {}; P.conn = {g:se.g ?? null, vph:!!se.vph}; } // gain-ul si 48V ale sursei
   return P;
 }
@@ -53,6 +54,7 @@ function chApply(o, P, scope){
     if ("altsrc" in keep) v.altsrc = keep.altsrc; else delete v.altsrc;
     put("inp", v); done.push("INPUT");
   }
+  if (scope.inp && route && P.rin){ o.trim_db = P.rin.trim_db; o.pol = !!P.rin.pol; o.bal_db = +P.rin.bal_db || 0; applyRoute(o.kind, o); done.push("INPUT"); }
   if (scope.flt && !route && P.flt){ put("flt", P.flt); done.push("FILTER"); }
   if (scope.gate && !route && P.gate){ put("gate", P.gate); put("gatesc", P.gatesc || {}); done.push("GATE"); }
   if (scope.eq && P.eq){ put("eq", P.eq); done.push("EQ"); }

@@ -1185,6 +1185,7 @@ function parseRoutes(ae){
       if (kind === "mtx" && o.dir) d.dir = {on:!!o.dir.on, lvl:(o.dir.lvl == null ? -144 : +o.dir.lvl), inv:!!o.dir.inv, in:o.dir.in || "OFF"}; // DIRECT IN
       if (set.inv) d.pol = true;
       if (set.trim) d.trim_db = +(+set.trim).toFixed(2);
+      if (set.bal) d.bal_db = +(+set.bal).toFixed(2); // BAL: in.set/bal (-9..9 dB)
       const dl = wingDelayMs(o.dly);
       if (dl > 0) d.delay_ms = +dl.toFixed(2);
       if (kind === "bus" || kind === "main"){
@@ -1495,7 +1496,7 @@ let sceneSends = CH_SENDS; // sendurile canalelor din scena curenta
 function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name, col:d.col || 1, led:d.led !== false, icon:d.icon || 0, utags:d.utags || "",
   fader_db:d.fader_db, pan:d.pan || 0, muted:!!d.muted, solo:false,
   wing:JSON.parse(JSON.stringify(d.wing || {})), ins:(d.ins || []).map(x=>Object.assign({}, x)),
-  mono:!!d.mono, pol:!!d.pol, trim_db:d.trim_db ?? null, delay_ms:d.delay_ms || 0, mode:d.mode || null,
+  mono:!!d.mono, pol:!!d.pol, trim_db:d.trim_db ?? null, bal_db:d.bal_db || 0, delay_ms:d.delay_ms || 0, mode:d.mode || null,
   dir:d.dir ? Object.assign({}, d.dir) : (kind === "mtx" ? {on:false, lvl:-144, inv:false, in:"OFF"} : null),
   mtxSends: Object.assign({}, d.mtxSends||{}), mtxPre:(d.mtxPre || []).slice(), mainSends: Object.assign({}, d.mainSends||{})})); }
 let busState = routeState(BUS_DEFS, "bus");
@@ -2028,6 +2029,8 @@ function buildRouteInput(){
   row("Sursă", $("inSrc").textContent);
   box.appendChild(sliderRow("TRIM (dB)", -18, 18, 0.5, +(r.trim_db || 0), (v)=>{
     r.trim_db = v; routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); }));
+  if (!r.mono) box.appendChild(sliderRow("BAL (dB)", -9, 9, 0.5, +(r.bal_db || 0), (v)=>{
+    r.bal_db = v; routeInHdr(); applyRoute(r.kind, r); updateSummary(); }));
   const pb = document.createElement("button"); pb.textContent = "Ø POLARITATE"; pb.className = r.pol ? "on" : "";
   pb.addEventListener("click", ()=>{ r.pol = !r.pol; pb.classList.toggle("on", r.pol); routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); });
   box.appendChild(pb);
@@ -3371,6 +3374,7 @@ function applyRoute(kind, r){
   if (n.pan) n.pan.pan.setTargetAtTime(n.nch === 2 ? clamp((r.pan || 0) / 100, -1, 1) : 0, t, 0.02);
   if (n.wd) setWidth(n.wd, ((r.wing && r.wing.wid) ?? 100) / 100, t);
   if (n.inG) n.inG.gain.setTargetAtTime((r.pol ? -1 : 1) * Math.pow(10, (+r.trim_db || 0) / 20) * talkBusDim(r.id), t, 0.01); // BUS DIM cat e TALK
+  if (n.balL){ const b = +r.bal_db || 0; n.balL.gain.setTargetAtTime(Math.pow(10, Math.min(0, -b) / 20), t, 0.01); n.balR.gain.setTargetAtTime(Math.pow(10, Math.min(0, b) / 20), t, 0.01); }
   const tap = soloTapOf(kind);
   n.soloPre.gain.setTargetAtTime((r.solo && tap === "PFL") ? 1 : 0, t, 0.02);
   n.soloPost.gain.setTargetAtTime((r.solo && tap === "AFL") ? 1 : 0, t, 0.02);
@@ -3550,9 +3554,17 @@ async function ensureAudio(){
     const inG = actx.createGain(); // INPUT: TRIM si polaritate (in.set din scena)
     inG.gain.value = (def.pol ? -1 : 1) * Math.pow(10, (def.trim_db || 0) / 20);
     sum.connect(inG);
+    // BAL (in.set/bal): pe stereo o parte scade, cealalta ramane, ca la canale
+    let balL = null, balR = null, inTail = inG;
+    if (nch === 2){
+      const sp = actx.createChannelSplitter(2), mg = actx.createChannelMerger(2);
+      balL = actx.createGain(); balR = actx.createGain();
+      const b = +def.bal_db || 0; balL.gain.value = Math.pow(10, Math.min(0, -b) / 20); balR.gain.value = Math.pow(10, Math.min(0, b) / 20);
+      inG.connect(sp); sp.connect(balL, 0); sp.connect(balR, 1); balL.connect(mg, 0, 0); balR.connect(mg, 0, 1); inTail = mg;
+    }
     const insPre = mkInsPoint(def.id, "1", nch), insPost = mkInsPoint(def.id, "2", nch);
     const eq = mk("wing-eq"), dyn = mk("wing-proc", 2); // dinamica: a doua intrare = KEY SOURCE
-    inG.connect(insPre.inN); insPre.outN.connect(eq); eq.connect(dyn); dyn.connect(insPost.inN); eq.connect(eqAn); insPre.outN.connect(eqAnPre);
+    inTail.connect(insPre.inN); insPre.outN.connect(eq); eq.connect(dyn); dyn.connect(insPost.inN); eq.connect(eqAn); insPre.outN.connect(eqAnPre);
     const rm = procMtr[def.id] = {gate:null, dyn:null};
     dyn.port.onmessage = (e)=>{ rm.dyn = e.data; onProcMeter(def.id, "dyn", e.data); };
     const procOut = insPost.outN;
@@ -3562,7 +3574,7 @@ async function ensureAudio(){
     fader.connect(wd.in); wd.out.connect(pan); pan.connect(dl);
     dl.connect(out); fader.connect(an);
     soloPre.connect(pflBus); out.connect(soloPost); soloPost.connect(soloBus);
-    return {sum, inG, eqNodes:[eq], dynNodes:[dyn], glue:[], eqAn, eqAnPre, procOut, insPre, insPost,
+    return {sum, inG, balL, balR, eqNodes:[eq], dynNodes:[dyn], glue:[], eqAn, eqAnPre, procOut, insPre, insPost,
       insIn:insPost.inN, insOut:insPost.outN, fader, wd, pan, dl, out, soloPre, soloPost, an, anPre, nch};
   }
   /* trimiterile bus -> matrice / main si main -> matrice: POST (dupa fader si
