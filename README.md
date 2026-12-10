@@ -6,6 +6,26 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.25 — FX-urile din scene, așezate exact ca în WING Edit)
+
+- FX-urile din scenele noastre au acum fața cu aceeași așezare ca în WING Edit (fiecare comandă în locul ei):
+  - **VINTAGE REVERB**: patru manete cu LED-uri. Roșiile arată DECAY, LO / HI MULTI și MODULATE, verzile PREDELAY
+    și LO / HI CUT. Clic pe un LED îl alege, iar rotița îl mută. Mai are OUTPUT FRONT / BACK și TRANSFORMER OFF / ON.
+  - **WING DELAY**: TIME și FEEDBACK mari, STEREO / CROSS / MONO cu schema lor (Stereo / Cross / Mono Feed Mode),
+    VU-ul de ieșire, HIGH / LOW CUT, FACTOR, PATTERN, OFFSET, FB LOCUT / HICUT.
+  - **C5-COMBINATOR**: ecranul cu cele 5 benzi colorate, la nivelul lor și cu reducerea de acum. Clic pe o bandă
+    (sau pe 1–5) o alege (BAND SELECT), iar panoul ei (Thresh, Gain, Bypass, Width) ia culoarea benzii. Release se
+    stinge când e pe Auto.
+  - **SPEAKER MANAGER**: tab-urile FILTER / DYN EQ / LIMITER și graficul. Filter Type are în listă numele întregi
+    (BUTTERWORTH 6 dB/Oct … LINKWITZ-RILEY 48 dB/Oct).
+  - **PITCH FIX**: SPEED, AMOUNT, A4 PITCH cu inelul albastru și clapele C … B pentru notele permise.
+  - **GEQ**: cele 31 de fadere pe panou și TRUE CURVE (GEQ TYPE STD / TRU).
+  - **WING AMP**: OUT GAIN, DRIVE, PRE AMP, BUZZ, PUNCH, CRUNCH, comutatorul CABINET SIMULATION și pedala Colour
+    (HI / LO EQ).
+  - **SUBOCTAVER**: OCTAVE 1 / 2 și RANGE.
+  - **EXCITER**: TUNE, PEAK, ZERO FILL, TIMBRE, HARMONICS, SOLO și MIX.
+- Totul e legat de parametrii din scenă: ce miști pe față se vede în rândurile de jos, în .snap la EXPORT și invers.
+
 ## Ce face (v17.24 — fețele aparatelor FX, ca în WING Edit)
 
 - Toate cele 64 de modele din rack-ul FX (FX1–FX16) au fața aparatului, ca în WING Edit: reverb-urile WING crem, cu afișaj
