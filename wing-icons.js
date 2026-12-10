@@ -4,8 +4,8 @@
    Icons), pe categorii. Desenele consolei nu sunt publice, asa ca aici fiecare
    categorie are semnul ei, iar numarul spune exact ce iconita e pe consola.
    Se alege in HOME -> ICON / COLOR si se scrie la EXPORT. */
-const ICON_CATS = [["GENERAL", 0, 14, "gen"], ["VOCI / MICROFOANE", 100, 114, "mic"], ["TOBE / PERCUȚIE", 200, 224, "drum"],
-  ["CORZI / SUFLĂTORI", 300, 319, "str"], ["CLAPE", 400, 409, "keys"], ["BOXE", 500, 524, "spk"], ["SPECIALE", 600, 614, "spec"]];
+const ICON_CATS = [["GENERAL", 0, 14, "gen"], ["VOCALS / MICS", 100, 114, "mic"], ["DRUMS / PERCUSSION", 200, 224, "drum"],
+  ["STRINGS / WINDS", 300, 319, "str"], ["KEYS", 400, 409, "keys"], ["SPEAKERS", 500, 524, "spk"], ["SPECIAL", 600, 614, "spec"]];
 const iconCat = (n)=>{ n = +n || 0; return ICON_CATS.find(c=>n >= c[1] && n <= c[2]) || ICON_CATS[0]; };
 const ICON_SVG = {
   gen:'<circle cx="12" cy="12" r="6"/>',

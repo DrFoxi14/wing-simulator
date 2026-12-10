@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.5 — etichetele în engleză, ca în WING Edit)
+
+- Etichetele care mai erau în română în interfață sunt acum cele din WING Edit: ROUTING → CHANNELS, NAME, COLOR;
+  METERS: CHANNELS / AUX / BUSES / MAINS / MATRICES; lista FX TYPE: OTHER. Explicațiile (titlurile, notele) rămân în română.
+- La fel: ICON, SOURCE (la ieșiri), UNASSIGN (DCA / mute group), SOLO MONITOR, CONSOLE, UPPER / LOWER BUTTON
+  (CUSTOM CONTROLS), grupurile din SETUP (SURFACE, LIGHTS, SCREEN, SYSTEM), categoriile de iconițe și secțiunile din
+  paginile FX (FILTER, OUTPUT, ALIGNMENT, MODULATION, BAND DECAY, REFLECTIONS, ECHO).
+
 ## Ce face (v17.4 — FX PROCESSOR și DCA MUTEGROUPS, ca în WING Edit)
 
 - Antetul unui FX (în rack și la INSERT) scrie FX PROCESSOR în loc de SLOT, ca în WING Edit.

@@ -2591,7 +2591,7 @@ function buildLayerEdit(){
   const cl = typeof consLy !== "undefined" && consLy;
   layers.forEach((x, i)=>{ const o = document.createElement("option"); o.value = String(i); o.textContent = (i + 1) + " · " + x.name; sel.appendChild(o); });
   if (typeof SECT !== "undefined") for (const [k, nm] of SECT_DEF) if (SECT[k]){ // straturile consolei
-    const og = document.createElement("optgroup"); og.label = "CONSOLĂ · " + nm;
+    const og = document.createElement("optgroup"); og.label = "CONSOLE · " + nm;
     SECT[k].layers.forEach((x, i)=>{ const o = document.createElement("option"); o.value = "c:" + k + ":" + i; o.textContent = k + (i + 1) + " · " + sectName(k, i); og.appendChild(o); });
     sel.appendChild(og);
   }
@@ -5317,7 +5317,7 @@ function buildMonSetup(){
   const re = ()=>{ applyRoutingAll(); syncMuteSoloUI(); syncRouteUI(); updateSoloState(); };
   so.append(
     sel("MODE", [["LIVE", "LIVE"], ["STUDIO", "STUDIO · exclusiv"], ["SIP", "SIP · solo in place"]], S.mode || "LIVE", (v)=>{ S.mode = v; re(); buildMonSetup(); }),
-    sel("SOLO PE", [["PH", "PHONES"], ["SPK", "SPEAKERS"], ["PH+SPK", "PHONES + SPEAKERS"]], S.mon || "PH", (v)=>{ S.mon = v; applySoloRouting(); }),
+    sel("SOLO MONITOR", [["PH", "PHONES"], ["SPK", "SPEAKERS"], ["PH+SPK", "PHONES + SPEAKERS"]], S.mon || "PH", (v)=>{ S.mon = v; applySoloRouting(); }),
     chk("SOLO MUTE", !!S.mute, (v)=>{ S.mute = v; applySoloRouting(); }),
     sel("CH TAP", ["PFL", "AFL"], S.chtap || "PFL", (v)=>{ S.chtap = v; re(); }),
     sel("BUS TAP", ["PFL", "AFL"], S.bustap || "AFL", (v)=>{ S.bustap = v; re(); }),
@@ -5489,9 +5489,9 @@ function buildMeterBridge(){
     }
     box.appendChild(g);
   };
-  grp("CANALE", strips.filter(c=>c.kind !== "aux"), "ch");
+  grp("CHANNELS", strips.filter(c=>c.kind !== "aux"), "ch"); // grupurile cu numele din WING Edit
   grp("AUX", strips.filter(c=>c.kind === "aux"), "ch");
-  grp("BUSURI", busState, "bus"); grp("MAIN", mainState, "main"); grp("MATRICE", mtxState, "mtx");
+  grp("BUSES", busState, "bus"); grp("MAINS", mainState, "main"); grp("MATRICES", mtxState, "mtx");
 }
 function meterBridgeTick(calc){
   const box = $("meterBridge"); if (!box || !box.offsetParent) return;

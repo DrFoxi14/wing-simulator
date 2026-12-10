@@ -24,15 +24,15 @@ const WFX = (()=>{
     "V-REV": {name:"Vintage Reverb", graph:"rev", sections:[
       ["REVERB", [L("pdel", "PRE DLY", 0, 120, 121, "ms", 20), L("dcy", "DECAY", 0.4, 4.5, 42, "s", 1.5),
         G("lmult", "LO MULT", 0.5, 2, 51, "x", 1), G("hmult", "HI MULT", 0.25, 1, 51, "x", 0.7) /* WING Edit: 0.25–0.67, dar implicitul real e 0.7 */, PCT("mod", "MOD", 100)]],
-      ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 75), HZ("hc", "HI CUT", 5000, 20000, 12000)]],
-      ["IEȘIRE", [E("out", "OUTPUT", ["FRONT", "REAR"], "FRONT"), B("trans", "XFORMER", false)]]],
+      ["FILTER", [HZ("lc", "LO CUT", 20, 400, 75), HZ("hc", "HI CUT", 5000, 20000, 12000)]],
+      ["OUTPUT", [E("out", "OUTPUT", ["FRONT", "REAR"], "FRONT"), B("trans", "XFORMER", false)]]],
       note:"Reverb FDN cu 8 linii; DECAY = timpul de cădere cu 60 dB la mijloc, LO / HI MULT îl înmulțesc pe joase / înalte. XFORMER pune transformatoarele de intrare ale aparatului original: saturație blândă și bandă puțin mai îngustă."},
     "ST-DL": {name:"Stereo Delay", graph:"dly", sections:[
       ["DELAY", [MS("time", "TIME", 1, 3000, 333), E("fact", "FACTOR", ["1/4", "1/3", "1/2", "2/3", "3/4", "1", "3/8", "5/4", "4/3", "3/2", "2"], "1"),
         E("pat", "PATTERN", ["1/2:1", "2/3:1", "3/4:1", "7/8:1", "1:1", "1:9/8", "1:5/4", "1:4/3", "1:3/2"], "1:1"),
         L("offs", "OFFSET", -50, 50, 101, "ms", 0), E("mode", "MODE", ["ST", "X", "M"], "ST")]],
       ["FEEDBACK", [PCT("feed", "FEED", 35), HZ("flc", "FEED LC", 20, 400, 100), HZ("fhc", "FEED HC", 200, 20000, 8000)]],
-      ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 100), HZ("hc", "HI CUT", 200, 20000, 10000)]]],
+      ["FILTER", [HZ("lc", "LO CUT", 20, 400, 100), HZ("hc", "HI CUT", 200, 20000, 10000)]]],
       note:"Timpul real = TIME × FACTOR; PATTERN împarte timpul între stânga și dreapta (L:R, ex. 1/2:1 = stânga la jumătate). MODE X = feedback încrucișat (ping-pong), M = intrare mono."},
     "RACKAMP": {name:"Rack Amp", graph:"meter", sections:[
       ["AMP", [K10("pre", "PREAMP"), K10("drive", "DRIVE"), K10("buzz", "BUZZ"), K10("punch", "PUNCH"), K10("crunch", "CRUNCH")]],
@@ -49,7 +49,7 @@ const WFX = (()=>{
     "SPKMAN": {name:"Speaker Manager", graph:"spk", sections:[
       ["CROSSOVER", [G("hpf", "HP FREQ", 20, 20000, 961, "Hz", 100), E("hptype", "HP TYPE", SPK_CUTS, "FLAT"), G("lpf", "LP FREQ", 20, 20000, 961, "Hz", 2000),
         E("lptype", "LP TYPE", SPK_CUTS, "FLAT"), G("tiltf", "TILT F", 100, 10000, 121, "Hz", 1000), L("tiltg", "TILT", -6, 6, 121, "dB", 0)]],
-      ["ALINIERE", [L("phase", "PHASE", 0, 180, 37, "°", 0), B("invert", "INVERT", false), L("dist", "DISTANCE", 0, 5, 501, "m", 0), L("pos", "POS", -5, 5, 1001, "", 0)]],
+      ["ALIGNMENT", [L("phase", "PHASE", 0, 180, 37, "°", 0), B("invert", "INVERT", false), L("dist", "DISTANCE", 0, 5, 501, "m", 0), L("pos", "POS", -5, 5, 1001, "", 0)]],
       ["EQ DINAMIC", [B("dyneq", "DYN EQ", false), L("deqthr", "THR", -60, 0, 121, "dB", -20), E("deqratio", "RATIO", [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
         L("deqatt", "ATTACK", 0, 200, 201, "ms", 50), G("deqrel", "RELEASE", 20, 4000, 130, "ms", 300), E("deqfilt", "FILTER", ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"),
         L("deqg", "GAIN", -15, 15, 301, "dB", 0), G("deqf", "FREQ", 20, 20000, 961, "Hz", 1000), G("deqq", "Q", 0.44, 10, 181, "", 1), E("deqmode", "MODE", ["low", "high"], "high")]],
@@ -133,8 +133,8 @@ const WFX = (()=>{
       else if (m === "DEQ3"){ const r = /^([123])-/.exec(k); title = r ? "BANDA " + r[1] : nm; }
       else if (m === "D-PITCH") title = /[12]$/.test(k) ? "VOCEA " + k.slice(-1) : "FILTRE";
       else if (m === "VSS3") title = /^er/.test(k) ? "EARLY REFLECTIONS" : ["preset", "load", "view"].includes(k) ? "PRESET"
-        : /^m(type|rate|wid)$/.test(k) ? "MODULAȚIE" : /dcy$|xo$|^hsoft|^lshv|^lsdmp|^hcut/.test(k) && k !== "dcy" ? "DECAY PE BENZI" : "REVERB";
-      else if (ECHO_K.includes(k)) title = /^rf/.test(k) ? "REFLEXII" : "ECOU";
+        : /^m(type|rate|wid)$/.test(k) ? "MODULATION" : /dcy$|xo$|^hsoft|^lshv|^lsdmp|^hcut/.test(k) && k !== "dcy" ? "BAND DECAY" : "REVERB";
+      else if (ECHO_K.includes(k)) title = /^rf/.test(k) ? "REFLECTIONS" : "ECHO";
       else if (["lc", "hc", "rlc", "flc", "fhc", "hsf", "hfs", "hsg"].includes(k)) title = "FILTRE";
       if (!p) p = specParam(e);
       const sl = (STRIP_LAB[m] || {})[k]; if (sl) p = Object.assign({}, p, {label:sl});
@@ -463,7 +463,7 @@ const WFX = (()=>{
       g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
       const grp = p.egrp || "OFF", n = Math.round(v("ein", 1)), y = H / 2 - 10;
       const box = (x, t, s)=>{ g.strokeStyle = "#444"; g.lineWidth = 1; g.strokeRect(x, y - 22, 150, 44); g.fillStyle = "#ddd"; g.font = "bold 12px system-ui"; g.textAlign = "center"; g.fillText(t, x + 75, y - 2); g.fillStyle = "#888"; g.font = "10px system-ui"; g.fillText(s, x + 75, y + 14); };
-      box(30, "INSERT", "de pe fășie"); box(260, grp === "OFF" ? "—" : grp + " " + n, "aparatul extern"); box(490, "ÎNAPOI", "TRIM " + v("trim", 0) + " dB");
+      box(30, "INSERT", "de pe fășie"); box(260, grp === "OFF" ? "—" : grp + " " + n, "aparatul extern"); box(490, "RETURN", "TRIM " + v("trim", 0) + " dB");
       g.strokeStyle = "#f2c200"; g.lineWidth = 2; for (const [a, b] of [[180, 260], [410, 490]]){ g.beginPath(); g.moveTo(a, y); g.lineTo(b - 6, y); g.stroke(); g.beginPath(); g.moveTo(b - 6, y - 5); g.lineTo(b, y); g.lineTo(b - 6, y + 5); g.fill(); }
       g.fillStyle = "#777"; g.font = "10px system-ui"; g.textAlign = "left"; g.fillText("EXT MODE " + (p.emode || "ST") + " · LATENCY " + v("lat", 0) + " · ieșirea / intrarea fizică le alegi în ROUTING", 30, H - 12);
       meterBars(g, W - 82, 22, 76, H - 50, io);
@@ -584,7 +584,7 @@ const WFX = (()=>{
     const prem = +ctx.slot >= 1 && +ctx.slot <= 8, seen = new Set();
     const opts = [["NONE", "NONE"]];
     for (const [g, ms] of SP.groups){ ms.forEach(m=>seen.add(m)); opts.push({group:g + (g === "PREMIUM" && !prem ? " (doar FX1–FX8)" : ""), items:ms.filter(m=>DEFS[m]).map(m=>[m, (SP.names[m] || DEFS[m].name), g === "PREMIUM" && !prem && m !== d.model])}); }
-    const rest = LIST.filter(m=>!seen.has(m)); if (rest.length) opts.push({group:"ALTE", items:rest.map(m=>[m, m + " · " + DEFS[m].name])});
+    const rest = LIST.filter(m=>!seen.has(m)); if (rest.length) opts.push({group:"OTHER", items:rest.map(m=>[m, m + " · " + DEFS[m].name])});
     if (d.model && d.model !== "NONE" && !def) opts.push([d.model, d.model + " (nesimulat)", true]);
     hdr.appendChild(WP.hfield("FX TYPE", d.model || "NONE", {options:opts, value:d.model || "NONE", onSelect:(m)=>ctx.setModel(m), cls:"model"}));
     let cv = null;

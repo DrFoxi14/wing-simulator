@@ -635,7 +635,7 @@ function buildCCSetup(){
   }
   box.appendChild(top);
   const S = ccSetOf(CCRT.edit), grid = el("div", "ccgrid");
-  const RN = {enc:"ENCODER", bu:"BUTON SUS", bd:"BUTON JOS"};
+  const RN = {enc:"ENCODER", bu:"UPPER BUTTON", bd:"LOWER BUTTON"};
   for (let c = 1; c <= 4; c++){
     const C = S.cols[c], col = el("div", "cccolx");
     if (S.page) col.style.setProperty("--cc", C.led ? wingColor(C.col) : "#555");

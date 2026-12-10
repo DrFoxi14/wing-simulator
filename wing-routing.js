@@ -184,12 +184,12 @@ function rtSrcLook(box, src, e){
     b.addEventListener("click", ()=>{ rtSrcSet(src, "col", k === 0 ? "" : k + 1); buildRouting(); });
     cr.appendChild(b);
   });
-  const lc = WP.el("label", "rtlab", "CULOARE"); lc.appendChild(cr); box.appendChild(lc);
+  const lc = WP.el("label", "rtlab", "COLOR"); lc.appendChild(cr); box.appendChild(lc);
   if (typeof buildIconPick === "function"){
     const ib = WP.el("button", "rticon", ""); ib.innerHTML = iconSvg(e.icon || 0) + "<span>" + esc(iconName(e.icon || 0)) + "</span>";
     const ip = WP.el("div", "wicons rtipick"); ip.hidden = true;
     ib.addEventListener("click", ()=>{ ip.hidden = !ip.hidden; if (!ip.hidden) buildIconPick(ip, e.icon || 0, (n)=>{ rtSrcSet(src, "icon", n || ""); ib.innerHTML = iconSvg(n) + "<span>" + esc(iconName(n)) + "</span>"; }); });
-    const li = WP.el("label", "rtlab", "ICONIȚA"); li.appendChild(ib); box.appendChild(li); box.appendChild(ip);
+    const li = WP.el("label", "rtlab", "ICON"); li.appendChild(ib); box.appendChild(li); box.appendChild(ip);
   }
   if (rtMultiOn()) return; // TAGS si NUMELE sunt ale fiecarei surse
   const tg = document.createElement("input"); tg.type = "text"; tg.value = e.tags || ""; tg.maxLength = 80; tg.placeholder = "ex. Cor,Voce"; tg.className = "rtname";
@@ -319,7 +319,7 @@ function buildChInput(){
   const bMute = WP.obtn("MUTE", !!cur.muted, (v)=>setMute(cur, v));
   hdr.append(fSrc, fAlt, bAlt, bAuto, fG, f48, fMode, rTrim, WP.el("span", "sp"), bPol, bMute);
   if (ioState.altsw || ioState.altovr){ const n = WP.el("div", "whf"); n.innerHTML = "<small>" + (ioState.altovr ? "GLOBAL INPUT SELECT OVERRIDE · " : "") + "ALT INPUT</small><b style=\"color:#f5a623\">"
-    + (ioState.altovr ? (ioState.altsw ? "TOATE PE ALT" : "TOATE PE MAIN") : "GLOBAL ON") + "</b>"; hdr.insertBefore(n, rTrim); }
+    + (ioState.altovr ? (ioState.altsw ? "ALT" : "MAIN") : "ON") + "</b>"; hdr.insertBefore(n, rTrim); }
   if (ioState.altovr){ bAlt.classList.add("dim"); bAuto.classList.add("dim"); }
   // randurile de parametri
   const row = (title, items)=>{ const r = WP.el("div", "wparams wfxrow"); r.appendChild(WP.el("div", "whst", title)); for (const x of items) r.appendChild(x); box.appendChild(r); return r; };
@@ -353,7 +353,7 @@ function buildChInput(){
 function buildRouting(){
   const tabs = $("rtTabs"); if (!tabs) return;
   tabs.innerHTML = "";
-  for (const [k, t] of [["in", "INPUTS"], ["out", "OUTPUTS"], ["ch", "CANALE"], ["card", "CARD"]]){
+  for (const [k, t] of [["in", "INPUTS"], ["out", "OUTPUTS"], ["ch", "CHANNELS"], ["card", "CARD"]]){
     const b = WP.el("button", "rttab" + (rtTab === k ? " on" : ""), t);
     b.addEventListener("click", ()=>{ if (rtTab !== k) rtMulti = []; rtTab = k; buildRouting(); });
     tabs.appendChild(b);
@@ -472,7 +472,7 @@ function rtEditBuild(){
     if (!multi){
     const name = document.createElement("input"); name.type = "text"; name.value = e.name || ""; name.placeholder = "nume"; name.className = "rtname";
     name.addEventListener("change", ()=>setSrcField(src, "name", name.value.trim()));
-    const lab = WP.el("label", "rtlab", "NUME"); lab.appendChild(name); box.appendChild(lab);
+    const lab = WP.el("label", "rtlab", "NAME"); lab.appendChild(name); box.appendChild(lab);
     const ren = WP.el("button", "rtgo rtren", "RENAME"); ren.title = "RENAME: numele sursei, ca în WING Edit";
     ren.addEventListener("click", async ()=>{
       const v = typeof weAskName === "function" ? await weAskName("RENAME", rtGrpName(g) + " " + i, e.name || "") : null;
@@ -554,7 +554,7 @@ function rtEditBuild(){
       box.appendChild(WP.el("p", "note", list.length + " porturi selectate, ca în WING Edit: sursa aleasă merge pe primul port, următoarele primesc sursele de după ea (" + rtSeqHint(src, list.length) + "). UNASSIGN le scoate pe toate."));
       const clr = WP.el("button", "rtgo", "doar " + g + i); clr.addEventListener("click", ()=>{ rtMulti = []; buildRouting(); }); box.appendChild(clr);
     }
-    const f = WP.hfield("SURSĂ", rtSrcLabel(src), {options:rtSrcOptions(true, true), value:src, onSelect:(v)=>{ if (mo){ rtOutSeq(g, list, v); buildRouting(); } else setOutSrc(g, i, v); }, cls:"model"});
+    const f = WP.hfield("SOURCE", rtSrcLabel(src), {options:rtSrcOptions(true, true), value:src, onSelect:(v)=>{ if (mo){ rtOutSeq(g, list, v); buildRouting(); } else setOutSrc(g, i, v); }, cls:"model"});
     box.appendChild(f);
     { // UNASSIGN, ca in WING Edit: "Remove all selected sources?"
       const un = WP.el("button", "rtgo rtunas", "UNASSIGN");

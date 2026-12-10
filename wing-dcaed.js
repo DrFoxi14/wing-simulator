@@ -75,7 +75,7 @@ function buildGroupEdit(){
   }
   hd.appendChild(mute);
   const sp2 = document.createElement("span"); sp2.className = "sp"; hd.appendChild(sp2);
-  const clr = document.createElement("button"); clr.className = "wob"; clr.textContent = "SCOATE TOȚI";
+  const clr = document.createElement("button"); clr.className = "wob"; clr.textContent = "UNASSIGN"; clr.title = "UNASSIGN: scoate toți membrii grupului (Remove all selected channels?)";
   clr.addEventListener("click", async ()=>{ // ca in WING Edit: UNASSIGN GROUP? / Remove all selected channels?
     const mem = grpAll().filter(grpIsMember); if (!mem.length) return;
     if (typeof weAsk === "function" && await weAsk(GRP.kind === "dca" ? "UNASSIGN GROUP?" : "UNASSIGN MUTE GROUP?", ["Remove all selected channels?",
@@ -96,7 +96,7 @@ function buildGroupEdit(){
     ed.appendChild(cp);
     const det = document.createElement("details"); det.className = "grpicon"; det.open = !!GRP.iconOpen;
     det.addEventListener("toggle", ()=>{ GRP.iconOpen = det.open; });
-    const sm = document.createElement("summary"); sm.textContent = "ICONIȚA" + (+g.icon ? " · " + (typeof iconName === "function" ? iconName(+g.icon) : g.icon) : ""); det.appendChild(sm);
+    const sm = document.createElement("summary"); sm.textContent = "ICON" + (+g.icon ? " · " + (typeof iconName === "function" ? iconName(+g.icon) : g.icon) : ""); det.appendChild(sm);
     const ip = document.createElement("div"); ip.className = "wicons"; det.appendChild(ip); ed.appendChild(det);
     if (typeof buildIconPick === "function") buildIconPick(ip, g.icon || 0, (n)=>{ g.icon = n; grpRefreshAll(); buildGroupEdit(); });
   }
