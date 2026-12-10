@@ -3,7 +3,7 @@
    SELECT FOLLOWS SOLO (selfsolo), SOLO FOLLOWS SELECT (solofsel) si DCA SPILL
    (dcaspill): SPILL pe un DCA ii intinde membrii pe fadere, ca pe consola. */
 const SURF_KEYS = [
-  ["soloexcl", "EXCL SOLO", "un SOLO nou le stinge pe celelalte"],
+  ["soloexcl", "EXCL SOLO", "un SOLO nou le stinge pe celelalte"], // etichetele parametrilor de consola din WING Edit
   ["selfsolo", "SOLO->SEL", "SOLO pe o fâșie o și selectează"],
   ["solofsel", "SEL->SOLO", "cu un SOLO aprins, fâșia aleasă ia SOLO-ul"],
   ["dcaspill", "DCA SPILL", "clic pe numele unui DCA îi întinde membrii pe fadere"],

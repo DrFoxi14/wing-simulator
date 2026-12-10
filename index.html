@@ -1666,12 +1666,19 @@ function insCfgOf(id){
   if (!w.ins) w.ins = isRoute(o) || o.kind !== "aux" ? {"1":{fx:"NONE", on:false}, "2":{fx:"NONE", on:false}} : {"1":{fx:"NONE", on:false}};
   return w.ins;
 }
-function insLabel(o, n){ return isRoute(o) ? (n === "1" ? "PRE INSERT" : "POST INSERT") : o.kind === "aux" ? "INSERT" : "INSERT " + n; }
+function insLabel(o, n){ return o.kind === "aux" ? "INSERT" : n === "1" ? "PRE INSERT" : "POST INSERT"; } // preins / postins, ca în WING Edit
 function insShort(o, n){ return isRoute(o) ? (n === "1" ? "PRE" : "POST") : o.kind === "aux" ? "INS" : "INS" + n; }
 function fxUsedText(k){
   const key = fxOwner[k]; if (!key) return "";
   const [id, n] = key.split(":"), o = anyById(id);
   return o ? id + (o.name ? " " + o.name : "") + " · " + insShort(o, n) : key;
+}
+/* ASSGN CH / ASSGN POS ($a_chn / $a_pos), ca în antetul FX din WING Edit */
+function fxAssigned(k){
+  const key = fxOwner[k]; if (!key) return null;
+  const [id, n] = key.split(":"), o = anyById(id);
+  if (!o) return {ch:id, pos:n};
+  return {ch:id + (o.name ? " " + o.name : ""), pos:o.kind === "aux" ? "INSERT" : n === "2" ? "POST INSERT" : "PRE INSERT"};
 }
 /* textul inserturilor unui canal / bus: "INS1 FX10 C5-CMB · POST FX16 GEQ (oprit)" */
 function insText(o){
@@ -2897,7 +2904,7 @@ let fxSel = 1, fxPage = null, insFxPage = null;
 function fxCtx(k){
   return {slot:k, data:()=>fxRack[k], setModel:(m)=>setFxModel(k, m), setParam:(key, v)=>setFxParam(k, key, v),
     reset:()=>setFxModel(k, fxRack[k].model), // RESET FX PROCESSOR: modelul ramane, parametrii revin la cei din WING Edit
-    usedAt:()=>fxUsedText(k), meter:()=>fxMeters[k], popOut:()=>fxPopOut(k)};
+    usedAt:()=>fxUsedText(k), assigned:()=>fxAssigned(k), meter:()=>fxMeters[k], popOut:()=>fxPopOut(k)};
 }
 /* POP OUT, ca in WING Edit: FX-ul intr-o fereastra plutitoare, pe care o tragi de bara de sus;
    ramane deschisa cand schimbi pagina, X o inchide. Fiecare FX are cel mult o fereastra. */
@@ -3610,7 +3617,7 @@ function buildInsertUI(){
   if (!k){
     body.appendChild(WP.el("p", "note", "Niciun FX pe " + insLabel(cur, insView) + ". Alege un slot FX1–FX16 (din listă sau de mai jos): "
       + (isRoute(cur) ? (insView === "1" ? "PRE stă înainte de EQ." : "POST stă după dinamică, înainte de fader.")
-        : (insView === "1" ? "INSERT 1 stă unde zice ORDINEA PROCESĂRII (litera I)." : "INSERT 2 stă după procesare, înainte de fader."))));
+        : (insView === "1" ? "PRE INSERT (INSERT 1) stă unde zice ORDINEA PROCESĂRII (litera I)." : "POST INSERT (INSERT 2) stă după procesare, înainte de fader."))));
     // ca pe WING: lista sloturilor FX (SELECT FX PROCESSOR), cu modelul si cine il tine; clic = il pune pe insert
     body.appendChild(WP.el("div", "whst inspickt", "SELECT FX PROCESSOR"));
     const grid = WP.el("div", "fxrack inspick"); body.appendChild(grid);

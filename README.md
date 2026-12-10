@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.12 — DEQ PAGE / COMP PAGE)
+
+- DUAL DYNAMIC EQ și THREE BAND COMP arată pe rândul de jos o singură bandă, aleasă cu DEQ PAGE (1 / 2) sau COMP PAGE
+  (1 / 2 / 3), cu etichetele simple (THR, RATIO, ATTACK…), ca în WING Edit; parametrii comuni (KNEE, LO/MID F…) rămân.
+- CUSTOM CONTROLS, encodere: V-POT M1…M8 / V-POT EXT1…16 / JOG WHEEL (DAW), LAMP / GLOW / PATCH BRIGHTNESS (OTHER),
+  MARKER POSITION / MARKER LIST / SESSION LIST (SD), cu numele din WING Edit.
+
+## Ce face (v17.11 — ASSGN CH / ASSGN POS)
+
+- În antetul FX, locul FX-ului apare în două câmpuri, ca în WING Edit: ASSGN CH (fășia) și ASSGN POS (PRE INSERT /
+  POST INSERT; pe AUX, INSERT).
+- Pe pagina INSERT a canalelor, cele două inserturi se numesc PRE INSERT și POST INSERT (preins / postins), ca în WING Edit
+  și ca pe busuri; AUX-urile au un singur INSERT.
+
 ## Ce face (v17.10 — EQ L / EQ H și EQ SOLO)
 
 - Pe pagina EQ, tipul benzilor de capăt se numește EQ L / EQ H, cu PARAMETRIC / SHELVING (în scenă rămân PEQ / SHV),

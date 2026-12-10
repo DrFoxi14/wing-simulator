@@ -618,7 +618,9 @@ const WFX = (()=>{
       pb.addEventListener("click", ()=>ctx.popOut()); hdr.appendChild(pb);
     }
     hdr.appendChild(el("span", "sp"));
-    const used = WP.hfield("ASSIGNED", ctx.usedAt() || "—"); used.title = "ASSIGNED: fășia și insertul unde stă FX-ul ($a_chn / $a_pos)"; used.classList.add("wfxused"); hdr.appendChild(used);
+    const as = ctx.assigned ? ctx.assigned() : null;
+    const used = WP.hfield("ASSGN CH", as ? as.ch : (ctx.usedAt() || "—")); used.title = "ASSGN CH ($a_chn): fășia în al cărei insert stă FX-ul"; used.classList.add("wfxused"); hdr.appendChild(used);
+    const upos = WP.hfield("ASSGN POS", as ? as.pos : "—"); upos.title = "ASSGN POS ($a_pos): PRE INSERT (INSERT 1) sau POST INSERT (INSERT 2)"; upos.classList.add("wfxused"); hdr.appendChild(upos);
     pg.appendChild(hdr);
     const body = el("div", "wfxb"); pg.appendChild(body);
     if (!def){

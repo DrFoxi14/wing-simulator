@@ -41,6 +41,9 @@ const CC_SD_LAB = {STOP:"SD STOP", PLAY:"SD PLAY", REC:"SD RECORD", PAUSE:"SD PA
   PREV_S:"PREV SESSION", NEXT_S:"NEXT SESSION"}; // SD-1 / SD-2 RECORDER, ca în WING Edit
 function ccOptLab(k, x){ // eticheta din lista WING Edit pentru o valoare a unui câmp CC
   if (k === "sdrec") return CC_SD_LAB[x] || x;
+  if (k === "sdarec" || k === "sdbrec") return {POS:"MARKER POSITION", MARKER:"MARKER LIST", SESSION:"SESSION LIST"}[x] || x;
+  if (k === "mcuenc") return /^M\d+$/.test(x) ? "V-POT " + x : /^E\d+$/.test(x) ? "V-POT EXT" + x.slice(1) : x === "JOG" ? "JOG WHEEL" : x;
+  if (k === "other" && /^BRI/.test(x)) return {BRILAMP:"LAMP BRIGHTNESS", BRIGLOW:"GLOW BRIGHTNESS", BRIPATCH:"PATCH BRIGHTNESS"}[x] || x;
   if (k === "session" && /^S\d+$/.test(x)) return "SESSION " + x.slice(1);
   if (k === "marker" && /^M\d+$/.test(x)) return "MARKER " + x.slice(1);
   return CC_PG_LAB[x] || CC_OTHER_LAB[x] || CC_USB_LAB[x] || x;

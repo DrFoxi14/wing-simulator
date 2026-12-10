@@ -77,7 +77,7 @@ function keyBlk(node, label){
 }
 function keyIns(n){
   const c = keyCh(); if (!c) return;
-  const cfg = insCfgOf(c.id); if (!cfg || !cfg[n]){ kSt(c.id + ": n-are INSERT " + n + "."); return; }
+  const cfg = insCfgOf(c.id); if (!cfg || !cfg[n]){ kSt(c.id + ": n-are " + (n === "1" ? "PRE" : "POST") + " INSERT."); return; }
   const v = !cfg[n].on; setInsOn(c, n, v); kSt(c.id + " · " + insLabel(c, n) + " " + (v ? "ON" : "OFF"));
 }
 function keyFdr(d){

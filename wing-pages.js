@@ -292,6 +292,8 @@ const WP = (()=>{
 
   const FONT = '"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif';
   const NATIVE = {GATE:1, DUCK:1, COMP:1, EXP:1};
+  // DEQ PAGE / COMP PAGE ($page): ca în WING Edit, EQ-ul dinamic dublu și compresorul pe trei benzi arată o bandă pe pagină
+  const BAND_PGS = {DEQ2:["DEQ PAGE", ["1", "2"]], "3CMP":["COMP PAGE", ["1", "2", "3"]]}, BAND_PG = {};
 
   /* ---------- pagina GATE / DYNAMICS ---------- */
   /* ctx: {slot, data(), setParam, setModel, setOn, sc(), setSc, xo(), setXo, keySolo(v?), xoSolo(v?)} */
@@ -431,12 +433,20 @@ const WP = (()=>{
       ? {GATE:["thr", "range", "att", "hld", "rel", "acc"], DUCK:["thr", "range", "att", "hld", "rel"],
          COMP:["thr", "ratio", "knee", "att", "hld", "rel"], EXP:["thr", "ratio", "knee", "att", "hld", "rel"]}[m.id]
       : m.params.filter(p=>p.key !== "mix" && p.key !== "gain").map(p=>p.key);
-    for (const k of rowKeys){
-      const p = m.params.find(q=>q.key === k); if (!p) continue;
-      const c = reg(k, wpar(p, d[k] ?? p.def, (v)=>setP(k, v, c)));
-      prow.appendChild(c);
-    }
-    if (prow.children.length > 7) prow.classList.add("many");
+    const BPG = BAND_PGS[m.id];
+    const fillRow = ()=>{
+      prow.innerHTML = "";
+      const bp = BPG ? String(BAND_PG[m.id] || "1") : null, n = ctx.data();
+      if (BPG){ const s = wseg(BPG[0], BPG[1], bp, (v)=>{ BAND_PG[m.id] = String(v); fillRow(); }); s.classList.add("bandpg"); prow.appendChild(s); }
+      for (const k of rowKeys){
+        const p = m.params.find(q=>q.key === k); if (!p) continue;
+        const bm = BPG && /^(\d)-/.exec(k); if (bm && bm[1] !== bp) continue;
+        const c = reg(k, wpar(p, n[k] ?? p.def, (v)=>setP(k, v, c), bm ? {label:p.label.replace(/ \d$/, "")} : undefined));
+        prow.appendChild(c);
+      }
+      prow.classList.toggle("many", prow.children.length > 7);
+    };
+    fillRow();
     pg.appendChild(prow);
     pg.classList.toggle("off", !d.on);
 
