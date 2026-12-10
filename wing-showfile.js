@@ -29,10 +29,10 @@ function weAskName(title, label, def){
     const inp = mk("input", "wedlg-in"); inp.value = def || ""; inp.maxLength = 32; inp.spellcheck = false; inp.autocomplete = "off";
     body.append(mk("p", "", label), inp);
     const done = (v)=>{ document.removeEventListener("keydown", key, true); ov.remove(); res(v); };
-    const key = (e)=>{ if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(null); } else if (e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); done(inp.value.trim() || null); } };
+    const key = (e)=>{ if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(null); } else if (e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); done(inp.value.trim()); } };
     for (const [v, t] of [[null, "CANCEL"], ["ok", "OK"]]){
       const b = mk("button", "libbtn" + (v ? " go" : ""), t); b.dataset.v = v || "";
-      b.addEventListener("click", ()=>done(v ? (inp.value.trim() || null) : null)); row.appendChild(b);
+      b.addEventListener("click", ()=>done(v ? inp.value.trim() : null)); row.appendChild(b);
     }
     box.append(body, row); ov.appendChild(box);
     ov.addEventListener("mousedown", (e)=>{ if (e.target === ov) done(null); });
@@ -70,7 +70,8 @@ function showfSave(){
 async function showfNew(){
   if (!await showfGuard("NEW SHOW")) return false;
   const nm = await weAskName("CREATE SHOW", "NEW SHOW: numele show-ului", "");
-  if (!nm) return false;
+  if (nm == null) return false;
+  if (!nm){ await weAsk("CREATE SHOW", ["INVALID NAME", {t:"show-ul are nevoie de un nume", cls:"dim"}], [["ok", "OK"]]); return false; }
   await showfClear(); SHOWF.name = nm.slice(0, 32); showfMark();
   $("status").textContent = "NEW SHOW „" + SHOWF.name + "”: gol. STORE pune scene în el, SAVE SHOW îl scrie într-un fișier.";
   return true;

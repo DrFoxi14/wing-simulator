@@ -407,8 +407,9 @@ function renderShow(){
     const r = document.createElement("div"); r.className = "showrow" + (SHOW.list[SHOW.sel] === x ? " sel" : "") + (SHOW.cur === x.id ? " cur" : "");
     const t = document.createElement("div"); t.className = "showt";
     const [n1, n2] = showSplit(x.name);
-    t.innerHTML = "<b></b><i></i><small></small>"; t.querySelector("b").textContent = (x.tag ? x.tag + " " : "") + n1; t.querySelector("i").textContent = n2; t.title = "clic: o alege pentru GO (CUSTOM CONTROLS → SHOW)";
-    t.addEventListener("click", ()=>{ SHOW.sel = SHOW.list.indexOf(x); renderShow(); if (typeof buildCC === "function") buildCC(); }); t.querySelector("small").textContent = (x.type === "snip" ? "SNIP · " + x.items.length + " parametri · " : "") + (x.from || "") + " · " + (x.date || "");
+    t.innerHTML = "<b></b><i></i><small></small>"; t.querySelector("b").textContent = (x.tag ? x.tag + " " : "") + n1; t.querySelector("i").textContent = n2; t.title = "clic: o alege pentru GO (CUSTOM CONTROLS → SHOW) · dublu-clic: RENAME";
+    t.addEventListener("click", ()=>{ SHOW.sel = SHOW.list.indexOf(x); renderShow(); if (typeof buildCC === "function") buildCC(); });
+    t.addEventListener("dblclick", (e)=>{ e.preventDefault(); showAskRename(x); }); // RENAME ENTRY, ca in WING Edit t.querySelector("small").textContent = (x.type === "snip" ? "SNIP · " + x.items.length + " parametri · " : "") + (x.from || "") + " · " + (x.date || "");
     if (x.type === "snip"){ r.classList.add("snip"); t.title = x.items.slice(0, 24).map(snipTxt).join("\n") + (x.items.length > 24 ? "\n…" : ""); }
     const b = (txt, cls, fn, title)=>{ const e = document.createElement("button"); e.textContent = txt; e.className = cls; if (title) e.title = title; e.addEventListener("click", fn); return e; };
     const go = b("LOAD", "libhb showgo", ()=>showAskLoad(x), x.type === "snip" ? "LOAD SNIPPET: parametrii din snippet peste mix (SAFES rămân)" : "LOAD SNAPSHOT: cheamă scena; ce e SAFE și ce e în afara SCOPE rămân");
@@ -499,8 +500,17 @@ async function showAskRestore(x){
   if (typeof weAsk === "function" && await weAsk("RESTORE CONSOLE", [showNm(x), {t:"ALL SETTINGS INCLUDING SAFES WILL BE RESTORED", cls:"warn"}], [[null, "CANCEL"], ["rst", "RESTORE"]]) !== "rst") return false;
   return showJump(x.id, true);
 }
+async function showAskRename(x){ // dublu-clic pe nume: RENAME ENTRY (dupa ~ vine randul mic)
+  if (typeof weAskName !== "function") return false;
+  const nm = await weAskName("RENAME ENTRY", "Numele nou (după ~ vine rândul mic, ex. Laudă~cu orga)", x.name);
+  if (nm == null || nm === x.name) return false;
+  if (!nm.trim()){ await weAsk("RENAME ERROR", ["INVALID NAME", {t:"numele nu poate fi gol", cls:"dim"}], [["ok", "OK"]]); return false; }
+  const v = nm.trim().slice(0, 32);
+  await showTx("readwrite", (st)=>showReq(st.put(Object.assign({}, x, {name:v}))));
+  $("status").textContent = "SHOW: RENAME „" + x.name + "” → „" + v + "”."; await showRefresh(); return true;
+}
 async function showAskDelete(x){
-  if (typeof weAsk === "function" && await weAsk("DELETE FILE", [showNm(x), "ARE YOU SURE?"], [[null, "CANCEL"], ["del", "DELETE"]]) !== "del") return false;
+  if (typeof weAsk === "function" && await weAsk("DELETE FILE", [showNm(x), {t:"THIS ACTION CANNOT BE UNDONE", cls:"warn"}, "ARE YOU SURE?"], [[null, "CANCEL"], ["del", "DELETE"]]) !== "del") return false;
   await showDelete(x.id); if (SHOW.cur === x.id) SHOW.cur = null; return true;
 }
 function safesCount(){

@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.8 — RENAME ENTRY în SHOW)
+
+- **Dublu-clic pe numele unei scene** din SHOW o redenumește (`RENAME ENTRY`), ca
+  în WING Edit.
+  - Ce scrii după `~` e rândul mic, de exemplu `Laudă~cu orga`.
+  - Un nume gol dă `INVALID NAME`, la fel la `CREATE SHOW`.
+- **✕** spune acum și `THIS ACTION CANNOT BE UNDONE`.
+
 ## Ce face (v12.7 — pagina INPUT a busului ca în WING Edit)
 
 - **BUS / MAIN / MTX → INPUT** are butoane rotative, ca la canal:
