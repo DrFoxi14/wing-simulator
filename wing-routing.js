@@ -133,9 +133,28 @@ function setSrcField(src, key, v){
   if (p.grp === "OSC" && typeof applyOsc === "function") applyOsc(p.n); // MUTE pe oscilator
   if (p.grp === "USR" && typeof applyUsr === "function") applyUsr(p.n); // MUTE / Ø / ST pe user signal
   if (p.grp === "PLAY" && typeof applyPlayMute === "function") applyPlayMute(); // MUTE / Ø pe USB PLAYER
-  if ((key === "name" || key === "col") && typeof relinkSrc === "function" && relinkSrc(p.grp + p.n)) nameRefreshUI(); // LINK
+  if ((key === "name" || key === "col" || key === "icon") && typeof relinkSrc === "function" && relinkSrc(p.grp + p.n)) nameRefreshUI(); // LINK
   for (const id of users){ const c = strips.find(x=>x.id === id); if (c) applyChannel(c); }
   rtAfter();
+}
+/* SOURCES: culoarea (12 WING), iconita si tag-urile sursei; canalele legate (LINK) le iau */
+function rtSrcLook(box, src, e){
+  const cr = WP.el("div", "rtcols");
+  WING_COLORS.forEach((hex, k)=>{
+    const b = WP.el("button", "rtc" + ((e.col || 1) === k + 1 ? " on" : ""), String(k + 1)); b.style.background = hex; b.style.color = inkOn(hex);
+    b.addEventListener("click", ()=>{ setSrcField(src, "col", k === 0 ? "" : k + 1); buildRouting(); });
+    cr.appendChild(b);
+  });
+  const lc = WP.el("label", "rtlab", "CULOARE"); lc.appendChild(cr); box.appendChild(lc);
+  if (typeof buildIconPick === "function"){
+    const ib = WP.el("button", "rticon", ""); ib.innerHTML = iconSvg(e.icon || 0) + "<span>" + esc(iconName(e.icon || 0)) + "</span>";
+    const ip = WP.el("div", "wicons rtipick"); ip.hidden = true;
+    ib.addEventListener("click", ()=>{ ip.hidden = !ip.hidden; if (!ip.hidden) buildIconPick(ip, e.icon || 0, (n)=>{ setSrcField(src, "icon", n || ""); ib.innerHTML = iconSvg(n) + "<span>" + esc(iconName(n)) + "</span>"; }); });
+    const li = WP.el("label", "rtlab", "ICONIȚA"); li.appendChild(ib); box.appendChild(li); box.appendChild(ip);
+  }
+  const tg = document.createElement("input"); tg.type = "text"; tg.value = e.tags || ""; tg.maxLength = 80; tg.placeholder = "ex. Cor,Voce"; tg.className = "rtname";
+  tg.addEventListener("change", ()=>setSrcField(src, "tags", tg.value.trim()));
+  const lt = WP.el("label", "rtlab", "TAGS"); lt.appendChild(tg); box.appendChild(lt);
 }
 /* USER SIGNAL (1-24): SOURCE + numar, TAP, TAKE; USER PATCH (25-48): intrarea fizica */
 function rtUsrEdit(box, i){
@@ -279,7 +298,7 @@ function rtGridBuild(){
     if (rtTab === "in"){
       const e = rtInEntry(g, i), users = rtUsers(g + i), nm = (e.name || e.tags || "").trim();
       t.classList.toggle("used", users.length > 0);
-      t.innerHTML = "<i class=\"rtcol\"></i><small>" + g + i + (e.mode === "ST" ? " <em>ST</em>" : "") + (e.vph ? " <em class=\"p48\">48V</em>" : "") + "</small>"
+      t.innerHTML = "<i class=\"rtcol\"></i>" + (+e.icon && typeof iconSvg === "function" ? iconSvg(e.icon, "rtic") : "") + "<small>" + g + i + (e.mode === "ST" ? " <em>ST</em>" : "") + (e.vph ? " <em class=\"p48\">48V</em>" : "") + "</small>"
         + "<b>" + rtEsc(nm || "—") + "</b><span>" + rtEsc(users.join(" ") || (RT_PRE.includes(g) && e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "")) + "</span>";
       if (e.col) t.querySelector(".rtcol").style.background = wingColor(e.col);
       if (e.mute) t.classList.add("muted");
@@ -304,7 +323,7 @@ function rtEditBuild(){
     const name = document.createElement("input"); name.type = "text"; name.value = e.name || ""; name.placeholder = "nume"; name.className = "rtname";
     name.addEventListener("change", ()=>setSrcField(src, "name", name.value.trim()));
     const lab = WP.el("label", "rtlab", "NUME"); lab.appendChild(name); box.appendChild(lab);
-    if (e.tags) box.appendChild(WP.el("p", "note", "Tag: " + e.tags));
+    rtSrcLook(box, src, e); // CULOARE, ICONITA, TAGS (ca pe pagina SOURCES din WING Edit)
     box.appendChild(WP.wseg("MODE", ["M", "ST"], e.mode === "ST" ? "ST" : "M", (v)=>{ setSrcField(src, "mode", v); setSrcField(g + (i % 2 ? i + 1 : i - 1), "mode", v); }, ["MONO", "STEREO"]));
     const r = WP.el("div", "rtbtns");
     r.append(WP.obtn("MUTE", !!e.mute, (v)=>setSrcField(src, "mute", v ? 1 : 0)), WP.obtn("Ø", !!e.pol, (v)=>setSrcField(src, "pol", v ? 1 : 0)));
@@ -320,8 +339,18 @@ function rtEditBuild(){
     }
     if (g === "USR") rtUsrEdit(box, i);
     if (g === "PLAY") box.appendChild(WP.el("p", "note", "USB PLAYER: fișierul se încarcă în SETUP → USB Player (" + (typeof PLAYER !== "undefined" && PLAYER.name ? PLAYER.name + " · " + PLAYER.state : "niciun fișier") + "). Stereo = PLAY 1 / 2."));
-    if (RT_PRE.includes(g)) box.appendChild(WP.el("p", "note", "GAIN " + (e.g != null ? (e.g > 0 ? "+" : "") + e.g + " dB" : "—") + " · 48V " + (e.vph ? "ON" : "OFF")
-      + " — preamp-ul consolei; pista de pe card e înregistrată după el, deci aici nu schimbă sunetul."));
+    if (RT_PRE.includes(g)){ // PREAMP: GAIN, 48V, HA REMOTE
+      const pa = WP.el("div", "rtosc");
+      pa.appendChild(WP.wpar(WM.L("g", "GAIN", -3, 45.5, 98, "dB", 0), e.g != null ? +e.g : 0, (v)=>setSrcField(src, "g", +(+v).toFixed(1))));
+      box.appendChild(pa);
+      const rb = WP.el("div", "rtbtns");
+      rb.append(WP.obtn("48V", !!e.vph, (v)=>setSrcField(src, "vph", v ? 1 : 0)),
+        WP.obtn("RCV CUST", !!e.rcvc, (v)=>setSrcField(src, "rcvc", v ? 1 : 0)));
+      rb.lastChild.title = "REMOTE CUSTOMIZATIONS SYNC (rcvc)";
+      box.appendChild(rb);
+      box.appendChild(WP.wseg("HA REMOTE", ["OFF", "AES A", "AES B", "AES C"], e.rmt || "OFF", (v)=>setSrcField(src, "rmt", v === "OFF" ? "" : v)));
+      box.appendChild(WP.el("p", "note", "Preamp-ul consolei. Pista de pe card e înregistrată după el, deci la redare nu schimbă sunetul; se scrie la EXPORT."));
+    }
     const users = rtUsers(src), card = cardMap[src];
     box.appendChild(WP.el("p", "note", (users.length ? "Folosită de: " + users.join(", ") : "Niciun canal pe ea.")
       + (card ? " · Se înregistrează pe cardul " + card.card + ", pista " + card.track + "." : (g === "CRD" ? " · Redarea pistei " + i + " de pe card." : " · Nu e pe card."))));

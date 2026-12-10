@@ -6,6 +6,18 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.4 — SOURCES: toate setările sursei, ca în WING Edit)
+
+- **ROUTING → INPUTS:** clic pe o sursă (LCL, AES50 A / B / C …).
+  Pe lângă nume, MODE, MUTE și Ø, acum se editează și:
+  - **CULOAREA** și **ICONIȚA** sursei. Canalele legate (LINK) le iau
+    imediat, ca pe consolă;
+  - **TAGS** (până la 80 de caractere, ex. „Cor,Sopran”);
+  - **GAIN** (−3 … +45,5 dB) și **48V** pe intrările cu preamp;
+  - **HA REMOTE** (OFF / AES A / B / C) și **RCV CUST** (`rmt`, `rcvc`).
+- Iconița sursei apare și în colțul plăcuței din grilă.
+- Toate se scriu la EXPORT în `io/in/…`.
+
 ## Ce face (v9.3 — MAIN / ALT ca pe WING: OVERRIDE și AUTO)
 
 - **ROUTING → OVERRIDE** (`io/autoaltovr`, GLOBAL INPUT SELECT OVERRIDE):

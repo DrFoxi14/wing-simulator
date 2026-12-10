@@ -1100,6 +1100,8 @@ function parseIo(ae){
       if (e.pol) x.pol = 1;
       if (e.col && e.col !== 1) x.col = e.col;
       if (e.icon) x.icon = e.icon;
+      if (e.rmt && e.rmt !== "OFF") x.rmt = e.rmt; // HA REMOTE (stagebox)
+      if (e.rcvc) x.rcvc = 1;
       if (e.osc) x.osc = {lvl:+e.osc.lvl, mode:e.osc.mode || "PINK", f:+e.osc.f || 1000}; // OSCILATORUL (OSC 1 / 2)
       if (e.user && e.user.grp && e.user.grp !== "OFF"){ // USER SIGNAL / USER PATCH
         x.user = {grp:e.user.grp, in:+e.user.in || 1};

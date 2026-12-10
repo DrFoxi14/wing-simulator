@@ -337,6 +337,10 @@ function buildSnapExport(){
       if ((e.name || "") !== (b.name || "")) o.name = e.name || "";
       if ((e.col || 1) !== (b.col || 1)) o.col = e.col || 1; // culoarea sursei (LINK)
       if ((+e.icon || 0) !== (+b.icon || 0)) o.icon = +e.icon || 0; // iconita sursei (LINK)
+      if (!!e.vph !== !!b.vph) o.vph = sxTyped(o.vph, !!e.vph); // 48V
+      if ((e.tags || "") !== (b.tags || "")) o.tags = e.tags || "";
+      if ((e.rmt || "OFF") !== (b.rmt || "OFF")) o.rmt = e.rmt || "OFF"; // HA REMOTE
+      if (!!e.rcvc !== !!b.rcvc) o.rcvc = sxTyped(o.rcvc, !!e.rcvc);
       if ((e.mode || "M") !== (b.mode || "M")) o.mode = e.mode || "M";
       if (!!e.mute !== !!b.mute) o.mute = !!e.mute;
       if (!!e.pol !== !!b.pol) o.pol = !!e.pol;
