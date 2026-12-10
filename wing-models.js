@@ -40,129 +40,129 @@ const WM = (()=>{
   const cmpBand = (n)=>[L(n + "-thr", "THR " + n, -60, 0, 121, "dB", 0), E(n + "-ratio", "RATIO " + n, [1.5, 2, 3, 4, 6, 10, 20], 3),
     L(n + "-att", "ATTACK " + n, 0, 200, 201, "ms", 10), G(n + "-rel", "RELEASE " + n, 20, 4000, 130, "ms", 350), L(n + "-g", "GAIN " + n, -12, 12, 49, "dB", 0)];
   const GATE_MODELS = [
-    {id:"GATE", name:"WING Gate/Expander", face:"wing", hw:"poarta WING (accent după Klark Teknik DN530)", params:[
+    {id:"GATE", name:"WING GATE", face:"wing", hw:"poarta WING (accent după Klark Teknik DN530)", params:[
       L("thr", "THRESHOLD", -80, 0, 161, "dB", -40), L("range", "RANGE", 3, 60, 115, "dB", 40),
       L("att", "ATTACK", 0, 120, 121, "ms", 10), L("hld", "HOLD", 0, 200, 201, "ms", 10),
       G("rel", "RELEASE", 4, 4000, 130, "ms", 200), L("acc", "ACCENT", 0, 100, 21, "%", 0),
       E("ratio", "RATIO", ["1:1.5", "1:2", "1:3", "1:4", "gate"], "1:3")]},
-    {id:"DUCK", name:"WING Ducker", face:"wing", hw:"ducker WING", params:[
+    {id:"DUCK", name:"WING DUCKER", face:"wing", hw:"ducker WING", params:[
       L("thr", "THRESHOLD", -80, 0, 161, "dB", -30), L("range", "RANGE", 3, 60, 115, "dB", 20),
       L("att", "ATTACK", 0, 120, 121, "ms", 10), L("hld", "HOLD", 1, 200, 200, "ms", 10),
       L("rel", "RELEASE", 20, 4000, 130, "ms", 300)]},
-    {id:"E88", name:"Even 88 Gate", face:"neve", hw:"după poarta consolei Neve 88RS", params:[
+    {id:"E88", name:"EVEN 88 GATE", face:"neve", hw:"după poarta consolei Neve 88RS", params:[
       L("thr", "THRESHOLD", -40, 0, 81, "dB", -20), L("hyst", "HYSTERESIS", 0, 25, 51, "dB", 3),
       L("range", "RANGE", 0, 60, 61, "dB", 40), G("rel", "RELEASE", 100, 3000, 130, "ms", 300),
       B("fast", "FAST ATT"), B("m40", "THR −40")]},
-    {id:"9000G", name:"Soul 9000 Gate", face:"ssl", hw:"după poarta SSL 9000", params:[
+    {id:"9000G", name:"SOUL 9000 GATE", face:"ssl", hw:"după poarta SSL 9000", params:[
       L("thr", "THRESHOLD", -40, 0, 81, "dB", -20), L("range", "RANGE", 0, 40, 41, "dB", 20),
       G("hld", "HOLD", 10, 4000, 130, "ms", 10), G("rel", "RELEASE", 100, 4000, 130, "ms", 500),
       B("fast", "FAST ATT"), E("mode", "MODE", ["GATE", "EXP"], "GATE")]},
-    {id:"D241", name:"Draw More 241", face:"drawmer", hw:"după gate-ul Drawmer DL241", params:[
+    {id:"D241", name:"DRAW MORE 241", face:"drawmer", hw:"după gate-ul Drawmer DL241", params:[
       L("thr", "THRESHOLD", -80, 0, 161, "dB", -40), B("slow", "SLOW")]},
-    {id:"DS902", name:"BDX 902 De-Esser", face:"dbx", hw:"după de-esser-ul dbx 902", params:[
+    {id:"DS902", name:"BDX902 DEESSER", face:"dbx", hw:"după de-esser-ul dbx 902", params:[
       G("f", "FREQUENCY", 800, 8000, 130, "Hz", 5000), L("range", "RANGE", 3, 12, 25, "dB", 6),
       E("mode", "MODE", ["FULL", "HF"], "FULL")]},
-    {id:"WAVE", name:"Wave Designer", face:"spl", hw:"după SPL Transient Designer", params:wave([])},
-    {id:"DEQ", name:"WING Dynamic EQ", face:"wing", hw:"EQ dinamic WING", params:[
+    {id:"WAVE", name:"WAVE DESIGNER", face:"spl", hw:"după SPL Transient Designer", params:wave([])},
+    {id:"DEQ", name:"DYNAMIC EQ", face:"wing", hw:"EQ dinamic WING", params:[
       L("thr", "THRESHOLD", -60, 0, 121, "dB", -20), E("ratio", "RATIO", [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
       L("att", "ATTACK", 0, 200, 201, "ms", 20), G("rel", "RELEASE", 20, 4000, 130, "ms", 200),
       E("filt", "DETECTOR", ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"),
       L("g", "GAIN", -15, 15, 301, "dB", 0), G("f", "FREQUENCY", 20, 20000, 961, "Hz", 1000),
       G("q", "Q", 0.442, 10, 181, "", 2), E("mode", "MODE", ["low", "high"], "high")]},
-    {id:"DEQ2", name:"WING Dual Dynamic EQ", face:"wing", hw:"EQ dinamic WING pe două benzi (firmware 3.1)", params:[...deqBand("1", 200), ...deqBand("2", 3000)]},
-    {id:"WARM", name:"Soul Warmth Pre", face:"ssl", hw:"după preamplificatorul consolei SSL", params:[
+    {id:"DEQ2", name:"DUAL DYNAMIC EQ", face:"wing", hw:"EQ dinamic WING pe două benzi (firmware 3.1)", params:[...deqBand("1", 200), ...deqBand("2", 3000)]},
+    {id:"WARM", name:"SOUL WARMTH PRE", face:"ssl", hw:"după preamplificatorul consolei SSL", params:[
       L("drv", "DRIVE", 10, 100, 91, "%", 30), L("hrm", "HARMONICS", -100, 100, 201, "", 0),
       L("col", "COLOR", -1, 1, 41, "", 0), L("trim", "TRIM", -18, 6, 49, "dB", 0), L("wmix", "WARMTH MIX", 0, 100, 101, "%", 100), MIX()]},
-    {id:"76LA", name:"76 Limiter Amp", face:"fet", hw:"după UREI 1176 (FET)", params:fet([])},
-    {id:"LA", name:"LA Leveler", face:"la", hw:"după Teletronix LA-2A (optic)", params:la([])},
-    {id:"RIDE", name:"Auto Rider", face:"wing", hw:"după Waves Vocal Rider", params:ride([])},
-    {id:"PSE", name:"Source Extractor", face:"neve", hw:"după Rupert Neve PSE-545", params:pse()},
-    {id:"CMB", name:"PSE/LA Combo", face:"la", hw:"PSE-545 urmat de LA-2A", params:[...pse(),
+    {id:"76LA", name:"76 LIMITER AMP", face:"fet", hw:"după UREI 1176 (FET)", params:fet([])},
+    {id:"LA", name:"LA LEVELER", face:"la", hw:"după Teletronix LA-2A (optic)", params:la([])},
+    {id:"RIDE", name:"AUTO RIDER", face:"wing", hw:"după Waves Vocal Rider", params:ride([])},
+    {id:"PSE", name:"SOURCE EXTRACTOR", face:"neve", hw:"după Rupert Neve PSE-545", params:pse()},
+    {id:"CMB", name:"PSE/LA COMBO", face:"la", hw:"PSE-545 urmat de LA-2A", params:[...pse(),
       L("ingain", "GAIN", 0, 100, 101, "", 50), L("cpeak", "PEAK REDUCTION", 0, 100, 101, "", 50),
       E("cmode", "MODE", ["COMP", "LIM"], "COMP")]},
   ];
   const DYN_MODELS = [
-    {id:"COMP", name:"WING Compressor", face:"wing", hw:"compresorul WING", params:[
+    {id:"COMP", name:"WING COMPRESSOR", face:"wing", hw:"compresorul WING", params:[
       L("thr", "THRESHOLD", -60, 0, 121, "dB", -10), E("ratio", "RATIO", COMP_RATIOS, 3),
       I("knee", "KNEE", 0, 5, 3), E("det", "DETECTOR", ["PEAK", "RMS"], "RMS"),
       L("att", "ATTACK", 0, 120, 121, "ms", 50), L("hld", "HOLD", 1, 200, 200, "ms", 20),
       G("rel", "RELEASE", 4, 4000, 130, "ms", 153), E("env", "ENVELOPE", ["LIN", "LOG"], "LOG"),
       B("auto", "AUTO"), GAIN(), MIX()]},
-    {id:"EXP", name:"WING Expander", face:"wing", hw:"expanderul WING", params:[
+    {id:"EXP", name:"WING EXPANDER", face:"wing", hw:"expanderul WING", params:[
       L("thr", "THRESHOLD", -60, 0, 121, "dB", -30), E("ratio", "RATIO", COMP_RATIOS, 2),
       I("knee", "KNEE", 0, 5, 3), E("det", "DETECTOR", ["PEAK", "RMS"], "RMS"),
       L("att", "ATTACK", 0, 120, 121, "ms", 10), L("hld", "HOLD", 1, 200, 200, "ms", 20),
       G("rel", "RELEASE", 4, 4000, 130, "ms", 153), E("env", "ENVELOPE", ["LIN", "LOG"], "LOG"),
       B("auto", "AUTO"), GAIN(), MIX()]},
-    {id:"B160", name:"BDX 160", face:"dbx", hw:"după dbx 160 (VCA)", params:[
+    {id:"B160", name:"BDX 160 COMP", face:"dbx", hw:"după dbx 160 (VCA)", params:[
       G("thr", "THRESHOLD", 0.01, 5, 65, "V", 0.5), E("comp", "COMPRESSION", COMP_RATIOS.slice(0, 16), 3), GAIN(), MIX()]}, // cheia WING: comp
-    {id:"B560", name:"BDX 560 Easy", face:"dbx", hw:"după dbx 560A (OverEasy)", params:[
+    {id:"B560", name:"BDX 560 EASY", face:"dbx", hw:"după dbx 560A (OverEasy)", params:[
       L("thr", "THRESHOLD", -40, 20, 121, "dBu", 0),
       E("ratio", "RATIO", [1.1, 1.2, 1.5, 2, 3, 4, 5, 7, 10, 50, 999, -5, -3, -2, -1], 3),
       B("easy", "OVEREASY", true), GAIN(), MIX()]},
-    {id:"D241", name:"Draw More Comp", face:"drawmer", hw:"după compresorul Drawmer DL241", params:[
+    {id:"D241", name:"DRAW MORE COMP", face:"drawmer", hw:"după compresorul Drawmer DL241", params:[
       L("thr", "THRESHOLD", -60, 0, 121, "dB", -20),
       E("ratio", "RATIO", [1.1, 1.2, 1.3, 1.5, 1.7, 2, 3, 3.5, 4, 5, 6, 8, 10, 20, 50, 100], 3),
       L("att", "ATTACK", 0.5, 100, 65, "ms", 10), G("rel", "RELEASE", 50, 5000, 130, "ms", 300),
       L("lim", "LIMITER", 0, 20, 41, "dBu", 20), G("lrel", "LIM RELEASE", 50, 5000, 130, "ms", 200),
       B("auto", "AUTO"), GAIN(), MIX()]},
-    {id:"ECL33", name:"Even Comp/Lim", face:"neve", hw:"după Neve 33609", params:[
+    {id:"ECL33", name:"EVEN COMP/LIM", face:"neve", hw:"după Neve 33609", params:[
       B("lon", "LIMITER"), L("lthr", "LIM THR", -12, 0, 25, "dB", -6),
       E("lrec", "LIM REC", ["50", "100", "200", "800", "A1", "A2"], "100"), B("lfast", "LIM FAST"),
       B("con", "COMP", true), L("cthr", "COMP THR", -35, -5, 61, "dB", -20),
       E("ratio", "RATIO", ["1.5", "2.0", "3.0", "4.0", "6.0"], "2.0"),
       E("crec", "COMP REC", ["100", "400", "800", "1500", "A1", "A2"], "400"), B("cfast", "COMP FAST"), L("cgain", "COMP GAIN", 0, 20, 41, "dB", 0), GAIN(), MIX()]},
-    {id:"9000C", name:"Soul 9000", face:"ssl", hw:"după compresorul SSL 9000", params:[
+    {id:"9000C", name:"SOUL 9000", face:"ssl", hw:"după compresorul SSL 9000", params:[
       L("thr", "THRESHOLD", -48, 0, 97, "dB", -20),
       E("ratio", "RATIO", [1.3, 1.43, 1.57, 1.8, 2, 2.8, 3.3, 4, 5, 6, 7, 9, 12, 20, 50, 100], 4),
       B("fast", "FAST ATT"), G("rel", "RELEASE", 100, 4000, 65, "ms", 300), B("peak", "PEAK"), GAIN(), MIX()]},
-    {id:"SBUS", name:"Soul G Bus", face:"ssl", hw:"după SSL G-Bus", params:[
+    {id:"SBUS", name:"SOUL BUS COMP", face:"ssl", hw:"după SSL G-Bus", params:[
       L("thr", "THRESHOLD", -48, 0, 81, "dB", -20), E("ratio", "RATIO", [1.5, 2, 3, 4, 5, 10], 4),
       E("att", "ATTACK", [0.1, 0.3, 1, 3, 10, 30], 10), E("rel", "RELEASE", [0.1, 0.2, 0.4, 0.8, 1.6, "AUTO"], "AUTO"),
       GAIN(), MIX()]},
-    {id:"RED3", name:"Red3 Compressor", face:"red", hw:"după Focusrite Red 3", params:[
+    {id:"RED3", name:"RED3 COMPRESSOR", face:"red", hw:"după Focusrite Red 3", params:[
       L("thr", "THRESHOLD", -48, 0, 97, "dB", -20),
       E("ratio", "RATIO", [1.1, 1.2, 1.3, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10], 3),
       L("att", "ATTACK", 1, 50, 65, "ms", 10), G("rel", "RELEASE", 100, 4000, 65, "ms", 400),
       B("auto", "AUTO"), GAIN(), MIX()]},
-    {id:"76LA", name:"76 Limiter Amp", face:"fet", hw:"după UREI 1176 (FET)", params:fet([GAIN(), MIX()])},
-    {id:"LA", name:"LA Leveler", face:"la", hw:"după Teletronix LA-2A (optic)", params:la([GAIN(), MIX()])},
-    {id:"F670", name:"Fair Kid 670", face:"fair", hw:"după Fairchild 670 (variable-mu)", params:[
+    {id:"76LA", name:"76 LIMITER AMP", face:"fet", hw:"după UREI 1176 (FET)", params:fet([GAIN(), MIX()])},
+    {id:"LA", name:"LA LEVELER", face:"la", hw:"după Teletronix LA-2A (optic)", params:la([GAIN(), MIX()])},
+    {id:"F670", name:"FAIR KID", face:"fair", hw:"după Fairchild 670 (variable-mu)", params:[
       L("in", "INPUT", -20, 0, 81, "dB", 0), L("thr", "THRESHOLD", 0, 10, 41, "", 5),
       I("time", "TIME CONSTANT", 1, 6, 1), L("bias", "BIAS", 0, 1, 101, "", 0.5), GAIN(), MIX()]},
-    {id:"BLISS", name:"Eternal Bliss", face:"elysia", hw:"după Elysia mpressor", params:[
+    {id:"BLISS", name:"ETERNAL BLISS", face:"elysia", hw:"după Elysia mpressor", params:[
       L("thr", "THRESHOLD", -50, 0, 101, "dB", -20), E("ratio", "RATIO", [1.2, 1.3, 1.6, 2, 3, -1, -2, -3, -4], 2),
       L("att", "ATTACK", 0.4, 150, 65, "ms", 10), G("rel", "RELEASE", 5, 1200, 65, "ms", 200),
       B("afast", "AUTO FAST"), B("alog", "ANTI LOG"), B("glon", "GR LIMIT"), L("glim", "GR LIMIT", -21, 0, 43, "dB", -12),
       GAIN(), MIX()]},
-    {id:"NSTR", name:"No-Stressor", face:"dist", hw:"după Empirical Labs Distressor", params:[
+    {id:"NSTR", name:"NO-STRESSOR", face:"dist", hw:"după Empirical Labs Distressor", params:[
       L("in", "INPUT", 0, 10, 101, "", 5), L("out", "OUTPUT", 0, 10, 101, "", 5),
       L("att", "ATTACK", 0, 10, 101, "", 5), L("rel", "RELEASE", 0, 10, 101, "", 5),
       E("ratio", "RATIO", ["1.5:1", "2:1", "3:1", "4:1", "6:1", "10:1", "20:1", "NUKE"], "4:1"), GAIN(), MIX()]},
-    {id:"WAVE", name:"Wave Designer", face:"spl", hw:"după SPL Transient Designer", params:wave([GAIN(), MIX()])},
-    {id:"RIDE", name:"Auto Rider", face:"wing", hw:"după Waves Vocal Rider", params:ride([GAIN(), MIX()])},
-    {id:"2250", name:"PIA2250 Rack", face:"api", hw:"după API 2500 (225L)", params:[
+    {id:"WAVE", name:"WAVE DESIGNER", face:"spl", hw:"după SPL Transient Designer", params:wave([GAIN(), MIX()])},
+    {id:"RIDE", name:"AUTO RIDER", face:"wing", hw:"după Waves Vocal Rider", params:ride([GAIN(), MIX()])},
+    {id:"2250", name:"PIA2250 RACK", face:"api", hw:"după API 2500 (225L)", params:[
       L("thr", "THRESHOLD", 0, 10, 101, "", 5), L("ratio", "RATIO", 0, 10, 101, "", 5),
       E("att", "ATTACK", ["FAST", "MED", "SLOW"], "MED"), G("rel", "RELEASE", 50, 3000, 130, "ms", 300),
       E("knee", "KNEE", ["HARD", "SOFT"], "SOFT"), E("type", "TYPE", ["OLD", "NEW"], "NEW"), GAIN(), MIX()]},
-    {id:"L100", name:"LTA100 Leveler", face:"la", hw:"după Summit Audio TLA-100A", params:[
+    {id:"L100", name:"LTA100 LEVELER", face:"la", hw:"după Summit Audio TLA-100A", params:[
       L("ingain", "GAIN", 0, 10, 101, "", 5), L("gr", "GAIN REDUCTION", 0, 10, 101, "", 5),
       E("att", "ATTACK", ["FAST", "MED", "SLOW"], "MED"), E("rel", "RELEASE", ["FAST", "MED", "SLOW"], "MED"),
       GAIN(), MIX()]},
     /* noi in firmware 3.1 / 3.3 (cheile si valorile implicite din WING Edit 3.3.3; scarile sunt estimate) */
-    {id:"E88C", name:"Even 88 Comp", face:"neve", hw:"după compresorul consolei Neve 88RS", params:[
+    {id:"E88C", name:"EVEN 88 COMP", face:"neve", hw:"după compresorul consolei Neve 88RS", params:[
       L("thr", "THRESHOLD", -20, 20, 81, "dB", 0), B("thrpull", "THR −20"), L("ratio", "RATIO", 1.1, 20, 190, "", 3),
       E("att", "ATTACK", ["FAST", "SLOW"], "SLOW"), G("rel", "RELEASE", 50, 3000, 130, "ms", 350), E("knee", "KNEE", ["SOFT", "HARD"], "SOFT"), GAIN(), MIX()]},
-    {id:"LMT", name:"LMT Compressor", face:"ssl", hw:"după compresorul Listen Mic al consolei SSL 4000E", params:[
+    {id:"LMT", name:"LMT COMPRESSOR", face:"ssl", hw:"după compresorul Listen Mic al consolei SSL 4000E", params:[
       B("con", "COMP ON", true), L("comp", "COMPRESS", 0, 20, 41, "", 10), L("cgain", "COMP GAIN", 0, 24, 49, "dB", 0),
       B("ton", "TRANS ON"), L("trans", "TRANSIENTS", -100, 100, 201, "%", 0), L("tspd", "T SPEED", 0, 1, 101, "", 0.5),
       L("tgain", "T GAIN", -12, 12, 49, "dB", 0), GAIN(), MIX()]},
-    {id:"ONEC", name:"One Knob Comp", face:"wing", hw:"compresor cu un singur buton (prag, raport și timpi împreună)", params:[
+    {id:"ONEC", name:"ONE KNOB COMP", face:"wing", hw:"compresor cu un singur buton (prag, raport și timpi împreună)", params:[
       L("gr", "AMOUNT", 0, 10, 101, "", 3), B("dag", "AUTO GAIN", true), GAIN(), MIX()]},
-    {id:"3CMP", name:"Three Band Comp", face:"wing", hw:"compresor WING pe trei benzi", params:[
+    {id:"3CMP", name:"THREE BAND COMP", face:"wing", hw:"compresor WING pe trei benzi", params:[
       I("knee", "KNEE", 0, 10, 5), G("lmf", "LO/MID F", 40, 1000, 130, "Hz", 200), G("mhf", "MID/HI F", 500, 12000, 130, "Hz", 2000),
       ...cmpBand("1"), ...cmpBand("2"), ...cmpBand("3"), GAIN(), MIX()]},
-    {id:"CMB", name:"PSE/LA Combo", face:"la", hw:"PSE-545 urmat de LA-2A", params:[...pse(),
+    {id:"CMB", name:"PSE/LA COMBO", face:"la", hw:"PSE-545 urmat de LA-2A", params:[...pse(),
       L("ingain", "GAIN", 0, 100, 101, "", 50), L("cpeak", "PEAK REDUCTION", 0, 100, 101, "", 50),
       E("cmode", "MODE", ["COMP", "LIM"], "COMP"), GAIN(), MIX()]},
   ];

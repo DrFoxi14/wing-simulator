@@ -80,7 +80,7 @@ function cciOpen(mode0){
   }
   const grp = (re)=> all.filter(o=>re.test(o.id));
   const QUICK = [["CH 1-16", grp(/^CH([1-9]|1[0-6])$/)], ["CH 17-32", grp(/^CH(1[7-9]|2\d|3[0-2])$/)], ["CH 33-A8", grp(/^(CH3[3-9]|CH40|AUX\d)$/)],
-    ["CH 1-40", grp(/^CH\d+$/)], ["BUSES", grp(/^BUS/)], ["MAIN", grp(/^MAIN/)], ["MTX", grp(/^MTX/)], ["ALL", all], ["NIMIC", []]];
+    ["CH 1-40", grp(/^CH\d+$/)], ["BUSES", grp(/^BUS/)], ["MAIN", grp(/^MAIN/)], ["MTX", grp(/^MTX/)], ["ALL", all], ["CLEAR", []]];
   const qrow = E("div", "feedtop"), cnt = E("small", "", "");
   for (const [t, L] of QUICK){
     const b = E("button", "libsc", t); b.dataset.q = t;
@@ -105,7 +105,7 @@ function cciOpen(mode0){
   const ca = E("button", "libbtn", "CANCEL"), ap = E("button", "libbtn go", "COPY");
   ca.dataset.v = ""; ap.dataset.v = "apply";
   function paint(){
-    ttl.textContent = st.mode === "copy" ? "CHANNEL COPY" : "CHANNEL INIT";
+    ttl.textContent = "CHANNEL COPY/INIT"; // titlul din WING Edit; modul il arata COPY CHANNEL / INIT CHANNEL
     for (const [k, b] of Object.entries(mb)) b.classList.toggle("on", k === st.mode);
     from.textContent = st.mode === "copy" ? "de pe " + libLabel(src) : "valorile de pornire";
     for (const o of all){ const b = btn[o.id]; b.classList.toggle("sel", st.sel.has(o.id)); b.disabled = !ok(o); b.classList.toggle("src", st.mode === "copy" && o.id === src.id); }

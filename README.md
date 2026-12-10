@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v16.2 — modelele de gate, dinamică și FX cu numele din WING Edit)
+
+- Lista de modele de la GATE și DYNAMICS arată numele exact ca WING Edit, de pildă:
+  - WING GATE, WING DUCKER, BDX902 DEESSER, DYNAMIC EQ, DUAL DYNAMIC EQ;
+  - BDX 160 COMP, SOUL BUS COMP, FAIR KID, PIA2250 RACK, THREE BAND COMP.
+- La FX, DEQ3 se cheamă **TRIPLE DEQ** și C5-CMB se cheamă **COMBINATOR**, ca în WING Edit.
+- Codurile din scenă (GATE, DS902, SBUS, F670…) rămân aceleași.
+
+## Ce face (v16.1 — CHANNEL COPY/INIT)
+
+- Dialogul de copiere a canalului are titlul din WING Edit, **CHANNEL COPY/INIT**.
+  Ce faci (COPY CHANNEL sau INIT CHANNEL) se vede pe butonul aprins.
+- Butonul care golește țintele se cheamă **CLEAR**.
+
 ## Ce face (v16.0 — CUSTOM CONTROLS: numele modurilor din WING Edit)
 
 - În **SETUP → Custom Controls**, lista de moduri arată numele din WING Edit, nu codurile:
