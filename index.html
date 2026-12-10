@@ -3369,8 +3369,8 @@ function buildInsertUI(){
       d.innerHTML = "<small></small><b></b><em></em>";
       d.querySelector("small").textContent = "FX" + j + (j <= 8 ? " · PREMIUM" : "");
       d.querySelector("b").textContent = s.model === "NONE" ? "—" : s.model;
-      d.querySelector("em").textContent = used ? "la " + used : (s.model === "NONE" ? "gol: alegi modelul după" : "liber");
-      d.title = used ? "FX" + j + " e deja la " + used + "; dacă-l alegi aici, e mutat de acolo (un FX stă într-un singur loc)" : "pune FX" + j + " pe " + insLabel(cur, on);
+      d.querySelector("em").textContent = used ? "la " + used : (s.model === "NONE" ? "gol" : "liber");
+      d.title = used ? "FX" + j + " e deja la " + used + "; dacă-l alegi aici, e mutat de acolo (un FX stă într-un singur loc)" : "pune FX" + j + " pe " + insLabel(cur, on) + (s.model === "NONE" ? " (slot gol: modelul îl alegi după, din FX MODEL)" : "");
       d.addEventListener("click", ()=>{ assignIns(cur, on, "FX" + j); insView = on; buildInsertUI(); });
       grid.appendChild(d);
     }

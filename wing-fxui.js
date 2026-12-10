@@ -244,6 +244,223 @@ const WFX = (()=>{
     const t = dlyTaps(m, p);
     return m === "TAP-DL" ? t.length + " prize · ultima la " + Math.round(t[t.length - 1][0]) + " ms" : "timp " + Math.round(t[0][0]) + " ms · " + t.length + " repetiții vizibile";
   }
+  /* ---------- graficele celorlalte modele (v10.7), ca in WING Edit fiecare FX are ecranul lui:
+     modulatii (LFO pe L / R), pitch / double (axa de semitonuri), amp-uri (fata aparatului),
+     exciter / enhancer / sub (banda pe care lucreaza), tape (saturatia), imager (campul stereo), EXT */
+  const MOD_G = ["CHORUS", "FLANGER", "DIMCRS", "PHASER", "PANNER", "ROTARY"];
+  const AMP_G = ["UKROCK", "ANGEL", "JAZZC", "DELUXE", "RACKAMP"];
+  const nv = (p, k, d)=> p[k] !== undefined && p[k] !== null && p[k] !== "" && Number.isFinite(+p[k]) ? +p[k] : d;
+  const hzT = (f)=> f >= 1000 ? (f / 1000).toFixed(1).replace(".", "k") + " Hz" : Math.round(f) + " Hz";
+  function lfoAt(ph, wave){
+    ph = ((ph % 1) + 1) % 1;
+    const sin = Math.sin(2 * Math.PI * ph), tri = 1 - 4 * Math.abs(((ph + 0.25) % 1) - 0.5);
+    if (typeof wave === "string" && !/^-?[\d.]+$/.test(wave)) switch (wave){
+      case "TRI": return tri; case "SAW+": return 2 * ph - 1; case "SAW-": return 1 - 2 * ph;
+      case "RMP": return ph < 0.5 ? 4 * ph - 1 : 1; case "SQU": return ph < 0.5 ? 1 : -1;
+      case "RND": return Math.sin(Math.floor(ph * 8) * 12.9898) * 0.9; default: return sin;
+    }
+    const w = Math.min(Math.max(+wave || 0, -50), 50); // PHASER / PANNER WAVE -50..50: triunghi <- sinus -> patrat
+    return w < 0 ? sin + (tri - sin) * (-w / 50) : Math.tanh(sin * (1 + w / 5)) / Math.tanh(1 + w / 5);
+  }
+  function modInfo(m, p){
+    const v = (k, d)=> nv(p, k, d), pc = (x)=> Math.min(Math.max(x / 100, 0), 1);
+    switch (m){
+      case "CHORUS": return {rate:v("spd", 0.5), dl:pc(v("depl", 40)), dr:pc(v("depr", 40)), ph:v("phase", 50) * 1.8, wave:(ph)=>{ const s = Math.sin(2 * Math.PI * ph), t = 1 - 4 * Math.abs((((ph % 1) + 1.25) % 1) - 0.5), w = pc(v("wave", 50)); return s + (t - s) * w; },
+        lanes:["L", "R"], txt:"DELAY L " + v("dlyl", 15) + " ms · R " + v("dlyr", 20) + " ms · SPREAD " + v("sprd", 60) + " % · MIX " + v("mix", 50) + " %"};
+      case "FLANGER": return {rate:v("spd", 0.3), dl:pc(v("depl", 60)), dr:pc(v("depr", 60)), ph:v("phase", 90), wave:(ph)=>lfoAt(ph, -50),
+        lanes:["L", "R"], txt:"DELAY L " + v("dlyl", 2) + " ms · R " + v("dlyr", 3) + " ms · FEEDBACK " + v("feed", 40) + " % · MIX " + v("mix", 50) + " %"};
+      case "PHASER": return {rate:v("spd", 0.5), dl:pc(v("depth", 70)), dr:pc(v("depth", 70)), ph:v("phase", 90), wave:(ph)=>lfoAt(ph, v("wave", 0)),
+        lanes:["L", "R"], txt:Math.round(v("stg", 6)) + " STAGES · RANGE " + v("range", 60) + " % · RESO " + v("reso", 30) + " % · ENV MOD " + v("emod", 0)};
+      case "PANNER": return {rate:v("spd", 2), dl:pc(v("depth", 50)), dr:pc(v("depth", 50)), ph:v("phase", 180), wave:(ph)=>lfoAt(ph, v("wave", 0)),
+        lanes:["L", "R"], txt:"TREMOLO / PANNER · ENV>SPEED " + v("espd", 0) + " % · ENV>DEPTH " + v("edep", 0) + " %"};
+      case "MOOD": return {rate:v("spd", 1), dl:pc(v("lfo", 0) * 10), dr:pc(v("lfo", 0) * 10), ph:v("phase", 0), wave:(ph)=>lfoAt(ph, String(p.wave || "SIN")),
+        lanes:["L", "R"], txt:(p.filt || "LP") + " " + (p.slope || "24") + " · BASE " + hzT(v("fbase", 500)) + " · RESO " + v("reso", 5) + " · ENV " + v("env", 50) + " %"};
+      case "DIMCRS": { const act = [1, 2, 3, 4].filter(i=>on(p["sw" + i])), md = act.length ? Math.max(...act) : 0;
+        return {rate:md ? [0.25, 0.25, 0.25, 0.5][md - 1] : 0, dl:md ? [0.25, 0.45, 0.65, 0.85][md - 1] : 0, dr:md ? [0.25, 0.45, 0.65, 0.85][md - 1] : 0, ph:180, wave:(ph)=>lfoAt(ph, "TRI"),
+          lanes:["L", "R"], txt:"MODE " + (act.join(" + ") || "—") + " · " + (p.in || "STEREO") + " · DRY " + (on(p.drysw) ? "ON" : "OFF")}; }
+      case "ROTARY": { const sw = String(p.sw || "SLOW"), r = sw === "STOP" ? 0 : sw === "FAST" ? v("hi", 6.5) : v("lo", 0.8);
+        return {rate:r, rate2:r * 0.85, dl:0.85, dr:0.6, ph:0, wave:(ph)=>Math.sin(2 * Math.PI * ph), lanes:["HORN", "DRUM"],
+          txt:sw + " · SLOW " + v("lo", 0.8).toFixed(2) + " Hz · FAST " + v("hi", 6.5).toFixed(2) + " Hz · BALANCE " + v("bal", 0) + " · DISTANCE " + v("dist", 50)}; }
+    }
+    return null;
+  }
+  function knob(g, x, y, r, u, lab, val, col){
+    const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, a = a0 + (a1 - a0) * Math.min(Math.max(u, 0), 1);
+    g.lineWidth = 3; g.strokeStyle = "#2a2a2a"; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
+    g.strokeStyle = col || "#f2c200"; g.beginPath(); g.arc(x, y, r, a0, a); g.stroke();
+    g.fillStyle = "#1d1d1d"; g.beginPath(); g.arc(x, y, r - 5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#eee"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + Math.cos(a) * (r - 13), y + Math.sin(a) * (r - 13)); g.lineTo(x + Math.cos(a) * (r - 5), y + Math.sin(a) * (r - 5)); g.stroke();
+    g.fillStyle = "#999"; g.font = "9px system-ui"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(lab, x, y - r - 5);
+    g.fillStyle = "#ddd"; g.font = "10px system-ui"; g.fillText(val, x, y + r + 13);
+  }
+  function drawMore(g, W, H, model, p, mt, io){
+    const v = (k, d)=> nv(p, k, d);
+    if (MOD_G.includes(model)){
+      const mi = modInfo(model, p); if (!mi) return false;
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const x0 = 50, w = W - 160, lh = (H - 40) / 2, rmax = Math.max(mi.rate || 0, mi.rate2 || 0), T = rmax > 0 ? Math.min(Math.max(2 / rmax, 0.4), 20) : 2;
+      mi.lanes.forEach((nm, li)=>{
+        const yc = 14 + lh * li + lh / 2, amp = (li ? mi.dr : mi.dl) * (lh / 2 - 6), rate = li && mi.rate2 != null ? mi.rate2 : mi.rate, off = li && mi.rate2 == null ? mi.ph / 360 : 0;
+        g.strokeStyle = "#1f1f1f"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yc); g.lineTo(x0 + w, yc); g.stroke();
+        g.fillStyle = "#888"; g.font = "10px system-ui"; g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(nm, x0 - 8, yc);
+        g.strokeStyle = li ? "#58a6ff" : "#4cd964"; g.lineWidth = 2; g.beginPath();
+        for (let x = 0; x <= w; x += 2){ const t = T * x / w, y = yc - amp * (rate > 0 ? mi.wave(t * rate + off) : 0); x ? g.lineTo(x0 + x, y) : g.moveTo(x0 + x, y); }
+        g.stroke();
+      });
+      g.fillStyle = "#777"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.font = "10px system-ui";
+      g.fillText((rmax > 0 ? "LFO " + mi.rate.toFixed(2) + " Hz" + (mi.lanes[0] === "L" && mi.ph ? " · PHASE " + Math.round(mi.ph) + "°" : "") : "LFO oprit") + " · " + T.toFixed(1) + " s  ·  " + mi.txt, x0, H - 8);
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+      return true;
+    }
+    if (model === "PITCH" || model === "D-PITCH" || model === "DOUBLE"){
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const dbl = model === "DOUBLE", lo = dbl ? -50 : -12, hi = dbl ? 50 : 12, x0 = 40, w = W - 150, base = H - 34;
+      const X = (s)=> x0 + w * (Math.min(Math.max(s, lo), hi) - lo) / (hi - lo);
+      g.font = "9px system-ui"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+      for (let s = lo; s <= hi; s += dbl ? 10 : 1){
+        const big = dbl ? s % 50 === 0 || s === 0 : [-12, -7, -5, 0, 5, 7, 12].includes(s);
+        g.strokeStyle = s === 0 ? "#555" : big ? "#2c2c2c" : "#161616"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(s), 10); g.lineTo(X(s), base); g.stroke();
+        if (big || dbl){ g.fillStyle = "#777"; g.fillText((s > 0 ? "+" : "") + s, X(s), base + 12); }
+      }
+      g.fillStyle = "#666"; g.textAlign = "right"; g.fillText(dbl ? "cent" : "semitone", x0 + w, base + 24);
+      let voices;
+      if (model === "PITCH") voices = [["", v("semi", 0) + v("cent", 10) / 100, 0, v("dly", 15), 0]];
+      else if (model === "D-PITCH") voices = [1, 2].map(i=>["V" + i, v("semi" + i, 0) + v("cent" + i, 0) / 100, v("pan" + i, 0), v("dly" + i, 10), v("lvl" + i, -3)]);
+      else { const md = String(p.mode || "TIGHT"), D = {TIGHT:[6, 12], LOOSE:[14, 30], GROUP:[9, 22], DETUNE:[18, 8], THICK:[11, 18]}[md] || [6, 12], sp = v("sprd", 50);
+        voices = (md === "GROUP" ? [-1, -0.5, 0.5, 1] : [-1, 1]).map((k, i)=>["", k * D[0], k * sp, D[1] * (i + 1) / 2, -3]); }
+      voices.forEach(([nm, s, pan, dly, lvl], i)=>{
+        const x = X(s), hgt = (base - 24) * Math.min(Math.max((lvl + 60) / 70, 0.15), 1), col = ["#4cd964", "#58a6ff", "#f5a623", "#e5484d"][i % 4];
+        g.fillStyle = col; g.fillRect(x - 2, base - hgt, 4, hgt);
+        const st = dbl ? (s > 0 ? "+" : "") + s.toFixed(0) + " ct" : (s > 0 ? "+" : "") + s.toFixed(2) + " st";
+        const txt = (nm ? nm + "  " : "") + st + " · " + Math.round(dly) + " ms" + (pan ? " · PAN " + (pan < 0 ? "L" : "R") + Math.abs(Math.round(pan)) : "") + (model === "D-PITCH" ? " · " + lvl + " dB" : "");
+        g.font = "10px system-ui"; g.textBaseline = "alphabetic";
+        if (nm){ g.fillStyle = col; g.textAlign = "center"; g.fillText(nm, x, base - hgt - 4 - i * 12); g.textAlign = "left"; g.fillText("■", x0, 16 + i * 14); g.fillStyle = "#ddd"; g.fillText(txt, x0 + 12, 16 + i * 14); }
+        else { g.fillStyle = "#ddd"; g.textAlign = x > x0 + w * 0.8 ? "right" : "left"; g.fillText(txt, x + (g.textAlign === "left" ? 6 : -6), base - hgt + 10); }
+      });
+      if (dbl){ g.fillStyle = "#777"; g.textAlign = "left"; g.fillText((p.mode || "TIGHT") + " · SPREAD " + v("sprd", 50) + " % · MIX " + v("mix", 50) + " %", x0, 14); }
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+      return true;
+    }
+    if (AMP_G.includes(model)){
+      const d = DEFS[model]; if (!d) return false;
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const ps = d.sections.flatMap(([, x])=>x), knobs = ps.filter(x=>x.t === "lin" || x.t === "log"), sws = ps.filter(x=>x.t === "bool");
+      const pw = W - 110, px = 14, py = 12, ph = H - 26;
+      const grd = g.createLinearGradient(0, py, 0, py + ph); grd.addColorStop(0, "#2a2620"); grd.addColorStop(1, "#14120f");
+      g.fillStyle = grd; g.fillRect(px, py, pw, ph); g.strokeStyle = "#8a7440"; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
+      g.fillStyle = "#c9a85a"; g.font = "bold 12px system-ui"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(model === "RACKAMP" ? "RACK AMP" : d.sections[0][0], px + 12, py + 18);
+      const n = knobs.length, step = Math.min(84, (pw - 40) / Math.max(n, 1)), r = Math.min(22, step / 2 - 8), ky = py + ph / 2 + 4;
+      knobs.forEach((k, i)=>{ const val = v(k.key, k.def), u = k.t === "log" ? Math.log(val / k.a) / Math.log(k.b / k.a) : (val - k.a) / (k.b - k.a);
+        knob(g, px + 30 + step * i + step / 2 - 10, ky, r, u, k.label, (Math.round(val * 10) / 10) + (k.unit && k.unit.length < 4 ? " " + k.unit : ""), "#f2c200"); });
+      sws.forEach((s, i)=>{ const x = px + pw - 18 - (sws.length - i) * 64, y = py + ph - 18, lit = on(p[s.key] ?? s.def);
+        g.fillStyle = lit ? "#e5484d" : "#3a1414"; g.beginPath(); g.arc(x, y - 4, 4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#aaa"; g.font = "9px system-ui"; g.textAlign = "left"; g.fillText(s.label, x + 8, y); });
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+      return true;
+    }
+    if (model === "MOOD"){
+      const fy = freqGrid(g, W - 90, H, -30, 18, 6), f0 = v("fbase", 500), q = 0.6 + v("reso", 5) * 0.9, ft = String(p.filt || "LP"), n2 = String(p.slope || "24") === "24" ? 2 : 1;
+      const env = v("env", 50) / 100, lfo = v("lfo", 0) / 10, oct = 4 * Math.abs(env) + 2 * lfo, f1 = Math.min(Math.max(f0 * Math.pow(2, (env < 0 ? -1 : 1) * oct), 20), 20000);
+      const lo = Math.min(f0, f1), hi = Math.max(f0, f1);
+      if (hi / lo > 1.01){ g.fillStyle = "rgba(242,194,0,.08)"; g.fillRect(fx(lo, W - 90), 8, fx(hi, W - 90) - fx(lo, W - 90), H - 22); }
+      const st = (f)=> ft === "NOTCH" ? [["peak", f, q, -30]] : Array.from({length:n2}, ()=>[{LP:"lp", HP:"hp", BP:"bp"}[ft] || "lp", f, ft === "BP" ? q : q / n2, 0]);
+      if (hi / lo > 1.01){ const b1 = bqs(st(f1)); curve(g, W - 90, H, fy, -30, 18, (f)=>WM.respDb(b1, f), "rgba(245,166,35,.35)"); }
+      const b = bqs(st(f0)); curve(g, W - 90, H, fy, -30, 18, (f)=>WM.respDb(b, f), "#f5a623");
+      g.fillStyle = "#999"; g.font = "10px system-ui"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+      g.fillText(ft + " " + (p.slope || "24") + " dB/oct · BASE " + hzT(f0) + " · RESO " + v("reso", 5) + " · DRIVE " + v("drv", 2) + " · ENV " + v("env", 50) + " % · LFO " + v("lfo", 0) + " (" + v("spd", 1) + " Hz, " + (p.wave || "SIN") + ")", 40, 20);
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+      return true;
+    }
+    if (["EXCITER", "ENHANCE", "P-BASS", "SUB", "SUB-M"].includes(model)){
+      const fy = freqGrid(g, W - 90, H, -18, 18, 6);
+      let st = [], txt = "", band = null;
+      if (model === "EXCITER"){ const f = v("tune", 3000), hg = v("hrm", 40) / 100 * 12 * v("mix", 30) / 100 * 2;
+        st = [["hs", f, 0.7, hg], ["peak", f, 1.4, v("peak", 20) / 100 * 6]]; band = [f, 20000]; txt = "TUNE " + hzT(f) + " · HARMONICS " + v("hrm", 40) + " % · PEAK " + v("peak", 20) + " % · MIX " + v("mix", 30) + " %"; }
+      else if (model === "ENHANCE"){ const bf = 40 + v("bassf", 25) * 4, hf = 2000 + v("highf", 25) * 200;
+        st = [["ls", bf, 0.7, v("bass", 30) / 100 * 9], ["peak", 1200, 0.3 + v("midq", 25) / 25, v("mid", 30) / 100 * 6], ["hs", hf, 0.7, v("high", 30) / 100 * 9]];
+        txt = "BASS " + v("bass", 30) + " % @ " + hzT(bf) + " · MID " + v("mid", 30) + " % · TREBLE " + v("high", 30) + " % @ " + hzT(hf); }
+      else if (model === "P-BASS"){ const xf = v("xf", 90); st = [["ls", xf, 0.7, Math.max(v("int", -6) + 12, 0)]]; band = [20, xf]; txt = "X/O " + hzT(xf) + " · INTENSITY " + v("int", -6) + " dB · BASS " + v("bass", 0) + " dB"; }
+      else if (model === "SUB"){ const rg = {LO:[30, 60], MID:[45, 90], HI:[60, 120]}[p.rng || "MID"] || [45, 90];
+        st = [["peak", rg[0] / 2 * 1.4, 1.5, v("oct1", 0) / 100 * 12], ["peak", rg[0] / 4 * 1.4, 1.5, v("oct2", 0) / 100 * 12]]; band = rg; txt = "RANGE " + (p.rng || "MID") + " (" + rg[0] + "–" + rg[1] + " Hz) · OCT −1 " + v("oct1", 0) + " % · OCT −2 " + v("oct2", 0) + " %"; }
+      else { const f = v("freq", 55); st = [0.5, 0.75, 1, 1.5, 2].map((k, i)=>["peak", f * k, 2.5, (v("bd" + (i + 1), 50) - 50) / 50 * 9]); band = [f * 0.4, f * 2.4]; txt = "FREQ " + f.toFixed(1) + " Hz · MIX " + v("mix", 50) + " %"; }
+      if (band){ g.fillStyle = "rgba(242,194,0,.08)"; g.fillRect(fx(band[0], W - 90), 8, fx(band[1], W - 90) - fx(band[0], W - 90), H - 22); }
+      const b = bqs(st); curve(g, W - 90, H, fy, -18, 18, (f)=>WM.respDb(b, f), "#f5a623");
+      g.fillStyle = "#999"; g.font = "10px system-ui"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(txt, 40, 20);
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+      return true;
+    }
+    if (model === "LIMITER"){
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const s = Math.min(H - 30, 150), x0 = 40, y0 = 12, lo = -48, hi = 6, gin = v("gin", 0), ceil = v("gout", -1), kn = v("knee", 2);
+      const X = (d)=> x0 + s * (d - lo) / (hi - lo), Y = (d)=> y0 + s * (hi - d) / (hi - lo);
+      const outAt = (d)=>{ const x = d + gin, e = x - ceil; if (kn > 0 && Math.abs(e) <= kn / 2) return x - (e + kn / 2) * (e + kn / 2) / (2 * kn); return e > 0 ? ceil : x; };
+      g.strokeStyle = "#1f1f1f"; g.lineWidth = 1; g.strokeRect(x0, y0, s, s);
+      g.font = "9px system-ui"; g.fillStyle = "#666"; g.textAlign = "right"; g.textBaseline = "middle";
+      for (const d of [0, -12, -24, -36, -48]){ g.strokeStyle = "#161616"; g.beginPath(); g.moveTo(x0, Y(d)); g.lineTo(x0 + s, Y(d)); g.stroke(); g.fillText(d, x0 - 4, Y(d)); }
+      g.strokeStyle = "#2a2a2a"; g.beginPath(); g.moveTo(X(lo), Y(lo)); g.lineTo(X(hi), Y(hi)); g.stroke();
+      g.strokeStyle = "rgba(229,72,77,.6)"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x0, Y(ceil)); g.lineTo(x0 + s, Y(ceil)); g.stroke(); g.setLineDash([]);
+      g.save(); g.beginPath(); g.rect(x0, y0, s, s); g.clip();
+      g.strokeStyle = "#f5a623"; g.lineWidth = 2; g.beginPath();
+      for (let i = 0; i <= 80; i++){ const d = lo + (hi - lo) * i / 80, X1 = X(d), Y1 = Y(outAt(d)); i ? g.lineTo(X1, Y1) : g.moveTo(X1, Y1); }
+      g.stroke(); g.restore();
+      g.fillStyle = "#ddd"; g.font = "12px system-ui"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+      const tx = x0 + s + 30;
+      g.fillText("GAIN " + gin.toFixed(1) + " dB · CEILING " + ceil.toFixed(1) + " dB · KNEE " + kn, tx, 40);
+      g.fillText("SQUEEZE " + v("sqz", 50) + " · ATTACK " + v("att", 0.5) + " ms · RELEASE " + Math.round(v("rel", 100)) + " ms" + (on(p.again) ? " · AUTO GAIN" : ""), tx, 62);
+      g.fillStyle = "#777"; g.font = "10px system-ui"; g.fillText("intrare → ieșire (dBFS); linia roșie = plafonul", tx, 86);
+      meterBars(g, W - 140, 22, 130, H - 50, [...io, ["GR", mt.gr || 0, "gr"]]);
+      return true;
+    }
+    if (model === "DE-S2"){
+      const fy = freqGrid(g, W - 150, H, -18, 6, 6), fem = String(p.gdr || "FEMALE") !== "MALE", fl = fem ? 5500 : 4000, fh = fem ? 9500 : 7500;
+      for (const [f, q] of [[fl, 1.6], [fh, 1.4]]){ const a = f / Math.pow(2, 0.7 / q), b = f * Math.pow(2, 0.7 / q); g.fillStyle = "rgba(242,194,0,.08)"; g.fillRect(fx(a, W - 150), 8, fx(b, W - 150) - fx(a, W - 150), H - 22); }
+      const dl = -v("lo", 20) / 50 * 12, dh = -v("hi", 20) / 50 * 12, st = [["peak", fl, 1.6, dl], ["peak", fh, 1.4, dh]], b = bqs(st);
+      curve(g, W - 150, H, fy, -18, 6, (f)=>WM.respDb(b, f), "rgba(245,166,35,.4)");
+      const gr = Math.max(mt.gr || 0, -18);
+      if (gr < -0.05){ const k = gr / Math.min(dl, dh, -0.1), bl = bqs([["peak", fl, 1.6, dl * k], ["peak", fh, 1.4, dh * k]]); curve(g, W - 150, H, fy, -18, 6, (f)=>WM.respDb(bl, f), "#f5a623"); }
+      g.fillStyle = "#999"; g.font = "10px system-ui"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+      g.fillText((fem ? "FEMALE" : "MALE") + " · " + (p.mode || "STEREO") + " · LO " + v("lo", 20) + " / HI " + v("hi", 20) + " · LO SHELF " + v("los", 0) + " / HI SHELF " + v("his", 0), 40, 20);
+      meterBars(g, W - 140, 22, 130, H - 50, [...io, ["GR", mt.gr || 0, "gr"]]);
+      return true;
+    }
+    if (model === "TAPE"){
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const s = Math.min(H - 30, 150), x0 = 40, y0 = 12, k = Math.pow(10, v("drv", 0) / 20) * 1.5, nrm = Math.tanh(k);
+      g.strokeStyle = "#1f1f1f"; g.lineWidth = 1; g.strokeRect(x0, y0, s, s); g.beginPath(); g.moveTo(x0, y0 + s); g.lineTo(x0 + s, y0); g.stroke();
+      g.strokeStyle = "#f5a623"; g.lineWidth = 2; g.beginPath();
+      for (let i = 0; i <= 60; i++){ const xin = -1 + 2 * i / 60, y = Math.tanh(k * xin) / nrm; const X = x0 + s * (xin + 1) / 2, Y = y0 + s * (1 - (y + 1) / 2); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+      g.stroke();
+      g.fillStyle = "#ddd"; g.font = "12px system-ui"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+      const tx = x0 + s + 30;
+      g.fillText("DRIVE " + v("drv", 0).toFixed(1) + " dB · OUTPUT " + v("out", 0).toFixed(1) + " dB", tx, 40);
+      g.fillText("SPEED " + v("spd", 15).toFixed(1) + " ips · BASS " + (on(p.low ?? true) ? "ON" : "OFF") + " · HI SPEED " + (on(p.hi ?? true) ? "ON" : "OFF"), tx, 62);
+      g.fillStyle = "#777"; g.font = "10px system-ui"; g.fillText("curba de saturație a benzii (intrare → ieșire)", tx, 86);
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+      return true;
+    }
+    if (model === "V-IMG"){
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const cx = (W - 90) / 2, cy = H - 20, R = Math.min(H - 40, (W - 90) / 2 - 20), wd = v("wid", 0.3), half = Math.PI / 4 * (1 + wd), pan = (v("st", 50) - 50) / 50 * Math.PI / 4;
+      g.strokeStyle = "#2a2a2a"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R, Math.PI, 2 * Math.PI); g.stroke();
+      g.fillStyle = "rgba(88,166,255,.25)"; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, -Math.PI / 2 + pan - half, -Math.PI / 2 + pan + half); g.closePath(); g.fill();
+      g.strokeStyle = "#58a6ff"; g.lineWidth = 2; g.stroke();
+      g.fillStyle = "#888"; g.font = "10px system-ui"; g.textAlign = "center"; g.fillText("L", cx - R - 10, cy); g.fillText("R", cx + R + 10, cy);
+      g.fillStyle = "#ddd"; g.textAlign = "left"; g.fillText("WIDTH " + wd.toFixed(2) + " · ST PAN " + v("st", 50) + " % · " + (p.mode || "VELVET") + (on(p.deep) ? " · DEEP" : "") + " · GAIN " + v("gain", 0) + " dB", 20, 18);
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+      return true;
+    }
+    if (model === "EXT"){
+      g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
+      const grp = p.egrp || "OFF", n = Math.round(v("ein", 1)), y = H / 2 - 10;
+      const box = (x, t, s)=>{ g.strokeStyle = "#444"; g.lineWidth = 1; g.strokeRect(x, y - 22, 150, 44); g.fillStyle = "#ddd"; g.font = "bold 12px system-ui"; g.textAlign = "center"; g.fillText(t, x + 75, y - 2); g.fillStyle = "#888"; g.font = "10px system-ui"; g.fillText(s, x + 75, y + 14); };
+      box(30, "INSERT", "de pe fășie"); box(260, grp === "OFF" ? "—" : grp + " " + n, "aparatul extern"); box(490, "ÎNAPOI", "TRIM " + v("trim", 0) + " dB");
+      g.strokeStyle = "#f2c200"; g.lineWidth = 2; for (const [a, b] of [[180, 260], [410, 490]]){ g.beginPath(); g.moveTo(a, y); g.lineTo(b - 6, y); g.stroke(); g.beginPath(); g.moveTo(b - 6, y - 5); g.lineTo(b, y); g.lineTo(b - 6, y + 5); g.fill(); }
+      g.fillStyle = "#777"; g.font = "10px system-ui"; g.textAlign = "left"; g.fillText("EXT MODE " + (p.emode || "ST") + " · LATENCY " + v("lat", 0) + " · ieșirea / intrarea fizică le alegi în ROUTING", 30, H - 12);
+      meterBars(g, W - 82, 22, 76, H - 50, io);
+      return true;
+    }
+    return false;
+  }
   function draw(cv, model, p, mt){
     if (!cv || !cv.isConnected || !cv.clientWidth) return; // ascuns: se deseneaza cand apare
     const {g, W, H} = WM.prepCanvas(cv, 170);
@@ -317,6 +534,8 @@ const WFX = (()=>{
       for (const [t, a, pan] of taps){ const x = x0 + w * t / span, h = 56 * Math.min(a, 1); g.fillStyle = "#4cd964"; g.fillRect(x, y - h / 2 + pan * 14, 3, h); }
       g.fillStyle = "#777"; g.textAlign = "left"; g.font = "10px system-ui"; g.fillText(dlyText(model, p), x0, H - 10);
       meterBars(g, W - 82, 22, 76, H - 50, io);
+    } else if (drawMore(g, W, H, model, p, mt, io)){
+      // desenat mai sus (modulatii, pitch, amp-uri ...)
     } else if (GR_G.includes(model)){
       g.fillStyle = "#050505"; g.fillRect(0, 0, W, H);
       meterBars(g, W - 140, 22, 130, H - 50, [...io, ["GR", mt.gr || 0, "gr"]]);

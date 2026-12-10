@@ -6,6 +6,28 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.7 — fiecare FX are ecranul lui)
+
+- Pe pagina EFFECTS, **fiecare din cele 64 de modele FX are graficul lui**,
+  ca în WING Edit. Înainte, unele arătau doar metrele IN / OUT. Acum:
+  - **modulațiile** (CHORUS, FLANGER, PHASER, TREMOLO / PANNER, DIMENSION,
+    ROTARY): LFO-ul pe L și R (HORN / DRUM la rotary), cu viteza, faza și
+    forma undei;
+  - **PITCH, DUAL PITCH, DOUBLE VOCAL**: vocile pe axa de semitonuri (sau
+    cenți), cu delay, pan și nivel;
+  - **amplificatoarele** (UK ROCK, ANGEL, JAZZ CLEAN, DELUXE, RACK AMP):
+    fața aparatului, cu butoanele și CABINET;
+  - **EXCITER, ENHANCER, PSYCHO BASS, SUB, SUB MONSTER**: curba și banda pe
+    care lucrează;
+  - **MOOD FILTER**: curba filtrului și cât o mișcă ENV / LFO;
+  - **LIMITER**: curba intrare → ieșire, cu plafonul și GR;
+  - **DE-ESSER**: benzile de sibilante (FEMALE / MALE) și cât taie acum;
+  - **TAPE**: curba de saturație;
+  - **VELVET IMAGER**: lățimea câmpului stereo;
+  - **EXT**: drumul insertului spre aparatul extern și înapoi.
+- Pe pagina INSERT, un slot FX gol scrie doar „gol”; explicația e în tooltip.
+  Înainte, eticheta lungă era tăiată.
+
 ## Ce face (v10.6 — sendurile busurilor ca pe WING: bus → bus, MAIN cu PRE)
 
 - **Pagina MAIN a unui bus, main sau matrice** arată ca la canale:
