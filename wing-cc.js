@@ -232,7 +232,7 @@ function ccGoView(pg){
   if (pg === "CHINS"){ if (cur){ showHome(); showChTab("insert"); } return; }
   showView(v);
   if (v === "mixview" && typeof mvTab === "function") mvTab(pg === "SENDV" ? "sends" : "mix"); // MIX VIEW / SEND VIEW
-  const id = CC_SCROLL[pg]; if (id && $(id)) $(id).scrollIntoView({block:"start"});
+  const id = CC_SCROLL[pg]; if (id && $(id)){ if (typeof setupShowCard === "function") setupShowCard(id); $(id).scrollIntoView({block:"start"}); }
 }
 function ccDcaMute(d){
   d.muted = !d.muted; applyDcas();
@@ -408,7 +408,7 @@ function buildCC(){
     hdr.append(prev, num, next);
   } else hdr.appendChild(el("b", "", CC.mode === "2TRK" ? "USB PLAYER / REC" : CC.mode === "WLIVE" ? "SD CARD" : CC.mode === "MGRP" ? "MUTE GROUPS" : "SHOW CONTROL"));
   const ed = el("button", "ccedit", "✎"); ed.title = "SETUP → Custom Controls: ce face fiecare encoder și buton";
-  ed.addEventListener("click", ()=>{ CCRT.edit = "P" + CC.sel; showView("setup"); buildCCSetup(); if ($("ccCard")) $("ccCard").scrollIntoView({block:"start"}); });
+  ed.addEventListener("click", ()=>{ CCRT.edit = "P" + CC.sel; showView("setup"); if (typeof setupShowCard === "function") setupShowCard("ccCard"); buildCCSetup(); if ($("ccCard")) $("ccCard").scrollIntoView({block:"start"}); });
   hdr.appendChild(ed); box.appendChild(hdr);
   // MGRP: mute group-urile 1-8 (panoul cu nume si membri), ca pe consola cand apesi MGRP
   const mg = document.querySelector(".ccpanel .mgrps"); if (mg) mg.style.display = CC.mode === "MGRP" ? "" : "none";

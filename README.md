@@ -6,6 +6,18 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.3 — SETUP pe tab-uri)
+
+- **SETUP** e împărțit pe tab-uri, ca în WING Edit:
+  - GENERAL: simulatorul și setările consolei;
+  - MONITOR: Monitor / Solo și Talkback;
+  - METERS;
+  - SURFACE;
+  - CUSTOM CONTROLS;
+  - USB / 2TRK: recorderul și playerul.
+- Butoanele CC PAGE (CUSTCTL, MON, 2TRK, MGRP) și ✎ de pe panoul CC
+  deschid direct tab-ul potrivit.
+
 ## Ce face (v10.2 — SNIPPETS: ADD / REMOVE ITEMS)
 
 - Un snippet din LIBRARY → Scenes are acum **EDIT**, ca ADD ITEMS /

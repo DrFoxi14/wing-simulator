@@ -873,6 +873,7 @@
 <script src="wing-icons.js"></script>
 <script src="wing-sections.js"></script>
 <script src="wing-mixv.js"></script>
+<script src="wing-tabs.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -5023,6 +5024,7 @@ function showView(v){
   if (v === "meters") buildMeterBridge();
   if (v === "routing" && typeof buildRouting === "function") buildRouting();
   if (v === "mixview" && typeof initMixView === "function"){ initMixView(); if (MV.tab === "mix") buildMixView(); }
+  if (v === "setup" && typeof initSetupTabs === "function") initSetupTabs();
   if (typeof sofSync === "function") sofSync(); // BUS SOF -> SOLO
 }
 function showHome(){ // canalul, busul, matricea sau mainul selectat: acelasi ecran, ca in WING Edit
