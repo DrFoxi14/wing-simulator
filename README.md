@@ -6,6 +6,18 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v11.9 — MONO pe busuri și FEED CONFIGURATION complet)
+
+- Pagina busului, matricei sau mainului are acum rândul **CONFIG**:
+  - **MONO** (`busmono` din scenă) trece ruta între mono și stereo, și în sunet.
+    Stereo are BAL și WIDTH, iar sendurile canalelor își refac PAN-ul.
+  - EXPORT scrie `busmono`.
+  - **MODE** arată modul busului din scenă (PRE / POST).
+- La INPUT, MODE arată acum `STEREO` sau `MONO` după cum e ruta, nu „MONO (simulator)”.
+- **FEED CONFIGURATION** are în plus opțiunile din WING Edit:
+  - **FROM CH MUTE** la ON: sendul pornește doar la canalele care nu sunt pe mute;
+  - **REVERSED** la PAN LINK: panul sendului e invers față de canal.
+
 ## Ce face (v11.8 — întrebările din WING Edit înainte să pierzi ceva)
 
 - **EQ → RESET**: `RESET EQ SETTINGS?`. Benzile revin la valorile de pornire

@@ -6,14 +6,14 @@
    - LEVEL: KEEP / -oo dB / -10 dB / 0 dB / FROM CH FDR (nivelul faderului canalului)
    - TAP: KEEP / PRE / POST / GRP
    - IGNORE CHANNEL MUTE (TAP ONLY): sendul PRE trece si cand canalul e pe MUTE
-   - PAN LINK (doar pe busuri / matrice stereo): KEEP / LINK / CH PAN / OFF
+   - PAN LINK (doar pe busuri / matrice stereo): KEEP / LINK / CH PAN / REVERSED / OFF
    APPLY pune totul; CANCEL nu schimba nimic. Scena .snap se schimba doar la EXPORT. */
 const FEED_ROWS = [
-  ["on", "ON", [["KEEP", "KEEP"], ["OFF", "SET OFF"], ["ON", "SET ON"]]],
+  ["on", "ON", [["KEEP", "KEEP"], ["OFF", "SET OFF"], ["ON", "SET ON"], ["CHM", "FROM CH MUTE"]]],
   ["lvl", "LEVEL", [["KEEP", "KEEP"], ["-inf", "-oo dB"], ["-10", "-10 dB"], ["0", "0 dB"], ["FDR", "FROM CH FDR"]]],
   ["tap", "TAP", [["KEEP", "KEEP"], ["PRE", "PRE"], ["POST", "POST"], ["GRP", "GRP"]]],
   ["pon", "IGNORE CHANNEL MUTE (TAP ONLY)", [["KEEP", "KEEP"], ["OFF", "SET OFF"], ["ON", "SET ON"]]],
-  ["pan", "PAN LINK", [["KEEP", "KEEP"], ["LINK", "LINK"], ["CHPAN", "TO CH PAN"], ["OFF", "OFF"]]]];
+  ["pan", "PAN LINK", [["KEEP", "KEEP"], ["LINK", "LINK"], ["CHPAN", "TO CH PAN"], ["REV", "REVERSED"], ["OFF", "OFF"]]]];
 const feedLive = (s)=> s.on !== false && (s.tap === "GRP" || fdrNum(s.lvl) > -60);
 const feedLab = (c)=> c.kind === "aux" ? "A" + c.id.slice(3) : c.id.replace("CH", "");
 /* pune setarile st pe sendurile canalelor alese; intoarce cate canale s-au schimbat */
@@ -26,12 +26,12 @@ function feedApply(r, st){
       const w = workFor(c), lvl = st.lvl === "KEEP" ? s0.lvl : st.lvl === "FDR" ? (fdrNum(w.fader_db) <= -60 ? "-inf" : +fdrNum(w.fader_db)) : st.lvl === "-inf" ? "-inf" : +st.lvl;
       setChSend(c, kind, id, lvl, tap);
     }
-    if (st.on !== "KEEP") setChSendField(c, kind, id, "on", st.on === "ON");
+    if (st.on !== "KEEP") setChSendField(c, kind, id, "on", st.on === "CHM" ? !workFor(c).muted : st.on === "ON"); // FROM CH MUTE: ON doar daca canalul nu e pe mute
     if (st.pon !== "KEEP") setChSendField(c, kind, id, "pon", st.pon === "ON");
     if (st.pan !== "KEEP" && st.stereo){
       if (st.pan === "LINK") setChSendField(c, kind, id, "plink", true);
       else if (st.pan === "OFF") setChSendField(c, kind, id, "plink", false);
-      else { setChSendField(c, kind, id, "plink", false); setChSendField(c, kind, id, "pan", +(workFor(c).pan || 0)); }
+      else { const pp = +(workFor(c).pan || 0); setChSendField(c, kind, id, "plink", false); setChSendField(c, kind, id, "pan", st.pan === "REV" ? (pp ? -pp : 0) : pp); } // TO CH PAN / REVERSED
     }
     n++;
   }
@@ -73,7 +73,7 @@ function feedOpen(r){
       b.addEventListener("click", ()=>{ st[k] = v; bs.forEach(x=>x.classList.toggle("on", x === b)); }); return b; });
     rw.append(...bs); body.appendChild(rw);
   }
-  body.appendChild(E("p", "dim", "KEEP lasă setarea cum e. FROM CH FDR pune nivelul sendului egal cu faderul canalului. IGNORE CHANNEL MUTE merge doar pe sendurile PRE."));
+  body.appendChild(E("p", "dim", "KEEP lasă setarea cum e. FROM CH FDR pune nivelul sendului egal cu faderul canalului; FROM CH MUTE pornește sendul doar la canalele care nu sunt pe mute. REVERSED pune panul invers față de canal. IGNORE CHANNEL MUTE merge doar pe sendurile PRE."));
   const done = (apply)=>{
     document.removeEventListener("keydown", key, true); ov.remove();
     if (!apply) return;

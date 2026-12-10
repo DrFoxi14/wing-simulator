@@ -123,6 +123,12 @@ function buildRtMain(){
     fr.append(fb, WP.el("small", "", (kind === "bus" ? "BUS " : "MATRIX ") + r.id.replace(/^\D+/, "") + ": " + strips.filter(c=>feedLive(chSend(workFor(c), kind, r.id))).length + " canale trimit aici"));
     box.appendChild(fr);
   }
+  { // CONFIG, ca in WING Edit: MONO (busmono) si MODE (busmode, din scena)
+    const rc = row("CONFIG"), mb = WP.obtn("MONO", !!r.mono, (v)=>{ if (typeof setRouteMono === "function") setRouteMono(r, v); });
+    mb.classList.add("rtmono"); mb.title = "MONO: ruta e mono (un singur canal); oprit = stereo, cu BAL și WIDTH";
+    rc.appendChild(mb);
+    if (kind !== "main") rc.appendChild(WP.el("div", "whst rtmode", "MODE " + (r.mode || "PRE")));
+  }
   const r1 = row("PAN");
   r1.appendChild(WP.wpar(P_PAN, +(r.pan || 0), (v)=>{ r.pan = v; const pr = $("panRange"); if (pr) pr.value = v;
     applyRoute(kind, r); if (typeof updateLabels === "function") updateLabels(); if (typeof refreshChain === "function") refreshChain(); }, {label:stereo ? "BAL" : "PAN"}));

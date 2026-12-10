@@ -2058,7 +2058,7 @@ function loadRoute(kind, id){
     : kind === "mtx" ? "suma MATRIX " + n : "suma MAIN " + n;
   $("inGain").previousElementSibling.textContent = "TRIM";
   $("inPhantom").previousElementSibling.textContent = "Ø";
-  $("inMode").textContent = kind === "main" ? "STEREO" : (r.mono ? "MONO" : "MONO (simulator)");
+  $("inMode").textContent = r.mono ? "MONO" : "STEREO";
   buildRouteInput();
   $("grDb").textContent = "0 dB"; $("grBar").style.width = "0%";
   buildDcaGrid(); buildMgGrid(); buildMgrpPanel(); routeSendsUI(); if (typeof buildRtMain === "function") buildRtMain();
@@ -3642,6 +3642,26 @@ function refreshRouteNodes(){ // dupa o scena noua: EQ si delay noi pe aceleasi 
   applyRoutingAll();
 }
 function applyRoutingAll(){ applyAllChannels(); applyAllRoutes(); applySoloRouting(); }
+/* MONO pe bus / matrice / main, ca in WING Edit (busmono in scena): ruta trece
+   intre mono si stereo; sendurile canalelor se refac (pan-ul spre ea) */
+function setRouteMono(r, on){
+  on = !!on; if (!r || !!r.mono === on) return;
+  r.mono = on;
+  const defs = r.kind === "bus" ? BUS_DEFS : r.kind === "mtx" ? MTX_DEFS : MAIN_DEFS, d = defs.find(x=>x.id === r.id); if (d) d.mono = on;
+  if (actx && nodes){
+    const map = r.kind === "bus" ? nodes.busNodes : r.kind === "mtx" ? nodes.mtxNodes : nodes.mainNodes, n = map && map[r.id], nch = on ? 1 : 2;
+    if (n && n.nch !== nch){
+      n.nch = nch;
+      for (const x of [n.sum, ...n.eqNodes, ...n.dynNodes, n.insPre.outN, n.insPost.outN]){ x.channelCount = nch; x.channelCountMode = "explicit"; }
+      n.insPre.nch = nch; n.insPost.nch = nch;
+    }
+    pushAllFx(); resolveInserts();
+    for (const c of strips) if (chRun[c.id] && chRun[c.id].chain) buildChannelChain(c);
+    applyRoutingAll();
+  }
+  if (cur && cur.id === r.id){ $("inMode").textContent = on ? "MONO" : "STEREO"; if (typeof buildRtMain === "function") buildRtMain(); if (typeof updateLabels === "function") updateLabels(); }
+  $("status").textContent = r.id + (r.name ? " " + r.name : "") + ": " + (on ? "MONO" : "STEREO") + ".";
+}
 
 /* ---------- audio: mixer intreg ---------- */
 async function ensureAudio(){

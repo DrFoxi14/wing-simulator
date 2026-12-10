@@ -194,6 +194,7 @@ function buildSnapExport(){
       sxSet(o, "col", r.col || 1, b.col || 1);
       sxSet(o, "icon", +r.icon || 0, +b.icon || 0);
       if ("led" in o) sxSet(o, "led", r.led !== false, b.led !== false);
+      if ("busmono" in o || r.mono) sxSet(o, "busmono", !!r.mono, !!b.mono); // MONO
       if ((r.name || r.id) !== (b.name || b.id)) o.name = r.name || "";
       for (const k of ["eq", "dyn", "dynsc", "dynxo"]) sxNode(o, k, (r.wing || {})[k], (b.wing || {})[k]);
       if ("wid" in o) sxSet(o, "wid", +((r.wing || {}).wid ?? 100), +((b.wing || {}).wid ?? 100));
