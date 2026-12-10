@@ -6,6 +6,24 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.26 — reverb-urile WING, plăcile, PRECISION LIMITER, DUAL DE-ESSER, culorile strip-urilor)
+
+- Și restul FX-urilor au acum fața așezată ca în WING Edit:
+  - **HALL / ROOM / CHAMBER / PLATE / CONCERT / AMBIENCE**: afișajul cu cifre luminoase (numele și valoarea fiecărui
+    fader), cele 6 fadere, ecranul roșu cu forma reverb-ului (pre delay, atacul, coada până la −60 dB) și butoanele
+    LAYER 1 / 2 / 3. Fiecare strat are alți parametri (de ex. LO CUT, HI CUT … pe LAYER 2). Butonul unui strat gol e stins.
+  - **BLUE PLATE**: cele două afișaje cu cifre. Cel din stânga arată ultimul buton mișcat. Cel din dreapta arată
+    DAMPING sau ce alegi cu Diff / LoCut / HiCut / Mod / Spd, iar valoarea se schimbă trăgând sau cu rotița pe afișaj.
+    Butoanele sunt Predelay, Size, Decay, Damping, BassMult, Xover.
+  - **VINTAGE PLATE**: FILTER, DECAY și PRE DELAY pe fadere, cu scala lor și +/- (câte un pas), lampa roșie, COLOUR
+    (DARK … BRIGHT) și VU-ul. Înainte, BLUE PLATE și VINTAGE PLATE aveau fețele inversate; acum sunt ca în WING Edit.
+  - **PRECISION LIMITER**: IN / OUT GAIN, AUTO GAIN cu LED-ul lui, REDUCTION pe 20 de LED-uri albastre, SQUEEZE,
+    KNEE (Hard … Soft), ATTACK, RELEASE.
+  - **DUAL DE-ESSER**: LOW / HIGH mari, FEMALE / MALE, M/S MODE, LOW / HIGH (SIDE), cu LED-urile verzi care se aprind
+    când lucrează.
+  - **Strip-urile de canal** (*MASTER*, *EVEN*, *SOUL* …): panourile au culorile din WING Edit (TAPE roșu, EQ verde,
+    ENHANCER galben, LIMITER albastru deschis …).
+
 ## Ce face (v17.25 — FX-urile din scene, așezate exact ca în WING Edit)
 
 - FX-urile din scenele noastre au acum fața cu aceeași așezare ca în WING Edit (fiecare comandă în locul ei):

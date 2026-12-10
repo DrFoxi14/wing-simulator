@@ -18,15 +18,15 @@ const WFXF = (()=>{
      lcd: afisajul de sus ({sec} sau {keys}, st: amber/green/red/seg/white, title); disp: ecranul cu o valoare;
      graph: graficul in fata (SPKMAN, DEQ, C5); slot: GEQ / NOTE; pd / pdre: panourile colorate (pedale, strip-uri);
      vu: VU-ul de reducere; hide / hideRe: ce nu apare pe fata; rowMax: cate comenzi pe rand; klab: eticheta de pe fata (PIA: frecventa benzii) */
-  const WREV = (n)=>F("wrev", {logo:"WING", lcls:"lg-wing", sub:n, fad:[0], lcd:{sec:0, st:"amber", title:n}, disp:{k:"dcy"}, kn:"black", ksz:"S"});
+  const WREV = ()=>F("wrev", {custom:"wrev"}); // ca in WING Edit: afisajul cu LAYER, 6 fadere, ecranul rosu
   const SPEC = {
     HALL:WREV("HALL REVERB"), ROOM:WREV("ROOM REVERB"), CHAMBER:WREV("CHAMBER REVERB"), PLATE:WREV("PLATE REVERB"),
     CONCERT:WREV("CONCERT REVERB"), AMBI:WREV("AMBIENCE"),
     VSS3:F("vss3", {logo:"tc electronic", lcls:"lg-tc", sub:"VSS3 REVERB", kn:"grey", ksz:"S", maxb:4, rowMax:16}),
     "V-ROOM":F("vroom", {logo:"VINTAGE ROOM", lcls:"lg-wide", lcd:{sec:0, st:"red"}, kn:"silver", ksz:"S"}),
     "V-REV":F("vrev", {custom:"vrev"}),
-    "V-PLATE":F("lex", {logo:"Plate", sub:"REVERB", lcls:"lg-lex", lcd:{keys:["dcy", "pdel"], st:"seg"}, kn:"black"}),
-    BPLATE:F("bplate", {logo:"BLUE PLATE", lcls:"lg-wide", kn:"yellow", ksz:"S", pdall:"pd-steel"}),
+    "V-PLATE":F("vpl", {custom:"vplate"}), // VINTAGE PLATE (otel, lampa rosie, COLOUR, VU)
+    BPLATE:F("bpl", {custom:"bplate"}), // "Plate REVERB" albastru cu doua afisaje
     GATED:F("wdark", {logo:"WING", lcls:"lg-wing", lcd:{keys:["dcy"], st:"seg", title:"GATED REVERB"}, kn:"black"}),
     REVERSE:F("wdark", {logo:"WING", lcls:"lg-wing", lcd:{keys:["rise"], st:"seg", title:"REVERSE REVERB"}, kn:"black"}),
     "DEL/REV":F("lex", {logo:"Dual", sub:"FX", lcls:"lg-lex", lcd:{keys:["time", "dcy"], st:"seg"}, kn:"black", ksz:"S"}),
@@ -48,8 +48,8 @@ const WFXF = (()=>{
     SPKMAN:F("spk", {custom:"spk", graph:{w:414, h:230}}),
     DEQ3:F("deq", {logo:"TRIPLE DYNAMIC EQ", lcls:"lg-thin", graph:{w:320, h:120}, kn:"black", ksz:"S", rowMax:10}),
     "C5-CMB":F("cmb", {custom:"c5", hideRe:/^(thr|gain|width|byp)_\d$/}), // ca in WING Edit: doar banda aleasa (BAND SELECT)
-    LIMITER:F("lim", {logo:"PRECISION LIMITER", lcls:"lg-thin", kn:"silver", vu:"white"}),
-    "DE-S2":F("des", {logo:"Dual", sub:"DeEsser", lcls:"lg-des", kn:"black", big:["lo", "hi"]}),
+    LIMITER:F("lim", {custom:"plim"}),
+    "DE-S2":F("des", {custom:"des2"}),
     ENHANCE:F("enh", {logo:"ULTRA ENHANCER", lcls:"lg-wide", kn:"cream", ksz:"S"}),
     EXCITER:F("exc", {custom:"exc"}),
     "P-BASS":F("pb", {logo:"PSYCHO", sub:"BASS", lcls:"lg-wide", kn:"navy", ksz:"L"}),
@@ -480,7 +480,191 @@ const WFXF = (()=>{
       C.tx("MIX", 940, 115, "exl"); C.knob("mix", 940, 172, 76, "grey"); sc(940, "DRY", "%", "WET", 22);
     });
   }
-  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc};
+  /* REVERB-urile WING (HALL, ROOM, CHAMBER, PLATE, CONCERT, AMBIENCE), ca in WING Edit: afisajul cu 6 parametri
+     si LAYER n, 6 fadere, ecranul rosu cu anvelopa (PRE DLY, DECAY) si cele 3 butoane LAYER.
+     LAYER 1 = primii 5 + DIFFUSION (ca in WING Edit), LAYER 2 si 3 = restul, in ordine. */
+  let revLayer = 1;
+  const REV_NAME = {AMBI:"AMBIENCE"};
+  function wrev(model, def, P, setP, reg){
+    const all = def.sections.flatMap(s=>s[1]).filter(p=>num(p));
+    const l1 = all.filter(p=>p.key !== "diff").slice(0, 5).concat(all.filter(p=>p.key === "diff"));
+    const rest = all.filter(p=>!l1.includes(p)), layers = [l1, rest.slice(0, 6), rest.slice(6, 12)];
+    return abFace(model, def, P, setP, reg, "sk-fxwrv", 1096, 336, (C)=>{
+      const lc = C.deco("wrlcd", 28, 24, 1040, 80);
+      const name = C.tx(REV_NAME[model] || model, 940, 48, "wrt"), lay = C.tx("LAYER 1", 940, 80, "wrt");
+      void name;
+      const X = [104, 244, 384, 524, 664, 804], groups = [];
+      layers.forEach((ps, li)=>{
+        const g = [];
+        ps.forEach((p, i)=>{
+          g.push(C.tx(p.label, X[i] - 6, 48, "wrt"));
+          const v = C.tx("", X[i] - 6, 80, "wrt"), f = (Q)=>{ v.textContent = WP.vtxt(p, Q[p.key] ?? p.def).toUpperCase(); }; f(C.P); C.refs.push(f); g.push(v);
+          if (i < 5) for (let j = 0; j < 15; j++) g.push(C.deco("wrsc", X[i] + 30, 131 + j * 12, 82, 2)); // langa al 6-lea e ecranul
+          const d = el("div", "hvf wrf"); d.dataset.key = p.key; d.innerHTML = '<div class="vt" tabindex="0"><i class="vs"></i><b class="vc"></b></div>';
+          let val = C.P[p.key] ?? p.def; const cap = d.querySelector(".vc"), vt = d.querySelector(".vt");
+          const show = ()=>{ cap.style.bottom = (WP.uOf(p, val) * 100).toFixed(2) + "%"; d.title = p.label + ": " + WP.vtxt(p, val); };
+          WP.bindValue(vt, p, ()=>val, (nv)=>{ val = nv; show(); setP(p.key, nv, d); WP.bubble(vt, p.label + "  " + WP.vtxt(p, val)); }, {onDrag:(x)=>{ if (!x) WP.bubble(null); }});
+          d.setValue = (nv)=>{ val = nv; show(); }; show(); reg(p.key, d); g.push(C.put(d, X[i], 215, {w:40, h:176}));
+        });
+        groups.push(g);
+      });
+      void lc;
+      const scr = C.deco("wrscr", 868, 118, 200, 142), cv = el("canvas"); scr.appendChild(cv);
+      const draw = (Q)=>{
+        if (!cv.isConnected || !cv.clientWidth) return;
+        const {g, W, H} = WM.prepCanvas(cv, 142);
+        g.clearRect(0, 0, W, H); g.strokeStyle = "rgba(255,40,40,.35)"; g.lineWidth = 1;
+        for (let x = 0; x <= W; x += W / 10){ g.beginPath(); g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, H); g.stroke(); }
+        for (let y = 0; y <= H; y += H / 8){ g.beginPath(); g.moveTo(0, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); g.stroke(); }
+        const pd = (+(Q.pdel ?? 20) || 0) / 1000, dc = Math.max(0.1, +(Q.dcy ?? 1.5) || 1.5), span = pd + dc * 1.15 + 0.05;
+        const att = 0.01 + 0.06 * (+(Q.size ?? 50) || 0) / 100, xs = (t)=> t / span * W, ydb = (db)=> H * Math.min(1, -db / 60);
+        const pts = [[xs(0), H], [xs(pd), H], [xs(pd + att), ydb(0)]];
+        for (let t = pd + att; t <= span; t += span / 60) pts.push([xs(t), ydb(-60 * (t - pd - att) / dc)]);
+        pts.push([W, H]);
+        g.fillStyle = "rgba(255,30,30,.28)"; g.beginPath(); pts.forEach(([x, y], i)=> i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
+        g.strokeStyle = "#ff4a4a"; g.lineWidth = 1.6; g.beginPath(); pts.slice(0, -1).forEach(([x, y], i)=> i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+      };
+      C.refs.push(draw); requestAnimationFrame(()=>draw(C.P));
+      if (window.ResizeObserver){ const ro = new ResizeObserver(()=>{ if (!cv.isConnected){ ro.disconnect(); return; } draw(C.P); }); ro.observe(cv); }
+      const bt = [0, 1, 2].map((i)=>{ const b = el("button", "abb wrbt"); b.title = "LAYER " + (i + 1) + (layers[i].length ? ": " + layers[i].map(p=>p.label).join(", ") : "");
+        b.disabled = !layers[i].length; b.addEventListener("click", ()=>{ revLayer = i + 1; show(); }); return C.put(b, 905 + i * 65, 288, {w:58, h:40}); });
+      const show = ()=>{ if (!layers[revLayer - 1].length) revLayer = 1;
+        groups.forEach((g, i)=>g.forEach(n=>n.classList.toggle("off", i !== revLayer - 1)));
+        bt.forEach((b, i)=>b.classList.toggle("on", i === revLayer - 1)); lay.textContent = "LAYER " + revLayer; };
+      show();
+    });
+  }
+  /* afisajul cu cifre (7 segmente): numarul si unitatea, ca pe aparatele din WING Edit */
+  const segTxt = (p, v)=>{
+    v = +v; const u = String(p.unit || "").toUpperCase();
+    if (u === "HZ" && v >= 1000) return [(v / 1000).toFixed(v >= 10000 ? 1 : 2), "KHZ"];
+    const a = Math.abs(v), n = a < 10 && !Number.isInteger(v) ? v.toFixed(2) : a < 100 && !Number.isInteger(v) ? v.toFixed(1) : String(Math.round(v));
+    return [n, u === "MS" ? "MS" : u];
+  };
+  /* trage / rotita pe un afisaj care arata un parametru ales (BLUE PLATE: Diff, LoCut, HiCut, Mod, Spd) */
+  const bindDyn = (node, getP, getV, setV)=>{
+    let dr = null;
+    node.addEventListener("pointerdown", (e)=>{ if (e.button) return; e.preventDefault(); try{ node.setPointerCapture(e.pointerId); }catch(_){} dr = {y:e.clientY, u:WP.uOf(getP(), getV())}; });
+    node.addEventListener("pointermove", (e)=>{ if (!dr) return; const p = getP(), nv = WP.vOf(p, dr.u + (dr.y - e.clientY) / 180); if (String(nv) !== String(getV())) setV(nv); });
+    const end = ()=>{ dr = null; }; node.addEventListener("pointerup", end); node.addEventListener("pointercancel", end);
+    node.addEventListener("wheel", (e)=>{ e.preventDefault(); const p = getP(), n = p.n || 101, nv = WP.vOf(p, WP.uOf(p, getV()) + (e.deltaY < 0 ? 1 : -1) / (n - 1)); if (String(nv) !== String(getV())) setV(nv); }, {passive:false});
+  };
+
+  /* BLUE PLATE (BPLATE): doua afisaje (cel din stanga: ultimul buton miscat; cel din dreapta: DAMPING sau
+     parametrul ales cu Diff / LoCut / HiCut / Mod / Spd, care se schimba tragand sau cu rotita pe afisaj) */
+  function bplate(model, def, P, setP, reg){
+    const all = def.sections.flatMap(s=>s[1]), par = (k)=> all.find(p=>p.key === k);
+    let last = "dcy", pick = null;
+    const setP2 = (k, v, f)=>{ if (["pdel", "size", "dcy", "damp", "mult", "xover"].includes(k)) last = k; setP(k, v, f); };
+    return abFace(model, def, P, setP2, reg, "sk-fxbpl", 1096, 336, (C)=>{
+      C.deco("bplblue", 0, 246, 1096, 90); C.deco("bplblue", 872, 0, 168, 336); C.deco("bplside", 1040, 0, 56, 336);
+      C.tx("Plate", 72, 70, "bplogo"); C.tx("REVERB", 88, 102, "bpltag");
+      const disp = (x)=>{ const d = C.deco("bpld", x, 37, 310, 82, '<i class="gh">88.88</i><b class="n"></b><span class="nm"></span><span class="un"></span>'); return d; };
+      const d1 = disp(165), d2 = disp(540);
+      const show = (d, p, Q)=>{ const [n, u] = segTxt(p, Q[p.key] ?? p.def); d.querySelector(".n").textContent = n; d.querySelector(".nm").textContent = p.label.replace(/ /g, "").toUpperCase(); d.querySelector(".un").textContent = u; d.title = p.label + ": " + WP.vtxt(p, Q[p.key] ?? p.def); };
+      const f = (Q)=>{ show(d1, par(last), Q); show(d2, par(pick || "damp"), Q); };
+      C.refs.push(f); f(C.P);
+      let Pc = C.P; C.refs.push((Q)=>{ Pc = Q; });
+      bindDyn(d2, ()=>par(pick || "damp"), ()=>{ const p = par(pick || "damp"); return Pc[p.key] ?? p.def; }, (v)=>{ const k = (pick || "damp"); setP2(k, v, null); });
+      const bs = [];
+      const pb = (k, t, x, y)=>{ const b = el("button", "abb bplbt", t); b.dataset.key = k; b.title = par(k).label + " (pe afișajul din dreapta: trage sau rotița)";
+        b.addEventListener("click", ()=>{ pick = pick === k ? null : k; bs.forEach(x=>x.classList.toggle("on", x.dataset.key === pick)); f(Pc); }); bs.push(b); return C.put(b, x, y, {w:56, h:28}); };
+      pb("diff", "Diff", 400, 167); pb("lc", "LoCut", 912, 48); pb("hc", "HiCut", 991, 48); pb("mdep", "Mod", 912, 128); pb("mspd", "Spd", 991, 128);
+      for (const [k, t, x] of [["pdel", "Predelay", 143], ["size", "Size", 270], ["dcy", "Decay", 400], ["damp", "Damping", 615], ["mult", "BassMult", 783], ["xover", "Xover", 950]]){
+        C.knob(k, x, 243, 96, "black"); C.tx(t, x, 297, "bpll"); }
+      // fara buton pe fata: cei din dreapta au [data-key] pe butoane (Diff, LoCut ...); valorile se schimba pe afisaj
+    });
+  }
+
+  /* VINTAGE PLATE (V-PLATE): FILTER, DECAY si PRE DELAY pe fadere cu afisajul lor si +/-, COLOUR, VU-ul */
+  function vplate(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxvpl", 1096, 336, (C)=>{
+      C.deco("vpbox", 40, 36, 76, 270); C.deco("vpbox", 140, 36, 252, 270); C.deco("vpbox", 572, 52, 216, 244);
+      C.tx("FILTER", 78, 52, "vpl"); C.tx("DECAY", 170, 52, "vpl"); C.tx("PRE DELAY", 325, 52, "vpl"); C.tx("COLOUR", 680, 86, "vpl");
+      const fad = (k, x, top, mid, bot, unit)=>{
+        const p = C.par(k), d = el("div", "hvf vpf"); d.dataset.key = k; d.innerHTML = '<div class="vt" tabindex="0"><i class="vs"></i><b class="vc"></b></div>';
+        let v = C.P[k] ?? p.def; const cap = d.querySelector(".vc"), vt = d.querySelector(".vt");
+        const show = ()=>{ cap.style.bottom = (WP.uOf(p, v) * 100).toFixed(2) + "%"; d.title = p.label + ": " + WP.vtxt(p, v); };
+        WP.bindValue(vt, p, ()=>v, (nv)=>{ v = nv; show(); setP(k, nv, d); WP.bubble(vt, p.label + "  " + WP.vtxt(p, v)); }, {onDrag:(x)=>{ if (!x) WP.bubble(null); }});
+        d.setValue = (nv)=>{ v = nv; show(); }; show(); reg(k, d); C.put(d, x, 180, {w:24, h:220});
+        for (let j = 0; j < 11; j++) C.deco("vptk", x - 22, 78 + j * 20, 12, 2);
+        C.tx(top, x + 20, 85, "vps"); C.tx(unit, x + 18, 180, "vps"); C.tx(bot, x + 20, 268, "vps"); void mid;
+      };
+      fad("lc", 78, "400", "", "20", "Hz"); fad("dcy", 172, "6", "", "1", "s"); fad("pdel", 287, "250", "", "0", "ms");
+      // afisajul de langa fader (scara cu semnul rosu) si +/- (un pas)
+      const meter = (k, x, marks, cls)=>{
+        const p = C.par(k), d = C.deco("vpmet " + cls, x, 60, 52, 240, '<div class="sc"></div><i class="mk"></i>');
+        const sc = d.querySelector(".sc"); marks.forEach((m, i)=>{ const s = el("span", "", m); s.style.top = (8 + i * (84 / (marks.length - 1))) + "px"; sc.appendChild(s); });
+        const mk = d.querySelector(".mk"), f = (Q)=>{ mk.style.top = (8 + (1 - WP.uOf(p, Q[k] ?? p.def)) * 84).toFixed(1) + "px"; }; f(C.P); C.refs.push(f);
+        let Pc = C.P; C.refs.push((Q)=>{ Pc = Q; });
+        const step = (dir)=>{ const n = p.n || 101, nv = WP.vOf(p, WP.uOf(p, Pc[k] ?? p.def) + dir / (n - 1)); setP(k, nv, null); };
+        for (const [dir, y] of [[1, 213], [-1, 262]]){ const b = el("button", "abb vpbt"); b.title = p.label + (dir > 0 ? " +" : " −"); b.addEventListener("click", ()=>step(dir)); C.put(b, x + 26, y, {w:30, h:30}); }
+      };
+      meter("dcy", 199, ["6", "5", "4", "3", "2", "1"], "y"); meter("pdel", 313, ["250", "200", "150", "100", "50", "0"], "w");
+      C.deco("vplamp", 441, 95, 90, 82, "<b>PLATE</b><span>VINTAGE</span>");
+      C.tx("POWER", 486, 226, "vps"); C.tx("OFF", 452, 246, "vps"); C.tx("ON", 520, 246, "vps"); C.deco("vppwr", 470, 238, 34, 18, "<i></i>").title = "POWER: FX-ul e pornit (se oprește din INSERT)";
+      let rays = ""; for (let i = 0; i <= 30; i++){ const a = (-130 + 260 * i / 30) * Math.PI / 180; rays += `<line x1="${100 + 46 * Math.sin(a)}" y1="${100 - 46 * Math.cos(a)}" x2="${100 + 86 * Math.sin(a)}" y2="${100 - 86 * Math.cos(a)}"/>`; }
+      C.deco("vprays", 600, 105, 160, 160, `<svg viewBox="0 0 200 200">${rays}</svg>`);
+      C.knob("col", 680, 185, 92, "black"); C.tx("DARK", 610, 245, "vps"); C.tx("BRIGHT", 757, 245, "vps");
+      const vu = C.deco("vpvu", 840, 82, 206, 164, "<canvas></canvas>"), cv = vu.querySelector("canvas");
+      let lvl = -60;
+      const drawVu = ()=>{ if (!cv.isConnected || !cv.clientWidth) return; const {g, W, H} = WM.prepCanvas(cv, 140);
+        g.clearRect(0, 0, W, H); const cx = W / 2, cy = H * 1.02, r = H * 0.82, ang = (db)=> (-50 + 100 * Math.min(1, Math.max(0, (db + 20) / 23))) * Math.PI / 180;
+        g.lineWidth = 2; g.strokeStyle = "#222"; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2 + ang(-20), -Math.PI / 2 + ang(0)); g.stroke();
+        g.strokeStyle = "#c01818"; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r - 2, -Math.PI / 2 + ang(0), -Math.PI / 2 + ang(3)); g.stroke();
+        g.fillStyle = "#222"; g.font = "9px system-ui"; g.textAlign = "center";
+        for (const m of [-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3]){ const a = ang(m); g.fillStyle = m > 0 ? "#c01818" : "#222"; g.fillText(String(Math.abs(m)), cx + (r + 10) * Math.sin(a), cy - (r + 10) * Math.cos(a)); }
+        const a = ang(lvl); g.strokeStyle = "#111"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * 1.02 * Math.sin(a), cy - r * 1.02 * Math.cos(a)); g.stroke(); };
+      C.mets.push((m)=>{ const db = (m.out ?? -120) + 18; lvl = lvl * 0.7 + Math.max(-25, db) * 0.3; drawVu(); });
+      requestAnimationFrame(drawVu);
+    });
+  }
+  /* PRECISION LIMITER: IN / OUT GAIN, AUTO GAIN, REDUCTION (LED-uri albastre), SQUEEZE, KNEE, ATTACK, RELEASE */
+  function plim(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxplim", 1096, 336, (C)=>{
+      for (const [x, y] of [[82, 22], [1007, 22], [82, 310], [1007, 310]]) C.deco("plscr", x - 9, y - 9, 18, 18);
+      C.tx("P R E C I S I O N", 232, 76, "plbr"); C.tx("L I M I T E R", 232, 100, "plbr"); C.deco("plln", 290, 76, 86, 1); C.deco("plln", 128, 100, 70, 1);
+      const sc = (x, y, l, m, r, w)=>{ C.tx(l, x - w, y, "pls"); if (m) C.tx(m, x, y + 4, "pls"); C.tx(r, x + w, y, "pls"); };
+      C.tx("IN GAIN", 172, 186, "pll"); C.knob("gin", 172, 240, 100, "silver"); sc(172, 289, "0", "db", "18", 25);
+      C.tx("AUTO GAIN", 275, 186, "pll"); C.tog("again", "", 275, 226, 38, 38, "plag");
+      const led = C.deco("plled", 267, 265, 16, 16), fl = (Q)=>{ led.classList.toggle("on", !!(Q.again ?? true)); }; fl(C.P); C.refs.push(fl);
+      C.tx("OUT GAIN", 380, 186, "pll"); C.knob("gout", 380, 240, 100, "silver"); sc(380, 289, "-18", "db", "0", 26);
+      const mt = C.deco("plmet", 485, 62, 30, 224); const segs = [];
+      for (let i = 0; i < 20; i++){ const s = el("i"); mt.appendChild(s); segs.push(s); }
+      for (const [t, i] of [["0", 0], ["2", 3.3], ["4", 6.6], ["6", 10], ["8", 13.3], ["10", 16.6], ["12", 19.6]]) C.tx(t, 468, 66 + i * 11, "pls");
+      C.tx("REDUCTION", 500, 300, "pls");
+      C.mets.push((m)=>{ const a = Math.abs(Math.min(0, m.gr || 0)), n = Math.min(20, Math.ceil(a / 0.6 - 0.2)); segs.forEach((s, i)=>s.classList.toggle("on", i < n)); });
+      C.tx("SQUEEZE", 604, 47, "pll"); C.knob("sqz", 604, 103, 100, "silver"); sc(604, 153, "0", "", "100", 24);
+      C.tx("KNEE", 809, 47, "pll"); C.knob("knee", 809, 103, 100, "silver"); sc(809, 153, "Hard", "", "Soft", 30);
+      C.tx("ATTACK", 707, 186, "pll"); C.knob("att", 707, 240, 100, "silver"); sc(707, 289, "0.05", "ms", "1", 26);
+      C.tx("RELEASE", 921, 186, "pll"); C.knob("rel", 921, 240, 100, "silver"); sc(921, 289, "20", "ms", "2000", 26);
+    });
+  }
+
+  /* DUAL DE-ESSER (DE-S2): LOW / HIGH mari, FEMALE / MALE, M/S MODE, LOW / HIGH (SIDE) */
+  function des2(model, def, P, setP, reg){
+    return abFace(model, def, P, setP, reg, "sk-fxdes", 1096, 336, (C)=>{
+      C.deco("desin", 66, 58, 964, 234);
+      for (const [x, y] of [[38, 158], [1060, 158]]) C.deco("plscr", x - 9, y - 9, 18, 18);
+      const ring = (x, y, r)=>{ let s = ""; for (let i = 0; i <= 26; i++){ const a = (-135 + 270 * i / 26) * Math.PI / 180; s += `<circle cx="${(r + 8) + r * Math.sin(a)}" cy="${(r + 8) - r * Math.cos(a)}" r="2"/>`; }
+        C.deco("desring", x - r - 8, y - r - 8, 2 * r + 16, 2 * r + 16, `<svg viewBox="0 0 ${2 * r + 16} ${2 * r + 16}">${s}</svg>`); };
+      const leds = [];
+      const big = (k, t, x)=>{ ring(x, 150, 80); C.knob(k, x, 150, 200, "white"); C.tx("1", x - 34, 237, "dess"); C.tx("50", x + 38, 237, "dess"); C.tx(t, x, 252, "desl"); leds.push(C.deco("desled", x + 44, 243, 14, 14)); };
+      big("lo", "LOW", 186); big("hi", "HIGH", 472);
+      C.tx("FEMALE", 327, 90, "desl"); C.tx("MALE", 327, 228, "desl");
+      const [bf, bm] = C.bset("gdr", [["FEMALE", "", 327, 128, 26, 26], ["MALE", "", 327, 190, 26, 26]], "desgd"); bf.classList.add("f"); bm.classList.add("m"); bf.title = "GENDER: FEMALE"; bm.title = "GENDER: MALE";
+      C.tx("M/S MODE", 631, 90, "desl");
+      const mp = C.par("mode"), mb = el("button", "abb desms"); mb.dataset.key = "mode"; let mv = C.P.mode ?? mp.def;
+      const ms = ()=>{ mb.classList.toggle("on", String(mv) !== "STEREO"); mb.title = "M/S MODE: " + mv; };
+      mb.addEventListener("click", ()=>{ mv = String(mv) === "STEREO" ? "MID/SIDE" : "STEREO"; ms(); setP("mode", mv, mb); });
+      mb.setValue = (nv)=>{ mv = nv; ms(); }; ms(); reg("mode", mb); C.put(mb, 631, 128, {w:40, h:40});
+      C.tx("Dual", 672, 206, "deslogo b"); C.tx("DeEsser", 660, 232, "deslogo g");
+      const small = (k, t, x)=>{ ring(x, 185, 54); C.tx(t, x, 108, "desl"); C.knob(k, x, 185, 120, "white"); C.tx("1", x - 26, 240, "dess"); C.tx("50", x + 28, 240, "dess"); leds.push(C.deco("desled", x + 45, 115, 14, 14)); };
+      small("los", "LOW (SIDE)", 786); small("his", "HIGH (SIDE)", 938);
+      C.mets.push((m)=>{ const g = (m.grB && m.grB.length ? m.grB : [m.gr || 0, m.gr || 0]); leds.forEach((l, i)=>l.classList.toggle("on", (g[i % 2] || 0) < -1)); });
+    });
+  }
+  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2};
 
   /* ---------- fata ---------- */
   function build(model, def, P, setP, reg){
