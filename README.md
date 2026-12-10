@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.2 — GATE / DYNAMICS MODEL cu întrebarea din WING Edit)
+
+- Când schimbi modelul de **GATE** sau de **DYNAMICS** din pagină, apare
+  `YOU WILL LOSE CURRENT SETTINGS!`, ca la EQ MODEL.
+  - **YES**: modelul nou pornește de la valorile lui.
+  - **CANCEL**: rămâne modelul vechi, cu setările lui.
+
 ## Ce face (v12.1 — CHANNEL COPY / INIT și erorile de LIBRARY din WING Edit)
 
 - **COPY/INIT…** (lângă COPY / PASTE) deschide dialogul din WING Edit.

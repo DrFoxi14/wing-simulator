@@ -2931,7 +2931,13 @@ function buildSlotPage(slot){
     data:()=>wingOf(cur)[slot],
     setParam:(k, v)=>chEdit(slot, k, v),
     setOn:(v)=>chEdit(slot, "on", v),
-    setModel:(id)=>{
+    setModel:async (id)=>{ // ca in WING Edit: GATE / DYNAMICS MODEL nou -> YOU WILL LOSE CURRENT SETTINGS!
+      const c = cur, old = wingOf(c)[slot].mdl, nm = (x)=>{ const m = WM.modelOf(slot, x); return (m && m.name) || x; };
+      if (id === old) return;
+      if (typeof weAsk === "function" && await weAsk("QUESTION", ["YOU WILL LOSE CURRENT SETTINGS!", {t:(slot === "gate" ? "GATE MODEL: " : "DYNAMICS MODEL: ") + nm(old) + " → " + nm(id), cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes"){
+        if (cur === c) buildSlotPage(slot); return;
+      }
+      if (cur !== c) return;
       const on = !!wingOf(cur)[slot].on;
       chEdit(slot, null, Object.assign({on}, WM.defaults(slot, id), {mdl:id}));
       buildSlotPage(slot); redrawChannelPages();
