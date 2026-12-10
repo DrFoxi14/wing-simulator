@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v14.0 — CONSOLE INFORMATION)
+
+- **SETUP → Consolă** începe cu **CONSOLE INFORMATION**, ca în WING Edit:
+  CONSOLE NAME, MODEL, FIRMWARE și tipul fișierului, din antetul `.snap`-ului.
+  - Exemplu: BISERICA-TABOR, WING-EDIT 3.1, snapshot.9.
+  - Sunt doar de citit; EXPORT le lasă cum sunt.
+
 ## Ce face (v13.9 — TAP FLASH, CC TAP TEMPO FLASH, X / Y ENABLE)
 
 - Butonul **TAP** din CUSTOM CONTROLS (pe timpul unui delay din FX) **clipește în

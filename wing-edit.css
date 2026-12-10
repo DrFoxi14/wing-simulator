@@ -1116,3 +1116,8 @@ body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dc
 
 /* TAP FLASH: butonul TAP din CUSTOM CONTROLS clipeste in ritmul delay-ului */
 .rightpanel button.ccb.tapfl{background:var(--cc,#e2bf1d);color:#111;border-color:var(--cc,#e2bf1d)}
+
+/* CONSOLE INFORMATION (SETUP -> Consola) */
+.consinf{display:flex;flex-direction:column;gap:2px;min-width:120px;padding:5px 10px;background:#141414;border:1px solid #2b2b2b;border-radius:2px}
+.consinf small{color:#9aa;font-size:10px;letter-spacing:.04em}
+.consinf b{color:#e8e8e8;font-size:13px}

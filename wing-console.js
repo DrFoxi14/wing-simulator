@@ -98,6 +98,16 @@ function consExport(d){
 function buildConsole(){
   const box = document.getElementById("consBox"); if (!box) return;
   box.innerHTML = "";
+  { // CONSOLE INFORMATION, ca in WING Edit: din antetul .snap-ului (creator_*), doar de citit
+    const R = (typeof sceneRaw !== "undefined" && sceneRaw) || null, sec = WP.el("div", "consgrp consinfo");
+    sec.appendChild(WP.el("h3", "consh", "CONSOLE INFORMATION"));
+    const rows = R ? [["CONSOLE NAME", R.creator_name], ["MODEL", R.creator_model], ["FIRMWARE", R.creator_version],
+        ["FILE", R.type], ["SERIAL", R.creator_sn !== "NO_SERIAL" ? R.creator_sn : ""]].filter(([, v])=>v)
+      : [["CONSOLE NAME", "—"], ["MODEL", "scena încorporată (încarcă un .snap)"]];
+    const row = WP.el("div", "consrow");
+    for (const [k, v] of rows){ const d = WP.el("div", "consinf"); d.append(WP.el("small", "", k), WP.el("b", "", String(v))); row.appendChild(d); }
+    sec.appendChild(row); box.appendChild(sec);
+  }
   for (const [g, list] of CONS_SPEC){
     const sec = WP.el("div", "consgrp"); sec.appendChild(WP.el("h3", "consh", g));
     const row = WP.el("div", "consrow");
