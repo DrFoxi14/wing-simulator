@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.5 — TAGS pe canale și busuri)
+
+- **HOME → NAME → TAGS:** tag-urile tale pe canal, AUX, bus, main sau
+  matrice (`tags`, până la 80 de caractere, ex. „Cor,Sopran”).
+- DCA-urile (`#D…`) și mute group-urile (`#M…`) nu se scriu aici: se pun
+  din locurile lor. Dacă scrii unul aici, câmpul îl scoate.
+- La EXPORT tag-urile tale se pun lângă DCA-uri și mute groups. Un canal
+  neatins rămâne exact cum era în fișier.
+
 ## Ce face (v9.4 — SOURCES: toate setările sursei, ca în WING Edit)
 
 - **ROUTING → INPUTS:** clic pe o sursă (LCL, AES50 A / B / C …).

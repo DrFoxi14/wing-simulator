@@ -508,6 +508,8 @@
           <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NUMELE CANALULUI</label>
             <input id="chNameIn" maxlength="16" autocomplete="off" spellcheck="false">
             <div class="wlink"><button id="chLink" class="libhb" title="LINK (clink): numele, culoarea și iconița vin de la sursă">LINK</button><button id="chLed" class="libhb" title="LED (led): lumina scribble-ului; stinsă, fâșia e neagră">LED</button><span id="chLinkNote" class="note"></span></div>
+            <label for="chTagsIn" style="margin-top:12px">TAGS</label>
+            <input id="chTagsIn" maxlength="80" autocomplete="off" spellcheck="false" placeholder="ex. Cor,Voce (DCA-urile și mute group-urile se pun separat)">
             <p class="note">Numele se schimbă doar în simulator și în SAVE; fișierul .snap original nu se atinge.</p></div></div>
           <div class="whsec" data-h="info"><pre id="stripSummary"></pre>
             <p class="note">Tot ce e pe canal vine din scenă: filtru, gate, EQ, dinamică, ordinea.
@@ -870,6 +872,8 @@ const AUX_STRIPS = [{"id":"AUX1","kind":"aux","name":"Jack","fader_db":"-inf","p
 BUILTIN_STRIPS.push(...JSON.parse(JSON.stringify(AUX_STRIPS)));
 
 /* ---------- citire .snap compacta (aceeasi structura ca snap_reader.py) --- */
+/* tag-urile scrise de utilizator (ch/N/tags fara #D1.. si #M1.., care sunt DCA-urile si mute group-urile) */
+function userTagsOf(tags){ return String(tags || "").split(",").map(t=>t.trim()).filter(t=>t && !/^#[DM]\d+$/.test(t)).join(","); }
 function parseSnap(text){
   const d = JSON.parse(text);
   const ae = d.ae_data || {};
@@ -917,7 +921,7 @@ function parseSnap(text){
     const ioe = (conn.grp && inGroups[conn.grp]) ? inGroups[conn.grp][String(conn.in)] : null;
     const sends = snapSends(c);
     const look = linkedLook(c, ioe, "CH" + n);
-    out.push({id:"CH"+n, name:look.name, oname:look.oname, ocol:look.ocol, icon:look.icon, oicon:look.oicon, clink:look.clink, led:c.led !== false, fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
+    out.push({id:"CH"+n, name:look.name, oname:look.oname, ocol:look.ocol, icon:look.icon, oicon:look.oicon, clink:look.clink, led:c.led !== false, utags:userTagsOf(c.tags), fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
       eq:bands, dynamics:dynamics, sends:sends, col:look.col,
       muted:!!c.mute, // mute-ul canalului din scena, ca in WING Edit
@@ -942,7 +946,7 @@ function parseSnap(text){
     const dy = a.dyn || {}, nv = (x, d)=>{ const v = +x; return (x != null && Number.isFinite(v)) ? v : d; };
     w.dyn = {on:!!dy.on, mdl:"CMB", thr:nv(dy.thr, -10), depth:nv(dy.depth, 10), fast:!!dy.fast, peak:!!dy.peak,
       ingain:nv(dy.ingain, 50), cpeak:nv(dy.cpeak, 50), cmode:dy.cmode || "COMP"};
-    out.push({id:"AUX"+n, kind:"aux", name:alook.name, oname:alook.oname, ocol:alook.ocol, icon:alook.icon, oicon:alook.oicon, clink:alook.clink, led:a.led !== false, fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
+    out.push({id:"AUX"+n, kind:"aux", name:alook.name, oname:alook.oname, ocol:alook.ocol, icon:alook.icon, oicon:alook.oicon, clink:alook.clink, led:a.led !== false, utags:userTagsOf(a.tags), fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
       pan:a.pan||0, low_cut_hz:null, eq:[], dynamics:null, sends:snapSends(a), col:alook.col,
       muted:!!a.mute, solosafe:!!a.solosafe, source:src, input_gain_db:null, phantom_48v:null,
       input_mode:(conn.grp && inGroups[conn.grp] && inGroups[conn.grp][String(conn.in)] || {}).mode || null, stereo:srcStereo(conn),
@@ -1152,6 +1156,7 @@ function parseRoutes(ae){
       if (o.mute) d.muted = true;
       if (o.led === false) d.led = false; // scribble light stins
       if (+o.icon) d.icon = +o.icon;
+      d.utags = userTagsOf(o.tags); // tag-urile utilizatorului (fara #D / #M)
       const ins = [];
       for (const [pos, x] of [["PRE", o.preins], ["POST", o.postins]])
         if (x && x.ins && x.ins !== "NONE") ins.push({pos, fx:x.ins, on:x.on !== false});
@@ -1467,7 +1472,7 @@ const CH_SENDS = {"CH1":{"bus":{"BUS1":{"lvl":-76.9,"tap":"PRE","on":false},"BUS
 /* Faderele/EQ-urile pornesc din scena (niciun bus/matrice/main nu e pe mute
    in Multumirii). Trimiteile bus->matrice/main sunt toate OFF in scena. */
 let sceneSends = CH_SENDS; // sendurile canalelor din scena curenta
-function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name, col:d.col || 1, led:d.led !== false, icon:d.icon || 0,
+function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name, col:d.col || 1, led:d.led !== false, icon:d.icon || 0, utags:d.utags || "",
   fader_db:d.fader_db, pan:d.pan || 0, muted:!!d.muted, solo:false,
   wing:JSON.parse(JSON.stringify(d.wing || {})), ins:(d.ins || []).map(x=>Object.assign({}, x)),
   mono:!!d.mono, pol:!!d.pol, trim_db:d.trim_db ?? null, delay_ms:d.delay_ms || 0, mode:d.mode || null,
@@ -3075,8 +3080,15 @@ function buildHomeExtras(){
     chHeaderUI(); buildSurface(); buildRouteBank("main"); buildSendsSurface(); updateSurfaceSel(); syncMuteSoloUI();
   });
   $("chNameIn").value = cur.name || "";
+  $("chTagsIn").value = cur.utags || "";
   syncLinkUI();
 }
+$("chTagsIn").addEventListener("change", ()=>{
+  if (!cur) return;
+  const v = $("chTagsIn").value.split(",").map(t=>t.trim()).filter(t=>t && !/^#[DM]\d+$/.test(t)).join(",").slice(0, 80);
+  $("chTagsIn").value = v; setChField(cur, "utags", v);
+  $("status").textContent = cur.id + " · TAGS: " + (v || "—");
+});
 $("chNameIn").addEventListener("input", ()=>{
   if (!cur) return;
   setChLook(cur, "name", $("chNameIn").value);
