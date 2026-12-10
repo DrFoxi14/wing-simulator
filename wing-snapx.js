@@ -361,6 +361,7 @@ function buildSnapExport(){
   sxLayers(d);
   consExport(d); // CONSOLA: lumini, MIDI, DAW, ecran, sistem
   if (typeof ccExport === "function") ccExport(d); // CUSTOM CONTROLS
+  if (typeof sectExport === "function") sectExport(d); // straturile consolei (ce_data/layer)
   return d;
 }
 function exportSnap(){

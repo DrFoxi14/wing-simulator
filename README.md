@@ -6,6 +6,27 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.2 — straturile consolei: LEFT, CENTER, RIGHT)
+
+- Deasupra butoanelor de straturi din stânga jos sunt tab-urile
+  **WE / L / C / R**:
+  - **WE** = straturile WING Edit (`wedit_layer`), ca până acum;
+  - **L / C / R** = straturile secțiunilor de fadere ale consolei
+    (`ce_data/layer`): LEFT are 12 fadere, CENTER 8, RIGHT 4.
+  - Apar și COMPACT, RACK, EXTERN, VIRTUAL, dacă au ceva în ele.
+- Clic pe un strat de consolă îl pune în bancă și îl face stratul aprins al
+  secțiunii (`sel`), ca pe consolă. Stratul aprins în scenă are o dungă
+  verde.
+- Fâșiile care nu încap pe faderele consolei sunt estompate. Contează de
+  unde începe stratul (`ofs`), de exemplu CENTER · BUSES cu ofs 4 arată
+  BUS 5–12.
+- **LAYER EDIT** editează și straturile consolei: le alegi din lista
+  „CONSOLĂ · LEFT / CENTER / RIGHT”, le schimbi numele și fâșiile, iar
+  DIN SCENĂ le pune înapoi. Numărul de straturi al consolei e fix, așa că
+  STRAT NOU și ȘTERGE sunt doar pentru WE.
+- **EXPORT** scrie stratul aprins, numele, `ofs` și fâșiile schimbate în
+  `ce_data/layer`.
+
 ## Ce face (v9.1 — GLOBAL SAFES complete: AREA, CUSTOM, SETUP)
 
 - Pe lângă canale, AUX-uri, busuri, mainuri, matrice, DCA-uri, mute

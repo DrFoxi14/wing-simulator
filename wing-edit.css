@@ -956,3 +956,9 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .safes .safedet>summary{cursor:pointer;font:800 9.5px var(--wfont);letter-spacing:.12em;color:#bbb;margin-bottom:3px}
 .safebadge{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:3px;font:800 10px var(--wfont);letter-spacing:.08em;background:#1d1d1d;color:#777;border:1px solid #333;vertical-align:middle}
 .safebadge.on{background:#e5484d;border-color:#e5484d;color:#fff}
+/* straturile consolei: tab-urile WE / L / C / R in coloana de straturi */
+.sectabs{display:flex;gap:2px;margin-bottom:4px}
+.sectabs button{flex:1;min-width:0;padding:3px 0;font:800 9px var(--wfont);background:#161616;border:1px solid #333;color:#8a8a8a}
+.sectabs button.on{background:#f2c200;border-color:#f2c200;color:#111}
+#wlayers button.csel{box-shadow:inset 3px 0 0 #36a64a}
+.bstrip.cvoff{opacity:.55}

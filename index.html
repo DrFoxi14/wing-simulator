@@ -856,6 +856,7 @@
 <script src="wing-console.js"></script>
 <script src="wing-cc.js"></script>
 <script src="wing-icons.js"></script>
+<script src="wing-sections.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -2287,20 +2288,20 @@ function itemInfo(id){
   if (k === "dca"){ const d = dcas.find(x=>x.id === id); return d ? {name:d.name, color:wingColor(d.col), ok:true} : {name:"", color:"#2a2a2a", ok:false}; }
   const def = routeDef(k, id); return def ? {name:def.name, color:wingColor(def.col), ok:true} : {name:"", color:"#2a2a2a", ok:false};
 }
-const curLayer = ()=> (dcaSpill && spillLayer()) || layers[layerSel] || layers[0] || {name:"", items:[]};
+const curLayer = ()=> (dcaSpill && spillLayer()) || (typeof consLayerObj === "function" && consLayerObj()) || layers[layerSel] || layers[0] || {name:"", items:[]};
 const layerHas = (kind)=> curLayer().items.some(id=>itemKind(id) === kind);
 function buildSurface(){
   const s = $("surface"); s.innerHTML = "";
   const L = curLayer();
   let n = 0;
-  for (const id of L.items){
+  L.items.forEach((id, idx)=>{
     const k = itemKind(id);
     let el = null;
     if (k === "ch" || k === "aux"){ const c = stripOf(id); if (c) el = mkChStrip(c); }
     else if (k === "bus" || k === "mtx" || k === "main"){ const r = routeEntry(k, id); if (r) el = mkRouteStrip(k, r); }
     else if (k === "dca"){ const d = dcas.find(x=>x.id === id); if (d) el = mkDcaStrip(d); }
-    if (el){ s.appendChild(el); n++; }
-  }
+    if (el){ if (typeof sectVisible === "function" && !sectVisible(idx)) el.classList.add("cvoff"); s.appendChild(el); n++; }
+  });
   if (!n) s.innerHTML = '<p class="note bnote">' + (L.items.length
     ? 'Fășiile din stratul ' + esc(L.name) + ' nu sunt în scena ' + esc(sceneName) + '.'
     : 'Stratul ' + esc(L.name) + ' e gol. Apasă ✎ EDIT ca să pui fășii în el.') + '</p>';
@@ -2308,10 +2309,11 @@ function buildSurface(){
 }
 function buildLayerButtons(){
   const box = $("wlayers"); if (!box) return; box.innerHTML = "";
-  layers.forEach((L, i)=>{
+  const cons = typeof sectTabs === "function" && sectTabs(box); // tab-urile WE / L / C / R
+  if (!cons) layers.forEach((L, i)=>{
     const b = document.createElement("button");
     b.dataset.bank = String(i); b.textContent = L.name; b.title = L.name + " · " + L.items.length + " fășii";
-    b.classList.toggle("on", i === layerSel && !dcaSpill);
+    b.classList.toggle("on", i === layerSel && !dcaSpill && !(typeof consLy !== "undefined" && consLy));
     b.addEventListener("click", ()=>setBank(i));
     box.appendChild(b);
   });
@@ -2325,6 +2327,7 @@ function buildLayerButtons(){
 }
 function setBank(v){
   if (dcaSpill){ dcaSpill = null; buildLayerButtons(); } // un strat strange SPILL-ul
+  if (typeof consLy !== "undefined" && (consLy || lyCol !== "WE")){ consLy = null; lyCol = "WE"; buildLayerButtons(); } // inapoi la straturile WING Edit
   if (typeof v === "string" && !/^\d+$/.test(v)) v = LEGACY_BANKS[v] ?? 0;
   layerSel = Math.max(0, Math.min(layers.length - 1, +v || 0));
   document.querySelectorAll("#wlayers [data-bank]").forEach(x=>x.classList.toggle("on", +x.dataset.bank === layerSel));
@@ -2386,10 +2389,17 @@ function lyChip(id, i, L){
 function buildLayerEdit(){
   const L = curLayer();
   const sel = $("lySel"); sel.innerHTML = "";
+  const cl = typeof consLy !== "undefined" && consLy;
   layers.forEach((x, i)=>{ const o = document.createElement("option"); o.value = String(i); o.textContent = (i + 1) + " · " + x.name; sel.appendChild(o); });
-  sel.value = String(layerSel);
-  if (document.activeElement !== $("lyName")) $("lyName").value = L.name;
-  $("lyDel").disabled = layers.length <= 1;
+  if (typeof SECT !== "undefined") for (const [k, nm] of SECT_DEF) if (SECT[k]){ // straturile consolei
+    const og = document.createElement("optgroup"); og.label = "CONSOLĂ · " + nm;
+    SECT[k].layers.forEach((x, i)=>{ const o = document.createElement("option"); o.value = "c:" + k + ":" + i; o.textContent = k + (i + 1) + " · " + sectName(k, i); og.appendChild(o); });
+    sel.appendChild(og);
+  }
+  sel.value = cl ? "c:" + cl.sec + ":" + cl.i : String(layerSel);
+  if (document.activeElement !== $("lyName")) $("lyName").value = L.name || (cl ? sectName(cl.sec, cl.i) : "");
+  $("lyDel").disabled = !!cl || layers.length <= 1; $("lyNew").disabled = !!cl;
+  $("lyName").maxLength = 16;
   $("lyCount").textContent = L.items.length + " fășii";
   const box = $("lyItems"); box.innerHTML = "";
   L.items.forEach((id, i)=>box.appendChild(lyChip(id, i, L)));
@@ -2415,11 +2425,16 @@ function buildLayerEdit(){
     pick.appendChild(b);
   }
 }
-$("lySel").addEventListener("change", ()=>setBank(+$("lySel").value));
+$("lySel").addEventListener("change", ()=>{
+  const v = $("lySel").value, m = /^c:(\w+):(\d+)$/.exec(v);
+  if (m) setConsLayer(m[1], +m[2]); else setBank(+v);
+});
 $("lyName").addEventListener("input", ()=>{
-  curLayer().name = $("lyName").value.slice(0, 16) || "LAYER";
+  const cl = typeof consLy !== "undefined" && consLy;
+  curLayer().name = $("lyName").value.slice(0, 16) || (cl ? "" : "LAYER");
   saveLayers(); buildLayerButtons();
-  const o = $("lySel").options[layerSel]; if (o) o.textContent = (layerSel + 1) + " · " + curLayer().name;
+  const o = cl ? $("lySel").selectedOptions[0] : $("lySel").options[layerSel];
+  if (o) o.textContent = cl ? cl.sec + (cl.i + 1) + " · " + sectName(cl.sec, cl.i) : (layerSel + 1) + " · " + curLayer().name;
 });
 $("lyNew").addEventListener("click", ()=>{
   let n = 1; while (layers.some(L=>L.name === "USER " + n)) n++;
@@ -2433,6 +2448,12 @@ $("lyDel").addEventListener("click", ()=>{
   layerChanged();
 });
 $("lyReset").addEventListener("click", ()=>{
+  if (typeof consLy !== "undefined" && consLy){ // stratul de consola, cum e in scena
+    const b = ((SECT_BASE[consLy.sec] || {}).layers || [])[consLy.i];
+    if (b) SECT[consLy.sec].layers[consLy.i] = JSON.parse(JSON.stringify(b));
+    buildLayerButtons(); buildSurface(); buildLayerEdit();
+    $("status").textContent = consLy.sec + (consLy.i + 1) + " cum e în scena " + sceneName + "."; return;
+  }
   layers = JSON.parse(JSON.stringify(sceneLayers)); layerSel = Math.min(layerSel, layers.length - 1);
   try{ localStorage.removeItem(layerKey()); }catch(_){}
   buildLayerButtons(); buildSurface(); buildLayerEdit();
@@ -4518,7 +4539,7 @@ async function loadSceneText(text, name){
     rtav = parseRtav(JSON.parse(text)); rtaBuild(); // RTA VIEW (ce_data/cfg/rta)
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
-    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); scopeCfg = parseScope(JSON.parse(text).ae_data || {}); mainLink = parseMainLink(JSON.parse(text).ae_data || {}); scopeBuild(); buildSurfSetup(); CONS = parseCons(JSON.parse(text)); buildConsole(); ccLoad(JSON.parse(text)); buildCC(); buildCCSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); scopeCfg = parseScope(JSON.parse(text).ae_data || {}); mainLink = parseMainLink(JSON.parse(text).ae_data || {}); scopeBuild(); buildSurfSetup(); CONS = parseCons(JSON.parse(text)); buildConsole(); ccLoad(JSON.parse(text)); buildCC(); buildCCSetup(); sectLoad(JSON.parse(text)); buildLayerButtons(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -4557,7 +4578,7 @@ $("snapReset").addEventListener("click", ()=>{
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
-  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); scopeCfg = parseScope(null); mainLink = parseMainLink(null); scopeBuild(); buildSurfSetup(); CONS = parseCons(null); buildConsole(); ccLoad(null); buildCC(); buildCCSetup(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync(); PLAYER.repeat = true; playerSync();
+  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); scopeCfg = parseScope(null); mainLink = parseMainLink(null); scopeBuild(); buildSurfSetup(); CONS = parseCons(null); buildConsole(); ccLoad(null); buildCC(); buildCCSetup(); sectLoad(null); buildLayerButtons(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync(); PLAYER.repeat = true; playerSync();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
