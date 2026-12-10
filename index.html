@@ -846,7 +846,7 @@
       <button id="monDim">DIM</button>
       <button id="monMute" class="warn">MUTE</button>
       <button id="monMono">MONO</button>
-      <button id="monFlip">FLIP</button>
+      <button id="monFlip" title="LR SWAP: stânga ↔ dreapta pe monitor (FLIP pe WING)">LR SWAP</button>
       <button id="monPhones" class="on">PHONES</button>
       <button id="monSpk">SPEAKERS</button>
       <button id="talkA" class="talk">TALK A</button>
@@ -854,6 +854,7 @@
     </div>
     <div class="ctl monlvl"><label><span id="monLvlName">PHONES</span><b id="monLvlTxt">0.0 dB</b></label>
       <input type="range" id="monLvl" min="-60" max="10" step="0.5" value="0"></div>
+    <button id="monSet" class="monset" title="SETUP → MONITOR: sursa, EQ, delay, limiter, DIM ale monitorului ascultat">PHONES SETTINGS</button>
     <div class="monmeter"><div class="mbar"><div class="mfill" id="monFillL"></div></div>
       <div class="mbar"><div class="mfill" id="monFillR"></div></div></div>
     <div class="mainmtrlab" id="mainMtrLab" title="MAIN METER (SETUP → Meters)">MAIN 1</div>
@@ -5257,11 +5258,20 @@ function talkButton(k){
 }
 talkButton("A"); talkButton("B");
 /* SET SOURCE LISTEN / TALKBACK MIC CHANNEL, ca in WING Edit: canalul ales poate primi numele potrivit */
+/* CUSTOMIZATION pe canalul de talkback: ce pune WING-ul (din scenele Multumirii / Noiembrie: CH40 = „TALKBACK”,
+   iconita 604, culoarea 9, LIGHT stins, LINK oprit) */
+const CH_CUSTOM_LOOK = {TALKBACK:{icon:604, col:9, led:false}};
 async function askChCustom(title, id, name){
   const c = stripById(id); if (!c || typeof weAsk !== "function") return false;
-  if (await weAsk(title, ["DO YOU WANT TO SET " + id + " CUSTOMIZATION?", {t:id + " se va numi „" + name + "”", cls:"dim"}], [[null, "NO"], ["yes", "YES"]]) !== "yes") return false;
+  const L = CH_CUSTOM_LOOK[name];
+  if (await weAsk(title, ["DO YOU WANT TO SET " + id + " CUSTOMIZATION?", {t:id + " se va numi „" + name + "”" + (L ? ", cu iconița și culoarea de talkback (LIGHT stins)" : ""), cls:"dim"}],
+    [[null, "NO"], ["yes", "YES"]]) !== "yes") return false;
   const t = (cur && cur.id === c.id) ? cur : c;
-  setChLook(t, "name", name); nameRefreshUI();
+  if (L){ // nume, iconita, culoare, LIGHT; LINK se opreste (numele e al canalului)
+    setChField(t, "clink", false); setChField(t, "oname", name); setChField(t, "ocol", L.col); setChField(t, "oicon", L.icon);
+    syncLink(t); setChLed(t, L.led); if (typeof syncLinkUI === "function") syncLinkUI();
+  } else setChLook(t, "name", name);
+  nameRefreshUI();
   $("status").textContent = title + ": " + id + " se numește „" + name + "”."; return true;
 }
 function buildTalkSetup(){
@@ -5309,6 +5319,7 @@ function syncMonUI(){
   $("monPhones").classList.toggle("on", monState.phones); $("monSpk").classList.toggle("on", !monState.phones);
   const k = monState.phones ? "1" : "2", v = +monCfg[k].lvl;
   $("monLvlName").textContent = MON_NAMES[k]; $("monLvl").value = v <= -60 ? -60 : v;
+  if ($("monSet")) $("monSet").textContent = MON_NAMES[k] + " SETTINGS"; // ca in WING Edit: PHONES SETTINGS / SPEAKERS SETTINGS
   $("monLvlTxt").textContent = v <= -60 ? "−oo" : (v > 0 ? "+" : "") + v.toFixed(1) + " dB";
 }
 function afterMonCfg(){ applySoloRouting(); applyMonitor(); syncMonUI(); buildMonSetup(); for (const n of Object.keys(oscNodes)) applyOsc(n);
@@ -5318,6 +5329,12 @@ for (const [id, key] of [["monDim", "dim"], ["monMute", "mute"], ["monMono", "mo
   $(id).addEventListener("click", ()=>{ monState[key] = !monState[key]; syncMonUI(); applyMonitor(); });
 $("monPhones").addEventListener("click", ()=>{ monState.phones = true; syncMonUI(); applyMonitor(); $("status").textContent = "asculți MONITOR 1 · PHONES."; });
 $("monSpk").addEventListener("click", ()=>{ monState.phones = false; syncMonUI(); applyMonitor(); $("status").textContent = "asculți MONITOR 2 · SPEAKERS."; });
+$("monSet").addEventListener("click", ()=>{ // PHONES / SPEAKERS SETTINGS: SETUP -> MONITOR, la monitorul ascultat
+  const k = monState.phones ? "1" : "2";
+  showView("setup"); if (typeof setupShowTab === "function") setupShowTab("MONITOR"); buildMonSetup();
+  const col = document.querySelector('#monSetup .moncol[data-mon="' + k + '"]');
+  if (col){ col.scrollIntoView({block:"start"}); col.classList.add("flash"); setTimeout(()=>col.classList.remove("flash"), 900); }
+});
 $("monLvl").addEventListener("input", ()=>{
   const k = monState.phones ? "1" : "2", v = +$("monLvl").value;
   monCfg[k].lvl = v <= -60 ? -144 : v; syncMonUI(); applyMonitor(); buildMonSetup();
@@ -5370,7 +5387,7 @@ function buildMonSetup(){
     ...MTX_DEFS.map((d, i)=>["MTX." + (i + 1), "MTX " + (i + 1)]), ...BUS_DEFS.map((d, i)=>["BUS." + (i + 1), "BUS " + (i + 1)]),
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i=>["AUX." + i, "AUX " + i])];
   for (const k of ["1", "2"]){
-    const m = monCfg[k], c = el("div", "moncol"), A = ()=>{ applyMonitor(); syncMonUI(); };
+    const m = monCfg[k], c = el("div", "moncol"), A = ()=>{ applyMonitor(); syncMonUI(); }; c.dataset.mon = k;
     c.appendChild(el("h3", "", "MONITOR " + (k === "1" ? "A" : "B") + " · " + MON_NAMES[k])); // MONITOR A / MONITOR B, ca in WING Edit
     c.append(
       sel("SOURCE", srcOpts, m.src || "OFF", (v)=>{ m.src = v; A(); }),

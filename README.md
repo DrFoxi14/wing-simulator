@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.37 — panoul MONITOR și talkback-ul ca în WING Edit)
+
+- MONITOR / LR: FLIP se cheamă **LR SWAP**, ca în WING Edit. Sub nivel e butonul **PHONES SETTINGS** /
+  **SPEAKERS SETTINGS** (după monitorul ascultat): deschide SETUP → MONITOR la MONITOR A / MONITOR B.
+- SETUP → TALKBACK → ASSIGN: la „DO YOU WANT TO SET CH40 CUSTOMIZATION?” → YES, canalul ia ce pune WING-ul
+  (ca în scenele Multumirii și Noiembrie): numele TALKBACK, iconița 604, culoarea 9, LIGHT stins, LINK oprit.
+
 ## Ce face (v17.36 — sursele în modul M/S, ca pe WING)
 
 - ROUTING → INPUTS → MODE are acum **M / ST / M/S** (MONO, STEREO, M/S), ca `/io/in/<grup>/<n>/mode` de pe WING.

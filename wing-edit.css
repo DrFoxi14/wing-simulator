@@ -1921,6 +1921,10 @@
   padding:9px 4px;letter-spacing:.06em}
 .wmon .grid2 button.on{background:var(--wy);color:#111;border-color:var(--wy)}
 .wmon .grid2 button.warn.on{background:#e5262b;color:#fff;border-color:#e5262b}
+.wmon .monset{display:block;width:100%;margin:4px 0 2px;font-family:var(--wfont);font-size:10px;letter-spacing:.04em;background:#151515;color:#cfcfcf;
+  border:1px solid #333;border-radius:2px;padding:4px 6px;cursor:pointer}
+.wmon .monset:hover{border-color:#666;color:#fff}
+.moncol.flash{outline:1px solid var(--wy);outline-offset:2px}
 .monmeter{gap:3px;height:140px;position:relative}
 .monmeter .mbar{width:9px;background:#050505;border:1px solid #222;border-radius:1px}
 .monmeter .mfill{background:linear-gradient(to top,#2fbf4a 0,#2fbf4a 62%,#f5c400 80%,#e5484d 96%);
