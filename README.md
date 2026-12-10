@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.3 — metrul DCA, BUS / DCA FADER-METERS)
+
+- **DCA-urile au metru pe fader**, ca pe WING. Metrul arată cel mai tare membru
+  (canal, bus, main sau matrice).
+  - E PRE sau POST după SETUP → METERS → DCA (în scenă: PRE).
+- **OPERATION (WING Edit)** are acum și **BUS FADER-METERS** și
+  **DCA FADER-METERS**. CHANNEL FADER-METERS înseamnă canale și AUX.
+
 ## Ce face (v13.2 — etichetele din SETUP → CONSOLE ca în WING Edit)
 
 - Setările consolei au acum numele din WING Edit. Cheile și ce fac au rămas aceleași.
@@ -39,7 +47,7 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   - **REDUCED METER UPDATE RATE (50%)**: metrele se desenează la un cadru din două.
     Ajută pe laptopuri slabe.
   - **CHANNEL / MAIN / MATRIX FADER-METERS**: ascund metrele de lângă fadere.
-    CHANNEL înseamnă canale, AUX și busuri.
+    CHANNEL înseamnă canale și AUX (busurile au BUS FADER-METERS, din v13.3).
 - Bara SHOW CONTROL scrie **GO PREV** / **GO NEXT**, ca în WING Edit. În CUSTOM
   CONTROLS (SHOWCTL) merg și `GONEXT` și `GO NEXT`.
 - Până chemi o scenă, bara spune `NO SNAPSHOT LOADED`.

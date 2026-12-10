@@ -1112,4 +1112,4 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 #routeInBox .rtdlyms{color:#9aa;font-size:12px;align-self:center}
 
 /* OPERATION (WING Edit): CHANNEL / MAIN / MATRIX FADER-METERS */
-body.nofm-ch .bstrip.chs .wfmt, body.nofm-ch .busstrip .wfmt, body.nofm-main .mainstrip .wfmt, body.nofm-mtx .mtxstrip .wfmt{visibility:hidden}
+body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dcastrip .wfmt, body.nofm-main .mainstrip .wfmt, body.nofm-mtx .mtxstrip .wfmt{visibility:hidden}

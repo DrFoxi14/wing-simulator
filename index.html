@@ -2671,7 +2671,7 @@ function mkDcaStrip(d){
   el.innerHTML = scribHTML(wingColor(d.col), d.name || d.id, d.id, d.led, d.icon)
     + '<div class="cnt">' + (n ? n + ' fășii' : '—') + '</div>';
   el.title = dcaMembers(d).map(x=>x.id + (x.name ? " " + x.name : "")).join(", ");
-  bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyDcas(); syncDcaFaders(d); }, false);
+  bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyDcas(); syncDcaFaders(d); }, true); // metrul DCA: cel mai tare membru
   el.appendChild(bankBtn("mute" + (d.muted ? " on" : ""), "MUTE", ()=>{
     d.muted = !d.muted; applyDcas();
     document.querySelectorAll('.dcastrip[data-id="' + d.id + '"] .mute').forEach(b=>b.classList.toggle("on", d.muted));
@@ -4336,6 +4336,23 @@ function meterLoop(){
     if (!run || !run.chain || !fill) return;
     setM(fill, calc(chMeterAn(run, "mtrsfc")));
   });
+  /* DCA, ca pe WING: metrul arata cel mai tare membru, PRE sau POST dupa METERS -> dca */
+  const dcaStrips = document.querySelectorAll(".dcastrip");
+  if (dcaStrips.length){
+    const memo = new Map(), lv = (an)=>{ if (!memo.has(an)) memo.set(an, calc(an)); return memo.get(an); };
+    const pre = mtrCfg.mtrsfc.dca === "PRE";
+    dcaStrips.forEach(m=>{
+      const fill = m.querySelector(".mfill"), d = dcas.find(x=>x.id === m.dataset.id); if (!fill || !d) return;
+      let mx = -120;
+      for (const o of dcaMembers(d)){
+        let an = null;
+        if (isRoute(o)){ const n = routeNode(o.kind, o.id); an = n ? (pre && n.anPre ? n.anPre : n.an) : null; }
+        else { const run = chRun[o.id]; an = run && run.chain ? (pre && run.chain.anPre ? run.chain.anPre : run.chain.an) : null; }
+        if (an) mx = Math.max(mx, lv(an));
+      }
+      setM(fill, mx);
+    });
+  }
   if (cur && isRoute(cur) && $("stripCard").offsetParent !== null){
     const rn = routeNode(cur.kind, cur.id);
     if (rn){
