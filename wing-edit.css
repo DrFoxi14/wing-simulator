@@ -1432,6 +1432,19 @@
 :is(#stripCard,#fxView,.fxpophost) .sk-fxsoul .soled{border-radius:50%;background:#1a0808;box-shadow:0 0 0 2px #111}
 :is(#stripCard,#fxView,.fxpophost) .sk-fxsoul .soled.on{background:radial-gradient(circle at 40% 35%,#ffb0b0,#ff1c1c 55%,#8a0000);box-shadow:0 0 0 2px #111,0 0 8px #ff2a2a}
 
+/* strip-urile de canal: taburile modulelor */
+:is(#stripCard,#fxView,.fxpophost) .facewrap.stwrap{padding:0;gap:0;align-items:stretch;justify-content:flex-start;overflow:hidden}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .sttabs{flex:none;display:flex;gap:3px;padding:4px 6px;background:#101010;border-bottom:1px solid #242424}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .sttab{display:flex;align-items:center;gap:6px;padding:3px 12px;font:700 11px var(--wfont);letter-spacing:.04em;color:#bdbdbd;background:#1c1c1c;border:1px solid #333;border-radius:3px;cursor:pointer}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .sttab.on{background:#f5c400;border-color:#f5c400;color:#111}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .sttab.off span{opacity:.55}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .sttab i{width:9px;height:9px;border-radius:50%;background:#3a3a3a;box-shadow:0 0 0 1px #000}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .sttab i.lit{background:#3ae02a;box-shadow:0 0 0 1px #000,0 0 6px #3ae02a}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .sthost{flex:1;min-height:0;display:flex}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .sthost>.facewrap{flex:1;min-width:0;min-height:0}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .stoff .face{filter:saturate(.55) brightness(.8)}
+:is(#stripCard,#fxView,.fxpophost) .stwrap .stna{opacity:.3;pointer-events:none}
+
 /* panourile colorate (pedale, strip-uri de canal) */
 :is(#stripCard,#fxView,.fxpophost) .fpanel.pd-cyan{background:linear-gradient(#3fdbe4,#19a3b0);color:#05333a;border-radius:10px}
 :is(#stripCard,#fxView,.fxpophost) .fpanel.pd-purple{background:linear-gradient(#bd66ec,#8630bd);color:#fff;border-radius:10px}

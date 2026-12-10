@@ -75,11 +75,11 @@ const WFXF = (()=>{
     F110:F("f110", {custom:"f110"}),
     PULSAR:F("puls", {custom:"pulsar"}),
     MACH4:F("mach", {custom:"mach4"}),
-    "*EVEN*":F("strip", {logo:"EVEN CHANNEL", lcls:"lg-wide", pdre:[[/^GATE/, "pd-even"], [/^EQ/, "pd-evenq"], [/^COMP/, "pd-evenc"]], kn:"black", ksz:"S", rowMax:16}),
-    "*SOUL*":F("strip", {logo:"SOUL CHANNEL", lcls:"lg-wide", pdre:[[/^GATE/, "pd-soulg"], [/^EQ/, "pd-soule"], [/^COMP/, "pd-soulc"]], kn:"black", ksz:"S", rowMax:16}),
-    "*VINTAGE*":F("strip", {logo:"VINTAGE CHANNEL", lcls:"lg-wide", pdre:[[/^76/, "pd-76"], [/^EQ/, "pd-p1a"], [/^LEVEL/, "pd-la"]], kn:"black", ksz:"S", rowMax:16}),
-    "*BUS*":F("strip", {logo:"BUS CHANNEL", lcls:"lg-wide", pdre:[[/^WARM/, "pd-warm"], [/^EQ/, "pd-e84"], [/^BUS/, "pd-buscomp"]], kn:"black", ksz:"S", rowMax:16}),
-    "*MASTER*":F("strip", {logo:"MASTERING", lcls:"lg-wide", pdre:[[/^TAPE/, "pd-tape"], [/^EQ/, "pd-mach"], [/^ENH/, "pd-enh"], [/^LIM/, "pd-lim"]], kn:"black", ksz:"S", rowMax:16})
+    "*EVEN*":F("strip", {custom:"stripx"}),
+    "*SOUL*":F("strip", {custom:"stripx"}),
+    "*VINTAGE*":F("strip", {custom:"stripx"}),
+    "*BUS*":F("strip", {custom:"stripx"}),
+    "*MASTER*":F("strip", {custom:"stripx"})
   };
   const has = (m)=> !!SPEC[m];
 
@@ -1662,7 +1662,57 @@ const WFXF = (()=>{
       for (const x of [325, 630]) C.deco("soq", x - 40, 280, 80, 14, '<svg viewBox="0 0 80 14"><path d="M0 12L6 2L12 12M68 12V4Q68 2 70 2H76Q78 2 78 4V12"/></svg>');
     });
   }
-  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2, deq3, enh, wdrev, delrev, spitch, dpitch, dimcrs, dbl, e84, e88, vroom, spring, shimmer, chorus, flanger, tapedl, oilcan, bbd, ultratap, phaser, panner, angel, jazzc, deluxe, ukrock, pia, pbass, subm, vimg, tape, mood, rotary, bodyrez, extfx, f110, pulsar, mach4, soul};
+  /* strip-urile de canal (*EVEN*, *SOUL*, *VINTAGE*, *BUS*, *MASTER*): fiecare modul are fata aparatului lui
+     (poarta / compresorul ca pe canal; EQ-ul, TAPE, ENHANCER, LIMITER ca FX-urile). Taburile de sus aleg modulul,
+     iar LED-ul din tab il porneste / opreste. Comenzile pe care strip-ul nu le are raman stinse. */
+  const STRIPM = {
+    "*EVEN*":[["GATE", "ch", "gate", "E88", "g_", "g_on"], ["EQ", "fx", "e88", "E88", "", "eq_on"], ["COMP / LIMITER", "ch", "dyn", "ECL33", "d_", null]],
+    "*SOUL*":[["GATE", "ch", "gate", "9000G", "g_", "g_on"], ["EQ", "fx", "soul", "SOUL", "", "eq_on"], ["COMP", "ch", "dyn", "9000C", "d_", "d_on"]],
+    "*VINTAGE*":[["76 LIMITER", "ch", "dyn", "76LA", "d_", "d_on"], ["EQ", "fx", "pulsar", "PULSAR", "", null], ["LEVELER", "ch", "dyn", "LA", "l_", "l_on"]],
+    "*BUS*":[["WARMTH", "ch", "gate", "WARM", "w_", "w_on"], ["EQ", "fx", "e84", "E84", "", "eq_on"], ["BUS COMP", "ch", "dyn", "SBUS", "d_", "d_on"]],
+    "*MASTER*":[["TAPE", "fx", "tape", "TAPE", "t_", "t_on"], ["EQ", "fx", "mach4", "MACH4", "", "eq_on"], ["ENHANCER", "fx", "enh", "ENHANCE", "e_", "e_on"], ["LIMITER", "fx", "plim", "LIMITER", "l_", "l_on"]]
+  };
+  const stripTab = {};
+  function stripx(model, def, P, setP, reg){
+    const cfg = STRIPM[model], all = def.sections.flatMap(s=>s[1]), spar = (k)=> all.find(p=>p.key === k);
+    const pres = cfg.map(c=>c[4]).filter(Boolean), ons = cfg.map(c=>c[5]).filter(Boolean);
+    const own = (c, k)=> !ons.includes(k) && (c[4] ? k.startsWith(c[4]) : !pres.some(pr=>k.startsWith(pr)));
+    const wrap = el("div", "facewrap stwrap"), tabs = el("div", "sttabs"), host = el("div", "sthost"); wrap.append(tabs, host);
+    const onOf = (c)=> c[5] ? !!(P[c[5]] ?? (spar(c[5]) || {}).def) : true;
+    const mods = cfg.map((c, i)=>{
+      const [title, kind, face, id, pre, onk] = c, sp = (k)=> pre + k, keys = all.filter(p=>own(c, p.key));
+      let sub = null, subP = null;
+      if (kind === "ch"){
+        const m = {id, name:title, params:keys.map(p=>Object.assign({}, p, {key:p.key.slice(pre.length)}))};
+        const d = {on:onOf(c)}; for (const p of m.params) d[p.key] = P[sp(p.key)] ?? p.def;
+        sub = WF.build(face, m, d, (k, v, from)=>setP(sp(k), v, from), (k, c2)=>reg(sp(k), c2));
+        sub.el.querySelectorAll("[data-key]").forEach(e=>{ if (spar(sp(e.dataset.key))) e.dataset.key = sp(e.dataset.key); });
+      } else {
+        const fd = WFX.DEFS[id], local = {};
+        const map = (p)=>{ const s = spar(sp(p.key)); return s && own(c, s.key) ? Object.assign({}, s, {key:p.key, _s:s.key}) : Object.assign({}, p, {_na:true}); };
+        const def2 = {name:title, sections:fd.sections.map(([t, ps])=>[t, ps.map(map)])}, ps2 = def2.sections.flatMap(s=>s[1]), pk = (k)=> ps2.find(q=>q.key === k);
+        subP = ()=>{ const o = {}; for (const p of ps2) o[p.key] = p._s ? (P[p._s] ?? p.def) : (local[p.key] ?? p.def); return o; };
+        sub = CUSTOM[face](id, def2, subP(), (k, v, from)=>{ const p = pk(k); if (p && p._s) setP(p._s, v, from); else local[k] = v; }, (k, c2)=>{ const p = pk(k); if (p && p._s) reg(p._s, c2); });
+        for (const p of ps2) if (p._na) sub.el.querySelectorAll('[data-key="' + p.key + '"]').forEach(e=>{ e.classList.add("stna"); e.title = p.label + ": strip-ul " + model + " nu are comanda asta"; });
+        sub.el.querySelectorAll("[data-key]").forEach(e=>{ const p = pk(e.dataset.key); if (p && p._s) e.dataset.key = p._s; }); // cheile strip-ului, ca in randul de parametri
+      }
+      sub.el.classList.add("stmod"); host.appendChild(sub.el);
+      const b = el("button", "sttab"); b.innerHTML = "<i></i><span></span>"; b.querySelector("span").textContent = title; b.dataset.mod = String(i);
+      const led = b.querySelector("i"); if (!onk) led.style.display = "none"; else { led.dataset.key = onk; led.title = title + " ON / OFF"; }
+      led.addEventListener("click", (e)=>{ if (!onk) return; e.stopPropagation(); setP(onk, !onOf(c), null); });
+      b.addEventListener("click", ()=>pick(i)); tabs.appendChild(b);
+      return {c, sub, subP, b, led};
+    });
+    let cur = -1;
+    const pick = (i)=>{ cur = i; stripTab[model] = i; mods.forEach((m, j)=>{ m.sub.el.style.display = j === i ? "" : "none"; m.b.classList.toggle("on", j === i); }); requestAnimationFrame(()=>mods[i].sub.fit && mods[i].sub.fit()); };
+    const paint = ()=> mods.forEach((m)=>{ const on = onOf(m.c); m.led.classList.toggle("lit", on); m.b.classList.toggle("off", !on); m.sub.el.classList.toggle("stoff", !on); });
+    pick(Math.min(stripTab[model] ?? 0, mods.length - 1)); paint();
+    return {el:wrap, fit:()=>{ const m = mods[cur]; if (m && m.sub.fit) m.sub.fit(); },
+      refresh(Q){ P = Q || P; paint(); for (const m of mods){ if (m.subP) m.sub.refresh(m.subP()); else if (m.sub.redraw) m.sub.redraw({on:onOf(m.c)}); } },
+      slot:()=>null,
+      meter(x){ const m = mods[cur]; if (!m) return; const on = onOf(m.c); if (m.subP) m.sub.meter(x || {}); else if (m.sub.meter) m.sub.meter({on, gr:on ? +((x || {}).gr || 0) : 0, grB:null, inp:(x || {}).inp, out:(x || {}).out}); }};
+  }
+  const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2, deq3, enh, wdrev, delrev, spitch, dpitch, dimcrs, dbl, e84, e88, vroom, spring, shimmer, chorus, flanger, tapedl, oilcan, bbd, ultratap, phaser, panner, angel, jazzc, deluxe, ukrock, pia, pbass, subm, vimg, tape, mood, rotary, bodyrez, extfx, f110, pulsar, mach4, soul, stripx};
 
   /* ---------- fata ---------- */
   function build(model, def, P, setP, reg){

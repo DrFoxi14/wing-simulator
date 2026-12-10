@@ -6,6 +6,18 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.30 — strip-urile de canal cu fața fiecărui modul)
+
+- **EVEN CHANNEL, SOUL CHANNEL, VINTAGE CHANNEL, BUS CHANNEL și MASTERING** (*EVEN*, *SOUL*, *VINTAGE*, *BUS*,
+  *MASTER*) nu mai sunt panouri colorate. Sus sunt taburile modulelor, de exemplu GATE / EQ / COMP sau TAPE / EQ /
+  ENHANCER / LIMITER. Clic pe un tab arată modulul cu fața aparatului lui:
+  - poarta și compresorul ca pe canal (EVEN 88, SOUL 9000, 76, LA, WARMTH, SOUL BUS COMP);
+  - EQ-ul, TAPE, ENHANCER și LIMITER ca FX-urile lor (EVEN 88, SOUL Analog, PULSAR, EVEN 84, mach EQ4).
+- LED-ul din tab pornește sau oprește modulul (`g_on`, `eq_on`, `d_on`…). Modulul oprit apare mai stins.
+- Fiecare comandă scrie în cheia strip-ului (de exemplu ÷3 → `lmf3`, LOW BUMP → `t_low`). Comenzile pe care strip-ul
+  nu le are (de exemplu MIX la mach EQ4 din MASTERING) rămân stinse.
+- Tabul ales rămâne același când revii la FX.
+
 ## Ce face (v17.29 — amplificatoarele, PIA, PSYCHO BASS, SUB MONSTER, VELVET IMAGER, TAPE, MOOD, ROTARY, EQ-urile)
 
 - Încă 17 FX-uri au fața din WING Edit:
