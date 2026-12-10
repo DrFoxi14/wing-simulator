@@ -293,7 +293,19 @@ function ccBtn(n, key){
     const G = CC.gpio_hw["ABCD".indexOf(L)] || {};
     return {name:"GPIO " + L, lit:()=>!!G.gpstate, press:()=>{ G.gpstate = push ? true : !G.gpstate; ccSay("GPIO " + L + (G.gpstate ? " ON" : " OFF") + " (ieșirea GPIO e pe consolă)."); }, up:push ? ()=>{ G.gpstate = false; } : null}; }
   if (m === "FSTART"){ const o = ccObj(n.ch); return o && {name:ch("FSTART"), lit:()=>false, press:()=>ccSay("FADER START " + (o.name || o.id) + ": pornește playerul când urci fader-ul (pe consolă).")}; }
-  if (m === "SHOWCTL" || m === "SCENES") return {name:m === "SHOWCTL" ? "SHOW" : "SCENES", lit:()=>ccView() === "library", press:()=>showView("library")};
+  if (m === "SCENES"){ // SCENE RECALL: numele butonului "#3" (sau "#3 Predica") cheama scena cu tag-ul #3
+    const tg = /#(\d{1,5})/.exec(n.name || ""), t = tg ? +tg[1] : 0;
+    if (!t) return {name:"SCENES", lit:()=>ccView() === "library", press:()=>showView("library")};
+    const rec = ()=> (typeof SHOW !== "undefined" ? SHOW.list : []).find(y=>showTagNum(y.tag) === t);
+    return {name:n.name || "#" + t, lit:()=>{ const r = rec(); return !!(r && SHOW.cur === r.id); }, press:()=>showRecallTag(t)};
+  }
+  if (m === "SHOWCTL"){ // SHOW CONTROL: numele butonului spune comanda (GO, NEXT, PREV, GONEXT, GOPREV, UNDO)
+    const c = String(n.name || "").toUpperCase().replace(/\s+/g, "");
+    const A = {GO:()=>showGoSel(), NEXT:()=>{ showSelMove(1); buildCC(); }, PREV:()=>{ showSelMove(-1); buildCC(); },
+      GONEXT:()=>showGoStep(1), GOPREV:()=>showGoStep(-1), UNDO:()=>{ if (SHOW.undo) showUndo(); }};
+    if (!A[c]) return {name:"SHOW", lit:()=>ccView() === "library", press:()=>showView("library")};
+    return {name:c, lit:()=>c === "UNDO" ? !!SHOW.undo : false, press:A[c]};
+  }
   if (/^MIDI/.test(m)){
     const tog = m === "MIDICCT" || m === "MIDINT", k = key + ":" + m;
     const txt = m === "MIDIPGM" ? "PGM " + (n.note || 1) : (m.startsWith("MIDICC") ? "CC" + (n.cc || 0) : "NOTE " + (n.note || 0));

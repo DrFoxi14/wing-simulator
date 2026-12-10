@@ -7,8 +7,8 @@
    Scena .snap nu se atinge: ce lipesti ajunge in ea doar la EXPORT. */
 const LIB_KEY = "wingsim.library.v1";
 const LIB_SCOPES = [["inp", "INPUT"], ["flt", "FILTER"], ["gate", "GATE"], ["eq", "EQ"], ["dyn", "DYNAMICS"],
-  ["ins", "INSERTS"], ["sends", "SENDS"], ["name", "NAME / COLOR"]];
-const libScope = {inp:true, flt:true, gate:true, eq:true, dyn:true, ins:true, sends:false, name:false};
+  ["ins", "INSERTS"], ["sends", "SENDS"], ["name", "NAME / COLOR"], ["conn", "SOURCE (GAIN / 48V)"]];
+const libScope = {inp:true, flt:true, gate:true, eq:true, dyn:true, ins:true, sends:false, name:false, conn:false};
 let chClip = null; // ce a luat COPY
 const libNow = ()=>{ const d = new Date(), z = (n)=>String(n).padStart(2, "0"); // ora locala, nu UTC
   return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); };
@@ -36,6 +36,7 @@ function chSnapshot(o){
     }
   } else P.sends = {mtx:libClone(o.mtxSends || null), mtxPre:libClone(o.mtxPre || []), main:libClone(o.mainSends || null)};
   P.name = o.name || ""; P.col = o.col;
+  if (!route && typeof ioIn === "function"){ const se = ioIn(srcOf(o)) || {}; P.conn = {g:se.g ?? null, vph:!!se.vph}; } // gain-ul si 48V ale sursei
   return P;
 }
 /* PASTE / LOAD: pune pe fasia o ce e in P, doar pe partile din scope.
@@ -83,6 +84,11 @@ function chApply(o, P, scope){
       if (P.sends.main && o.mainSends !== undefined) o.mainSends = libClone(P.sends.main);
     }
     done.push("SENDS");
+  }
+  if (scope.conn && !route && P.conn && typeof setSrcField === "function"){
+    // "conn" pe WING: gain-ul si 48V din preset se pun pe SURSA canalului (o schimba pentru toti cei care o folosesc)
+    const s = srcOf(o);
+    if (s){ if (P.conn.g != null) setSrcField(s, "g", P.conn.g); setSrcField(s, "vph", !!P.conn.vph); done.push("SOURCE " + s); }
   }
   if (scope.name){
     if (route){ o.name = P.name; if (P.col) o.col = P.col; }

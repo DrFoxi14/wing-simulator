@@ -6,6 +6,30 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.0 — SHOW: tag-uri, GO / NEXT / PREV, SCENE RECALL pe CC; preset SOURCE)
+
+- **EDIT TAG:** fiecare scenă din LIBRARY → Scenes are un câmp „#”, unde
+  pui un tag de la #1 la #16384. Tag-ul apare înaintea numelui.
+  - Dacă mai multe scene au același tag, se cheamă prima din listă, ca pe
+    WING.
+- **Bara SHOW CONTROL** deasupra listei:
+  - ◀ PREV / NEXT ▶ mută cursorul;
+  - GO cheamă scena de sub cursor;
+  - GOPREV / GONEXT cheamă direct scena dinainte / de după cea curentă;
+  - bara arată „ACUM: …” și „GO → n · …”.
+- **RECALL pe un rând sare la scena aceea.** Ea devine cea curentă, iar
+  GO trece la următoarea, ca pe WING.
+- **CUSTOM CONTROLS:**
+  - un buton **SCENES (SCENE RECALL)** cu numele „#7” (sau „#7 Cântare”)
+    cheamă scena cu tag-ul #7 și se aprinde cât e ea cea curentă;
+  - un buton **SHOWCTL** cu numele GO, NEXT, PREV, GONEXT, GOPREV sau UNDO
+    face comanda aceea;
+  - fără un astfel de nume, butoanele doar deschid LIBRARY.
+- **LIBRARY → preset / PASTE → SOURCE (GAIN / 48V)** (`conn` pe WING):
+  - pune gain-ul și 48V din preset pe sursa canalului;
+  - e oprit implicit, pentru că schimbă sursa pentru toate canalele care
+    o folosesc.
+
 ## Ce face (v9.9 — MIX VIEW)
 
 - **MIXVIEW** are acum două tab-uri, ca pe WING: **MIX VIEW** și

@@ -96,7 +96,13 @@ async function showGoSel(){
   if (ok){ SHOW.cur = x.id; const j = SHOW.list.findIndex(y=>y.id === x.id); SHOW.sel = j >= 0 && j < SHOW.list.length - 1 ? j + 1 : j; renderShow(); }
   if (typeof buildCC === "function") buildCC(); return ok;
 }
-async function showGoStep(d){ showSelMove(d); return showGoSel(); } // GONEXT / GOPREV
+/* GONEXT / GOPREV: scena de dupa / dinainte de cea CURENTA (cea chemata ultima), chemata direct */
+async function showGoStep(d){
+  const n = SHOW.list.length, j = SHOW.list.findIndex(x=>x.id === SHOW.cur);
+  if (j < 0 || !n){ showSelMove(d); return showGoSel(); }
+  const k = j + d; if (k < 0 || k >= n){ $("status").textContent = "SHOW: " + (d > 0 ? "e ultima scenă" : "e prima scenă") + "."; return false; }
+  SHOW.sel = k; return showGoSel();
+}
 /* numele "Scena~explicatie": partea de dupa ~ e randul mic, ca pe consola */
 const showSplit = (nm)=>{ const s = String(nm || ""), i = s.indexOf("~"); return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 1)]; };
 async function showRefresh(){ const was = SHOW.list[SHOW.sel]; try{ SHOW.list = await showList(); }catch(_){ SHOW.list = []; }
@@ -172,6 +178,27 @@ async function showRecall(id){
   return ok;
 }
 /* UNDO RECALL: inapoi la mixul de dinainte de ultimul RECALL (fara SAFES) */
+/* RECALL dintr-un rand sau dupa tag: scena devine cea curenta, iar GO merge la urmatoarea
+   (ca pe WING: "sari" la scena 3 inseamna ca GO duce la 4) */
+async function showJump(id){
+  const ok = await showRecall(id);
+  if (ok){ const j = SHOW.list.findIndex(y=>y.id === id); SHOW.cur = id; SHOW.sel = j >= 0 && j < SHOW.list.length - 1 ? j + 1 : j; renderShow(); if (typeof buildCC === "function") buildCC(); }
+  return ok;
+}
+/* tag-urile scenelor (#1 .. #16384): EDIT TAG in SHOW; CC SCENE RECALL / MIDI cheama dupa tag.
+   Acelasi tag pe mai multe scene: castiga prima din lista, ca pe WING. */
+const showTagNum = (t)=>{ const m = /^#?(\d{1,5})$/.exec(String(t || "").trim()); return m && +m[1] >= 1 && +m[1] <= 16384 ? +m[1] : 0; };
+async function showSetTag(id, t){
+  const rec = SHOW.list.find(x=>x.id === id); if (!rec) return;
+  const n = showTagNum(t), v = n ? "#" + n : "";
+  await showTx("readwrite", (st)=>showReq(st.put(Object.assign({}, rec, {tag:v}))));
+  $("status").textContent = "SHOW: „" + rec.name + "” " + (v ? "are tag-ul " + v : "nu mai are tag") + "."; await showRefresh();
+}
+async function showRecallTag(t){
+  const n = showTagNum(t), x = n && SHOW.list.find(y=>showTagNum(y.tag) === n);
+  if (!x){ $("status").textContent = "SHOW: nicio scenă cu tag-ul #" + (n || t) + "."; return false; }
+  return showJump(x.id);
+}
 async function showUndo(){
   const u = SHOW.undo; if (!u) return false;
   const ok = await loadSceneText(u.text, u.name);
@@ -193,22 +220,37 @@ function renderShow(){
     u.addEventListener("click", showUndo); box.appendChild(u);
   }
   if (!SHOW.list.length){ box.insertAdjacentHTML("beforeend", '<p class="note">Nicio scenă salvată. STORE pune mixul de acum aici.</p>'); return; }
+  { // SHOW CONTROL, ca pe ecranul SHOW: PREV / GO / NEXT si GOPREV / GONEXT
+    const bar = document.createElement("div"); bar.className = "showbar";
+    const x = SHOW.list[SHOW.sel], cu = SHOW.list.find(y=>y.id === SHOW.cur);
+    const info = document.createElement("span"); info.className = "showinfo";
+    info.textContent = (cu ? "ACUM: " + showSplit(cu.name)[0] + "   " : "") + (x ? "GO → " + (SHOW.sel + 1) + " · " + showSplit(x.name)[0] : "alege o scenă cu ◀ / ▶");
+    const mk = (t, fn, title)=>{ const e = document.createElement("button"); e.className = "libhb"; e.textContent = t; e.title = title; e.addEventListener("click", fn); return e; };
+    bar.append(mk("◀ PREV", ()=>{ showSelMove(-1); if (typeof buildCC === "function") buildCC(); }, "mută cursorul pe scena dinainte"),
+      mk("GO", ()=>showGoSel(), "cheamă scena aleasă (cursorul trece pe următoarea)"),
+      mk("NEXT ▶", ()=>{ showSelMove(1); if (typeof buildCC === "function") buildCC(); }, "mută cursorul pe scena următoare"),
+      mk("GOPREV", ()=>showGoStep(-1), "scena dinainte, direct"), mk("GONEXT", ()=>showGoStep(1), "scena următoare, direct"), info);
+    box.appendChild(bar);
+  }
   for (const x of SHOW.list){
     const r = document.createElement("div"); r.className = "showrow" + (SHOW.list[SHOW.sel] === x ? " sel" : "") + (SHOW.cur === x.id ? " cur" : "");
     const t = document.createElement("div"); t.className = "showt";
     const [n1, n2] = showSplit(x.name);
-    t.innerHTML = "<b></b><i></i><small></small>"; t.querySelector("b").textContent = n1; t.querySelector("i").textContent = n2; t.title = "clic: o alege pentru GO (CUSTOM CONTROLS → SHOW)";
+    t.innerHTML = "<b></b><i></i><small></small>"; t.querySelector("b").textContent = (x.tag ? x.tag + " " : "") + n1; t.querySelector("i").textContent = n2; t.title = "clic: o alege pentru GO (CUSTOM CONTROLS → SHOW)";
     t.addEventListener("click", ()=>{ SHOW.sel = SHOW.list.indexOf(x); renderShow(); if (typeof buildCC === "function") buildCC(); }); t.querySelector("small").textContent = (x.type === "snip" ? "SNIP · " + x.items.length + " parametri · " : "") + (x.from || "") + " · " + (x.date || "");
     if (x.type === "snip"){ r.classList.add("snip"); t.title = x.items.slice(0, 24).map(snipTxt).join("\n") + (x.items.length > 24 ? "\n…" : ""); }
     const b = (txt, cls, fn, title)=>{ const e = document.createElement("button"); e.textContent = txt; e.className = cls; if (title) e.title = title; e.addEventListener("click", fn); return e; };
     const go = b(SHOW.armed === x.id ? "GO?" : "RECALL", "libhb showgo" + (SHOW.armed === x.id ? " on" : ""), ()=>{
-      if (typeof CONS !== "undefined" && CONS["ceg.cf_load"] === false){ SHOW.armed = null; showRecall(x.id); return; } // CONFIRM LOAD oprit: direct
-      if (SHOW.armed === x.id && performance.now() - SHOW.armT < 4000){ SHOW.armed = null; showRecall(x.id); return; }
+      if (typeof CONS !== "undefined" && CONS["ceg.cf_load"] === false){ SHOW.armed = null; showJump(x.id); return; } // CONFIRM LOAD oprit: direct
+      if (SHOW.armed === x.id && performance.now() - SHOW.armT < 4000){ SHOW.armed = null; showJump(x.id); return; }
       SHOW.armed = x.id; SHOW.armT = performance.now(); renderShow();
       setTimeout(()=>{ if (SHOW.armed === x.id && performance.now() - SHOW.armT >= 3900){ SHOW.armed = null; renderShow(); } }, 4000);
     }, "a doua apăsare (în 4 s) cheamă scena; ce e SAFE rămâne");
     const updArmed = SHOW.updArmed === x.id;
-    r.append(t, go,
+    const tg = document.createElement("input"); tg.className = "showtag"; tg.value = x.tag || ""; tg.placeholder = "#"; tg.maxLength = 6;
+    tg.title = "EDIT TAG: #1 … #16384 (CC SCENE RECALL și MIDI cheamă scena după tag)";
+    tg.addEventListener("change", ()=>showSetTag(x.id, tg.value));
+    r.append(t, tg, go,
       b(updArmed ? "UPDATE?" : "UPDATE", "libhb" + (updArmed ? " showgo on" : ""), ()=>{
         // CONFIRM UPDATE (ce_globals/cf_upd): a doua apasare in 4 s suprascrie
         if (typeof CONS === "undefined" || CONS["ceg.cf_upd"] === false || (updArmed && performance.now() - SHOW.updT < 4000)){ SHOW.updArmed = null; if (x.type === "snip") snipUpdate(x); else showStore(x.name, x.id); return; }
