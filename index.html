@@ -2905,7 +2905,8 @@ let fxSel = 1, fxPage = null, insFxPage = null;
 function fxCtx(k){
   return {slot:k, data:()=>fxRack[k], setModel:(m)=>setFxModel(k, m), setParam:(key, v)=>setFxParam(k, key, v),
     reset:()=>setFxModel(k, fxRack[k].model), // RESET FX PROCESSOR: modelul ramane, parametrii revin la cei din WING Edit
-    usedAt:()=>fxUsedText(k), assigned:()=>fxAssigned(k), meter:()=>fxMeters[k], popOut:()=>fxPopOut(k)};
+    usedAt:()=>fxUsedText(k), assigned:()=>fxAssigned(k), meter:()=>fxMeters[k], popOut:()=>fxPopOut(k),
+    setCust:()=>{ if (typeof ccSetCustFx !== "function") return; const t = ccSetCustFx(k); if (t) $("status").textContent = "SET CUST FX" + k + " → CUSTOM CONTROLS " + t + "."; }};
 }
 /* POP OUT, ca in WING Edit: FX-ul intr-o fereastra plutitoare, pe care o tragi de bara de sus;
    ramane deschisa cand schimbi pagina, X o inchide. Fiecare FX are cel mult o fereastra. */
@@ -5326,7 +5327,7 @@ function buildMonSetup(){
   const dbf = (v)=> v <= -60 ? "−oo" : (v > 0 ? "+" : "") + v.toFixed(1) + " dB", attf = (v)=> v ? "−" + v + " dB" : "0 dB";
   const lvlv = (v)=> (+v <= -60 ? -60 : +v), lvls = (v)=> (v <= -60 ? -144 : v);
   // SOLO
-  const so = el("div", "moncol"); so.appendChild(el("h3", "", "SOLO"));
+  const so = el("div", "moncol"); so.appendChild(el("h3", "", "SOLO BUS"));
   const re = ()=>{ applyRoutingAll(); syncMuteSoloUI(); syncRouteUI(); updateSoloState(); };
   so.append(
     sel("MODE", [["LIVE", "LIVE"], ["STUDIO", "STUDIO · exclusiv"], ["SIP", "SIP · solo in place"]], S.mode || "LIVE", (v)=>{ S.mode = v; re(); buildMonSetup(); }),
@@ -5354,7 +5355,7 @@ function buildMonSetup(){
     ...[1, 2, 3, 4, 5, 6, 7, 8].map(i=>["AUX." + i, "AUX " + i])];
   for (const k of ["1", "2"]){
     const m = monCfg[k], c = el("div", "moncol"), A = ()=>{ applyMonitor(); syncMonUI(); };
-    c.appendChild(el("h3", "", "MONITOR " + k + " · " + MON_NAMES[k]));
+    c.appendChild(el("h3", "", "MONITOR " + (k === "1" ? "A" : "B") + " · " + MON_NAMES[k])); // MONITOR A / MONITOR B, ca in WING Edit
     c.append(
       sel("SOURCE", srcOpts, m.src || "OFF", (v)=>{ m.src = v; A(); }),
       rng("SRC LEVEL", -60, 10, 0.5, lvlv(m.srclvl), dbf, (v)=>{ m.srclvl = lvls(v); A(); }),

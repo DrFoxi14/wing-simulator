@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.14 — FADER/SCREEN LAYER LINK și SET CUST)
+
+- SETUP → CONSOLE → SURFACE: **FADER/SCREEN LAYER LINK** (ce_data/cfg/fdrscrnlink), ca în WING Edit. Se citește din
+  scenă și se scrie la export doar dacă scena îl are (firmware nou).
+- Pagina FX: **SET CUST**, după POP OUT, ca în WING Edit: cele 4 encodere ale paginii USER de acum din CUSTOM CONTROLS
+  iau primii parametri ai FX-ului (dacă are mai puțini, urmează FX MIX). Se scrie la export.
+- MONITORS / SOLO CONFIG: coloanele se numesc MONITOR A · PHONES, MONITOR B · SPEAKERS și SOLO BUS, ca în WING Edit
+  (MON A / MON B, ca în CUSTOM CONTROLS).
+
 ## Ce face (v17.13 — REC FOCUS / LOAD FOCUS la snippet-uri, BAND SOLO)
 
 - SNIPPETS, ca în WING Edit: **REC FOCUS** alege ce urmărește REC-ul (canale, AUX, busuri, mainuri, matrice, DCA,

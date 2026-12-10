@@ -119,6 +119,19 @@ function parseCC(raw){
     gpio_hw:[1, 2, 3, 4].map(i=>{ const g = (ce.gpio || {})[i] || {}; return {mode:g.mode || "TGLNO", gpstate:!!g.gpstate}; })};
 }
 let CC = parseCC(null), CC_BASE = ccClone(CC);
+/* SET CUST (pagina FX, ca in WING Edit): cele 4 encodere ale paginii USER de acum iau
+   primii parametri ai FX-ului (mode FX, fx, par 1-4); FX cu mai putini parametri: apoi FX MIX */
+function ccSetCustFx(k){
+  const s = fxRack[k]; if (!s || s.model === "NONE") return "";
+  const sp = (typeof WFXSPEC !== "undefined" && WFXSPEC.p[s.model]) || [], pg = CC.pages[CC.sel], labs = [];
+  for (let c = 1; c <= 4; c++){
+    const par = c <= sp.length ? c : c === sp.length + 1 ? 41 : 0;
+    pg[c].enc = par ? {mode:"FX", name:"", fx:"FX" + k, par} : {mode:"OFF", name:""};
+    const P = par && ccFxPar("FX" + k, par); labs.push(P ? P.label : "—");
+  }
+  CC.mode = "USER"; if (typeof buildCC === "function") buildCC();
+  return "USER " + CC.sel + ": " + labs.join(" / ");
+}
 const CCRT = {gpio:{}, midi:{}, tog:{}, edit:"P1", flash:{}}; // ce tine doar simulatorul (GPIO, MIDI) + editorul
 function ccLoad(raw){ CC = parseCC(raw); CC_BASE = ccClone(CC); CCRT.gpio = {}; CCRT.midi = {}; CCRT.tog = {}; CCRT.edit = "P" + CC.sel; }
 

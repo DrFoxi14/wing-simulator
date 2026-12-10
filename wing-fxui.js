@@ -617,6 +617,10 @@ const WFX = (()=>{
       const pb = el("button", "wfxtap wfxpop", "POP OUT"); pb.title = "POP OUT: FX" + ctx.slot + " într-o fereastră separată, pe care o muți oriunde";
       pb.addEventListener("click", ()=>ctx.popOut()); hdr.appendChild(pb);
     }
+    if (def && ctx.setCust){ // SET CUST, ca in WING Edit: encoderele CUSTOM CONTROLS (pagina USER de acum) iau parametrii FX-ului
+      const cb = el("button", "wfxtap wfxcust", "SET CUST"); cb.title = "SET CUST: cele 4 encodere ale paginii USER din CUSTOM CONTROLS iau primii parametri ai FX" + ctx.slot;
+      cb.addEventListener("click", ()=>ctx.setCust()); hdr.appendChild(cb);
+    }
     hdr.appendChild(el("span", "sp"));
     const as = ctx.assigned ? ctx.assigned() : null;
     const used = WP.hfield("ASSGN CH", as ? as.ch : (ctx.usedAt() || "—")); used.title = "ASSGN CH ($a_chn): fășia în al cărei insert stă FX-ul"; used.classList.add("wfxused"); hdr.appendChild(used);

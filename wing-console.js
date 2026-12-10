@@ -17,7 +17,7 @@ const CONS_SPEC = [
     B_("ceg", "mousetchdis", "MOUSE DISABLES TOUCH", false), N_("ceg", "mousespd", "MOUSE SPEED", [0.1, 2, 0.01], 1),
     E_("ceg", "tapflash", "TAP FLASH", ["OFF", "8X", "ON"], "ON"), E_("ceg", "filesort", "FILE ORDER", ["NAME", "TYPE", "0->9", "9->0"], "0->9")]],
   ["SURFACE", [E_("cfg", "seldblclick", "SEL DOUBLE CLICK", ["OFF", "HOME", "BUSFX"], "HOME"), B_("cfg", "autoview", "AUTO VIEW"),
-    B_("cfg", "csctouch", "CSC TOUCH SEL"), B_("cfg", "fdrbanking", "FADER PAGING"), B_("cfg", "layerlinkl", "LAYERLINK_L"),
+    B_("cfg", "csctouch", "CSC TOUCH SEL"), B_("cfg", "fdrbanking", "FADER PAGING"), B_("cfg", "fdrscrnlink", "FADER/SCREEN LAYER LINK"), B_("cfg", "layerlinkl", "LAYERLINK_L"),
     B_("cfg", "layerlinkr", "LAYERLINK_R"), B_("cfg", "autosel_L", "AUTO SELECT L"), B_("cfg", "autosel_C", "AUTO SELECT C"),
     B_("cfg", "autosel_R", "AUTO SELECT R"), B_("cfg", "showfdr", "SHOW FADER VAL", true)]],
   ["SENDS ON FADER", [E_("cfg", "soffdr", "SOF FADERS", ["L/C", "ALL"], "L/C"), E_("cfg", "sofbutton", "SOF BUTTON", ["AUTO", "ON", "FLASH"], "FLASH"),
