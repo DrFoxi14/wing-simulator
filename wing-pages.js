@@ -114,7 +114,7 @@ const WP = (()=>{
       if (e.key === "ArrowUp" || e.key === "ArrowRight"){ e.preventDefault(); step(1, e.shiftKey); }
       if (e.key === "ArrowDown" || e.key === "ArrowLeft"){ e.preventDefault(); step(-1, e.shiftKey); }
     });
-    node.addEventListener("dblclick", ()=>{ if (p.def !== undefined) set(p.def); });
+    node.addEventListener("dblclick", ()=>{ if (p.def !== undefined) set(WM.snap(p, p.def)); }); // implicit, pe grila WING
   }
 
   /* bula cu valoarea, cand tragi sau stai cu mouse-ul pe un buton */
@@ -335,7 +335,7 @@ const WP = (()=>{
         sub.appendChild(el("div", "whst", (slot === "gate" ? "GATE SIDE CHAIN" : "DYN SIDE CHAIN") + " · KEY FILTER")); // gatesc / dynsc, ca in WING Edit
         sub.appendChild(wpar(Object.assign(E("type", "FILTER TYPE", ["OFF", "LP12", "HP12", "BP"], "OFF"), {vlab:SC_FLT_LAB}), String(s.type || "OFF").toUpperCase(), (v)=>{ ctx.setSc("type", v); kf.setText(fltName(v)); }));
         sub.appendChild(wpar(G("f", "FREQ", 20, 20000, slot === "gate" ? 961 : 901, "Hz", 1000), +(s.f ?? 1000), (v)=>ctx.setSc("f", v)));
-        sub.appendChild(wpar(G("q", "Q", 0.44, 10, 181, "", 2), +(s.q ?? 2), (v)=>ctx.setSc("q", v)));
+        sub.appendChild(wpar(G("q", "Q", 0.442, 10, 181, "", 2), +(s.q ?? 2), (v)=>ctx.setSc("q", v)));
         if (ctx.keyTaps){
           const taps = ctx.keyTaps, t0 = String(s.tap || taps[0]).toUpperCase();
           const tp = wpar(Object.assign(E("tap", "KEY TAP", taps, taps[0]), {vlab:taps.includes("BUS") ? TAP_VLAB_RT : TAP_VLAB}), taps.includes(t0) ? t0 : taps[0], (v)=>ctx.setSc("tap", v));

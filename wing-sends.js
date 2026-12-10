@@ -50,7 +50,7 @@ function buildChMain(){
     for (const i of [1, 2, 3]){
       rQ.appendChild(WP.wpar(L(i + "g", "GAIN " + i, -15, 15, 301, "dB", 0), +(q[i + "g"] ?? 0), (v)=>setQ(i + "g", v)));
       rQ.appendChild(WP.wpar(WM.G(i + "f", "FREQ " + i, 20, 20000, 960, "Hz", D[i - 1][0]), +(q[i + "f"] ?? D[i - 1][0]), (v)=>setQ(i + "f", v)));
-      rQ.appendChild(WP.wpar(WM.G(i + "q", "Q " + i, 0.44, 10, 181, "", 1), +(q[i + "q"] ?? 1), (v)=>setQ(i + "q", v)));
+      rQ.appendChild(WP.wpar(WM.G(i + "q", "Q " + i, 0.442, 10, 181, "", 1), +(q[i + "q"] ?? 1), (v)=>setQ(i + "q", v)));
     }
   }
   // MAIN 1-4

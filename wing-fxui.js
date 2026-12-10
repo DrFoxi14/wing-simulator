@@ -52,7 +52,7 @@ const WFX = (()=>{
       ["ALIGNMENT", [L("phase", "PHASE", 0, 180, 37, "°", 0), B("invert", "INVERT", false), L("dist", "DISTANCE", 0, 5, 501, "m", 0), L("pos", "POS", -5, 5, 1001, "", 0)]],
       ["DYN EQ", [B("dyneq", "DYN EQ", false), L("deqthr", "THR", -60, 0, 121, "dB", -20), E("deqratio", "RATIO", [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
         L("deqatt", "ATTACK", 0, 200, 201, "ms", 50), G("deqrel", "RELEASE", 20, 4000, 130, "ms", 300), E("deqfilt", "FILTER", ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"),
-        L("deqg", "GAIN", -15, 15, 301, "dB", 0), G("deqf", "FREQ", 20, 20000, 961, "Hz", 1000), G("deqq", "Q", 0.44, 10, 181, "", 1), E("deqmode", "MODE", ["low", "high"], "high")]],
+        L("deqg", "GAIN", -15, 15, 301, "dB", 0), G("deqf", "FREQ", 20, 20000, 961, "Hz", 1000), G("deqq", "Q", 0.442, 10, 181, "", 1), E("deqmode", "MODE", ["low", "high"], "high")]],
       ["LIMITER", [B("lim", "LIMITER", false), L("limthr", "LIM THR", -24, 0, 241, "dB", 0), B("limrms", "LIMRMS", true), G("limrel", "LIM REL", 50, 2000, 121, "ms", 150)]]],
       ns:["pos"],
       note:"Crossover pentru difuzor: HIGH (trece-sus) și LOW (trece-jos), cu tipurile din WING: FLAT = fără filtru, BW = Butterworth, BS = Bessel, LR = Linkwitz-Riley (6–48 dB/oct); DISTANCE (m) = întârzierea până la difuzor; tilt, EQ dinamic (MODE low = lucrează sub prag, high = peste prag) și limiter."},
@@ -148,6 +148,16 @@ const WFX = (()=>{
     return {name:nm, graph:fam, sections, ns:NS[m] || [], note:FNOTE[fam], auto:true};
   }
   for (const [, ms] of SP.groups) for (const m of ms) if (!DEFS[m]){ const d = autoDef(m); if (d) DEFS[m] = d; }
+  /* pasii WING (wing-fxspec.js, verificati pe scenele reale) peste parametrii scrisi de mana, cand domeniul e acelasi:
+     ST-DL FEED LCUT 51 de pasi (100 -> 100.8 Hz), TIME liniar din ms in ms, V-REV DECAY 83 de pasi ... */
+  for (const [m, d] of Object.entries(DEFS)){
+    const ps = SP.p[m]; if (!ps) continue;
+    const by = Object.fromEntries(ps.map(e=>[e[0], e]));
+    for (const sec of d.sections) sec[1] = sec[1].map((x)=>{
+      const e = by[x.key]; if (!e || !["l", "g", "i"].includes(e[1]) || (x.t !== "lin" && x.t !== "log") || x.a !== e[2] || x.b !== e[3]) return x;
+      const t = e[1] === "g" ? "log" : "lin"; return t === x.t && x.n === e[4] ? x : Object.assign({}, x, {t, n:e[4]});
+    });
+  }
   const GEQ_P = WM.L("g", "", -15, 15, 121, "dB", 0);
   const LIST = Object.keys(DEFS);
   const NOTES = [["c", "C"], ["db", "C#"], ["d", "D"], ["eb", "D#"], ["e", "E"], ["f", "F"], ["gb", "F#"], ["g", "G"], ["ab", "G#"], ["a", "A"], ["bb", "A#"], ["b", "B"]];
@@ -156,7 +166,7 @@ const WFX = (()=>{
   function defaults(model){
     const d = DEFS[model], p = {fxmix:100};
     if (!d) return p;
-    for (const [, ps] of d.sections) for (const x of ps) p[x.key] = x.def;
+    for (const [, ps] of d.sections) for (const x of ps) p[x.key] = WM.snap(x, x.def); // pe grila WING (C5 RELEASE 500 -> 494.0)
     if (model === "GEQ") for (const [k] of GEQ_BANDS) p[k] = 0;
     if (model === "PCORR") for (const [k] of NOTES) p["sw_" + k] = false;
     return p;

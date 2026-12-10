@@ -14,6 +14,15 @@ const WM = (()=>{
   const E = (key, label, opts, def)=>({key, label, t:"enum", opts, def});
   const B = (key, label, def)=>({key, label, t:"bool", def:!!def});
   const I = (key, label, a, b, def)=>({key, label, t:"lin", a, b, n:b - a + 1, unit:"", def});
+  /* pasii WING: consola tine valorile pe grila parametrului (a..b in n pasi, liniar / log). Din scenele reale:
+     COMP RELEASE 150 -> 152.565, GATE RELEASE 200 -> 199.404, LO CUT 100 -> 100.237, HI CUT 10000 -> 10018.26,
+     C5 RELEASE 500 -> 494.0, Q 1 -> 0.998. Valorile implicite se pun pe grila. Doar scarile log (timpi, frecvente, Q):
+     acolo scenele confirma grila; la cele liniare pasii din protocol nu sunt siguri (CONCERT DIFFUSION, ENHANCE GAIN). */
+  function snap(p, v){
+    if (!p || p.free || p.t !== "log" || !(p.n > 1) || typeof v !== "number" || !Number.isFinite(v) || !(p.a > 0) || !(v > 0)) return v;
+    const last = p.n - 1, k = Math.min(last, Math.max(0, Math.round(Math.log(v / p.a) / Math.log(p.b / p.a) * last)));
+    return +(p.a * Math.pow(p.b / p.a, k / last)).toPrecision(7);
+  }
   const MIX = ()=>L("mix", "MIX", 0, 100, 101, "%", 100);
   const GAIN = ()=>L("gain", "GAIN", -6, 12, 37, "dB", 0);
   const COMP_RATIOS = [1.1, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 20, 50, 100];
@@ -60,7 +69,7 @@ const WM = (()=>{
     {id:"D241", name:"DRAW MORE 241", face:"drawmer", hw:"după gate-ul Drawmer DL241", params:[
       L("thr", "THR", -80, 0, 161, "dB", -40), B("slow", "SLOW")]},
     {id:"DS902", name:"BDX902 DEESSER", face:"dbx", hw:"după de-esser-ul dbx 902", params:[
-      G("f", "FREQ", 800, 8000, 130, "Hz", 5000), L("range", "RANGE", 3, 12, 25, "dB", 6),
+      G("f", "FREQ", 800, 8000, 130, "Hz", 5000), L("range", "RANGE", 3, 12, 19, "dB", 6), // pasi de 0,5 dB, ca in scenele reale
       E("mode", "MODE", ["FULL", "HF"], "FULL")]},
     {id:"WAVE", name:"WAVE DESIGNER", face:"spl", hw:"după SPL Transient Designer", params:wave([])},
     {id:"DEQ", name:"DYNAMIC EQ", face:"wing", hw:"EQ dinamic WING", params:[
@@ -203,7 +212,7 @@ const WM = (()=>{
   const unknownModel = (id)=> ({id, name:String(id) + " (necunoscut)", params:[], unknown:true});
   function defaults(slot, id){
     const m = modelOf(slot, id), o = {};
-    if (m) for (const p of m.params) o[p.key] = p.def;
+    if (m) for (const p of m.params) o[p.key] = snap(p, p.def); // pe grila WING
     if (o.mix === undefined) o.mix = 100;
     if (o.gain === undefined) o.gain = 0;
     return o;
@@ -270,7 +279,7 @@ const WM = (()=>{
     {k:"2", name:"2", f:G("2f", "FREQ", 20, 20000, 961, "Hz", 800)},
     {k:"3", name:"3", f:G("3f", "FREQ", 20, 20000, 961, "Hz", 2500)},
     {k:"4", name:"4", f:G("4f", "FREQ", 20, 20000, 961, "Hz", 6000)},
-    {k:"h", name:"HIGH", f:G("hf", "FREQ", 50, 20000, 833, "Hz", 12000), type:"heq"}];
+    {k:"h", name:"HIGH", f:G("hf", "FREQ", 20, 20000, 961, "Hz", 12000), type:"heq"}];
   const BAND_COLORS = ["#e5484d", "#f5a524", "#e2d21d", "#3fb96b", "#3d8bfd", "#b46bff"];
   const BAND_COLORS8 = ["#e5484d", "#f5a524", "#e2d21d", "#3fb96b", "#1fb5b5", "#3d8bfd", "#7a6bff", "#c46bff"];
   /* benzile EQ-ului, dupa cum arata nodul "eq": canal L 1-4 H, bus / main /
@@ -340,10 +349,10 @@ const WM = (()=>{
   const EQ_NAMES = {STD:"WING EQ", PIA:"PIA 560", SOUL:"SOUL ANALOGUE", E88:"EVEN 88 FORMANT", E84:"EVEN 84", F110:"FORTISSIMO 110", PULSAR:"PULSAR", MACH4:"MACH EQ4"};
   function veqDefaults(m){
     const d = {mix:100};
-    for (const [, ps] of (VEQ[m] || {groups:[]}).groups) for (const p of ps) d[p.key] = p.def;
+    for (const [, ps] of (VEQ[m] || {groups:[]}).groups) for (const p of ps) d[p.key] = snap(p, p.def);
     return d;
   }
-  const eqG = (k)=>L(k + "g", "GAIN", -15, 15, 301, "dB", 0), eqQ = (k)=>G(k + "q", "Q", 0.44, 10, 181, "", 1);
+  const eqG = (k)=>L(k + "g", "GAIN", -15, 15, 301, "dB", 0), eqQ = (k)=>G(k + "q", "Q", 0.442, 10, 181, "", 1);
   const EQ_MIX = L("mix", "MIX", 0, 125, 126, "%", 100);
   const PROC_ORDERS = ["GEDI", "GEID", "GIED", "IGED", "GDEI", "GDIE", "GIDE", "IGDE", "EGDI", "EGID", "EIGD", "IEGD",
     "EDGI", "EDIG", "EIDG", "IEDG", "DEGI", "DEIG", "DIEG", "IDEG", "DGEI", "DGIE", "DIGE", "IDGE"];
@@ -434,7 +443,7 @@ const WM = (()=>{
       if (e.key === "ArrowUp" || e.key === "ArrowRight"){ e.preventDefault(); step(1, e.shiftKey); }
       if (e.key === "ArrowDown" || e.key === "ArrowLeft"){ e.preventDefault(); step(-1, e.shiftKey); }
     });
-    el.addEventListener("dblclick", ()=>set(p.def));
+    el.addEventListener("dblclick", ()=>set(snap(p, p.def))); // implicit, pe grila WING
     el.setValue = (nv)=>{ v = nv; show(); };
     show();
     return el;
@@ -693,7 +702,7 @@ const WM = (()=>{
     scRow.appendChild(enumCtl(Object.assign(E("type", "FILTER", ["OFF", "LP12", "HP12", "BP"], "OFF"), {vlab:{LP12:"LOWPASS", HP12:"HIGHPASS", BP:"BANDPASS"}}), String(sc.type || "OFF").toUpperCase(), (v)=>ctx.setSc("type", v)));
     const fN = slot === "gate" ? 961 : 901;
     scRow.appendChild(knob(G("f", "FREQ", 20, 20000, fN, "Hz", 1000), numv(sc.f, 1000), (v)=>ctx.setSc("f", v)));
-    scRow.appendChild(knob(G("q", "Q", 0.44, 10, 181, "", 2), numv(sc.q, 2), (v)=>ctx.setSc("q", v)));
+    scRow.appendChild(knob(G("q", "Q", 0.442, 10, 181, "", 2), numv(sc.q, 2), (v)=>ctx.setSc("q", v)));
     const src = el("div", "scsrc");
     src.append(el("div", "wkl", "SOURCE"), el("b", "", sc.src || "SELF"), el("div", "wkl", "TAP"), el("b", "", sc.tap || "IN"));
     src.title = "KEY SOURCE / KEY TAP: cheia (sidechain), SELF sau alt canal / bus; se aleg în antetul paginii, la KEY SOURCE și KEY FILTER.";
@@ -848,7 +857,7 @@ const WM = (()=>{
     return {redraw};
   }
 
-  return {MODELS, modelOf, slotModels, unknownModel, defaults, knob, enumCtl, boolCtl, control, onBtn, renderSlot, renderFilter, renderEq,
+  return {MODELS, modelOf, slotModels, unknownModel, defaults, snap, knob, enumCtl, boolCtl, control, onBtn, renderSlot, renderFilter, renderEq,
     fmt, L, G, E, B, I, FLT, EQB, BAND_COLORS, eqBands, VEQ, EQ_MODELS, EQ_NAMES, veqDefaults, isCutType, PROC_ORDERS, TOOL_NAMES, TOOL_PARAMS, drawVU, drawTransfer, drawResp, drawSlotMini,
     transferOut, hasCurve, chanResp, chanPrep, respDb, mkBQ, eqActive, toU, fromU, prepCanvas, slotStages, eqG, eqQ, EQ_MIX, arcPath};
 })();

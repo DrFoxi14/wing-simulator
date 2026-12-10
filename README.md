@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.21 — pașii reali ai WING, verificați pe scene)
+
+- Valorile implicite cu scară logaritmică (timpi, frecvențe, Q), la schimbarea modelului și la dublu-clic, se pun pe **grila WING**,
+  cum face consola: COMP RELEASE 150 → 152.6 ms, GATE RELEASE 200 → 199.4 ms, C5-CMB RELEASE 500 → 494 ms,
+  ST-DL LO CUT 100 → 100.8 Hz, Q 1 → 0.998 (exact valorile din scenele reale).
+- **Q** (EQ, sidechain, FX): 0.442…10 în 181 de pași; toate cele 108 valori Q din scenele de test stau pe grila asta.
+- EQ banda **HIGH**: 20 Hz…20 kHz în 961 de pași, ca celelalte benzi (era 50 Hz…20 kHz).
+- DS902 RANGE în pași de 0,5 dB, EXCITER TUNE în 101 pași (din valorile reale).
+- EQ-ul busului de monitor (MONITOR → EQ) merge pe aceiași pași: LS 20…2000 Hz, benzile și HS 20 Hz…20 kHz, Q 0.442…10;
+  dublu-clic pe orice buton pune implicitul pe grilă.
+- Efectele cu pagină proprie (V-REV, ST-DL, EXCITER, *MASTER*, *EVEN* …) iau pașii WING din protocol: ST-DL TIME în pași de 1 ms,
+  FEED / LO / HI CUT în 51 de pași, V-REV DECAY în 83 de pași — valorile exportate sunt cele pe care le-ar ține consola.
+
 ## Ce face (v17.20 — USB RECORDER: REC PATH, REC TIME)
 
 - SETUP → USB RECORDER are **REC PATH** (rec/path: folderul de pe stick, clic ca să-l schimbi, se scrie la EXPORT)

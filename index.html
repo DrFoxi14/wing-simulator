@@ -5380,12 +5380,17 @@ function buildMonSetup(){
     eh.appendChild(chk("ON", !!m.eq.on, (v)=>{ m.eq.on = v; A(); })); c.appendChild(eh);
     const eg = el("div", "moneq");
     const bands = [["LS", "lsg", "lsf", null], ...[1, 2, 3, 4, 5, 6].map(b=>[String(b), b + "g", b + "f", b + "q"]), ["HS", "hsg", "hsf", null]];
+    /* pasii WING (ca in scenele reale): LS 20..2000 Hz / 641, benzile si HS 20 Hz..20 kHz / 961, Q 0.442..10 / 181 */
+    const grid = (a, b, n)=>({at:(k)=>+(a * Math.pow(b / a, k / (n - 1))).toPrecision(7),
+      idx:(v)=>Math.min(n - 1, Math.max(0, Math.round(Math.log(Math.max(+v || a, a) / a) / Math.log(b / a) * (n - 1)))), n});
+    const GF = grid(20, 20000, 961), GLS = grid(20, 2000, 641), GQ = grid(0.442, 10, 181);
+    const hz = (f)=> f >= 1000 ? (f / 1000).toFixed(2) + "k" : f.toFixed(0);
     for (const [nm, gk, fk, qk] of bands){
       const r = el("div", "moneqb"); r.appendChild(el("i", "", nm));
-      r.appendChild(rng("G", -15, 15, 0.1, +m.eq[gk] || 0, (v)=>(v > 0 ? "+" : "") + v.toFixed(1), (v)=>{ m.eq[gk] = v; A(); }));
-      const lf = Math.log10(clamp(+m.eq[fk] || 1000, 20, 20000));
-      r.appendChild(rng("F", Math.log10(20), Math.log10(20000), 0.005, lf, (v)=>{ const f = Math.pow(10, v); return f >= 1000 ? (f / 1000).toFixed(2) + "k" : f.toFixed(0); }, (v)=>{ m.eq[fk] = +Math.pow(10, v).toFixed(2); A(); }));
-      if (qk) r.appendChild(rng("Q", 0.44, 10, 0.01, +m.eq[qk] || 2, (v)=>v.toFixed(2), (v)=>{ m.eq[qk] = v; A(); }));
+      r.appendChild(rng("G", -15, 15, 0.1, +m.eq[gk] || 0, (v)=>(v > 0 ? "+" : "") + v.toFixed(1), (v)=>{ m.eq[gk] = +v.toFixed(1); A(); }));
+      const gf = fk === "lsf" ? GLS : GF;
+      r.appendChild(rng("F", 0, gf.n - 1, 1, gf.idx(+m.eq[fk] || 1000), (k)=>hz(gf.at(k)), (k)=>{ m.eq[fk] = gf.at(k); A(); }));
+      if (qk) r.appendChild(rng("Q", 0, GQ.n - 1, 1, GQ.idx(+m.eq[qk] || 2), (k)=>GQ.at(k).toFixed(2), (k)=>{ m.eq[qk] = GQ.at(k); A(); }));
       eg.appendChild(r);
     }
     c.appendChild(eg);
