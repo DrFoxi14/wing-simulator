@@ -105,3 +105,51 @@ function buildChMain(){
   const note = WP.el("p", "note wfxnote", "Ca pe WING: ON e separat de nivel (un send oprit își păstrează nivelul). PRE ia semnalul din priza PRE TAP (implicit PFL: după procesare și inserturi), prin PRE-SEND EQ, apoi prin mute; P.ON (PRE ALWAYS ON) îl lasă să treacă și cu canalul pe mute. POST e după fader; GRP e subgrup: după fader, cu pan-ul canalului, la 0 dB. PAN pe send există doar pe busurile / matricele stereo; LINK = urmează pan-ul canalului.");
   box.appendChild(note);
 }
+
+/* pagina MAIN a unui bus / main / matrice, ca in WING Edit: PAN (BAL pe stereo),
+   WIDTH, apoi sendurile rutei: bus -> MAIN 1–4, bus / main -> MATRIX 1–8 si
+   bus -> BUS 1–16. Fiecare cu ON (separat de nivel), PRE / POST si LEVEL. */
+function buildRtMain(){
+  const box = $("rtMainBox");
+  if (!box || !cur || !isRoute(cur)) return;
+  box.innerHTML = "";
+  const r = cur, kind = r.kind, L = WM.L, rn = routeNode(kind, r.id), stereo = rn ? rn.nch === 2 : !r.mono;
+  const P_PAN = L("pan", "PAN", -100, 100, 201, "", 0), P_WID = L("wid", "WIDTH", 0, 150, 151, "%", 100), P_LVL = L("lvl", "LEVEL", -60, 10, 701, "dB", 0);
+  const row = (title)=>{ const x = WP.el("div", "wparams wfxrow"); x.appendChild(WP.el("div", "whst", title)); box.appendChild(x); return x; };
+  const r1 = row("PAN");
+  r1.appendChild(WP.wpar(P_PAN, +(r.pan || 0), (v)=>{ r.pan = v; const pr = $("panRange"); if (pr) pr.value = v;
+    applyRoute(kind, r); if (typeof updateLabels === "function") updateLabels(); if (typeof refreshChain === "function") refreshChain(); }, {label:stereo ? "BAL" : "PAN"}));
+  const pw = WP.wpar(P_WID, +(((r.wing || {}).wid) ?? 100), (v)=>{ if (!r.wing) r.wing = {}; r.wing.wid = v; applyRoute(kind, r); });
+  if (!stereo){ pw.classList.add("ns"); pw.title = "WIDTH e doar pe rute stereo"; }
+  r1.appendChild(pw);
+  if (kind === "mtx"){
+    box.appendChild(WP.el("p", "note wfxnote", "Matricea e o ieșire: nu trimite mai departe. DIRECT IN e pe pagina INPUT."));
+    return;
+  }
+  const lvlOf = (s)=> s.lvl <= -60 ? -60 : s.lvl;
+  const cell = (id, label, sub)=>{
+    const s = rsndGet(r, id), live = s.on && s.lvl > -60;
+    const c = WP.el("div", "wsnd" + (live ? " live" : "")); c.dataset.id = id;
+    const t = WP.el("div", "wsndt"); t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = label; t.querySelector("small").textContent = sub || "";
+    const on = WP.obtn("ON", s.on, (v)=>{ rsndSet(r, id, "on", v); buildRtMain(); updateSummary(); });
+    const pre = WP.obtn(s.pre ? "PRE" : "POST", s.pre, ()=>{ rsndSet(r, id, "pre", !rsndGet(r, id).pre); buildRtMain(); updateSummary(); });
+    pre.classList.add("wtap"); pre.title = "PRE: după procesare și inserturi, înainte de fader · POST: după fader";
+    const lv = WP.wpar(P_LVL, lvlOf(s), (v)=>{ rsndSet(r, id, "lvl", v <= -60 ? -144 : v); const z = rsndGet(r, id); c.classList.toggle("live", z.on && z.lvl > -60); updateSummary(); }, {label:"LEVEL"});
+    if (!s.on) lv.classList.add("ns");
+    const btns = WP.el("div", "wsndb"); btns.append(on, pre);
+    c.append(t, btns, lv); return c;
+  };
+  if (kind === "bus"){
+    const r2 = row("MAIN");
+    for (const m of MAIN_DEFS) r2.appendChild(cell(m.id, m.id.replace("MAIN", "M"), m.name));
+  }
+  const grids = [["MATRIX SENDS", MTX_DEFS, (d)=>d.id.replace("MTX", "MX")]];
+  if (kind === "bus") grids.push(["BUS SENDS", BUS_DEFS.filter(d=>d.id !== r.id), (d)=>d.id.replace("BUS", "B")]);
+  for (const [title, defs, lab] of grids){
+    box.appendChild(WP.el("div", "whst wsndh", title));
+    const grid = WP.el("div", "wsndgrid"); box.appendChild(grid);
+    for (const d of defs) grid.appendChild(cell(d.id, lab(d), d.name));
+  }
+  box.appendChild(WP.el("p", "note wfxnote", "Ca pe WING: ON e separat de nivel (un send oprit își păstrează nivelul). PRE pleacă după procesare și inserturi, înainte de fader; POST după fader și delay."
+    + (kind === "bus" ? " Un bus poate trimite în alt bus (nu în el însuși)." : "")));
+}

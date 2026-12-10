@@ -34,7 +34,8 @@ function chSnapshot(o){
     for (const [kind, defs] of [["bus", BUS_DEFS], ["mtx", MTX_DEFS], ["main", MAIN_DEFS]]){
       P.sends[kind] = {}; for (const d of defs) P.sends[kind][d.id] = libClone(chSend(w, kind, d.id));
     }
-  } else P.sends = {mtx:libClone(o.mtxSends || null), mtxPre:libClone(o.mtxPre || []), main:libClone(o.mainSends || null)};
+  } else P.sends = {mtx:libClone(o.mtxSends || null), mtxPre:libClone(o.mtxPre || []), main:libClone(o.mainSends || null),
+    mainPre:libClone(o.mainPre || []), bus:libClone(o.busSends || null), busPre:libClone(o.busPre || []), off:libClone(o.sndOff || {})};
   P.name = o.name || ""; P.col = o.col;
   if (route) P.rin = {trim_db:o.trim_db ?? null, pol:!!o.pol, bal_db:+o.bal_db || 0}; // INPUT pe bus / main / matrice: TRIM, BAL, Ø
   if (!route && typeof ioIn === "function"){ const se = ioIn(srcOf(o)) || {}; P.conn = {g:se.g ?? null, vph:!!se.vph}; } // gain-ul si 48V ale sursei
@@ -83,7 +84,10 @@ function chApply(o, P, scope){
       if (P.tapwid != null) setWing(o, "tapwid", null, P.tapwid);
     } else {
       if (P.sends.mtx && o.mtxSends !== undefined){ o.mtxSends = libClone(P.sends.mtx); o.mtxPre = libClone(P.sends.mtxPre || []); }
-      if (P.sends.main && o.mainSends !== undefined) o.mainSends = libClone(P.sends.main);
+      if (P.sends.main && o.mainSends !== undefined){ o.mainSends = libClone(P.sends.main); o.mainPre = libClone(P.sends.mainPre || []); }
+      if (o.kind === "bus" && P.sends.bus !== undefined){ // bus -> bus, fara sendul spre el insusi
+        o.busSends = libClone(P.sends.bus || {}); delete o.busSends[o.id]; o.busPre = (P.sends.busPre || []).filter(x=>x !== o.id); }
+      if (P.sends.off) o.sndOff = Object.fromEntries(Object.entries(libClone(P.sends.off)).filter(([k])=>k !== o.id));
     }
     done.push("SENDS");
   }

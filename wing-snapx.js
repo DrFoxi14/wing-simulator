@@ -217,24 +217,31 @@ function buildSnapExport(){
       }
       if (kind !== "mtx"){
         if (!o.send) o.send = {};
-        const ms = new Set([...Object.keys(r.mtxSends || {}), ...Object.keys(b.mtxSends || {})]);
-        for (const id of ms){
-          const a = (r.mtxSends || {})[id], bb = (b.mtxSends || {})[id];
-          const pa = (r.mtxPre || []).includes(id), pb = (b.mtxPre || []).includes(id);
-          if (a === bb && pa === pb) continue;
-          const num = id.replace(/\D/g, ""), k = Object.keys(o.send).find(x=>x === "MX" + num) || Object.keys(o.send).find(x=>x === num) || ("MX" + num);
-          const s = o.send[k] || (o.send[k] = {});
-          if (a == null || a === "-inf" || a <= -144) s.on = false; else { s.on = true; s.lvl = +a; }
+        // un send: ON, nivel (pastrat si cand e OFF) si PRE, ca pe WING; scris doar daca s-a schimbat
+        const put = (o2, k, id, a, bb, pa, pb, offA, offB)=>{
+          if (a === bb && pa === pb && offA === offB) return;
+          const s = o2[k] || (o2[k] = {});
+          if (a == null || a === "-inf" || a <= -144){ s.on = false; if (offA != null) s.lvl = +offA; } else { s.on = true; s.lvl = +a; }
           s.pre = pa;
+        };
+        const offR = r.sndOff || {}, offB = b.sndOff || {};
+        const ms = new Set([...Object.keys(r.mtxSends || {}), ...Object.keys(b.mtxSends || {}), ...(r.mtxPre || []), ...(b.mtxPre || []),
+          ...Object.keys(offR).filter(x=>x.startsWith("MTX")), ...Object.keys(offB).filter(x=>x.startsWith("MTX"))]);
+        for (const id of ms){
+          const num = id.replace(/\D/g, ""), k = Object.keys(o.send).find(x=>x === "MX" + num) || (kind === "main" && Object.keys(o.send).find(x=>x === num)) || ("MX" + num);
+          put(o.send, k, id, (r.mtxSends || {})[id], (b.mtxSends || {})[id], (r.mtxPre || []).includes(id), (b.mtxPre || []).includes(id), offR[id], offB[id]);
         }
         if (kind === "bus"){
           if (!o.main) o.main = {};
-          const mn = new Set([...Object.keys(r.mainSends || {}), ...Object.keys(b.mainSends || {})]);
-          for (const id of mn){
-            const a = (r.mainSends || {})[id], bb = (b.mainSends || {})[id]; if (a === bb) continue;
-            const s = o.main[id.replace(/\D/g, "")] || (o.main[id.replace(/\D/g, "")] = {});
-            if (a == null || a === "-inf" || a <= -144) s.on = false; else { s.on = true; s.lvl = +a; }
-          }
+          const mn = new Set([...Object.keys(r.mainSends || {}), ...Object.keys(b.mainSends || {}), ...(r.mainPre || []), ...(b.mainPre || []),
+            ...Object.keys(offR).filter(x=>x.startsWith("MAIN")), ...Object.keys(offB).filter(x=>x.startsWith("MAIN"))]);
+          for (const id of mn) put(o.main, id.replace(/\D/g, ""), id, (r.mainSends || {})[id], (b.mainSends || {})[id],
+            (r.mainPre || []).includes(id), (b.mainPre || []).includes(id), offR[id], offB[id]);
+          const bs = new Set([...Object.keys(r.busSends || {}), ...Object.keys(b.busSends || {}), ...(r.busPre || []), ...(b.busPre || []),
+            ...Object.keys(offR).filter(x=>x.startsWith("BUS")), ...Object.keys(offB).filter(x=>x.startsWith("BUS"))]);
+          for (const id of bs){ if (id === r.id) continue;
+            put(o.send, id.replace(/\D/g, ""), id, (r.busSends || {})[id], (b.busSends || {})[id],
+              (r.busPre || []).includes(id), (b.busPre || []).includes(id), offR[id], offB[id]); }
         }
       }
       sxTagsFor(o, r.id, (r.dcaIds || []).slice(), mgIdsOf(r).slice(), r.utags);

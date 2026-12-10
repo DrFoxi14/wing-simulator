@@ -561,6 +561,7 @@
           <button id="mainMute" class="wob">MUTE</button>
         </div>
         <div class="chonly wfxb" id="chMainBox"></div>
+        <div class="rtonly wfxb" id="rtMainBox"></div>
         <div class="wpgb">
       <div class="dpanel"><h3>MAIN</h3>
         <div class="ctl"><label><span>Pan</span></label>
@@ -570,7 +571,7 @@
         <div class="ctl"><label><span>MUTE GROUP <button class="grpedit" data-k="mg" title="DCA / MUTE GROUPS: nume, membri">EDIT</button></span><span id="mgTxt">—</span></label>
           <div id="mgGrid" class="dcagrid mggrid"></div></div>
       </div>
-      <div class="dpanel rtonly"><h3>SENDS</h3><div id="routeSendsBox"></div></div>
+      <div class="dpanel rtonly legacy"><h3>SENDS</h3><div id="routeSendsBox"></div></div>
       <div class="dpanel chonly legacy"><h3>SENDS</h3>
         <div class="ctl"><label><span>Trimite la</span></label>
           <select id="sendSel" style="width:100%"></select></div>
@@ -1191,13 +1192,25 @@ function parseRoutes(ae){
       if (kind === "bus" || kind === "main"){
         /* trimiterile bus / main -> matrice (send.N sau send.MXn: on, lvl, pre)
            si bus -> main (main.N); PRE = inainte de fader */
-        const ms = {}, mn = {}, pre = [];
-        for (const [k, s] of Object.entries(o.send || {})) if (s && s.on && s.lvl > -144){
-          const id = "MTX" + String(k).replace(/^MX/, ""); ms[id] = +(+s.lvl).toFixed(2); if (s.pre) pre.push(id); }
-        for (const [k, s] of Object.entries(o.main || {})) if (s && s.on && s.lvl > -144) mn["MAIN"+k] = +(+s.lvl).toFixed(2);
+        const ms = {}, mn = {}, pre = [], bs = {}, bpre = [], mpre = [], off = {};
+        for (const [k, s] of Object.entries(o.send || {})){
+          if (!s) continue;
+          // pe un bus, send/1..16 = bus -> bus; send/MX1..8 = matrice (pe main, doar matrice)
+          const isBus = kind === "bus" && /^\d+$/.test(k), id = isBus ? "BUS" + k : "MTX" + String(k).replace(/^MX/, "");
+          if (isBus && id === d.id) continue;
+          if (s.on && s.lvl > -144){ (isBus ? bs : ms)[id] = +(+s.lvl).toFixed(2); if (s.pre) (isBus ? bpre : pre).push(id); }
+          else { if (s.lvl > -144) off[id] = +(+s.lvl).toFixed(2); if (s.pre) (isBus ? bpre : pre).push(id); }
+        }
+        for (const [k, s] of Object.entries(o.main || {})){ if (!s) continue; const id = "MAIN" + k;
+          if (s.on && s.lvl > -144) mn[id] = +(+s.lvl).toFixed(2); else if (s.lvl > -144) off[id] = +(+s.lvl).toFixed(2);
+          if (s.pre) mpre.push(id); }
         if (Object.keys(ms).length) d.mtxSends = ms;
         if (pre.length) d.mtxPre = pre;
         if (Object.keys(mn).length) d.mainSends = mn;
+        if (mpre.length) d.mainPre = mpre;
+        if (Object.keys(bs).length) d.busSends = bs;
+        if (bpre.length) d.busPre = bpre;
+        if (Object.keys(off).length) d.sndOff = off; // nivelul unui send OFF (WING il pastreaza)
       }
       out.push(d);
     }
@@ -1498,7 +1511,26 @@ function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name
   wing:JSON.parse(JSON.stringify(d.wing || {})), ins:(d.ins || []).map(x=>Object.assign({}, x)),
   mono:!!d.mono, pol:!!d.pol, trim_db:d.trim_db ?? null, bal_db:d.bal_db || 0, delay_ms:d.delay_ms || 0, mode:d.mode || null,
   dir:d.dir ? Object.assign({}, d.dir) : (kind === "mtx" ? {on:false, lvl:-144, inv:false, in:"OFF"} : null),
-  mtxSends: Object.assign({}, d.mtxSends||{}), mtxPre:(d.mtxPre || []).slice(), mainSends: Object.assign({}, d.mainSends||{})})); }
+  mtxSends: Object.assign({}, d.mtxSends||{}), mtxPre:(d.mtxPre || []).slice(), mainSends: Object.assign({}, d.mainSends||{}),
+  mainPre:(d.mainPre || []).slice(), busSends:Object.assign({}, d.busSends || {}), busPre:(d.busPre || []).slice(), sndOff:Object.assign({}, d.sndOff || {})})); }
+/* un send al unei rute (bus / main): spre MTXn, MAINn sau BUSn; ca pe WING, ON e separat de nivel */
+function rsndMap(r, id){ return id.startsWith("MTX") ? ["mtxSends", "mtxPre"] : id.startsWith("MAIN") ? ["mainSends", "mainPre"] : ["busSends", "busPre"]; }
+function rsndGet(r, id){
+  const [m, p] = rsndMap(r, id), v = (r[m] || {})[id], on = v != null && v !== "-inf" && +v > -144;
+  const lvl = on ? +v : ((r.sndOff || {})[id] ?? -144);
+  return {on, lvl:+lvl, pre:(r[p] || []).includes(id)};
+}
+function rsndSet(r, id, k, v){
+  const [m, p] = rsndMap(r, id), s = rsndGet(r, id);
+  if (!r[m]) r[m] = {}; if (!r.sndOff) r.sndOff = {}; if (!r[p]) r[p] = [];
+  if (k === "pre"){ r[p] = r[p].filter(x=>x !== id); if (v) r[p].push(id); }
+  else {
+    if (k === "on") s.on = !!v; else s.lvl = v === "-inf" ? -144 : +v;
+    if (k === "on" && s.on && s.lvl <= -144) s.lvl = 0; // ON pe un send la -oo: pleaca de la 0 dB
+    if (s.on){ r[m][id] = s.lvl; delete r.sndOff[id]; } else { delete r[m][id]; if (s.lvl > -144) r.sndOff[id] = s.lvl; else delete r.sndOff[id]; }
+  }
+  applyRoute(r.kind, r);
+}
 let busState = routeState(BUS_DEFS, "bus");
 let mtxState = routeState(MTX_DEFS, "mtx");
 let mainState = routeState(MAIN_DEFS, "main");
@@ -2009,7 +2041,7 @@ function loadRoute(kind, id){
   $("inMode").textContent = kind === "main" ? "STEREO" : (r.mono ? "MONO" : "MONO (simulator)");
   buildRouteInput();
   $("grDb").textContent = "0 dB"; $("grBar").style.width = "0%";
-  buildDcaGrid(); buildMgGrid(); buildMgrpPanel(); routeSendsUI();
+  buildDcaGrid(); buildMgGrid(); buildMgrpPanel(); routeSendsUI(); if (typeof buildRtMain === "function") buildRtMain();
   updateSurfaceSel(); syncRouteUI(); syncMuteSoloUI();
   $("faderRange").value = fdrNum(r.fader_db);
   $("panRange").value = r.pan ?? 0;
@@ -3080,7 +3112,7 @@ function refreshFlow(){
       sub = dcaLabel(cur) || "fără DCA"; on = !cur.muted; tag('[data-b="solo"]', cur.solo); tag('[data-b="mute"]', cur.muted); }
     else if (k === "sends" && isRoute(cur)){
       const sl = [];
-      for (const [t, v] of [...Object.entries(cur.mtxSends || {}), ...Object.entries(cur.mainSends || {})])
+      for (const [t, v] of [...Object.entries(cur.mtxSends || {}), ...Object.entries(cur.mainSends || {}), ...Object.entries(cur.busSends || {})])
         if (v != null && v !== "-inf" && v > -60) sl.push(t + " " + (v >= 0 ? "+" : "") + (+v).toFixed(1));
       m = sl.length ? sl.length + " senduri active" : "fără senduri"; sub = sl.join(" · "); on = sl.length > 0;
     }
@@ -3210,7 +3242,7 @@ function routeSummary(r){
   L.push("DCA: " + (dcasOf(r).map(d=>d.id + (d.name ? " " + d.name : "") + (d.muted ? " (mute)" : "")).join(", ") || "—"));
   if (r.kind === "bus"){
     const sl = [];
-    for (const [t, v] of [...Object.entries(r.mtxSends || {}), ...Object.entries(r.mainSends || {})])
+    for (const [t, v] of [...Object.entries(r.mtxSends || {}), ...Object.entries(r.mainSends || {}), ...Object.entries(r.busSends || {})])
       if (v != null && v !== "-inf" && v > -60) sl.push(t + " " + (v >= 0 ? "+" : "") + (+v).toFixed(1) + " dB");
     L.push("senduri: " + (sl.length ? sl.join(" · ") : "—"));
   }
@@ -3383,7 +3415,21 @@ function applyRoute(kind, r){
     n.mtxSend[m.id].gain.setTargetAtTime(pre ? 0 : v, t, 0.02);
     n.mtxSendPre[m.id].gain.setTargetAtTime(pre ? v : 0, t, 0.02);
   }
-  if (n.mainSend) for (const m of MAIN_DEFS) n.mainSend[m.id].gain.setTargetAtTime(sendGainDb((r.mainSends||{})[m.id]), t, 0.02);
+  if (n.mainSend) for (const m of MAIN_DEFS){
+    const v = sendGainDb((r.mainSends||{})[m.id]), pre = (r.mainPre || []).includes(m.id) && !!n.mainSendPre;
+    n.mainSend[m.id].gain.setTargetAtTime(pre ? 0 : v, t, 0.02);
+    if (n.mainSendPre) n.mainSendPre[m.id].gain.setTargetAtTime(pre ? v : 0, t, 0.02);
+  }
+  if (n.busSend) for (const b of BUS_DEFS){ if (b.id === r.id) continue;
+    const v = sendGainDb((r.busSends || {})[b.id]), pre = (r.busPre || []).includes(b.id);
+    let L = n.busSend[b.id];
+    if (!L && v > 0){ const tn = routeNode("bus", b.id); if (tn){
+      const dl = actx.createDelay(0.01); dl.delayTime.value = 0; dl.connect(tn.sum);
+      const g = actx.createGain(), gp = actx.createGain(); g.gain.value = 0; gp.gain.value = 0;
+      n.out.connect(g); g.connect(dl); n.procOut.connect(gp); gp.connect(dl);
+      L = n.busSend[b.id] = {g, gp, dl}; } }
+    if (L){ L.g.gain.setTargetAtTime(pre ? 0 : v, t, 0.02); L.gp.gain.setTargetAtTime(pre ? v : 0, t, 0.02); }
+  }
 }
 function soloTapOf(kind){
   const k = kind === "ch" ? "chtap" : kind === "bus" ? "bustap" : kind === "mtx" ? "mtxtap" : "maintap";
@@ -3587,7 +3633,9 @@ async function ensureAudio(){
   for (const d of BUS_DEFS){
     const n = buildRouteStrip(d, "bus");
     mtxSends(n); n.mainSend = {};
-    for (const m of MAIN_DEFS){ const g = actx.createGain(); g.gain.value = 0; n.out.connect(g); g.connect(routeSums[m.id]); n.mainSend[m.id] = g; }
+    n.mainSendPre = {}; n.busSend = {};
+    for (const m of MAIN_DEFS){ const g = actx.createGain(); g.gain.value = 0; n.out.connect(g); g.connect(routeSums[m.id]); n.mainSend[m.id] = g;
+      const gp = actx.createGain(); gp.gain.value = 0; n.procOut.connect(gp); gp.connect(routeSums[m.id]); n.mainSendPre[m.id] = gp; }
     busNodes[d.id] = n;
   }
   for (const d of MTX_DEFS) mtxNodes[d.id] = buildRouteStrip(d, "mtx");

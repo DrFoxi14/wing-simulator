@@ -120,9 +120,9 @@ function ccSendObj(o, tgt){ // un send al unei fasii (canal / AUX) sau al unui b
   const kind = tgt.startsWith("BUS") ? "bus" : tgt.startsWith("MTX") ? "mtx" : "main";
   if (!isRoute(o)) return {get:()=>fdrNum(chSend(workFor(o), kind, tgt).lvl), set:(db)=>{
     const s = chSend(workFor(o), kind, tgt); setChSend(o, kind, tgt, db <= -60 ? "-inf" : Math.round(db * 10) / 10, s.tap || (kind === "main" ? "POST" : "PRE")); }};
-  if (o.kind === "bus" && kind !== "bus"){
-    const m = kind === "mtx" ? "mtxSends" : "mainSends";
-    return {get:()=>fdrNum((o[m] || {})[tgt]), set:(db)=>{ if (!o[m]) o[m] = {}; o[m][tgt] = db <= -60 ? -60 : Math.round(db * 10) / 10; applyRoute(o.kind, o); }};
+  if ((o.kind === "bus" || (o.kind === "main" && kind === "mtx")) && tgt !== o.id && typeof rsndGet === "function"){ // bus -> bus / matrice / main
+    return {get:()=>{ const s = rsndGet(o, tgt); return s.on ? fdrNum(s.lvl) : -60; }, set:(db)=>{
+      const s = rsndGet(o, tgt); if (!s.on) rsndSet(o, tgt, "on", true); rsndSet(o, tgt, "lvl", db <= -60 ? -144 : Math.round(db * 10) / 10); }};
   }
   return null;
 }

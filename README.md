@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.6 — sendurile busurilor ca pe WING: bus → bus, MAIN cu PRE)
+
+- **Pagina MAIN a unui bus, main sau matrice** arată ca la canale:
+  - PAN (BAL pe stereo) și WIDTH;
+  - pe un bus: M1–M4, MX1–MX8 și B1–B16 (fără el însuși);
+  - pe un main: MX1–MX8.
+  - Fiecare send are ON, PRE / POST și LEVEL.
+- **Bus → bus** (send/1..16 din scenă) se citește corect și se aude.
+  - Înainte, aceste senduri erau citite greșit ca senduri spre matrice.
+  - O buclă bus A ↔ bus B nu taie sunetul.
+- **ON e separat de nivel**, ca pe WING: un send oprit își păstrează nivelul,
+  iar ON îl pornește de unde era.
+- Bus → MAIN are și **PRE**.
+- Totul intră în SAVE (send / main: on, lvl, pre) și în COPY / PASTE cu
+  SENDS. CC SEND merge și pe bus → bus.
+
 ## Ce face (v10.5 — BAL pe busuri / mainuri / matrice; graficele FX la mărimea reală)
 
 - **BAL** (in.set/bal, −9…+9 dB) pe intrarea unui bus, main sau matrice

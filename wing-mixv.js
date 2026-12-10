@@ -96,7 +96,7 @@ function refreshMixView(){
       set("ins", parts.join(""), parts.some(p=>p.includes('class="on"'))); }
     // SENDS
     { let n = 0;
-      if (route){ for (const v of [...Object.values(o.mtxSends || {}), ...Object.values(o.mainSends || {})]) if (v != null && v !== "-inf" && v > -60) n++; }
+      if (route){ for (const v of [...Object.values(o.mtxSends || {}), ...Object.values(o.mainSends || {}), ...Object.values(o.busSends || {})]) if (v != null && v !== "-inf" && v > -60) n++; }
       else { const es = effChSends(w); for (const kind of ["bus", "mtx"]) for (const s of Object.values(es[kind])) if (!(s.lvl === "-inf" || s.lvl <= -60) && s.on !== false) n++; }
       set("snd", "<i>SENDS</i><b>" + (n ? n + " active" : "—") + "</b>", n > 0); }
     // MAIN
