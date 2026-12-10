@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.6 — SHOW ca fișier: NEW / OPEN / SAVE / CLOSE SHOW)
+
+- În **LIBRARY → Scenes**, deasupra listei: **NEW SHOW**, **OPEN SHOW**,
+  **SAVE SHOW**, **CLOSE SHOW**, ca în WING Edit.
+  - **SAVE SHOW** scrie toate scenele și snippet-urile într-un fișier
+    `Nume.show.json`. Îl poți duce pe alt calculator.
+  - **OPEN SHOW** aduce înapoi un show salvat. Scenele de acum sunt înlocuite.
+  - **NEW SHOW** întreabă numele (`CREATE SHOW`) și pornește cu lista goală.
+  - **CLOSE SHOW** golește lista.
+- Lângă **SHOW** e numele show-ului. Cu galben și `*` înseamnă că ai scene
+  schimbate de la ultimul SAVE SHOW / OPEN SHOW.
+  - Atunci NEW / OPEN / CLOSE întreabă `THERE ARE UNSAVED CHANGES` /
+    `THESE WILL BE LOST WHEN YOU OPEN A SHOW NOW`, cu **SAVE SHOW** înainte.
+- Fișierul e al simulatorului (JSON), nu un show de pe consolă. Pe WING duci tot
+  scena .snap (SAVE, sau ⇩ .snap pe un rând).
+
 ## Ce face (v12.5 — OUT DELAY pe busuri și numele din WING Edit în ROUTING / SOLO)
 
 - **ROUTING**: grupurile au numele din WING Edit.

@@ -738,14 +738,20 @@
         de slujbă.</b> Fără <code>.snap</code> încărcat, SAVE salvează setările ca JSON.</p>
       </div>
       <div class="card" id="showCard">
+        <div class="row showfbar" id="showfBar"><small>SHOW</small><b id="showfName">—</b><span class="showfsp"></span>
+          <button id="showfNew" title="NEW SHOW: un show gol, cu nume">NEW SHOW</button>
+          <button id="showfOpen" title="OPEN SHOW: aduce un show salvat (.show.json)">OPEN SHOW</button>
+          <button id="showfSave" title="SAVE SHOW: scrie toate scenele într-un fișier .show.json">SAVE SHOW</button>
+          <button id="showfClose" title="CLOSE SHOW: golește lista de scene">CLOSE SHOW</button>
+          <input type="file" id="showFile" accept=".json,application/json" hidden></div>
         <h2>Scenes — Show Control <span id="safesBadge" class="safebadge" title="GLOBAL SAFES: roșu = cel puțin un SAFE pus; la RECALL / GO ce e SAFE rămâne cum e">GLOBAL SAFES</span></h2>
         <div class="row">
           <input id="showName" maxlength="32" placeholder="numele scenei (ex. Duminică seara)" autocomplete="off" spellcheck="false">
           <button id="showStore">STORE</button>
           <button id="snipRec" title="SNIPPET: REC ține minte doar ce schimbi până la STOP; LOAD / GO pune doar acei parametri peste mix">● REC SNIP</button>
         </div>
-        <p class="note" style="margin:8px 0">STORE ține mixul de acum ca scenă, în browser. RECALL (apeși de două ori) o
-        aduce înapoi, iar ce e <b>SAFE</b> rămâne cum e acum, ca pe WING. Folosește-l să compari două mixuri ale
+        <p class="note" style="margin:8px 0">STORE ține mixul de acum ca scenă, în browser. LOAD o
+        aduce înapoi (întreabă întâi), iar ce e <b>SAFE</b> rămâne cum e acum, ca pe WING. SAVE SHOW scrie toate scenele într-un fișier. Folosește-l să compari două mixuri ale
         aceleiași repetiții. LOAD de mai sus încarcă un .snap așa cum e, fără SAFES.</p>
         <div id="showList" class="showlist"></div>
         <h3 class="markh">SAFES</h3>
@@ -876,6 +882,7 @@
 <script src="wing-mark.js"></script>
 <script src="wing-surf.js"></script>
 <script src="wing-show.js"></script>
+<script src="wing-showfile.js"></script>
 <script src="wing-wlive.js"></script>
 <script src="wing-scope.js"></script>
 <script src="wing-console.js"></script>

@@ -383,6 +383,7 @@ function showDownload(id){
   a.download = rec.name.replace(/[^\w\- ]+/g, "_") + (snip ? ".snip" : ".snap"); document.body.appendChild(a); a.click(); a.remove();
 }
 function renderShow(){
+  if (typeof showfSync === "function") showfSync(); // SHOW: numele si steluta de nesalvat
   const box = $("showList"); if (!box) return;
   box.innerHTML = "";
   if (SHOW.undo){
@@ -509,7 +510,7 @@ function safesCount(){
     + SAFE_AREA.reduce((a, [k, , n])=>a + c(((safesCfg.area || {})[k] || []).slice(0, n)), 0) + c(safesCfg.custom) + c(safesCfg.setup);
 }
 function showInit(){
-  buildSafes(); showRefresh();
+  buildSafes(); showRefresh(); if (typeof showfInit === "function") showfInit();
   const st = $("showStore"); if (st && !st._w){ st._w = 1; st.addEventListener("click", async ()=>{
     const nm = $("showName").value.trim(), ex = nm && SHOW.list.find(x=>x.type !== "snip" && x.name === nm.slice(0, 32));
     if (ex && typeof weAsk === "function"){ // ca in WING Edit
