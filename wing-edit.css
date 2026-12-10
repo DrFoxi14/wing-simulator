@@ -1093,3 +1093,9 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .wlink #chLinkNote{flex-basis:100%}
 /* ICON / COLOR: nota din WING Edit cand LINK e pornit */
 .note.warnl{color:#f5c400}
+/* CHANNEL COPY / INIT */
+.cci .feedch:disabled{opacity:.28;cursor:default}
+.cci .feedch.src{outline:2px solid #f5c400;outline-offset:-2px;opacity:1}
+.cci .feedtop{flex-wrap:wrap;margin-bottom:4px}
+/* bara de sus a canalului: SOLO SAFE, COPY, PASTE, COPY/INIT, RESET pe un rand */
+#soloSafe,#chCopy,#chPaste,#chCopyInit,#resetStrip{padding-left:8px;padding-right:8px}

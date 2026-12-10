@@ -506,6 +506,7 @@
             <button id="soloSafe" class="libhb" title="SOLO SAFE: în modul SIP canalul rămâne în mix când altele sunt pe SOLO (ex. returul de reverb)">SOLO SAFE</button>
             <button id="chCopy" class="libhb" title="COPY: ia setările fâșiei (ca pe WING)">COPY</button>
             <button id="chPaste" class="libhb" disabled title="întâi COPY pe alt canal">PASTE</button>
+            <button id="chCopyInit" class="libhb" title="CHANNEL COPY / INIT: setările fâșiei (sau valorile de pornire) pe mai multe fâșii odată, ca în WING Edit">COPY/INIT</button>
             <button id="resetStrip" title="pune canalul înapoi cum e în scenă">RESET</button>
           </div>
           <div class="whsec on" data-h="ov"><div class="chflow" id="chFlow"></div><div class="wparams" id="homePars"></div></div>
@@ -867,6 +868,7 @@
 <script src="wing-sends.js"></script>
 <script src="wing-lib.js"></script>
 <script src="wing-feed.js"></script>
+<script src="wing-chcopy.js"></script>
 <script src="wing-rta.js"></script>
 <script src="wing-rec.js"></script>
 <script src="wing-play.js"></script>
@@ -5177,6 +5179,7 @@ let savedSig = null;
 function mixSig(){ try{ const d = buildSnapExport(); return d ? JSON.stringify(d) : null; }catch(_){ return null; } }
 function markSaved(){ savedSig = mixSig(); }
 function mixUnsaved(){ if (savedSig == null) return false; const s = mixSig(); return s != null && s !== savedSig; }
+$("chCopyInit").addEventListener("click", ()=>{ if (typeof cciOpen === "function") cciOpen("copy"); });
 $("loadBtn").addEventListener("click", async ()=>{
   if (mixUnsaved() && typeof weAsk === "function"){
     const r = await weAsk("WARNING", ["THERE ARE UNSAVED CHANGES",

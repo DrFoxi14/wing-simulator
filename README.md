@@ -6,6 +6,29 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.1 — CHANNEL COPY / INIT și erorile de LIBRARY din WING Edit)
+
+- **COPY/INIT…** (lângă COPY / PASTE) deschide dialogul din WING Edit.
+  - **COPY CHANNEL** pune setările fâșiei selectate pe mai multe fâșii odată.
+    Ținte rapide: `CH 1-16`, `CH 17-32`, `CH 33-A8`, `CH 1-40`, `BUSES`, `MAIN`,
+    `MTX`, `ALL`.
+  - **INIT CHANNEL** pune țintele pe valorile de pornire: filtru, gate și dinamică
+    oprite, EQ drept, fără inserturi, senduri oprite în afară de MAIN 1.
+  - Amândouă se fac doar pe ce e aprins în **SCOPE**.
+  - COPY merge doar pe fâșii de același fel (canale cu AUX, busuri cu mainuri și
+    matrice); INIT merge pe toate.
+  - Fără țintă: `PLEASE SELECT AT LEAST ONE TARGET`.
+- **LIBRARY → LOAD** refuză, ca în WING Edit:
+  - `PRESET LOAD FAILED` / `CHANNEL TYPE DOES NOT MATCH`: preset de canal pe un bus
+    sau invers;
+  - `PRESET LOAD FAILED` / `CHANNEL IS SAFE`: fâșia e SAFE în SHOW → SAFES;
+  - `FX PRESET LOAD ERROR` / `FX ENGINE IS SAFE`: FX-ul e SAFE;
+  - `FX PRESET LOAD ERROR` / `EFFECT CANNOT BE LOADED INTO SELECTED SLOT`: un FX
+    PREMIUM în FX9–16.
+- Ca să încarci totuși, oprește SAFES în SHOW.
+- **Atenție:** în Multumirii sunt SAFE CH 1–7, 11, 12, 33, BUS 1–4, MAIN 1–4, MTX 6 și
+  FX 11, 16.
+
 ## Ce face (v12.0 — UNSAVED CHANGES și întrebările la SNIPPETS)
 
 - **LOAD** cu mixul schimbat de la ultimul LOAD sau SAVE: apare

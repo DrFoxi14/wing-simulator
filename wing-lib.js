@@ -187,9 +187,26 @@ async function libSaveCh(name){
   if (i >= 0) L.ch[i] = e; else L.ch.push(e);
   libWrite(L); libStatus("LIBRARY: preset-ul „" + nm + "” e salvat în browser" + (i >= 0 ? " (suprascris)" : "") + "."); libSync();
 }
+/* SAFE (SHOW -> SAFES) pe fasie / FX: LOAD din LIBRARY e refuzat, ca in WING Edit */
+function libSafe(o){
+  if (typeof safesCfg === "undefined" || !safesCfg || !safesCfg.on || !o) return false;
+  const k = isRoute(o) ? o.kind : (o.kind === "aux" ? "aux" : "ch"), n = +String(o.id).replace(/\D/g, "");
+  return !!(safesCfg[k] || [])[n - 1];
+}
+const libFxSafe = (k)=> typeof safesCfg !== "undefined" && !!safesCfg && !!safesCfg.on && !!(safesCfg.fx || [])[k - 1];
 async function libLoadCh(i){
   const L = libRead(), x = L.ch[i]; if (!x || !cur) return;
   const o = cur;
+  if (libGroup(x.data.kind) !== (isRoute(o) ? "route" : "ch")){ // PRESET LOAD FAILED / CHANNEL TYPE DOES NOT MATCH
+    libStatus("LIBRARY: " + (x.data.kind === "ch" ? "e un preset de canal; alege un canal sau un AUX" : "e un preset de bus / matrice / main; alege o rută") + ".");
+    await weAsk("PRESET LOAD FAILED", ["CHANNEL TYPE DOES NOT MATCH", {t:"„" + x.name + "” (" + (x.data.from || x.data.kind) + ") → " + libLabel(o), cls:"dim"}], [["ok", "OK"]]);
+    return;
+  }
+  if (libSafe(o)){ // PRESET LOAD FAILED / CHANNEL IS SAFE
+    libStatus("LIBRARY: " + o.id + " e SAFE (SHOW → SAFES), deci LOAD nu se face, ca pe WING.");
+    await weAsk("PRESET LOAD FAILED", ["CHANNEL IS SAFE", {t:libLabel(o) + " e SAFE în SHOW → SAFES", cls:"dim"}], [["ok", "OK"]]);
+    return;
+  }
   if (libGroup(x.data.kind) === (isRoute(o) ? "route" : "ch") && libScope.ins){
     const lines = libInsLines(o, x.data);
     if (lines.length && await weAsk("LOAD CHANNEL", [{t:"„" + x.name + "” → " + libLabel(o), cls:"dim"}].concat(lines), [[null, "CANCEL"], ["load", "LOAD"]]) !== "load")
@@ -212,7 +229,16 @@ async function libSaveFx(k, name){
 async function libLoadFx(i, k){
   const x = libRead().fx[i]; if (!x || !fxRack[k]) return;
   // pe WING: FX-urile PREMIUM merg doar in FX1-8
-  if (libPremium(x.model) && k > 8) return libStatus("„" + x.model + "” e PREMIUM: merge doar în FX1–FX8, ca pe WING.");
+  if (libPremium(x.model) && k > 8){ // FX PRESET LOAD ERROR / EFFECT CANNOT BE LOADED INTO SELECTED SLOT
+    libStatus("„" + x.model + "” e PREMIUM: merge doar în FX1–FX8, ca pe WING.");
+    await weAsk("FX PRESET LOAD ERROR", ["EFFECT CANNOT BE LOADED INTO SELECTED SLOT", {t:x.model + " e PREMIUM: doar FX1–FX8", cls:"dim"}], [["ok", "OK"]]);
+    return;
+  }
+  if (libFxSafe(k)){ // FX PRESET LOAD ERROR / FX ENGINE IS SAFE
+    libStatus("LIBRARY: FX" + k + " e SAFE (SHOW → SAFES), deci LOAD nu se face, ca pe WING.");
+    await weAsk("FX PRESET LOAD ERROR", ["FX ENGINE IS SAFE", {t:"FX" + k + " e SAFE în SHOW → SAFES", cls:"dim"}], [["ok", "OK"]]);
+    return;
+  }
   const own = libOwners()[k];
   if (own && await weAsk("LOAD FX PRESET", [{t:"„" + x.name + "” (" + x.model + ") → FX" + k, cls:"dim"}, {t:"INSERT FX" + k + " WILL BE UPDATED", cls:"warn"},
     {t:"FX" + k + " · " + fxRack[k].model + " e insert pe " + own.split(":")[0] + " · " + insShort(anyById(own.split(":")[0]) || {}, own.split(":")[1]), cls:"dim"}], [[null, "CANCEL"], ["load", "LOAD"]]) !== "load")
