@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.8 — dinamica în ambele sloturi, ca în firmware 3.1)
+
+- Ca pe WING cu firmware 3.1, **orice model de gate sau compresor merge în
+  ambele sloturi**. De exemplu un compresor în slotul GATE (două compresoare
+  unul după altul) sau un de-esser în slotul DYNAMICS.
+  - Lista de modele a fiecărui slot are întâi modelele lui, apoi pe ale
+    celuilalt slot.
+  - Scenele salvate așa se aud corect. Elias1 are pe CH28 un BDX 560 în slotul
+    GATE; înainte apărea greșit ca WING Gate.
+- **AUX 1–8 au toată lista de dinamică**, nu doar PSE/LA COMBO.
+- Un model pe care simulatorul nu-l are apare cu numele lui și „necunoscut”,
+  nu deghizat în alt model. E ocolit (semnalul trece neprocesat) și la SAVE
+  rămâne exact cum era.
+  - Modelele noi din 3.1 (Even 88 Comp, LMT, One Knob, Dual Dynamic EQ) nu
+    sunt încă în simulator: codurile lor din `.snap` nu sunt publicate.
+
 ## Ce face (v10.7 — fiecare FX are ecranul lui)
 
 - Pe pagina EFFECTS, **fiecare din cele 64 de modele FX are graficul lui**,

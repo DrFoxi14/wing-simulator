@@ -13,7 +13,7 @@
    Formulele (raspuns, transfer) sunt cele din worklet.js, prin WM. */
 
 const WP = (()=>{
-  const {L, G, E, B, I, fmt, modelOf, MODELS, FLT, EQB, TOOL_NAMES, TOOL_PARAMS, toU, fromU, prepCanvas, mkBQ, respDb} = WM;
+  const {L, G, E, B, I, fmt, modelOf, slotModels, unknownModel, MODELS, FLT, EQB, TOOL_NAMES, TOOL_PARAMS, toU, fromU, prepCanvas, mkBQ, respDb} = WM;
   const el = (tag, cls, txt)=>{ const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
   const clampN = (v, a, b)=> Math.min(Math.max(v, a), b);
 
@@ -284,7 +284,7 @@ const WP = (()=>{
   /* ---------- pagina GATE / DYNAMICS ---------- */
   /* ctx: {slot, data(), setParam, setModel, setOn, sc(), setSc, xo(), setXo, keySolo(v?), xoSolo(v?)} */
   function renderSlot(box, ctx){
-    const d = ctx.data(), slot = ctx.slot, m = modelOf(slot, d.mdl) || MODELS[slot][0];
+    const d = ctx.data(), slot = ctx.slot, m = modelOf(slot, d.mdl) || (d.mdl && d.mdl !== "NONE" ? unknownModel(d.mdl) : MODELS[slot][0]);
     box.innerHTML = "";
     const pg = el("div", "wpg"); box.appendChild(pg);
     const ctrls = {}; // cheie -> [controale] (fata + randul de jos), ca sa ramana sincronizate
@@ -294,7 +294,9 @@ const WP = (()=>{
     // antetul: [OFF] MODEL | MIX | GAIN ...  KEY SOURCE | XOVER SOLO | XOVER MODE | KEY SOLO | KEY FILTER
     const hdr = el("div", "whdr");
     const tog = wtog(!!d.on, (v)=>{ ctx.setOn(v); pg.classList.toggle("off", !v); api.redraw(); });
-    const models = MODELS[slot].filter(x=>!ctx.models || ctx.models.includes(x.id)).map(x=>[x.id, x.name]);
+    // firmware 3.1: lista slotului, apoi modelele celuilalt slot (orice dinamica merge in ambele)
+    const models = slotModels(slot).filter(x=>!ctx.models || ctx.models.includes(x.id)).map(x=>[x.id, x.name]);
+    if (m.unknown) models.unshift([m.id, m.name]);
     const mf = hfield(slot === "gate" ? "GATE MODEL" : "DYNAMICS MODEL", m.name.toUpperCase(),
       {options:models, value:m.id, onSelect:(id)=>ctx.setModel(id), cls:"model"});
     hdr.append(tog, mf);
@@ -401,6 +403,10 @@ const WP = (()=>{
       });
       const eend = ()=>{ edrag = null; };
       ecv.addEventListener("pointerup", eend); ecv.addEventListener("pointercancel", eend);
+    } else if (m.unknown){
+      // model din scena pe care simulatorul nu-l are: trece neprocesat, iar parametrii raman in .snap neschimbati
+      body.appendChild(el("p", "note warn", "Modelul " + m.id + " e în scenă, dar simulatorul nu-l are încă (poate e nou în firmware). "
+        + "Aici e ocolit: semnalul trece neprocesat. La SAVE rămâne exact cum era în scenă. Alege alt model din listă ca să-l auzi."));
     } else {
       face = WF.build(slot, m, d, (k, v, from)=>setP(k, v, from), reg);
       body.appendChild(face.el);

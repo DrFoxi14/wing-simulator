@@ -2871,7 +2871,7 @@ function buildSlotPage(slot){
       chEdit(slot, null, Object.assign({on}, WM.defaults(slot, id), {mdl:id}));
       buildSlotPage(slot); redrawChannelPages();
     },
-    models:(cur.kind === "aux" && slot === "dyn") ? ["CMB"] : null, // busurile au toate modelele, ca pe WING
+    models:null, // firmware 3.1: toate modelele, in ambele sloturi, si pe AUX (inainte AUX avea doar CMB)
     sc:()=>wingOf(cur)[sc] || {}, setSc:(k, v)=>chEdit(sc, k, v),
     keySrcs:()=>keySrcOptions(cur), keyTaps:isRoute(cur) ? ["BUS", "EQ", "DYN", "INS2", "PFL", "AFL"] : ["IN", "FILT", "3", "4", "5", "PFL", "AFL", "POST"],
     xo:slot === "dyn" ? ()=>wingOf(cur).dynxo || {} : null, setXo:(k, v)=>chEdit("dynxo", k, v),

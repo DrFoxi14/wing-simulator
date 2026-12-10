@@ -145,7 +145,13 @@ const WM = (()=>{
       E("cmode", "MODE", ["COMP", "LIM"], "COMP"), GAIN(), MIX()]},
   ];
   const MODELS = {gate:GATE_MODELS, dyn:DYN_MODELS};
-  const modelOf = (slot, id)=> MODELS[slot].find(m=>m.id === id) || null;
+  /* firmware 3.1: orice model de gate / dinamica merge in ambele sloturi (si pe AUX).
+     Un id care exista in ambele liste (D241, WAVE, 76LA, LA, RIDE, CMB) e varianta slotului. */
+  const OTHER_SLOT = {gate:"dyn", dyn:"gate"};
+  const modelOf = (slot, id)=> MODELS[slot].find(m=>m.id === id) || (MODELS[OTHER_SLOT[slot]] || []).find(m=>m.id === id) || null;
+  const slotModels = (slot)=> [...MODELS[slot], ...(MODELS[OTHER_SLOT[slot]] || []).filter(m=>!MODELS[slot].some(x=>x.id === m.id))];
+  /* model din scena pe care simulatorul nu-l stie (ex. unul nou din firmware): il aratam cu numele lui, ocolit */
+  const unknownModel = (id)=> ({id, name:String(id) + " (necunoscut)", params:[], unknown:true});
   function defaults(slot, id){
     const m = modelOf(slot, id), o = {};
     if (m) for (const p of m.params) o[p.key] = p.def;
@@ -588,7 +594,7 @@ const WM = (()=>{
     const head = el("div", "slothead");
     const on = onBtn(slot === "gate" ? "GATE" : "DYNAMICS", !!d.on, (v)=>{ face.classList.toggle("off", !v); ctx.setOn(v); });
     const sel = el("select", "slotmodel");
-    for (const x of MODELS[slot]){ const o = el("option", "", x.name); o.value = x.id; sel.appendChild(o); }
+    for (const x of slotModels(slot)){ const o = el("option", "", x.name); o.value = x.id; sel.appendChild(o); }
     sel.value = m.id;
     sel.addEventListener("change", ()=>ctx.setModel(sel.value));
     head.append(on, sel, el("span", "slothw", m.hw));
@@ -783,7 +789,7 @@ const WM = (()=>{
     return {redraw};
   }
 
-  return {MODELS, modelOf, defaults, knob, enumCtl, boolCtl, control, onBtn, renderSlot, renderFilter, renderEq,
+  return {MODELS, modelOf, slotModels, unknownModel, defaults, knob, enumCtl, boolCtl, control, onBtn, renderSlot, renderFilter, renderEq,
     fmt, L, G, E, B, I, FLT, EQB, BAND_COLORS, eqBands, VEQ, EQ_MODELS, EQ_NAMES, veqDefaults, isCutType, PROC_ORDERS, TOOL_NAMES, TOOL_PARAMS, drawVU, drawTransfer, drawResp, drawSlotMini,
     transferOut, hasCurve, chanResp, chanPrep, respDb, mkBQ, eqActive, toU, fromU, prepCanvas, slotStages, eqG, eqQ, EQ_MIX, arcPath};
 })();
