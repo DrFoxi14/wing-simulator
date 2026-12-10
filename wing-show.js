@@ -259,7 +259,13 @@ async function snipRec(){
   const now = showNowJson(); SNIP.on = false; renderSnipBtn(); if (!now) return;
   const items = snipDiff(SNIP.base, now, [], []); SNIP.base = null;
   if (!items.length){ $("status").textContent = "SNIPPET: nimic schimbat de la REC, nu s-a salvat."; return; }
-  const nm = String($("showName").value || "").trim() || ("SNIP " + (SHOW.list.filter(x=>x.type === "snip").length + 1)); $("showName").value = "";
+  let nm = String($("showName").value || "").trim(); $("showName").value = "";
+  if (!nm && typeof weAskName === "function"){ // SAVE SNIPPET, ca in WING Edit
+    const v = await weAskName("SAVE SNIPPET", "Numele snippet-ului (" + items.length + " parametri)", "SNIP " + (SHOW.list.filter(x=>x.type === "snip").length + 1));
+    if (v == null || !v){ $("status").textContent = "SNIPPET: nesalvat (" + (v == null ? "CANCEL" : "INVALID NAME") + ")."; return; }
+    nm = v;
+  }
+  nm = nm || ("SNIP " + (SHOW.list.filter(x=>x.type === "snip").length + 1));
   const rec = {type:"snip", name:nm.slice(0, 32), date:new Date().toLocaleString("ro-RO"), from:sceneName, items};
   const ex = SHOW.list.find(x=>x.type === "snip" && x.name === rec.name);
   if (ex && typeof weAsk === "function"){ // ca in WING Edit
@@ -506,6 +512,8 @@ async function showAskRename(x){ // dublu-clic pe nume: RENAME ENTRY (dupa ~ vin
   if (nm == null || nm === x.name) return false;
   if (!nm.trim()){ await weAsk("RENAME ERROR", ["INVALID NAME", {t:"numele nu poate fi gol", cls:"dim"}], [["ok", "OK"]]); return false; }
   const v = nm.trim().slice(0, 32);
+  if (SHOW.list.some((y)=>y !== x && (y.type === "snip") === (x.type === "snip") && y.name === v)){
+    await weAsk("RENAME ERROR", ["FILE NAME EXISTS", {t:"„" + v + "” există deja", cls:"dim"}], [["ok", "OK"]]); return false; }
   await showTx("readwrite", (st)=>showReq(st.put(Object.assign({}, x, {name:v}))));
   $("status").textContent = "SHOW: RENAME „" + x.name + "” → „" + v + "”."; await showRefresh(); return true;
 }
@@ -522,7 +530,14 @@ function safesCount(){
 function showInit(){
   buildSafes(); showRefresh(); if (typeof showfInit === "function") showfInit();
   const st = $("showStore"); if (st && !st._w){ st._w = 1; st.addEventListener("click", async ()=>{
-    const nm = $("showName").value.trim(), ex = nm && SHOW.list.find(x=>x.type !== "snip" && x.name === nm.slice(0, 32));
+    let nm = $("showName").value.trim();
+    if (!nm && typeof weAskName === "function"){ // SAVE SNAPSHOT, ca in WING Edit: numele se scrie in dialog
+      const v = await weAskName("SAVE SNAPSHOT", "Numele scenei (după ~ vine rândul mic)", (sceneName + " " + (SHOW.list.length + 1)).slice(0, 32));
+      if (v == null) return;
+      if (!v){ await weAsk("SAVE SNAPSHOT", ["INVALID NAME", {t:"scena are nevoie de un nume", cls:"dim"}], [["ok", "OK"]]); return; }
+      nm = v;
+    }
+    const ex = nm && SHOW.list.find(x=>x.type !== "snip" && x.name === nm.slice(0, 32));
     if (ex && typeof weAsk === "function"){ // ca in WING Edit
       const r = await weAsk("SNAPSHOT EXISTS", ["„" + ex.name + "”", {t:"OVERWRITE EXISTING SNAPSHOT?", cls:"warn"}], [[null, "CANCEL"], ["new", "SAVE AS NEW"], ["ow", "OVERWRITE"]]);
       if (!r) return;

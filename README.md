@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.6 — SAVE SNAPSHOT / SAVE SNIPPET, FILE NAME EXISTS)
+
+- **STORE** fără nume scris deschide dialogul **SAVE SNAPSHOT**, ca în WING Edit.
+  Numele propus e numele scenei plus numărul.
+- **STOP** la snippet, fără nume, deschide **SAVE SNIPPET**.
+- Un nume gol dă `INVALID NAME`.
+- **RENAME ENTRY** pe un nume care există deja dă **RENAME ERROR / FILE NAME EXISTS**.
+
 ## Ce face (v13.5 — CLEAR HA REMOTE, INIT FADER LAYERS)
 
 - **ROUTING → INPUTS → CLEAR HA REMOTE**: pune pe OFF comutatoarele HA REMOTE
