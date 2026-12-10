@@ -1085,3 +1085,9 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .feedch.sel{background:#f5c400;border-color:#f5c400;border-top-color:var(--fc,#f5c400);color:#000}
 .feedrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .feedrow b{min-width:210px;font:800 10px var(--wfont);letter-spacing:.1em;color:#9a9a9a}
+/* SELECT FX PROCESSOR (pagina INSERT) */
+.inspickt{margin:6px 0 4px}
+/* NAME: LINK, LED, SRC->CH, CH->SRC, LINK ALL pe un rand */
+.wlink .libhb{white-space:nowrap}
+.wlink{flex-wrap:wrap}
+.wlink #chLinkNote{flex-basis:100%}

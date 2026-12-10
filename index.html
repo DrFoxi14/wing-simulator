@@ -513,7 +513,7 @@
             <p class="note">Culoarea canalului (cele 12 culori WING). Se vede pe fader, în bara de sus și în SAVE.</p></div>
           <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NUMELE CANALULUI</label>
             <input id="chNameIn" maxlength="16" autocomplete="off" spellcheck="false">
-            <div class="wlink"><button id="chLink" class="libhb" title="LINK (clink): numele, culoarea și iconița vin de la sursă">LINK</button><button id="chLed" class="libhb" title="LED (led): lumina scribble-ului; stinsă, fâșia e neagră">LED</button><span id="chLinkNote" class="note"></span></div>
+            <div class="wlink"><button id="chLink" class="libhb" title="LINK (clink): numele, culoarea și iconița vin de la sursă">LINK</button><button id="chLed" class="libhb" title="LED (led): lumina scribble-ului; stinsă, fâșia e neagră">LED</button><button id="chSrc2Ch" class="libhb" title="SRC->CH: canalul ia o dată numele, culoarea și iconița sursei">SRC-&gt;CH</button><button id="chCh2Src" class="libhb" title="CH->SRC: sursa ia o dată numele, culoarea și iconița canalului">CH-&gt;SRC</button><button id="chLinkAll" class="libhb" title="ENABLE / DISABLE CUSTOMIZATION LINK pentru toate canalele și AUX-urile">LINK ALL…</button><span id="chLinkNote" class="note"></span></div>
             <label for="chTagsIn" style="margin-top:12px">TAGS</label>
             <input id="chTagsIn" maxlength="80" autocomplete="off" spellcheck="false" placeholder="ex. Cor,Voce (DCA-urile și mute group-urile se pun separat)">
             <p class="note">Numele se schimbă doar în simulator și în SAVE; fișierul .snap original nu se atinge.</p></div></div>
@@ -1778,6 +1778,24 @@ function assignIns(o, n, fx){
   setWing(o, "ins", n, Object.assign({fx, on:k ? (cfg[n] && cfg[n].fx === fx ? !!cfg[n].on : true) : !!(cfg[n] && cfg[n].on)}, keepW));
   resolveInserts(); afterInsChange();
 }
+/* unde sta un insert, cu textul din WING Edit: "CH 11 INSERT PRE", "BUS 3 INSERT POST", "AUX 2 INSERT" */
+function insWhere(o, n){
+  if (!o) return "?";
+  const m = /^([A-Z]+)(\d+)$/.exec(o.id) || [], kind = {CH:"CH", AUX:"AUX", BUS:"BUS", MAIN:"MAIN", MTX:"MATRIX"}[m[1]] || m[1] || o.id;
+  return kind + " " + (m[2] || "") + " " + (o.kind === "aux" ? "INSERT" : n === "1" ? "INSERT PRE" : "INSERT POST");
+}
+/* alegerea unui FX pe insert din pagina INSERT. Daca FX-ul e deja insert in alt loc, intreaba ca WING Edit:
+   "FX PROCESSOR IN USE! WOULD YOU LIKE TO REASSIGN IT?" / "FX WILL BE REMOVED FROM CH 11 INSERT PRE" */
+async function pickIns(o, n, fx){
+  const k = slotNum(fx), own = k ? (typeof libOwners === "function" ? libOwners() : fxOwner)[k] : null;
+  if (own && own !== o.id + ":" + n && typeof weAsk === "function"){
+    const [id, m] = own.split(":");
+    const r = await weAsk("QUESTION", [{t:"FX PROCESSOR IN USE! WOULD YOU LIKE TO REASSIGN IT?"}, {t:"FX WILL BE REMOVED FROM " + insWhere(anyById(id), m), cls:"warn"},
+      {t:"FX" + k + " · " + ((fxRack[k] || {}).model || "NONE") + " → " + insWhere(o, n), cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]);
+    if (r !== "yes"){ if (cur && cur.id === o.id) buildInsertUI(); $("status").textContent = "FX" + k + " a rămas la " + insWhere(anyById(id), m) + "."; return false; }
+  }
+  assignIns(o, n, fx); return true;
+}
 function setInsOn(o, n, on){ const cfg = insCfgOf(o.id) || {}; setWing(o, "ins", n, Object.assign({fx:"NONE"}, cfg[n] || {}, {on})); resolveInserts(); afterInsChange(); }
 function setFxModel(k, m){
   fxRack[k] = {model:m, p:WFX.defaults(m)};
@@ -2230,6 +2248,37 @@ function nameRefreshUI(){
 }
 /* sursa src s-a redenumit / recolorat: canalele legate de ea se iau dupa ea */
 function relinkSrc(src){ let n = 0; for (const c of strips) if (c.clink && c.source === src && syncLink(c)) n++; return n; }
+/* SRC->CH / CH->SRC (WING Edit, CUSTOMIZATION): copiaza o data numele, culoarea si iconita
+   intre sursa si canal (fara LINK). Pe un canal legat, SRC->CH nu schimba ce se vede (vine deja din sursa). */
+function custCopy(c, dir){
+  if (!c || isRoute(c)) return false;
+  const p = srcParts(c.source || ""); if (!p) return false;
+  const t = (cur && cur.id === c.id) ? cur : c, e = rtInEntry(p.grp, p.n, true);
+  if (t.oname === undefined){ setChField(t, "oname", t.name || ""); setChField(t, "ocol", t.col || 1); }
+  if (t.oicon === undefined) setChField(t, "oicon", +t.icon || 0);
+  if (dir === "src2ch"){ setChField(t, "oname", String(e.name || "").trim()); setChField(t, "ocol", e.col || 1); setChField(t, "oicon", +e.icon || 0); syncLink(t); }
+  else {
+    const nm = String(t.name || "").trim();
+    setSrcField(t.source, "name", nm && nm !== t.id ? nm : ""); setSrcField(t.source, "col", (t.col || 1) > 1 ? t.col : ""); setSrcField(t.source, "icon", +t.icon || "");
+  }
+  nameRefreshUI(); if (typeof buildRouting === "function") try{ buildRouting(); }catch(_){}
+  return true;
+}
+/* ENABLE / DISABLE CUSTOMIZATION LINK pentru toate canalele si AUX-urile, cu intrebarea din WING Edit */
+async function custLinkAll(on){
+  const r = typeof weAsk === "function" ? await weAsk(on ? "ENABLE CUSTOMIZATION LINK" : "DISABLE CUSTOMIZATION LINK",
+    on ? ["FOR ALL INPUT AND AUX CHANNELS", {t:"CUSTOMIZATION WILL BE COPIED FROM ACTIVE SOURCE", cls:"warn"}] : ["FOR ALL INPUT AND AUX CHANNELS"], [[null, "CANCEL"], ["yes", "YES"]]) : "yes";
+  if (r !== "yes") return 0;
+  let n = 0;
+  for (const c of strips){
+    if (!!c.clink === !!on || (on && !srcParts(c.source || ""))) continue;
+    const t = (cur && cur.id === c.id) ? cur : c;
+    if (t.oname === undefined){ setChField(t, "oname", t.name || ""); setChField(t, "ocol", t.col || 1); }
+    setChField(t, "clink", !!on); syncLink(t); n++;
+  }
+  nameRefreshUI(); $("status").textContent = (on ? "CUSTOMIZATION LINK pornit" : "CUSTOMIZATION LINK oprit") + " pe " + n + " canale.";
+  return n;
+}
 function setChLink(c, on){
   const t = (cur && cur.id === c.id) ? cur : c;
   if (t.oname === undefined){ setChField(t, "oname", t.name || ""); setChField(t, "ocol", t.col || 1); }
@@ -2257,6 +2306,8 @@ function syncLinkUI(){
   const route = isRoute(cur), p = route ? null : srcParts(cur.source || "");
   b.disabled = route || !p; b.classList.toggle("on", !route && !!cur.clink);
   b.textContent = "LINK" + (p ? " · " + cur.source : "");
+  for (const id of ["chSrc2Ch", "chCh2Src"]){ const x = $(id); if (x) x.disabled = route || !p; }
+  const la = $("chLinkAll"); if (la) la.disabled = route;
   const n = $("chLinkNote"); if (n) n.textContent = route ? "Busurile, matricele și mainurile au numele lor."
     : (cur.clink ? "Legat de sursă: numele și culoarea vin de la " + (cur.source || "—") + " (ROUTING → SURSE). Ce schimbi aici se scrie în sursă."
       : "Nelegat: canalul are numele și culoarea lui. LINK le ia de la sursă, ca pe WING.");
@@ -2719,6 +2770,7 @@ function routeSendRow(m, lvl, oninput, pre){
 let fxSel = 1, fxPage = null, insFxPage = null;
 function fxCtx(k){
   return {slot:k, data:()=>fxRack[k], setModel:(m)=>setFxModel(k, m), setParam:(key, v)=>setFxParam(k, key, v),
+    reset:()=>setFxModel(k, fxRack[k].model), // RESET FX PROCESSOR: modelul ramane, parametrii revin la cei din WING Edit
     usedAt:()=>fxUsedText(k), meter:()=>fxMeters[k]};
 }
 /* DOUBLE CLICK SELECT (SETUP -> Consola, cfg/seldblclick), ca pe WING:
@@ -3174,6 +3226,12 @@ $("chNameIn").addEventListener("input", ()=>{
   chHeaderUI(); updateSummary();
 });
 $("chLink").addEventListener("click", ()=>{ if (cur && !isRoute(cur)) setChLink(cur, !cur.clink); });
+$("chSrc2Ch").addEventListener("click", ()=>{ if (cur && custCopy(cur, "src2ch")) $("status").textContent = "SRC->CH: " + cur.id + " are numele / culoarea sursei " + cur.source + "."; });
+$("chCh2Src").addEventListener("click", ()=>{ if (cur && custCopy(cur, "ch2src")) $("status").textContent = "CH->SRC: sursa " + cur.source + " are numele / culoarea lui " + cur.id + "."; });
+$("chLinkAll").addEventListener("click", async ()=>{ // ca in WING Edit: intai alegi ENABLE sau DISABLE
+  const v = typeof weAsk === "function" ? await weAsk("CUSTOMIZATION LINK", ["FOR ALL INPUT AND AUX CHANNELS"], [[null, "CANCEL"], ["off", "DISABLE"], ["on", "ENABLE"]]) : null;
+  if (v) custLinkAll(v === "on");
+});
 $("chNameIn").addEventListener("change", ()=>{ buildSurface(); buildRouteBank("main"); buildSendsSurface(); updateSurfaceSel(); syncMuteSoloUI(); buildChannelSelect(); $("chSel").value = cur.id; });
 document.querySelectorAll("#homeTabs button").forEach(b=>b.addEventListener("click", ()=>{
   homeSub = b.dataset.h;
@@ -3336,12 +3394,12 @@ function buildInsertUI(){
     const opts = [["NONE", "NONE"]];
     for (let j = 1; j <= 16; j++){
       const own = fxOwner[j], mine = own === cur.id + ":" + n, m = fxRack[j].model;
-      opts.push(["FX" + j, "FX" + j + " · " + (m === "NONE" ? "gol" : m) + (own && !mine ? " (la " + own.split(":")[0] + ")" : ""), m === "NONE"]);
+      opts.push(["FX" + j, "FX" + j + " · " + (m === "NONE" ? "gol" : m) + (own && !mine ? " · " + insWhere(anyById(own.split(":")[0]), own.split(":")[1]) : own ? "" : " · - FREE -"), m === "NONE"]);
     }
     const busy = k && fxOwner[k] && fxOwner[k] !== cur.id + ":" + n;
     const ag = n === "2" && !isRoute(cur) ? amixModeOf(x) : "";
     const f = WP.hfield(insLabel(cur, n), ag ? "AUTOMIX " + ag : k ? x.fx + " " + (fxRack[k] ? fxRack[k].model : "") + (busy ? " · OCUPAT" : "") : "NONE",
-      {options:opts, value:x.fx || "NONE", onSelect:(v)=>assignIns(cur, n, v), cls:"model"});
+      {options:opts, value:x.fx || "NONE", onSelect:(v)=>{ pickIns(cur, n, v).then(()=>{ if (cur) buildInsertUI(); }); }, cls:"model"});
     const ed = WP.obtn("EDIT", n === insView, ()=>{ insView = n; buildInsertUI(); });
     // STATUS ($stat pe WING): - fara FX, OK cand FX-ul e al lui, N/A cand slotul e luat sau gol
     const st = ag ? "OK" : !k ? "-" : (busy || !fxRack[k] || fxRack[k].model === "NONE") ? "N/A" : "OK";
@@ -3365,7 +3423,8 @@ function buildInsertUI(){
     body.appendChild(WP.el("p", "note", "Niciun FX pe " + insLabel(cur, insView) + ". Alege un slot FX1–FX16 (din listă sau de mai jos): "
       + (isRoute(cur) ? (insView === "1" ? "PRE stă înainte de EQ." : "POST stă după dinamică, înainte de fader.")
         : (insView === "1" ? "INSERT 1 stă unde zice ORDINEA PROCESĂRII (litera I)." : "INSERT 2 stă după procesare, înainte de fader."))));
-    // ca pe WING: lista sloturilor FX, cu modelul si cine il tine; clic = il pune pe insert
+    // ca pe WING: lista sloturilor FX (SELECT FX PROCESSOR), cu modelul si cine il tine; clic = il pune pe insert
+    body.appendChild(WP.el("div", "whst inspickt", "SELECT FX PROCESSOR"));
     const grid = WP.el("div", "fxrack inspick"); body.appendChild(grid);
     const on = insView;
     for (let j = 1; j <= 16; j++){
@@ -3374,9 +3433,10 @@ function buildInsertUI(){
       d.innerHTML = "<small></small><b></b><em></em>";
       d.querySelector("small").textContent = "FX" + j + (j <= 8 ? " · PREMIUM" : "");
       d.querySelector("b").textContent = s.model === "NONE" ? "—" : s.model;
-      d.querySelector("em").textContent = used ? "la " + used : (s.model === "NONE" ? "gol" : "liber");
-      d.title = used ? "FX" + j + " e deja la " + used + "; dacă-l alegi aici, e mutat de acolo (un FX stă într-un singur loc)" : "pune FX" + j + " pe " + insLabel(cur, on) + (s.model === "NONE" ? " (slot gol: modelul îl alegi după, din FX MODEL)" : "");
-      d.addEventListener("click", ()=>{ assignIns(cur, on, "FX" + j); insView = on; buildInsertUI(); });
+      const ow = fxOwner[j] ? fxOwner[j].split(":") : null;
+      d.querySelector("em").textContent = ow ? insWhere(anyById(ow[0]), ow[1]) : "- FREE -";
+      d.title = used ? "FX" + j + " e deja la " + used + "; dacă-l alegi aici, WING Edit întreabă dacă îl muți (un FX stă într-un singur loc)" : "pune FX" + j + " pe " + insLabel(cur, on) + (s.model === "NONE" ? " (slot gol: modelul îl alegi după, din FX MODEL)" : "");
+      d.addEventListener("click", ()=>{ pickIns(cur, on, "FX" + j).then((ok)=>{ if (ok){ insView = on; buildInsertUI(); } }); });
       grid.appendChild(d);
     }
     return;

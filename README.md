@@ -6,6 +6,28 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v11.7 — CUSTOMIZATION: SRC->CH, CH->SRC, LINK ALL)
+
+- Pe pagina NAME a canalului (HOME → NAME), lângă LINK:
+  - **SRC->CH**: canalul ia o dată numele, culoarea și iconița sursei, fără LINK.
+  - **CH->SRC**: sursa ia o dată numele, culoarea și iconița canalului. Le văd
+    toate canalele legate de ea.
+  - **LINK ALL…**: ENABLE / DISABLE CUSTOMIZATION LINK `FOR ALL INPUT AND AUX
+    CHANNELS`, cu întrebarea din WING Edit (`CUSTOMIZATION WILL BE COPIED FROM
+    ACTIVE SOURCE`).
+
+## Ce face (v11.6 — inserturile ca în WING Edit: REASSIGN și RESET)
+
+- Pagina INSERT, fără FX: lista **SELECT FX PROCESSOR**. Fiecare FX arată unde
+  e folosit (`CH 11 INSERT PRE`, `BUS 3 INSERT POST`) sau `- FREE -`.
+- Dacă alegi un FX care e deja insert în alt loc, apare întrebarea din WING Edit:
+  `FX PROCESSOR IN USE! WOULD YOU LIKE TO REASSIGN IT?` /
+  `FX WILL BE REMOVED FROM CH 11 INSERT PRE`.
+  - **YES** îl mută;
+  - **CANCEL** îl lasă unde era (înainte se muta fără să întrebe).
+- **RESET** pe pagina FX-ului (`RESET FX PROCESSOR` / `ARE YOU SURE?`):
+  parametrii revin la valorile din WING Edit, modelul rămâne.
+
 ## Ce face (v11.5 — FEED CONFIGURATION și VECTOR SCOPE, ca în WING Edit)
 
 - **FEED CONFIGURATION** pe busuri și matrice (pagina MAIN a busului): fereastra

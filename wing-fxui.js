@@ -594,6 +594,15 @@ const WFX = (()=>{
       });
       hdr.appendChild(tb);
     }
+    if (def && ctx.reset){ // RESET FX PROCESSOR, ca in WING Edit: intreaba, apoi parametrii revin la valorile de pornire
+      const rb = el("button", "wfxtap wfxreset", "RESET"); rb.title = "RESET FX PROCESSOR: parametrii revin la valorile din WING Edit (modelul rămâne)";
+      rb.addEventListener("click", async ()=>{
+        const r = typeof weAsk === "function" ? await weAsk("RESET FX PROCESSOR", [{t:"FX" + ctx.slot + " · " + (SP.names[d.model] || d.model), cls:"dim"}, {t:"ARE YOU SURE?", cls:"warn"}], [[null, "CANCEL"], ["yes", "YES"]]) : "yes";
+        if (r !== "yes") return;
+        ctx.reset(); if (box.isConnected && box.firstChild === pg) render(box, ctx); // paginile care nu se refac singure
+      });
+      hdr.appendChild(rb);
+    }
     hdr.appendChild(el("span", "sp"));
     const used = WP.hfield("INSERT ÎN", ctx.usedAt() || "— (nefolosit)"); used.classList.add("wfxused"); hdr.appendChild(used);
     pg.appendChild(hdr);
