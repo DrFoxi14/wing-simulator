@@ -2219,21 +2219,27 @@ function bankPan(el, c){
   const p = document.createElement("div"); p.className = "bpan"; p.title = "PAN";
   p.innerHTML = "<i></i>"; el.appendChild(p);
   const val = ()=> +(workFor(c).pan ?? 0) || 0;
-  const show = ()=>{ const v = val(); p.firstChild.style.left = ((v + 100) / 2) + "%"; p.title = "PAN " + (v === 0 ? "C" : (v < 0 ? "L " : "R ") + Math.abs(v)); };
+  /* encoderul fasiei, ca pe WING: user/cmode alege ce schimba (GAIN, GATE, COMP, FILT, F1-F3, PAN) */
+  const K = (typeof stripKnob === "function") ? stripKnob(c) : null;
+  if (K){ p.dataset.cm = K.mode; p.classList.toggle("none", !!K.none); }
+  const show = ()=>{
+    if (K){ if (!K.none){ p.style.setProperty("--v", Math.round(Math.max(0, Math.min(1, K.pos())) * 100) + "%"); p.classList.toggle("off", !!K.on && !K.on()); } p.title = K.txt(); return; }
+    const v = val(); p.firstChild.style.left = ((v + 100) / 2) + "%"; p.title = "PAN " + (v === 0 ? "C" : (v < 0 ? "L " : "R ") + Math.abs(v)); };
   let drag = null;
   p.addEventListener("pointerdown", (e)=>{
-    if (e.button !== 0) return;
+    if (e.button !== 0 || (K && K.none)) return;
     e.preventDefault(); e.stopPropagation(); try{ p.setPointerCapture(e.pointerId); }catch(_){}
-    drag = {x:e.clientX, v:val(), w:p.getBoundingClientRect().width || 50};
+    drag = {x:e.clientX, v:K ? K.pos() : val(), w:p.getBoundingClientRect().width || 50};
   });
   p.addEventListener("pointermove", (e)=>{
     if (!drag) return;
+    if (K){ K.set(drag.v + (e.clientX - drag.x) / drag.w); show(); return; }
     setStripPan(c, Math.round(Math.max(-100, Math.min(100, drag.v + (e.clientX - drag.x) / drag.w * 200))));
   });
   const end = ()=>{ drag = null; };
   p.addEventListener("pointerup", end); p.addEventListener("pointercancel", end);
   p.addEventListener("click", (e)=>e.stopPropagation());
-  p.addEventListener("dblclick", (e)=>{ e.stopPropagation(); setStripPan(c, 0); });
+  p.addEventListener("dblclick", (e)=>{ e.stopPropagation(); if (K){ if (!K.none){ K.reset(); show(); } return; } setStripPan(c, 0); });
   el._pan = show; show();
 }
 function setStripPan(c, v){

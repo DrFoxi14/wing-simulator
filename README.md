@@ -6,6 +6,23 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.7 — encoderul fâșiei: GAIN, GATE, COMP, FILT, F1–F3, PAN)
+
+- Bara de sub numele fiecărei fâșii e encoderul de deasupra fader-ului.
+  Cele 8 butoane din panoul CUSTOM CONTROLS (`user/cmode`) aleg ce schimbă:
+  - **GAIN**: gain-ul preamp-ului sursei; se scrie la EXPORT în io/in;
+  - **GATE**: pragul gate-ului;
+  - **COMP**: pragul compresorului (PEAK REDUCTION la modelele LA);
+  - **FILT**: frecvența LOW CUT;
+  - **F1–F3**: sendul spre busul sau matricea din `user/cuser` (se aleg în
+    SETUP → Custom Controls);
+  - **PAN**: pan-ul, ca până acum.
+- Tragi stânga-dreapta; dublu-clic dă valoarea implicită. Bara e
+  estompată când blocul e oprit.
+- GPIO 1–4 (mod TGL / IN / OUT și starea) se văd în SETUP → Custom
+  Controls → GPIO. Butoanele GPIO le schimbă starea. Totul se scrie la
+  EXPORT.
+
 ## Ce face (v8.6 — CUSTOM CONTROLS: encoderele și butoanele utilizatorului)
 
 - Tot ce e în `ce_data.user` se citește din scenă:

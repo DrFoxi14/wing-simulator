@@ -81,7 +81,9 @@ function parseCC(raw){
   }
   const set = (k, rows)=>{ const s = u[k] || {}, out = {}; for (let c = 1; c <= 4; c++){ out[c] = {}; for (const r of rows) out[c][r] = node((s[c] || {})[r]); } return out; };
   return {sel:Math.min(16, Math.max(1, Math.round(+u.sel || 1))), mode:u.mode || "USER", cmode:u.cmode || "PAN", pages, user:set("user", ["bu", "bd"]), gpio:set("gpio", ["bu"]),
-    daw:{1:set("daw1", ["bu", "bd"]), 2:set("daw2", ["bu", "bd"]), 3:set("daw3", ["bu", "bd"]), 4:set("daw4", ["bu", "bd"])}};
+    daw:{1:set("daw1", ["bu", "bd"]), 2:set("daw2", ["bu", "bd"]), 3:set("daw3", ["bu", "bd"]), 4:set("daw4", ["bu", "bd"])},
+    cuser:{1:+(u.cuser || {})[1] || 1, 2:+(u.cuser || {})[2] || 1, 3:+(u.cuser || {})[3] || 1},
+    gpio_hw:[1, 2, 3, 4].map(i=>{ const g = (ce.gpio || {})[i] || {}; return {mode:g.mode || "TGLNO", gpstate:!!g.gpstate}; })};
 }
 let CC = parseCC(null), CC_BASE = ccClone(CC);
 const CCRT = {gpio:{}, midi:{}, tog:{}, edit:"P1", flash:{}}; // ce tine doar simulatorul (GPIO, MIDI) + editorul
@@ -287,7 +289,8 @@ function ccBtn(n, key){
   if (m === "OTHER") return ccOther(n);
   if (m === "GPIO"){ const g = String(n.GPIO || "A"), L = g[0], push = /-P$/.test(g);
     if (/S$/.test(g)) return {name:"GPIO " + g, lit:()=>false, press:()=>ccSay("GPIO: întârzierea de pornire " + g + " (doar pe consolă).")};
-    return {name:"GPIO " + L, lit:()=>!!CCRT.gpio[L], press:()=>{ CCRT.gpio[L] = push ? true : !CCRT.gpio[L]; ccSay("GPIO " + L + (CCRT.gpio[L] ? " ON" : " OFF") + " (offline)."); }, up:push ? ()=>{ CCRT.gpio[L] = false; } : null}; }
+    const G = CC.gpio_hw["ABCD".indexOf(L)] || {};
+    return {name:"GPIO " + L, lit:()=>!!G.gpstate, press:()=>{ G.gpstate = push ? true : !G.gpstate; ccSay("GPIO " + L + (G.gpstate ? " ON" : " OFF") + " (ieșirea GPIO e pe consolă)."); }, up:push ? ()=>{ G.gpstate = false; } : null}; }
   if (m === "FSTART"){ const o = ccObj(n.ch); return o && {name:ch("FSTART"), lit:()=>false, press:()=>ccSay("FADER START " + (o.name || o.id) + ": pornește playerul când urci fader-ul (pe consolă).")}; }
   if (m === "SHOWCTL" || m === "SCENES") return {name:m === "SHOWCTL" ? "SHOW" : "SCENES", lit:()=>ccView() === "library", press:()=>showView("library")};
   if (/^MIDI/.test(m)){
@@ -433,6 +436,59 @@ function buildCC(){
     }
   }
   box.append(encs, b1, b2);
+  box.appendChild(ccCmodeRow(el));
+}
+/* cele 8 butoane din dreapta-sus a consolei: ce face encoderul de deasupra fiecarei fasii */
+const CC_CMODE_TXT = {HA:"GAIN", GATE:"GATE", COMP:"COMP", FLT:"FILT", U1:"F1", U2:"F2", U3:"F3", PAN:"PAN"};
+function ccCmodeRow(el){
+  const r = el("div", "cccm"); r.title = "ENCODERUL FĂȘIEI (user/cmode): ce schimbă bara de sub numele fiecărei fâșii";
+  for (const m of CC_CMODES){
+    const b = el("button", m === CC.cmode ? "on" : "", CC_CMODE_TXT[m]);
+    if (/^U/.test(m)) b.title = "F" + m[1] + ": send spre " + ccCuserTgt(+m[1]);
+    b.addEventListener("click", ()=>{ CC.cmode = m; buildCC(); if (typeof buildSurface === "function") buildSurface(); if ($("ccSetup") && $("ccSetup").offsetParent) buildCCSetup(); });
+    r.appendChild(b);
+  }
+  return r;
+}
+/* F1-F3 (cuser): 1..16 = SEND BUS 1..16, 17..24 = SEND MTX 1..8 */
+const ccCuserTgt = (k)=>{ const v = Math.round(+CC.cuser[k] || 1); return v <= 16 ? "BUS" + v : "MTX" + (v - 16); };
+/* encoderul de deasupra fasiei (bara de sub nume), dupa user/cmode */
+function stripKnob(c){
+  if (!c || isRoute(c)) return null;
+  const m = CC.cmode, W = ()=> wingOf(workFor(c)), T = ()=> (cur && cur.id === c.id) ? cur : c;
+  const edit = (node, key, v)=>{ const t = T(); setWing(t, node, key, v); pushWing(t, node); if (cur && cur.id === c.id && typeof redrawChannelPages === "function") redrawChannelPages(); };
+  const lin = (a, b, get, set, txt, def)=>({pos:()=>(get() - a) / (b - a), set:(p)=>set(a + Math.max(0, Math.min(1, p)) * (b - a)), txt, reset:()=>{ if (def != null) set(def); }});
+  if (m === "HA"){
+    const src = srcOf(c), p = srcParts(src), e = p && rtInEntry(p.grp, p.n, false);
+    if (!e || e.g == null) return {mode:"HA", none:true, txt:()=>"GAIN — (sursa " + (src || "—") + " nu are preamp)"};
+    const get = ()=> +(rtInEntry(p.grp, p.n, false) || {}).g || 0;
+    return Object.assign({mode:"HA"}, lin(-3, 45.5, get, (v)=>{ setSrcField(src, "g", Math.round(v * 2) / 2); if (cur && cur.id === c.id && typeof buildChInput === "function") buildChInput(); },
+      ()=>"GAIN " + src + " " + (get() > 0 ? "+" : "") + get().toFixed(1) + " dB", null));
+  }
+  if (m === "GATE"){
+    if (W().gate == null || W().gate.thr == null) return {mode:"GATE", none:true, txt:()=>"GATE —"};
+    const get = ()=> +W().gate.thr;
+    return Object.assign({mode:"GATE", on:()=>!!W().gate.on}, lin(-80, 0, get, (v)=>edit("gate", "thr", Math.round(v * 2) / 2), ()=>"GATE THR " + get().toFixed(1) + " dB" + (W().gate.on ? "" : " (oprit)"), -40));
+  }
+  if (m === "COMP"){
+    const d = W().dyn || {}, k = d.thr != null ? "thr" : d.peak != null ? "peak" : null;
+    if (!k) return {mode:"COMP", none:true, txt:()=>"COMP —"};
+    const get = ()=> +W().dyn[k], a = k === "thr" ? -60 : 0, b = k === "thr" ? 0 : 100;
+    return Object.assign({mode:"COMP", on:()=>!!W().dyn.on}, lin(a, b, get, (v)=>edit("dyn", k, k === "thr" ? Math.round(v * 2) / 2 : Math.round(v)),
+      ()=>(k === "thr" ? "COMP THR " + get().toFixed(1) + " dB" : "PEAK RED. " + get()) + (W().dyn.on ? "" : " (oprit)"), k === "thr" ? 0 : null));
+  }
+  if (m === "FLT"){
+    if (!W().flt) return {mode:"FLT", none:true, txt:()=>"LOW CUT —"};
+    const get = ()=> Math.max(20, +W().flt.lcf || 100);
+    return {mode:"FLT", on:()=>!!W().flt.lc, pos:()=>Math.log(get() / 20) / Math.log(100), set:(p)=>edit("flt", "lcf", Math.round(20 * Math.pow(100, Math.max(0, Math.min(1, p))))),
+      txt:()=>"LOW CUT " + Math.round(get()) + " Hz" + (W().flt.lc ? "" : " (oprit)"), reset:()=>edit("flt", "lcf", 100)};
+  }
+  if (/^U[123]$/.test(m)){
+    const tgt = ccCuserTgt(+m[1]), s = ccSendObj(c, tgt);
+    if (!s) return {mode:m, none:true, txt:()=>"F" + m[1] + " —"};
+    return {mode:"U", pos:()=>WP.fdb2pos(s.get()), set:(p)=>s.set(WP.fpos2db(p)), txt:()=>"F" + m[1] + " SEND " + tgt + " " + fdrTxt(s.get()), reset:()=>s.set(0)};
+  }
+  return null; // PAN: bara de pan obisnuita
 }
 function ccShowPanel(box, el){
   const list = (typeof SHOW !== "undefined" && SHOW.list) || [];
@@ -512,6 +568,12 @@ function buildCCSetup(){
   const cm = document.createElement("select"); for (const m of (CC_CMODES.includes(CC.cmode) ? CC_CMODES : [CC.cmode, ...CC_CMODES])){ const o = el("option", "", m); o.value = m; cm.appendChild(o); }
   cm.value = CC.cmode; cm.addEventListener("change", ()=>{ CC.cmode = cm.value; if (typeof buildSurface === "function") buildSurface(); });
   top.append(lab("SET", s), lab("BUTOANE (mod)", md), lab("ENCODERE FĂȘII", cm));
+  for (const k of [1, 2, 3]){ // F1-F3: spre ce send merg encoderele fasiilor
+    const f = document.createElement("select");
+    for (let v = 1; v <= 24; v++){ const o = el("option", "", v <= 16 ? "BUS " + v : "MTX " + (v - 16)); o.value = v; f.appendChild(o); }
+    f.value = CC.cuser[k]; f.addEventListener("change", ()=>{ CC.cuser[k] = +f.value; buildCC(); if (CC.cmode === "U" + k && typeof buildSurface === "function") buildSurface(); });
+    top.appendChild(lab("F" + k, f));
+  }
   box.appendChild(top);
   const S = ccSetOf(CCRT.edit), grid = el("div", "ccgrid");
   const RN = {enc:"ENCODER", bu:"BUTON SUS", bd:"BUTON JOS"};
@@ -527,6 +589,13 @@ function buildCCSetup(){
       h.append(cs, lb);
     }
     col.appendChild(h);
+    if (CCRT.edit === "G"){ // GPIO-ul de pe spate: cum e legat si starea lui
+      const G = CC.gpio_hw[c - 1], gm = document.createElement("select"); gm.className = "ccf";
+      for (const v of ["TGLNO", "TGLNC", "INNO", "INNC", "OUTNO", "OUTNC"]){ const o = el("option", "", v); o.value = v; gm.appendChild(o); }
+      gm.value = G.mode; gm.addEventListener("change", ()=>{ G.mode = gm.value; });
+      const st = el("button", "mchk" + (G.gpstate ? " on" : ""), "STATE"); st.addEventListener("click", ()=>{ G.gpstate = !G.gpstate; st.classList.toggle("on", G.gpstate); buildCC(); });
+      const r = el("div", "ccrow"); r.append(el("small", "", "GPIO " + c + " (MOD / STARE)"), gm, st); col.appendChild(r);
+    }
     for (const row of S.rows){
       const n = C[row], r = el("div", "ccrow");
       r.appendChild(el("small", "", RN[row]));
@@ -554,6 +623,9 @@ function buildCCSetup(){
 function ccExport(d){
   const u = d && d.ce_data && d.ce_data.user; if (!u || !CC_BASE) return;
   sxSet(u, "sel", CC.sel, CC_BASE.sel); sxSet(u, "mode", CC.mode, CC_BASE.mode); sxSet(u, "cmode", CC.cmode, CC_BASE.cmode);
+  if (u.cuser) for (const k of [1, 2, 3]) sxSet(u.cuser, String(k), CC.cuser[k], CC_BASE.cuser[k]);
+  const gh = d.ce_data.gpio; if (gh) for (let i = 0; i < 4; i++){ const o = gh[i + 1]; if (!o) continue;
+    sxSet(o, "mode", CC.gpio_hw[i].mode, CC_BASE.gpio_hw[i].mode); sxSet(o, "gpstate", CC.gpio_hw[i].gpstate, CC_BASE.gpio_hw[i].gpstate); }
   const J = (o)=>JSON.stringify(o);
   const nodes = (dst, cur, base, rows)=>{ for (const r of rows) if (J(cur[r]) !== J(base[r])) dst[r] = ccClone(cur[r]); };
   for (let p = 1; p <= 16; p++) for (let c = 1; c <= 4; c++){

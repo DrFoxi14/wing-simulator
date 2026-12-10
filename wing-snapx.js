@@ -333,6 +333,7 @@ function buildSnapExport(){
       if ((e.mode || "M") !== (b.mode || "M")) o.mode = e.mode || "M";
       if (!!e.mute !== !!b.mute) o.mute = !!e.mute;
       if (!!e.pol !== !!b.pol) o.pol = !!e.pol;
+      if ("g" in o && e.g != null && b.g != null) sxSet(o, "g", +e.g, +b.g); // GAIN (preamp), din encoderul fasiei
       if (e.osc && o.osc){ const bo = b.osc || {}; for (const k of ["lvl", "mode", "f"]) sxSet(o.osc, k, e.osc[k], bo[k]); } // OSCILATORUL
       if (g === "USR" && o.user){ // USER SIGNAL / USER PATCH
         const eu = e.user || {grp:"OFF", in:1}, bu = b.user || {grp:"OFF", in:1};

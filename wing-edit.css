@@ -918,3 +918,18 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .solorow .clrsolo{font-size:10px;padding:6px 2px;white-space:nowrap}
 .rightpanel button.ccb{white-space:normal;line-height:1.1;font-size:7.5px;display:flex;align-items:center;justify-content:center;word-break:break-word}
 .ccb span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* user/cmode: encoderele fasiilor */
+.cccm{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;margin-top:2px}
+.rightpanel .cccm button{padding:3px 0;font:700 6.5px var(--wfont);letter-spacing:0;min-width:0;min-height:0}
+.ccknob{width:24px;height:24px}
+.ccknob::after{inset:4px}
+.rightpanel button.ccb{min-height:23px;padding:2px 1px}
+.bpan[data-cm] i{display:none}
+.bpan[data-cm]{background:linear-gradient(90deg,var(--cmc) 0 var(--v),#1b1b1b var(--v) 100%) !important}
+.bpan[data-cm].off{opacity:.45}
+.bpan[data-cm="HA"]{--cmc:#d93a3a}
+.bpan[data-cm="GATE"]{--cmc:#e2bf1d}
+.bpan[data-cm="COMP"]{--cmc:#ea7f1c}
+.bpan[data-cm="FLT"]{--cmc:#9466c8}
+.bpan[data-cm="U"]{--cmc:#3478d6}
+.bpan[data-cm].none{background:#1b1b1b !important;opacity:.4}
