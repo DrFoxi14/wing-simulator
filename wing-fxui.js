@@ -603,6 +603,14 @@ const WFX = (()=>{
     const redraw = ()=>{ if (cv) draw(cv, d.model, ctx.data().p, ctx.meter && ctx.meter()); };
     if (def) hdr.appendChild(WP.hring(MIXP, +(d.p.fxmix ?? 100), (v)=>{ ctx.setParam("fxmix", v); redraw(); }, {label:"FX MIX"}));
     const parW = {}; // widgeturile parametrilor (TAP le actualizeaza)
+    // fata aparatului (wing-fxfaces.js) si randurile de jos arata aceiasi parametri: ce misti intr-o parte se vede si in cealalta
+    let face = null; const fregs = {};
+    const fxReg = (k, c)=>{ (fregs[k] = fregs[k] || []).push(c); return c; };
+    const sync = (k, v, from)=>{
+      for (const c of fregs[k] || []) if (c !== from && c.setValue) c.setValue(v);
+      if (parW[k] && parW[k] !== from && parW[k].setValue) parW[k].setValue(v);
+      if (face) face.refresh(ctx.data().p);
+    };
     const tapP = def && TAP_KEY[d.model] && def.sections.flatMap(x=>x[1]).find(p=>p.key === TAP_KEY[d.model]);
     if (tapP){ // TAP tempo, ca pe WING: timpul delay-ului = intervalul dintre apasari
       const tb = el("button", "wfxtap", "TAP"); tb.title = "apasă în ritm: TIME = intervalul dintre apăsări (media ultimelor 4)";
@@ -611,7 +619,7 @@ const WFX = (()=>{
         const ms = tapTempo(ctx.slot); tb.classList.add("hit"); setTimeout(()=>tb.classList.remove("hit"), 90);
         if (ms == null) return;
         const v = Math.round(Math.min(+tapP.b, Math.max(+tapP.a, ms)));
-        ctx.setParam(tapP.key, v); if (parW[tapP.key] && parW[tapP.key].setValue) parW[tapP.key].setValue(v);
+        ctx.setParam(tapP.key, v); sync(tapP.key, v, null);
         tb.textContent = "TAP " + v + " ms" + (v > 0 ? " · " + Math.round(60000 / v) + " BPM" : ""); redraw();
       });
       hdr.appendChild(tb);
@@ -645,9 +653,18 @@ const WFX = (()=>{
         : "Slot gol. Alege un model din FX TYPE ca să-l poți pune ca insert."));
       return {redraw(){}, meter(){}};
     }
-    cv = el("canvas", "wfxg"); body.appendChild(cv);
+    let io = null;
+    if (typeof WFXF !== "undefined" && WFXF.has(d.model)) face = WFXF.build(d.model, def, d.p, (k, v, from)=>{ ctx.setParam(k, v); sync(k, v, from); redraw(); }, fxReg);
+    if (face){ // ca in WING Edit: fata aparatului; graficul ramane doar unde il are si fata (SPKMAN, DEQ, C5)
+      const fw = el("div", "wfxface"); fw.appendChild(face.el);
+      io = el("div", "wfxio"); io.innerHTML = '<div><b><i></i></b><span>IN</span></div><div><b><i></i></b><span>OUT</span></div>'; fw.appendChild(io);
+      body.appendChild(fw);
+      const gs = face.el.querySelector(".fxgr"); if (gs){ cv = el("canvas", "wfxg"); gs.appendChild(cv); }
+      if (window.ResizeObserver){ const ro = new ResizeObserver(()=>{ if (!fw.isConnected){ ro.disconnect(); return; } if (fw.clientWidth) face.fit(); }); ro.observe(fw); }
+      requestAnimationFrame(()=>face.fit());
+    } else { cv = el("canvas", "wfxg"); body.appendChild(cv); }
     // graficul se deseneaza la marimea reala: si cand pagina era ascunsa la creare (altfel iese intins)
-    if (window.ResizeObserver){ const ro = new ResizeObserver(()=>{ if (!cv.isConnected){ ro.disconnect(); return; } if (cv.clientWidth) redraw(); }); ro.observe(cv); }
+    if (cv && window.ResizeObserver){ const ro = new ResizeObserver(()=>{ if (!cv.isConnected){ ro.disconnect(); return; } if (cv.clientWidth) redraw(); }); ro.observe(cv); }
     if (d.model === "GEQ"){
       const row = el("div", "wgeq");
       for (const [k, f] of GEQ_BANDS){
@@ -659,10 +676,11 @@ const WFX = (()=>{
           const z = 50, top = Math.max(u * 100, z), bot = Math.min(u * 100, z); const fl = c.querySelector(".f"); fl.style.bottom = bot + "%"; fl.style.height = (top - bot) + "%";
           c.querySelector("b").textContent = (v > 0 ? "+" : "") + v.toFixed(v % 1 ? 2 : 0); };
         WP.bindValue(c, GEQ_P, ()=>v, (nv)=>{ v = nv; show(); ctx.setParam(k, nv); redraw(); });
+        c.setValue = (nv)=>{ v = +nv || 0; show(); }; fxReg(k, c);
         c.title = (f >= 1000 ? (f / 1000) + " kHz" : f + " Hz");
         show(); row.appendChild(c);
       }
-      body.appendChild(row);
+      ((face && face.slot("geq")) || body).appendChild(row);
     }
     if (d.model === "PCORR"){
       const row = el("div", "wnotes");
@@ -672,14 +690,14 @@ const WFX = (()=>{
         if (n.includes("#")) b.classList.add("blk");
         row.appendChild(b);
       }
-      body.appendChild(row);
+      ((face && face.slot("notes")) || body).appendChild(row);
     }
     const ns = def.ns || [];
     for (const [title, ps] of def.sections){
       const row = el("div", "wparams wfxrow" + (ps.length > 6 ? " many" : ""));
       row.appendChild(el("div", "whst", title));
       for (const p of ps){
-        const w = WP.wpar(p, d.p[p.key] ?? p.def, (v)=>{ ctx.setParam(p.key, v); redraw(); }); parW[p.key] = w;
+        const w = WP.wpar(p, d.p[p.key] ?? p.def, (v)=>{ ctx.setParam(p.key, v); sync(p.key, v, w); redraw(); }); parW[p.key] = w;
         if (ns.includes(p.key)){ w.classList.add("ns"); w.title = "din scenă — încă nu se aude"; }
         row.appendChild(w);
       }
@@ -687,7 +705,14 @@ const WFX = (()=>{
     }
     if (def.note) body.appendChild(el("p", "note wfxnote", def.note));
     requestAnimationFrame(redraw);
-    return {redraw, meter(){ redraw(); }};
+    const ioPc = (db)=> Math.min(100, Math.max(0, ((db ?? -120) + 60) / 60 * 100)).toFixed(1) + "%";
+    return {redraw, meter(){
+      redraw();
+      if (!face) return;
+      const m = (ctx.meter && ctx.meter()) || {}, live = !ctx.assigned || !!(ctx.assigned() || ctx.usedAt());
+      face.meter(live ? m : {gr:0});
+      if (io){ const b = io.querySelectorAll("i"); b[0].style.height = ioPc(live ? m.inp : -120); b[1].style.height = ioPc(live ? m.out : -120); }
+    }};
   }
   return {DEFS, LIST, defaults, simulated, fxName, render, draw, tapTempo, TAP_KEY};
 })();

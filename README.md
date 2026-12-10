@@ -6,6 +6,18 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.24 — fețele aparatelor FX, ca în WING Edit)
+
+- Toate cele 64 de modele din rack-ul FX (FX1–FX16) au fața aparatului, ca în WING Edit: reverb-urile WING crem, cu afișaj
+  și fadere (HALL, ROOM, CHAMBER, PLATE, CONCERT, AMBIENCE), VINTAGE REVERB / ROOM cu cifre roșii, PLATE / DUAL FX / STEREO
+  PITCH albastre cu afișaj, pedalele (CHORUS, FLANGER, SHIMMER, BBD, SUB OCTAVER, BODYREZ), amplificatoarele (ANGEL, UK ROCK,
+  JAZZ CLEAN, DELUXE, RACK AMP), EQ-urile (PIA 560 cu fadere, SOUL, EVEN 88 / 84, FORTISSIMO, PULSAR, MACH EQ4),
+  C5-COMBINATOR, DEQ și SPEAKER MANAGER cu graficul în față, PRECISION LIMITER și TAPE MACHINE cu VU, strip-urile de canal
+  (*EVEN*, *SOUL*, *VINTAGE*, *BUS*, *MASTER*) cu câte un panou pe modul.
+- Fiecare buton, fader sau listă e legat de parametrul lui din scenă. Ce miști pe față se vede și în rândurile de jos
+  (și invers), în afișaje și la EXPORT. Fețele sunt desenate în CSS/SVG, nu sunt imaginile Behringer.
+- La fel pe pagina INSERT a canalului și în fereastra POP OUT. Lângă față: contoarele IN / OUT ale FX-ului.
+
 ## Ce face (v17.23 — INIT CONSOLE cu SCOPE, ca în WING Edit)
 
 - **SETUP → INIT CONSOLE**: alegi fâșiile (CH 1–40, AUX, BUS, MAIN, MTX), DCA-urile, mute group-urile și FX-urile, plus

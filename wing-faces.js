@@ -20,6 +20,9 @@ const WF = (()=>{
       + rg("kggreen", "#9be89b", "#2c9a3c", "#0b4d16") + rg("kgyellow", "#fff7a8", "#e9cf24", "#8a7300")
       + rg("kgwhite", "#ffffff", "#e6e6e6", "#9a9a9a") + rg("kggrey", "#bdbdbd", "#7a7a7a", "#3a3a3a")
       + rg("kgsilverb", "#ffffff", "#d7dbe0", "#7d8590")
+      + rg("kgorange", "#ffd6a6", "#f08a1c", "#7a3a00") + rg("kgpurple", "#dcb8ff", "#8a3fd1", "#3a0f66")
+      + rg("kggold", "#fff0b8", "#d8aa3a", "#6e4c08") + rg("kgcyan", "#c8fbff", "#27b9cf", "#0a4c58")
+      + rg("kgnavy", "#93a7da", "#24346e", "#0a1030") + rg("kgcream", "#fffbea", "#e8dcb8", "#9a8a62")
       + '<linearGradient id="kgskirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9a9a"/><stop offset="1" stop-color="#1a1a1a"/></linearGradient>'
       + '<linearGradient id="kgskirtd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#444"/><stop offset="1" stop-color="#050505"/></linearGradient>'
       + "</defs>";
@@ -33,7 +36,7 @@ const WF = (()=>{
     const d = el("div", "hk sz" + (o.sz || "M") + (o.kn ? " kn-" + o.kn : "")); d.tabIndex = 0; d.dataset.key = p.key;
     const px = SZ[o.sz || "M"]; d.style.setProperty("--ks", px + "px");
     const kn = o.kn || "black";
-    const ptr = (kn === "black" || kn === "blue" || kn === "red" || kn === "green") ? "#f4f4f4" : "#161616";
+    const dark = ["black", "blue", "red", "green", "purple", "navy"].includes(kn), ptr = dark ? "#f4f4f4" : "#161616";
     let ticks = "";
     for (let i = 0; i <= 10; i++){
       const a = (-135 + 27 * i) * Math.PI / 180, r1 = 47, r0 = i % 5 === 0 ? 40 : 42.5;
@@ -45,7 +48,7 @@ const WF = (()=>{
     d.innerHTML = (o.lbl !== "" ? '<div class="hkl"></div>' : "")
       + `<svg viewBox="0 0 100 100">${ring}<g class="tk">${ticks}</g>`
       + '<circle cx="51.5" cy="53" r="35" fill="rgba(0,0,0,.45)"/>'
-      + `<circle cx="50" cy="50" r="35" fill="url(#${kn === "black" || kn === "blue" || kn === "red" || kn === "green" ? "kgskirtd" : "kgskirt"})"/>`
+      + `<circle cx="50" cy="50" r="35" fill="url(#${dark ? "kgskirtd" : "kgskirt"})"/>`
       + `<g class="rot"><circle cx="50" cy="50" r="30" fill="url(#kg${kn})"/>${knurl}`
       + `<line x1="50" y1="46" x2="50" y2="${kn === "silver" || kn === "silverb" ? 22 : 21}" stroke="${ptr}" stroke-width="${px < 50 ? 6 : 4.5}" stroke-linecap="round"/></g></svg>`
       + (o.sub ? '<div class="hks"></div>' : "");
@@ -293,10 +296,11 @@ const WF = (()=>{
   };
 
   /* construieste fata unui model: {el, redraw(n), meter(msg)} */
-  function build(slot, m, d, setP, reg){
+  function build(slot, m, d, setP, reg, sp){
     defs();
-    // firmware 3.1: un model din celalalt slot (ex. B560 in GATE) isi pastreaza fata; D241 are cate una pe slot
-    const spec = (FACES[slot] || {})[m.id] || (m.id !== "D241" ? (FACES[slot === "gate" ? "dyn" : "gate"] || {})[m.id] : null);
+    // firmware 3.1: un model din celalalt slot (ex. B560 in GATE) isi pastreaza fata; D241 are cate una pe slot.
+    // sp: fata data de altcineva (rack-ul FX, wing-fxfaces.js)
+    const spec = sp || (FACES[slot] || {})[m.id] || ((slot === "gate" || slot === "dyn") && m.id !== "D241" ? (FACES[slot === "gate" ? "dyn" : "gate"] || {})[m.id] : null);
     const root = el("div", "facewrap");
     const meters = [], vus = [], lamps = [], extras = [];
     const par = (k)=> m.params.find(p=>p.key === k);
@@ -317,6 +321,7 @@ const WF = (()=>{
         for (const x of it) box.appendChild(node(x, dir === "r" ? "c" : "r"));
         return box;
       }
+      if (typeof it.fn === "function") return it.fn() || el("span"); // element facut de cine a dat fata (afisaj, fader, lista)
       if (it.k){
         const p = par(it.k); if (!p) return el("span");
         const c = hk(p, d[it.k] ?? p.def, (v)=>setP(it.k, v, c), it); reg(it.k, c); return c;
@@ -340,7 +345,7 @@ const WF = (()=>{
       }
       if (it.logo){ const l = el("div", "flogo " + (it.cls || "")); l.appendChild(el("b", "", it.logo)); if (it.sub) l.appendChild(el("span", "", it.sub)); return l; }
       if (it.lamp){ const l = el("div", "flamp " + it.lamp + (it.red ? " red" : "")); l.innerHTML = "<i></i>"; if (it.lbl) l.appendChild(el("span", "", it.lbl)); lamps.push([it.lamp, l]); return l; }
-      if (it.panel !== undefined){ const p = el("div", "fpanel"); if (it.panel) p.appendChild(el("div", "fpt", it.panel)); for (const x of it.items) p.appendChild(node(x, "r")); return p; }
+      if (it.panel !== undefined){ const p = el("div", "fpanel" + (it.cls ? " " + it.cls : "")); if (it.panel) p.appendChild(el("div", "fpt", it.panel)); for (const x of it.items) p.appendChild(node(x, "r")); return p; }
       if (it.ba){ const b = el("div", "fba"); b.innerHTML = '<span><i class="bl"></i>BELOW</span><span><i class="ab"></i>ABOVE</span>'; extras.push(["ba", b]); return b; }
       if (it.deco === "sw"){ const s = el("div", "hsw up deco"); s.innerHTML = `<span class="t">${it.top}</span><b><i></i></b><span class="u">${it.bot}</span>`; return s; }
       if (it.deco === "pb"){ const s = el("div", "hpb deco" + (it.lit ? " on" : "") + (it.round ? " round" : "") + (it.cls ? " " + it.cls : "")); s.innerHTML = '<button><i></i></button><div class="hpl"></div>'; s.querySelector(".hpl").textContent = it.lbl; return s; }
