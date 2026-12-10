@@ -146,6 +146,7 @@ function buildSnapExport(){
     if ("clink" in o) sxSet(o, "clink", !!c.clink, !!b.clink); // LINK
     if ("led" in o) sxSet(o, "led", w.led !== false, b.led !== false); // scribble light
     sxSet(o, "col", c.ocol ?? c.col ?? 1, b.ocol ?? b.col ?? 1);
+    sxSet(o, "icon", +(c.oicon ?? c.icon ?? 0), +(b.oicon ?? b.icon ?? 0)); // ICONITA
     { const on = c.oname ?? c.name, bn = b.oname ?? b.name; if ((on || "") !== (bn || "")) o.name = on || ""; }
     if ("wid" in o) sxSet(o, "wid", +(W.wid ?? 100), +(BW.wid ?? 100));
     if (!isAux){
@@ -187,6 +188,7 @@ function buildSnapExport(){
       sxSet(o, "pan", +(r.pan || 0), +(b.pan || 0));
       sxSet(o, "mute", !!r.muted, !!b.muted);
       sxSet(o, "col", r.col || 1, b.col || 1);
+      sxSet(o, "icon", +r.icon || 0, +b.icon || 0);
       if ("led" in o) sxSet(o, "led", r.led !== false, b.led !== false);
       if ((r.name || r.id) !== (b.name || b.id)) o.name = r.name || "";
       for (const k of ["eq", "dyn", "dynsc", "dynxo"]) sxNode(o, k, (r.wing || {})[k], (b.wing || {})[k]);
@@ -330,6 +332,7 @@ function buildSnapExport(){
       const b = ((sceneBase.io.in || {})[g] || {})[n] || {}, o = ((io.in || {})[g] || {})[n]; if (!o) continue;
       if ((e.name || "") !== (b.name || "")) o.name = e.name || "";
       if ((e.col || 1) !== (b.col || 1)) o.col = e.col || 1; // culoarea sursei (LINK)
+      if ((+e.icon || 0) !== (+b.icon || 0)) o.icon = +e.icon || 0; // iconita sursei (LINK)
       if ((e.mode || "M") !== (b.mode || "M")) o.mode = e.mode || "M";
       if (!!e.mute !== !!b.mute) o.mute = !!e.mute;
       if (!!e.pol !== !!b.pol) o.pol = !!e.pol;

@@ -6,6 +6,25 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.9 — iconițele WING și scena exact cum e salvată)
+
+- **Iconițele:** canalele, AUX-urile, busurile, matricele, mainurile și
+  DCA-urile își iau iconița din scenă (`icon`, numerele 0–614 din
+  Remote Protocols). Iconița apare:
+  - pe fâșiile de fadere, lângă numărul canalului;
+  - în antetul canalului.
+- **Desenul iconițelor:** WING are 125 de iconițe în 7 categorii (general,
+  voci, tobe, corzi și suflători, clape, boxe, speciale). Desenele lor nu
+  sunt publice, așa că aici fiecare categorie are semnul ei. Numărul arată
+  exact ce iconiță e pe consolă.
+- **HOME → ICON / COLOR:** alegi iconița sub cele 12 culori.
+- **LINK:** pe un canal legat, iconița vine de la sursă, ca numele și
+  culoarea. Dacă o schimbi, se schimbă în sursă.
+- **EXPORT:** iconița se scrie în `ch/aux/bus/main/mtx/N/icon` sau în
+  `io/in/…/icon`, pentru canalele legate.
+- **Scena se încarcă exact cum e salvată:** presetul implicit e acum
+  **Actual**, ca în WING Edit. **Rețeta** se alege doar cu butonul ei.
+
 ## Ce face (v8.8 — latența inserturilor și Show Control)
 
 - **Latența inserturilor:** un FX pus pe insert întârzie semnalul cu 32 de
@@ -985,7 +1004,7 @@ Parametrii care până acum erau doar afișați se aud și ei:
   chitare, Bass, Pian, Tobe).
 - **Dinamică**: Gate, LA-2A, COMP standard WING, 1176 (FET) — în v5
   înlocuită de toate modelele WING (vezi mai sus).
-- **Preseturi**: Actual (cum e în scenă), Rețeta (rețeta cinematică:
+- **Preseturi**: Actual (cum e în scenă, implicit din v8.9), Rețeta (rețeta cinematică:
   low-cut 120 Hz pe cor, tăietura cea mai adâncă înjumătățită, vioara
   scoasă din EQ), Bypass.
 - **Audio**: take demo încorporat (3 fraze + zgomot de sală între ele) sau

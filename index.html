@@ -503,7 +503,7 @@
             <button id="resetStrip" title="pune canalul înapoi cum e în scenă">RESET</button>
           </div>
           <div class="whsec on" data-h="ov"><div class="chflow" id="chFlow"></div><div class="wparams" id="homePars"></div></div>
-          <div class="whsec" data-h="col"><div class="wcols" id="colPick"></div>
+          <div class="whsec" data-h="col"><div class="wcols" id="colPick"></div><div class="wicons" id="iconPick"></div>
             <p class="note">Culoarea canalului (cele 12 culori WING). Se vede pe fader, în bara de sus și în SAVE.</p></div>
           <div class="whsec" data-h="name"><div class="wname"><label for="chNameIn">NUMELE CANALULUI</label>
             <input id="chNameIn" maxlength="16" autocomplete="off" spellcheck="false">
@@ -764,8 +764,8 @@
           <label style="color:var(--mut);font-size:13px">Canal</label>
           <select id="chSel"></select>
           <span class="seg" id="presetSeg">
-        <button data-p="actual" class="ghost">Actual</button>
-        <button data-p="reteta" class="ghost on">Rețeta</button>
+        <button data-p="actual" class="ghost on">Actual</button>
+        <button data-p="reteta" class="ghost">Rețeta</button>
         <button data-p="bypass" class="ghost">Bypass</button>
       </span>
         </div>
@@ -855,6 +855,7 @@
 <script src="wing-scope.js"></script>
 <script src="wing-console.js"></script>
 <script src="wing-cc.js"></script>
+<script src="wing-icons.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -878,7 +879,8 @@ function parseSnap(text){
   function linkedLook(o, ioe, dflt){
     const own = String(o.name || "").trim(), link = !!o.clink;
     const name = link ? String((ioe && ioe.name) || "").trim() : own;
-    return {name:name || dflt, oname:own, ocol:o.col || 1, clink:link, col:link ? ((ioe && ioe.col) || 1) : (o.col || 1)};
+    return {name:name || dflt, oname:own, ocol:o.col || 1, clink:link, col:link ? ((ioe && ioe.col) || 1) : (o.col || 1),
+      oicon:+o.icon || 0, icon:link ? (+(ioe && ioe.icon) || 0) : (+o.icon || 0)}; // ICONITA (ch/N/icon, sursa $icon)
   }
   /* sursa e stereo? intrarile fizice: io.in.<grup>.<n>.mode = "ST"; sursele
      interne (MTX / BUS / MAIN) sunt perechi L/R: stereo daca ruta nu e mono */
@@ -914,7 +916,7 @@ function parseSnap(text){
     const ioe = (conn.grp && inGroups[conn.grp]) ? inGroups[conn.grp][String(conn.in)] : null;
     const sends = snapSends(c);
     const look = linkedLook(c, ioe, "CH" + n);
-    out.push({id:"CH"+n, name:look.name, oname:look.oname, ocol:look.ocol, clink:look.clink, led:c.led !== false, fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
+    out.push({id:"CH"+n, name:look.name, oname:look.oname, ocol:look.ocol, icon:look.icon, oicon:look.oicon, clink:look.clink, led:c.led !== false, fader_db:(c.fdr==null||c.fdr<=-144)?"-inf":+c.fdr.toFixed(2),
       pan:c.pan||0, low_cut_hz: flt.lc ? +flt.lcf.toFixed(1) : null,
       eq:bands, dynamics:dynamics, sends:sends, col:look.col,
       muted:!!c.mute, // mute-ul canalului din scena, ca in WING Edit
@@ -939,7 +941,7 @@ function parseSnap(text){
     const dy = a.dyn || {}, nv = (x, d)=>{ const v = +x; return (x != null && Number.isFinite(v)) ? v : d; };
     w.dyn = {on:!!dy.on, mdl:"CMB", thr:nv(dy.thr, -10), depth:nv(dy.depth, 10), fast:!!dy.fast, peak:!!dy.peak,
       ingain:nv(dy.ingain, 50), cpeak:nv(dy.cpeak, 50), cmode:dy.cmode || "COMP"};
-    out.push({id:"AUX"+n, kind:"aux", name:alook.name, oname:alook.oname, ocol:alook.ocol, clink:alook.clink, led:a.led !== false, fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
+    out.push({id:"AUX"+n, kind:"aux", name:alook.name, oname:alook.oname, ocol:alook.ocol, icon:alook.icon, oicon:alook.oicon, clink:alook.clink, led:a.led !== false, fader_db:(a.fdr==null||a.fdr<=-144)?"-inf":+a.fdr.toFixed(2),
       pan:a.pan||0, low_cut_hz:null, eq:[], dynamics:null, sends:snapSends(a), col:alook.col,
       muted:!!a.mute, solosafe:!!a.solosafe, source:src, input_gain_db:null, phantom_48v:null,
       input_mode:(conn.grp && inGroups[conn.grp] && inGroups[conn.grp][String(conn.in)] || {}).mode || null, stereo:srcStereo(conn),
@@ -1017,7 +1019,7 @@ function parseDcas(d){
     const o = src[String(n)] || {}, f = +o.fdr;
     out.push({id:"DCA" + n, name:String(o.name || "").trim(), col:o.col || 1,
       fader_db:(o.fdr == null || !Number.isFinite(f) || f <= -144) ? "-inf" : +f.toFixed(2),
-      muted:!!o.mute, led:o.led !== false, members:mem["DCA" + n] || []});
+      muted:!!o.mute, led:o.led !== false, icon:+o.icon || 0, members:mem["DCA" + n] || []});
   }
   return out;
 }
@@ -1146,6 +1148,7 @@ function parseRoutes(ae){
       if (kind !== "main") d.mode = o.busmode || "PRE";
       if (o.mute) d.muted = true;
       if (o.led === false) d.led = false; // scribble light stins
+      if (+o.icon) d.icon = +o.icon;
       const ins = [];
       for (const [pos, x] of [["PRE", o.preins], ["POST", o.postins]])
         if (x && x.ins && x.ins !== "NONE") ins.push({pos, fx:x.ins, on:x.on !== false});
@@ -1279,7 +1282,7 @@ let sceneOrig = clone(BUILTIN_STRIPS);
 let strips = clone(sceneOrig), sceneName = "Multumirii";
 let TAKES = {}; // id -> {fileBuf, takeName, demoBuf}
 function takeOf(c){ return TAKES[c.id] || (TAKES[c.id] = {}); }
-let cur = null, preset = "reteta";
+let cur = null, preset = "actual"; // ca WING Edit: scena se incarca exact cum e salvata
 let layers = defaultLayers(), layerSel = 0, sceneLayers = defaultLayers();
 let monState = {dim:false, mute:false, mono:false, flip:false, phones:true};
 /* MONITOR 1 (PHONES) si 2 (SPEAKERS), ca pe WING (cfg/mon): sursa (MAIN / MTX /
@@ -1362,7 +1365,7 @@ function dropChains(){
 let DCA_DEFS = [{"id":"DCA1","name":"COR","col":7,"fader_db":-16.82,"muted":true,"members":["CH1","CH2","CH3","CH4","CH5","CH6","CH7"]},{"id":"DCA2","name":"Amvon","col":1,"fader_db":0.07,"muted":false,"members":["CH11","CH12"]},{"id":"DCA3","name":"Mics LEFT","col":2,"fader_db":-1.01,"muted":false,"members":["CH8","CH14","CH15","CH16","CH17"]},{"id":"DCA4","name":"MIC WRLS","col":3,"fader_db":1.37,"muted":false,"members":["CH18","CH19","CH20","CH21","CH34","CH35"]},{"id":"DCA5","name":"MICS RIGHT","col":1,"fader_db":-84.38,"muted":true,"members":["CH22","CH36"]},{"id":"DCA6","name":"GTRS","col":8,"fader_db":-4.92,"muted":false,"members":["CH25","CH27"]},{"id":"DCA7","name":"","col":1,"fader_db":"-inf","muted":true,"members":[]},{"id":"DCA8","name":"BAND","col":3,"fader_db":-12.85,"muted":false,"members":["CH25","CH27","CH28","CH29","CH30","CH31"]},{"id":"DCA9","name":"ORCHESTRA","col":1,"fader_db":-42.3,"muted":false,"members":["CH13","CH23","CH24","CH37","CH38","CH39"]},{"id":"DCA10","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA11","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA12","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA13","name":"","col":1,"fader_db":-42.9,"muted":false,"members":[]},{"id":"DCA14","name":"","col":1,"fader_db":-75,"muted":false,"members":[]},{"id":"DCA15","name":"","col":1,"fader_db":"-inf","muted":false,"members":[]},{"id":"DCA16","name":"FX","col":12,"fader_db":-5.28,"muted":false,"members":["AUX7","AUX8"]}];
 let dcaDefs = DCA_DEFS; // grupurile scenei curente
 const dcaDb = (v)=>{ const f = +v; return (v === "-inf" || v == null || !Number.isFinite(f) || f <= -60) ? -60 : f; };
-function dcaState(defs){ return defs.map(d=>({id:d.id, name:d.name, col:d.col, led:d.led !== false, members:d.members.slice(),
+function dcaState(defs){ return defs.map(d=>({id:d.id, name:d.name, col:d.col, led:d.led !== false, icon:d.icon || 0, members:d.members.slice(),
   gain_db:dcaDb(d.fader_db), muted:!!d.muted})); }
 let dcas = dcaState(DCA_DEFS);
 function defaultDcasFor(id){ return dcaDefs.filter(d=>d.members.includes(id)).map(d=>d.id); }
@@ -1461,7 +1464,7 @@ const CH_SENDS = {"CH1":{"bus":{"BUS1":{"lvl":-76.9,"tap":"PRE","on":false},"BUS
 /* Faderele/EQ-urile pornesc din scena (niciun bus/matrice/main nu e pe mute
    in Multumirii). Trimiteile bus->matrice/main sunt toate OFF in scena. */
 let sceneSends = CH_SENDS; // sendurile canalelor din scena curenta
-function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name, col:d.col || 1, led:d.led !== false,
+function routeState(defs, kind){ return defs.map(d=>({id:d.id, kind, name:d.name, col:d.col || 1, led:d.led !== false, icon:d.icon || 0,
   fader_db:d.fader_db, pan:d.pan || 0, muted:!!d.muted, solo:false,
   wing:JSON.parse(JSON.stringify(d.wing || {})), ins:(d.ins || []).map(x=>Object.assign({}, x)),
   mono:!!d.mono, pol:!!d.pol, trim_db:d.trim_db ?? null, delay_ms:d.delay_ms || 0, mode:d.mode || null,
@@ -2069,11 +2072,12 @@ function inkOn(hex){ // text negru pe culori deschise, alb pe cele inchise
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   return (0.299*r + 0.587*g + 0.114*b) > 150 ? "#111" : "#fff";
 }
-function scribHTML(color, name, id, led){
+function scribHTML(color, name, id, led, icon){
+  const ic = (typeof iconSvg === "function" && +icon) ? iconSvg(icon, "sic") : "";
   if (led === false) return '<div class="scrib off" style="--sc:' + color + '" title="scribble light stins (led)">'
-    + '<div class="nm">' + esc(name || "") + '</div><div class="id">' + esc(id) + '</div></div>';
+    + '<div class="nm">' + esc(name || "") + '</div><div class="id">' + ic + esc(id) + '</div></div>';
   return '<div class="scrib" style="background:' + color + ';color:' + inkOn(color) + '">'
-    + '<div class="nm">' + esc(name || "") + '</div><div class="id">' + esc(id) + '</div></div>';
+    + '<div class="nm">' + esc(name || "") + '</div><div class="id">' + ic + esc(id) + '</div></div>';
 }
 window.addEventListener("resize", drawEqGraph);
 
@@ -2124,11 +2128,12 @@ function syncLink(c){
   if (!c || isRoute(c)) return false;
   const t = (cur && cur.id === c.id) ? cur : c;
   if (t.oname === undefined){ setChField(t, "oname", t.name || ""); setChField(t, "ocol", t.col || 1); }
-  let name = t.oname, col = t.ocol || 1;
-  if (t.clink){ const e = linkSrcEntry(t); if (e){ name = String(e.name || "").trim(); col = e.col || 1; } }
+  if (t.oicon === undefined) setChField(t, "oicon", +t.icon || 0);
+  let name = t.oname, col = t.ocol || 1, icon = +t.oicon || 0;
+  if (t.clink){ const e = linkSrcEntry(t); if (e){ name = String(e.name || "").trim(); col = e.col || 1; icon = +e.icon || 0; } }
   if (!name && t.kind !== "aux") name = t.id;
-  const ch = name !== t.name || col !== (t.col || 1);
-  setChField(t, "name", name); setChField(t, "col", col);
+  const ch = name !== t.name || col !== (t.col || 1) || icon !== (+t.icon || 0);
+  setChField(t, "name", name); setChField(t, "col", col); setChField(t, "icon", icon);
   return ch;
 }
 function nameRefreshUI(){
@@ -2154,7 +2159,7 @@ function setChLook(c, key, v){
     return;
   }
   setChField(c, key, v);
-  if (!isRoute(c)) setChField(c, key === "name" ? "oname" : "ocol", v);
+  if (!isRoute(c)) setChField(c, {name:"oname", col:"ocol", icon:"oicon"}[key], v);
 }
 function setChLed(o, v){
   if (!o) return;
@@ -2258,7 +2263,7 @@ function syncStrip(c){
 function mkChStrip(c){
   const d = document.createElement("div");
   d.className = "ministrip bstrip chs" + (c.kind === "aux" ? " auxs" : ""); d.dataset.id = c.id;
-  d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c), workFor(c).led);
+  d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c), workFor(c).led, c.icon);
   bankPan(d, c);
   d.appendChild(bankBtn("solo", "SOLO", ()=>setSolo(c, !c.solo)));
   bankFader(d, workFor(c).fader_db, (v)=>{
@@ -2443,7 +2448,7 @@ function mkDcaStrip(d){
   const el = document.createElement("div");
   el.className = "dcastrip bstrip"; el.dataset.id = d.id;
   const n = dcaMembers(d).length;
-  el.innerHTML = scribHTML(wingColor(d.col), d.name || d.id, d.id, d.led)
+  el.innerHTML = scribHTML(wingColor(d.col), d.name || d.id, d.id, d.led, d.icon)
     + '<div class="cnt">' + (n ? n + ' fășii' : '—') + '</div>';
   el.title = dcaMembers(d).map(x=>x.id + (x.name ? " " + x.name : "")).join(", ");
   bankFader(el, d.gain_db, (v)=>{ d.gain_db = v; applyDcas(); syncDcaFaders(d); }, false);
@@ -2499,7 +2504,7 @@ function buildSendsSurface(){
     const lvl = (s.lvl === "-inf" || s.lvl == null) ? -60 : s.lvl;
     const el = document.createElement("div");
     el.className = "ministrip sendstrip bstrip" + (s.on === false ? " sendoff" : ""); el.dataset.id = c.id;
-    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c), workFor(c).led) + '<div class="bpan none"></div>';
+    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c), workFor(c).led, c.icon) + '<div class="bpan none"></div>';
     // ON-ul sendului, separat de nivel (ca pe WING)
     el.appendChild(bankBtn("solo sendon" + (s.on !== false ? " on" : ""), "ON", (b)=>{
       const nv = chSend(workFor(c), kind, t).on === false;
@@ -2527,7 +2532,7 @@ const ROUTE_COLORS = {bus:"#6ea8ff", mtx:"#3fb96b", main:"#e5484d"};
 function mkRouteStrip(kind, r){
   const el = document.createElement("div");
   el.className = "ministrip routestrip bstrip " + kind + "strip"; el.dataset.id = r.id; el.dataset.kind = kind;
-  el.innerHTML = scribHTML(wingColor(r.col), r.name, r.id, r.led) + '<div class="bpan none"></div>';
+  el.innerHTML = scribHTML(wingColor(r.col), r.name, r.id, r.led, r.icon) + '<div class="bpan none"></div>';
   el.appendChild(bankBtn("solo", "SOLO", ()=>setRouteSolo(kind, r, !r.solo)));
   bankFader(el, r.fader_db, (v)=>{
     const old = fdrNum(r.fader_db);
@@ -3019,6 +3024,10 @@ function buildHomeExtras(){
     });
     cp.appendChild(b);
   });
+  if (typeof buildIconPick === "function") buildIconPick($("iconPick"), cur.icon || 0, (n)=>{
+    setChLook(cur, "icon", n);
+    chHeaderUI(); buildSurface(); buildRouteBank("main"); buildSendsSurface(); updateSurfaceSel(); syncMuteSoloUI();
+  });
   $("chNameIn").value = cur.name || "";
   syncLinkUI();
 }
@@ -3041,6 +3050,7 @@ function chHeaderUI(){
   $("stripTitle").textContent = cur.id + " " + (cur.name || "");
   $("chColor").style.background = CH_COLOR(cur);
   $("chColor").style.color = inkOn(CH_COLOR(cur));
+  $("chColor").innerHTML = (typeof iconSvg === "function" && +cur.icon) ? iconSvg(cur.icon) : "";
   $("chSub").textContent = sceneName + (isRoute(cur) ? "" : " · " + preset);
   $("topChBadge").textContent = cur.name || cur.id;
   $("topChBadge").style.background = CH_COLOR(cur); $("topChBadge").style.color = inkOn(CH_COLOR(cur));

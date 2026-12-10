@@ -937,3 +937,16 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .showrow.cur{box-shadow:inset 3px 0 0 #36a64a}
 .showrow .showt i{display:block;font-style:normal;font-size:10px;color:#9a9a9a}
 .ccshow.cur{color:#7bd88f;margin-bottom:0}
+/* ICONITELE WING (HOME -> ICON / COLOR, scribble, antetul canalului) */
+.wicons{padding:0 10px 10px;max-width:860px}
+.wicap{font-size:11px;font-weight:700;color:#ddd;margin:2px 0 6px}
+.wirow{display:grid;grid-template-columns:120px 1fr;gap:6px;align-items:start;margin-bottom:4px}
+.wirow>small{font-size:9.5px;color:#9a9a9a;padding-top:6px}
+.wigrid{display:flex;flex-wrap:wrap;gap:3px}
+.witile{width:34px;height:34px;padding:2px 0 0;border:1px solid #333;border-radius:3px;background:#1b1b1b;color:#cfcfcf;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.witile .wicon{width:18px;height:18px}
+.witile i{font-style:normal;font-size:8px;color:#8a8a8a;line-height:1}
+.witile:hover{border-color:#777}
+.witile.on{border-color:var(--wy,#f2c200);background:#2a2614;color:#fff}
+.scrib .sic{width:10px;height:10px;vertical-align:-1px;margin-right:2px}
+#chColor .wicon{width:70%;height:70%;display:block;margin:15% auto}
