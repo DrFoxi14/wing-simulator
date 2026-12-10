@@ -6,6 +6,33 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v12.4 — SHOW cu întrebările din WING Edit)
+
+- Rândurile din **SHOW** au butoanele **LOAD**, **UPDATE**, **RESTORE** și **✕**.
+  Fiecare întreabă înainte, ca în WING Edit (nu mai e „apasă de două ori”):
+  - **LOAD**: `LOAD SNAPSHOT` / `SELECTED (SCOPE) DATA WILL BE OVERWRITTEN`.
+    Ce e SAFE și ce e în afara SCOPE rămân cum sunt acum.
+    La snippet: `LOAD SNIPPET` / `SELECTED SETTINGS WILL BE RESTORED`.
+  - **UPDATE**: `UPDATE SNAPSHOT` (sau `UPDATE SNIPPET` / `DATA WILL BE
+    OVERWRITTEN`). Dacă rândul nu e scena chemată acum, apare și
+    `THE SELECTED FILE IS DIFFERENT FROM THE ACTIVE FILE`.
+  - **RESTORE** (nou): `RESTORE CONSOLE` / `ALL SETTINGS INCLUDING SAFES WILL BE
+    RESTORED`. Aduce toată scena, și ce e SAFE, și ce e în afara SCOPE.
+  - **✕**: `DELETE FILE` / `ARE YOU SURE?`.
+- **SETUP → Consolă** are acum numele din WING Edit: `CONFIRM LIBRARY LOAD`,
+  `CONFIRM LIBRARY UPDATE`, `SRC DISPLAY`, `ALWAYS SHOW ACTIVE SCENE`,
+  `SHOW METER PAGE WHEN LOCKED`, `TOUCH FADER RES`, `FILE ORDER`.
+- Cu `CONFIRM LIBRARY LOAD` / `UPDATE` oprite, LOAD și UPDATE merg fără
+  întrebare. RESTORE și ✕ întreabă mereu.
+
+## Ce face (v12.3 — INIT FADER LAYER în LAYER EDIT)
+
+- **LAYER EDIT** are rândul **INIT**, ca în WING Edit: `CH 1-16`, `CH 17-32`,
+  `CH 33-A8`, `CH 1-40`, `BUSES`, `MAIN`, `MTX`, `DCA`.
+- Un clic întreabă `Initialize selection and set layer name to: …`.
+  **YES** pune exact fâșiile acelea în strat și îi dă numele selecției.
+- **DIN SCENĂ** aduce înapoi straturile din scena încărcată.
+
 ## Ce face (v12.2 — GATE / DYNAMICS MODEL cu întrebarea din WING Edit)
 
 - Când schimbi modelul de **GATE** sau de **DYNAMICS** din pagină, apare
@@ -619,9 +646,9 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
   - **SISTEM** (`ae_globals`): CLOCK RATE / SRC, MUTE AT STARTUP, USB
     AUDIO, SC CONFIG.
 - Câteva schimbă și simulatorul:
-  - **CONFIRM LOAD**: oprit, RECALL cheamă scena din prima apăsare;
-  - **CONFIRM UPDATE**: pornit, UPDATE cere a doua apăsare;
-  - **SOURCE ON SCRIBBLE**: fâșia arată și sursa, de exemplu `CH1 · A1`;
+  - **CONFIRM LIBRARY LOAD**: oprit, LOAD cheamă scena fără întrebare;
+  - **CONFIRM LIBRARY UPDATE**: oprit, UPDATE suprascrie fără întrebare;
+  - **SRC DISPLAY**: fâșia arată și sursa, de exemplu `CH1 · A1`;
   - **MOUSE SPEED**: cât de repede se rotesc butoanele când le tragi.
 
 ## Ce face (v8.3 — SCOPE și MAIN LINK)

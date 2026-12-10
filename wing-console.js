@@ -11,11 +11,11 @@ const CONS_PATHS = {cfg:["ce_data", "cfg"], lights:["ce_data", "cfg", "lights"],
 const B_ = (p, k, lab, d)=>[p, k, "b", null, lab, !!d], E_ = (p, k, lab, o, d)=>[p, k, "e", o, lab, d], N_ = (p, k, lab, r, d)=>[p, k, "n", r, lab, d];
 const MIDI_O = ["OFF", "DIN", "USB"], P100 = [0, 100, 1], P5 = [5, 100, 1];
 const CONS_SPEC = [
-  ["ECRAN", [B_("ceg", "cf_load", "CONFIRM LOAD", true), B_("ceg", "cf_upd", "CONFIRM UPDATE", true), B_("ceg", "srcdisp", "SOURCE ON SCRIBBLE", true),
-    B_("ceg", "showscene", "SHOW ACTIVE SCENE", true), B_("ceg", "lockmtr", "METERS WHEN LOCKED", true), B_("ceg", "fdrsel", "TOUCH FADER SELECT", false),
-    E_("ceg", "fdrres", "FADER RES", ["NORM", "FINE", "AUTO"], "AUTO"), E_("ceg", "fdrspd", "FADER SPEED", ["SLOW", "MED", "FAST"], "MED"),
+  ["ECRAN", [B_("ceg", "cf_load", "CONFIRM LIBRARY LOAD", true), B_("ceg", "cf_upd", "CONFIRM LIBRARY UPDATE", true), B_("ceg", "srcdisp", "SRC DISPLAY", true),
+    B_("ceg", "showscene", "ALWAYS SHOW ACTIVE SCENE", true), B_("ceg", "lockmtr", "SHOW METER PAGE WHEN LOCKED", true), B_("ceg", "fdrsel", "TOUCH FADER SELECT", false),
+    E_("ceg", "fdrres", "TOUCH FADER RES", ["NORM", "FINE", "AUTO"], "AUTO"), E_("ceg", "fdrspd", "FADER SPEED", ["SLOW", "MED", "FAST"], "MED"),
     B_("ceg", "mousetchdis", "MOUSE DISABLES TOUCH", false), N_("ceg", "mousespd", "MOUSE SPEED", [0.1, 2, 0.01], 1),
-    E_("ceg", "tapflash", "TAP FLASH", ["OFF", "8X", "ON"], "ON"), E_("ceg", "filesort", "FILE SORT", ["NAME", "TYPE", "0->9", "9->0"], "0->9")]],
+    E_("ceg", "tapflash", "TAP FLASH", ["OFF", "8X", "ON"], "ON"), E_("ceg", "filesort", "FILE ORDER", ["NAME", "TYPE", "0->9", "9->0"], "0->9")]],
   ["SUPRAFAȚĂ", [E_("cfg", "seldblclick", "DOUBLE CLICK SELECT", ["OFF", "HOME", "BUSFX"], "HOME"), B_("cfg", "autoview", "SCREEN FOLLOWS STRIP"),
     B_("cfg", "csctouch", "STRIP TOUCH SELECT"), B_("cfg", "fdrbanking", "FULL FADER PAGING"), B_("cfg", "layerlinkl", "LAYER LINK L/C"),
     B_("cfg", "layerlinkr", "LAYER LINK C/R"), B_("cfg", "autosel_L", "AUTO SELECT L"), B_("cfg", "autosel_C", "AUTO SELECT C"),

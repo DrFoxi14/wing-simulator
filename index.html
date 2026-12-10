@@ -767,6 +767,7 @@
           <button id="lyReset" title="straturile din scena încărcată">DIN SCENĂ</button>
           <button id="lyDone" class="on">DONE</button>
         </div>
+        <div class="lysec lyinit"><div class="lyh"><b>INIT</b><div id="lyInit" class="lytabs"></div></div></div>
         <div class="lysec"><div class="lyh"><b>ÎN STRAT</b><span id="lyCount"></span></div><div id="lyItems" class="lyitems"></div></div>
         <div class="lysec"><div class="lyh"><b>ADAUGĂ</b><div id="lyTabs" class="lytabs"></div></div><div id="lyPick" class="lypick"></div></div>
         <p class="note">Clic pe o fășie din ADAUGĂ o pune la capătul stratului; dacă e deja în strat, o scoate.
@@ -2583,6 +2584,19 @@ $("lyNew").addEventListener("click", ()=>{
   layers.push({name:"USER " + n, items:[]}); layerSel = layers.length - 1;
   layerChanged(); $("lyName").focus(); $("lyName").select();
 });
+/* INIT FADER LAYER, ca in WING Edit: stratul ia o selectie gata facuta si numele ei */
+const LY_INIT = [["CH 1-16", ()=>lyIds("CH", 1, 16)], ["CH 17-32", ()=>lyIds("CH", 17, 32)], ["CH 33-A8", ()=>lyIds("CH", 33, 40).concat(lyIds("AUX", 1, 8))],
+  ["CH 1-40", ()=>lyIds("CH", 1, 40)], ["BUSES", ()=>lyIds("BUS", 1, 16)], ["MAIN", ()=>lyIds("MAIN", 1, 4)], ["MTX", ()=>lyIds("MTX", 1, 8)], ["DCA", ()=>lyIds("DCA", 1, 16)]];
+function lyIds(p, a, b){ const o = []; for (let i = a; i <= b; i++) o.push(p + i); return o; }
+async function lyInit(name, list){
+  if (typeof weAsk === "function" && await weAsk("INIT FADER LAYER", ["Initialize selection and set layer name to: " + name], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return false;
+  const L = curLayer(); L.items = list.slice(); L.name = name.slice(0, 16);
+  if (document.activeElement === $("lyName")) $("lyName").blur();
+  $("lyName").value = L.name;
+  layerChanged(); $("status").textContent = "INIT FADER LAYER: " + L.name + " (" + L.items.length + " fâșii).";
+  return true;
+}
+{ const box = $("lyInit"); for (const [t, f] of LY_INIT){ const b = document.createElement("button"); b.textContent = t; b.dataset.init = t; b.addEventListener("click", ()=>lyInit(t, f())); box.appendChild(b); } }
 $("lyClear").addEventListener("click", async ()=>{ // ca in WING Edit: intreaba inainte
   const L = curLayer(); if (!L.items.length) return;
   if (typeof weAsk === "function" && await weAsk("QUESTION", ["Remove all channels from fader layer?", {t:(L.name || "LAYER") + ": " + L.items.length + " fășii", cls:"dim"}], [[null, "CANCEL"], ["yes", "YES"]]) !== "yes") return;
