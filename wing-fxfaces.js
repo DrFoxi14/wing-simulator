@@ -1683,7 +1683,7 @@ const WFXF = (()=>{
       const [title, kind, face, id, pre, onk] = c, sp = (k)=> pre + k, keys = all.filter(p=>own(c, p.key));
       let sub = null, subP = null;
       if (kind === "ch"){
-        const m = {id, name:title, params:keys.map(p=>Object.assign({}, p, {key:p.key.slice(pre.length)}))};
+        const m = {id, name:title, noOn:!onk, params:keys.map(p=>Object.assign({}, p, {key:p.key.slice(pre.length)}))};
         const d = {on:onOf(c)}; for (const p of m.params) d[p.key] = P[sp(p.key)] ?? p.def;
         sub = WF.build(face, m, d, (k, v, from)=>setP(sp(k), v, from), (k, c2)=>reg(sp(k), c2));
         sub.el.querySelectorAll("[data-key]").forEach(e=>{ if (spar(sp(e.dataset.key))) e.dataset.key = sp(e.dataset.key); });
@@ -1757,6 +1757,306 @@ const WFXF = (()=>{
       show();
     });
   }
+  /* ===== fetele modelelor de canal (GATE / DYNAMICS), desenate dupa imaginile lor din WING Edit =====
+     panoul, scalele (puncte, raze, spite, cifre) si scrisul sunt un SVG; butoanele rotative sunt hk-urile obisnuite,
+     rotite pe unghiul scalei aparatului; liniutele albe din WING Edit sunt LED-urile butoanelor (butonul e in stanga lor) */
+  const RAD = Math.PI / 180;
+  const pol = (cx, cy, r, a)=> [+(cx + r * Math.sin(a * RAD)).toFixed(1), +(cy - r * Math.cos(a * RAD)).toFixed(1)];
+  const lin = (a0, a1, n)=> Array.from({length:n}, (_, i)=> n > 1 ? a0 + (a1 - a0) * i / (n - 1) : a0);
+  const esc = (s)=> String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const sv = {
+    dots:(cx, cy, r, angs, rr, cls)=> angs.map(a=>{ const [x, y] = pol(cx, cy, r, a); return `<circle cx="${x}" cy="${y}" r="${rr || 2.2}" class="${cls || "sd"}"/>`; }).join(""),
+    rays:(cx, cy, r0, r1, angs, cls)=> angs.map(a=>{ const [x0, y0] = pol(cx, cy, r0, a), [x1, y1] = pol(cx, cy, r1, a); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="${cls || "sr"}"/>`; }).join(""),
+    arc:(cx, cy, r, a0, a1, cls)=> `<path d="${WM.arcPath(cx, cy, r, a0 * RAD, a1 * RAD)}" class="${cls || "sa"}" fill="none"/>`,
+    circ:(cx, cy, r, cls)=> `<circle cx="${cx}" cy="${cy}" r="${r}" class="${cls || "sa"}" fill="none"/>`,
+    t:(s, x, y, cls, rot)=> `<text x="${x}" y="${y}" class="${cls || "st"}"${rot ? ` transform="rotate(${rot.toFixed(1)} ${x} ${y})"` : ""}>${esc(s)}</text>`,
+    ts:(items, cls)=> items.map(([s, x, y, c2])=> sv.t(s, x, y, c2 || cls)).join(""),
+    labs:(cx, cy, r, items, cls, rotf)=> items.map(([s, a])=>{ const [x, y] = pol(cx, cy, r, a); return sv.t(s, x, y, cls, rotf ? rotf(a) : 0); }).join(""),
+    line:(pts, cls)=> `<polyline points="${pts.map(p=>p.join(",")).join(" ")}" class="${cls || "sl"}" fill="none"/>`,
+    rect:(x, y, w, h, cls, rx)=> `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx || 0}" class="${cls || "sa"}"/>`
+  };
+  const chSvg = (C, inner)=> C.deco("chsvg", 0, 0, 1096, 336, '<svg viewBox="0 0 1096 336">' + inner + "</svg>");
+  const chScrews = (C, pts, cls)=> pts.forEach(([x, y])=> C.deco("chscrew " + (cls || ""), x - 8, y - 8, 16, 16));
+  // buton cu LED: k = parametrul (sau "on"); onV = valoarea cand e apasat; led = [x, y] (liniuta din WING Edit)
+  function chBtn(C, k, text, x, y, w, h, onV, led, cls){
+    const p = k === "on" ? {label:"ON", t:"bool", def:true} : C.par(k); if (!p || (k === "on" && C.m.noOn)) return null;
+    if (onV === undefined) onV = true;
+    const offV = p.t === "bool" ? false : p.opts.find(o=>String(o) !== String(onV));
+    const b = el("button", "abb chb " + (cls || ""), text), L = led ? C.deco("chlamp " + (cls || ""), led[0] - 5, led[1] - 5, 10, 10) : null;
+    let v = C.P[k] ?? p.def;
+    const lit = ()=> p.t === "bool" ? !!v === !!onV : String(v) === String(onV);
+    const show = ()=>{ b.classList.toggle("on", lit()); if (L) L.classList.toggle("lit", lit()); b.title = p.label + ": " + (p.t === "bool" ? (v ? "ON" : "OFF") : String(v)); };
+    b.addEventListener("click", ()=>{ v = lit() ? offV : onV; show(); C.setP(k, v, b); });
+    b.setValue = (nv)=>{ v = nv; show(); };
+    C.refs.push((Q)=>{ v = Q[k] ?? p.def; show(); });
+    if (k !== "on"){ b.dataset.key = k; C.reg(k, b); }
+    show(); return C.put(b, x, y, {w, h});
+  }
+  // comutator cu maner (LIMIT / COMPRESS, ON / POWER): sus = upV
+  function chTog(C, k, x, y, upV, cls){
+    const p = k === "on" ? {label:"POWER", t:"bool", def:true} : C.par(k); if (!p || (k === "on" && C.m.noOn)) return null;
+    const downV = p.t === "bool" ? false : p.opts.find(o=>String(o) !== String(upV));
+    const b = el("button", "abb chtog " + (cls || "")); b.innerHTML = "<i></i><b></b>";
+    let v = C.P[k] ?? p.def;
+    const up = ()=> p.t === "bool" ? !!v : String(v) === String(upV);
+    const show = ()=>{ b.classList.toggle("up", up()); b.title = p.label + ": " + (p.t === "bool" ? (v ? "ON" : "OFF") : String(v)); };
+    b.addEventListener("click", ()=>{ v = up() ? downV : upV; show(); C.setP(k, v, b); });
+    b.setValue = (nv)=>{ v = nv; show(); };
+    C.refs.push((Q)=>{ v = Q[k] ?? p.def; show(); });
+    if (k !== "on"){ b.dataset.key = k; C.reg(k, b); }
+    show(); return C.put(b, x, y, {w:30, h:48});
+  }
+  // LED-urile reducerii (GR / atenuarea portii): marks de sus in jos; "0" = poarta lucreaza
+  function chLeds(C, x, ys, marks, w, h, cls){
+    const L = marks.map((mk, i)=> C.deco("chled " + (cls || "") + (cls === "round" && i < 2 ? " red" : ""), x - w / 2, ys[i] - h / 2, w, h));
+    C.mets.push((m)=>{ const on = m.on !== false, r = on ? -(m.gr || 0) : 0; marks.forEach((mk, i)=> L[i].classList.toggle("lit", on && (mk > 0 ? r >= mk : r > 0.3))); });
+  }
+  // VU-ul aparatului (canvas.vu): ac pe pivot sub fereastra, scala cu cifre; marks = [[text, valoare, unghi]]
+  function chVU(C, o){
+    if (o.frame) C.deco("chvuf " + (o.fcls || o.cls || ""), o.frame[0], o.frame[1], o.frame[2], o.frame[3]);
+    const d = C.deco("chvu " + (o.cls || ""), o.x, o.y, o.w, o.h, '<canvas class="vu"></canvas>'), cv = d.querySelector("canvas");
+    const M = o.marks; let v = o.rest, fam = null;
+    const angOf = (x)=>{
+      if (x <= M[0][1]) return M[0][2] - Math.min(4, (M[0][1] - x) * 0.5);
+      for (let i = 1; i < M.length; i++) if (x <= M[i][1]) return M[i - 1][2] + (M[i][2] - M[i - 1][2]) * (x - M[i - 1][1]) / (M[i][1] - M[i - 1][1]);
+      return M[M.length - 1][2] + Math.min(5, (x - M[M.length - 1][1]) * 0.5);
+    };
+    const draw = ()=>{
+      if (!cv.isConnected || !cv.clientWidth) return;
+      const {g, W, H} = WM.prepCanvas(cv, o.h); g.clearRect(0, 0, W, H);
+      const px = o.px - o.x, py = o.py - o.y, P = (r, a)=>[px + r * Math.sin(a * RAD), py - r * Math.cos(a * RAD)];
+      g.strokeStyle = g.fillStyle = o.ink; g.lineWidth = o.lw || 1.4; g.lineCap = "round";
+      if (o.arc !== false){ g.beginPath(); g.arc(px, py, o.r0, (M[0][2] - 90) * RAD, (M[M.length - 1][2] - 90) * RAD); g.stroke(); }
+      const tick = (a, r0, r1)=>{ const [x0, y0] = P(r0, a), [x1, y1] = P(r1, a); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+      for (let i = 0; i < M.length; i++){
+        tick(M[i][2], o.t0 ?? o.r0, o.r1);
+        if (o.minor && i < M.length - 1) tick((M[i][2] + M[i + 1][2]) / 2, o.r0, o.r0 + (o.r1 - o.r0) * 0.55);
+      }
+      fam = fam || getComputedStyle(cv).fontFamily; g.font = o.font || "700 11px " + fam; g.textAlign = "center"; g.textBaseline = "middle";
+      for (const [s, , a] of M){ const [x, y] = P(o.rl, a); g.fillText(s, x, y); }
+      for (const [s, x, y, f] of o.texts || []){ g.font = f || g.font; g.fillText(s, x - o.x, y - o.y); }
+      const a = angOf(v), [x0, y0] = P(o.n0 || 0, a), [x1, y1] = P(o.r1 + (o.nx ?? 4), a);
+      g.strokeStyle = o.needle || o.ink; g.lineWidth = o.nw || 1.6; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    };
+    requestAnimationFrame(draw);
+    C.mets.push((m)=>{ const t = m.on === false ? o.rest : o.pick(m); v += (t - v) * 0.4; draw(); });
+  }
+  // grila VU de reducere: auriu "DECIBELS" -20..0 (acul sta la 0 si pleaca spre stanga) si negru "dB COMPRESSION" 0..20
+  const grOf = (m)=> Math.max(-24, Math.min(0, m.gr || 0)), compOf = (m)=> Math.min(24, -(m.gr || 0));
+  const LAVU = [["-20", -20, -42.6], ["-10", -10, -30.3], ["-7", -7, -18.7], ["-5", -5, -6.7], ["-3", -3, 5.9], ["-2", -2, 18.3], ["-1", -1, 29.9], ["0", 0, 42.9]];
+  const SGVU = [["0", 0, -37.6], ["4", 4, -22.5], ["8", 8, -6.5], ["12", 12, 6.5], ["16", 16, 22.5], ["20", 20, 37.6]];
+  // scala LA-2A: 101 raze, cifrele 0..100 rotite pe cerc
+  const laScale = (cx, cy, r0, r1, rl)=>{
+    const A = lin(-130, 130, 101);
+    return sv.rays(cx, cy, r0, r1, A.filter((a, i)=> i % 10), "lrm") + sv.rays(cx, cy, r0 - 4, r1 + 5, A.filter((a, i)=> !(i % 10)), "lrM")
+      + sv.labs(cx, cy, rl, lin(-130, 130, 11).map((a, i)=>[String(i * 10), a]), "lnum", (a)=> Math.abs(a) <= 105 ? a : a - Math.sign(a) * 90);
+  };
+  // scala PSE-545: 11 bete groase pe un arc
+  const pseRing = (cx, cy, r)=> sv.arc(cx, cy, r + 9, -135, 135, "pa") + sv.rays(cx, cy, r, r + 9, lin(-135, 135, 11), "pr");
+  // evantaiul / roata cu spite a aparatelor Neve (ECL33, 88)
+  const fan = (cx, cy, r, angs, cls)=> sv.arc(cx, cy, r, angs[0], angs[angs.length - 1], cls || "fa") + sv.rays(cx, cy, 0, r, angs, cls || "fa");
+  const wheel = (cx, cy, r, angs, hub, open)=> (open ? sv.arc(cx, cy, r, angs[0], angs[angs.length - 1], "fa") : sv.circ(cx, cy, r, "fa")) + sv.rays(cx, cy, hub || 0, r, angs, "fa") + (hub ? sv.circ(cx, cy, hub, "fa") : "");
+
+  const CHF = {}; // modelul -> {skin, make(C)}; fata are 1096 x 336, ca imaginea din WING Edit
+
+  /* LA LEVELER (Teletronix LA-2A): LIMIT / COMPRESS, GAIN, VU-ul DECIBELS, PEAK REDUCTION, ON / POWER */
+  CHF.LA = {skin:"sk-chla", make(C){
+    chSvg(C, sv.line([[49, 84], [218, 84], [248, 35], [385, 35]], "lr") + sv.line([[49, 91], [222, 91], [252, 42], [385, 42]], "lr")
+      + sv.t("LEVELING AMPLIFIER", 129, 56, "lred") + sv.t("MODEL 2A", 316, 72, "lmod")
+      + sv.ts([["LIMIT", 96, 168], ["COMPRESS", 96, 232], ["ON", 968, 168], ["POWER", 968, 232], ["GAIN", 297, 296], ["PEAK REDUCTION", 811, 296]], "lbl")
+      + laScale(297, 200, 40, 76, 92) + laScale(811, 200, 40, 76, 92));
+    chScrews(C, [[38, 22], [1066, 22], [373, 314], [737, 314], [1077, 314]], "lt");
+    chVU(C, {cls:"gold", frame:[420, 68, 265, 177], x:440, y:86, w:226, h:136, px:557, py:260, r0:110, r1:121, rl:137, minor:true, marks:LAVU, ink:"#1c1408",
+      texts:[["DECIBELS", 557, 204, "800 11px system-ui"]], pick:grOf, rest:0});
+    C.knob("ingain", 297, 200, 96, "black", {arc:[-130, 130]}).classList.add("la2a"); C.knob("peak", 811, 200, 96, "black", {arc:[-130, 130]}).classList.add("la2a");
+    chTog(C, "mode", 96, 200, "LIM"); chTog(C, "on", 968, 200, true);
+  }};
+
+  /* SOURCE EXTRACTOR (Rupert Neve PSE-545): POWER, ACTIVE, THRESHOLD, DEPTH, FAST, PEAK */
+  CHF.PSE = {skin:"sk-chpse", make(C){
+    chSvg(C, sv.t("PSE-545", 168, 165, "ptitle") + sv.rect(278, 166, 70, 5, "pline", 2) + sv.t("Source Extractor", 210, 214, "psub")
+      + sv.ts([["POWER", 93, 100], ["ACTIVE", 154, 100], ["THRESHOLD", 517, 93], ["DEPTH", 723, 93], ["FAST", 922, 140], ["PEAK", 922, 216]], "plbl")
+      + pseRing(517, 195, 52) + pseRing(723, 195, 52)
+      + sv.ts([["-12", 517, 120], ["-36", 474, 266], ["+12", 558, 266], ["10", 723, 120], ["0", 681, 266], ["20", 765, 266]], "pnum"));
+    chScrews(C, [[34, 36], [1060, 36], [34, 300], [1060, 300]], "lt");
+    C.deco("chlamp red pwr", 88, 116, 10, 10); C.deco("chlamp grn act", 149, 116, 10, 10);
+    C.refs.push((Q)=>{ const on = Q.on !== false; C.box.querySelector(".pwr").classList.toggle("lit", on); });
+    C.mets.push((m)=>{ C.box.querySelector(".act").classList.toggle("lit", m.on !== false && (m.gr || 0) < -0.5); });
+    C.box.querySelector(".pwr").classList.toggle("lit", C.P.on !== false);
+    C.knob("thr", 517, 195, 92, "black"); C.knob("depth", 723, 195, 92, "black");
+    chBtn(C, "fast", "", 862, 140, 40, 40, true, null, "round yel"); chBtn(C, "peak", "", 862, 216, 40, 40, true, null, "round cyn");
+  }};
+
+  /* PSE/LA COMBO: PSE-545 urmat de LA-2A, pe acelasi panou */
+  CHF.CMB = {skin:"sk-chcmb", make(C){
+    C.deco("cmbl", 0, 0, 480, 336); C.deco("cmbr", 480, 0, 616, 336);
+    chSvg(C, sv.t("PSE-545", 110, 40, "ptitle sm") + sv.rect(176, 40, 42, 4, "pline", 2) + sv.t("Source Extractor", 134, 71, "psub sm")
+      + sv.ts([["ACTIVE", 306, 68], ["FAST", 206, 174], ["PEAK", 206, 249], ["THRESHOLD", 104, 293], ["DEPTH", 306, 293]], "plbl")
+      + pseRing(104, 180, 50) + pseRing(306, 180, 50)
+      + sv.ts([["-12", 103, 108], ["-36", 62, 256], ["+12", 146, 256], ["-10", 306, 108], ["0", 265, 256], ["-20", 349, 256]], "pnum")
+      + sv.line([[512, 180], [478, 336]], "lr") + sv.line([[506, 180], [472, 336]], "lr")
+      + sv.line([[660, 79], [872, 79], [913, 30], [1050, 30]], "lr") + sv.line([[660, 86], [876, 86], [917, 37], [1050, 37]], "lr")
+      + sv.t("LEVELING AMPLIFIER", 793, 49, "lred") + sv.t("MODEL 2A", 981, 67, "lmod")
+      + sv.ts([["LIMIT", 607, 229], ["COMPRESS", 607, 293], ["GAIN", 771, 293], ["PEAK REDUCTION", 971, 293]], "lbl")
+      + laScale(770, 192, 44, 76, 92) + laScale(971, 192, 44, 76, 92));
+    chScrews(C, [[26, 30], [26, 305], [1068, 28], [1068, 305]], "lt");
+    C.deco("chlamp grn act", 301, 82, 10, 10);
+    C.mets.push((m)=>{ C.box.querySelector(".act").classList.toggle("lit", m.on !== false && (m.gr || 0) < -0.5); });
+    chVU(C, {cls:"gold", frame:[398, 5, 262, 175], x:416, y:22, w:226, h:138, px:530, py:194, r0:108, r1:119, rl:134, minor:true, ink:"#1c1408",
+      marks:[["-20", -20, -43.5], ["-10", -10, -30.6], ["-7", -7, -17.9], ["-5", -5, -5.6], ["-3", -3, 7.3], ["-2", -2, 19.5], ["-1", -1, 31.3], ["0", 0, 43.8]],
+      texts:[["DECIBELS", 530, 141, "800 11px system-ui"]], pick:grOf, rest:0});
+    C.knob("thr", 104, 180, 90, "black"); C.knob("depth", 306, 180, 90, "white");
+    chBtn(C, "fast", "", 206, 141, 42, 42, true, null, "round yel"); chBtn(C, "peak", "", 206, 216, 42, 42, true, null, "round cyn");
+    C.knob("ingain", 770, 192, 92, "black", {arc:[-130, 130]}).classList.add("la2a"); C.knob("cpeak", 971, 192, 92, "black", {arc:[-130, 130]}).classList.add("la2a");
+    chTog(C, "cmode", 605, 262, "LIM");
+  }};
+
+  /* 76 LIMITER AMP (UREI 1176): INPUT, OUTPUT, ATTACK, RELEASE, RATIO 20 / 12 / 8 / 4 / ALL, VU-ul dB */
+  CHF["76LA"] = {skin:"sk-ch76", make(C){
+    const big = (cx, cy)=> sv.dots(cx, cy, 64, lin(-157, 157, 17), 2.2, "sd")
+      + sv.labs(cx, cy, 78, [["-48", -157], ["-42", -118], ["-36", -79], ["-30", -39], ["-24", 0], ["-18", 39], ["-12", 79], ["-6", 118], ["0", 157]], "wnum");
+    const sm = (cx, cy)=> sv.dots(cx, cy, 45, lin(-135, 135, 7), 2.2, "sd") + sv.labs(cx, cy, 55, [["1", -135], ["3", -45], ["5", 45], ["7", 135]], "wnum");
+    chSvg(C, big(145, 165) + big(368, 165) + sm(575, 103) + sm(575, 230)
+      + sv.ts([["INPUT", 143, 263], ["OUTPUT", 368, 263], ["ATTACK", 576, 159], ["RELEASE", 576, 286], ["RATIO", 722, 56]], "wlbl")
+      + sv.ts([["20", 683, 97], ["12", 683, 145], ["8", 685, 192], ["4", 685, 240]], "wnum b")
+      + sv.t("76  LIMITING  AMPLIFIER", 887, 262, "w76"));
+    chScrews(C, [[24, 32], [1058, 32], [24, 303], [1058, 303]], "dk");
+    chVU(C, {cls:"gold", fcls:"blk", frame:[765, 62, 250, 160], x:778, y:75, w:222, h:96, px:885, py:300, r0:162, r1:176, rl:199, minor:true, ink:"#1c1408",
+      marks:[["-20", -20, -26.3], ["-10", -10, -16.8], ["-7", -7, -8.4], ["-5", -5, 0.6], ["-3", -3, 8.1], ["-1", -1, 17.3], ["0", 0, 26]],
+      texts:[["dB", 887, 155, "800 10px system-ui"]], pick:grOf, rest:0});
+    C.knob("in", 145, 165, 82, "silver", {arc:[-157, 157]}); C.knob("out", 368, 165, 82, "silver", {arc:[-157, 157]});
+    C.knob("att", 575, 103, 62, "black"); C.knob("rel", 575, 230, 62, "black");
+    C.bset("ratio", [["20", "", 722, 97, 30, 22], ["12", "", 722, 145, 30, 22], ["8", "", 722, 192, 30, 22], ["4", "", 722, 240, 30, 22], ["ALL", "ALL", 722, 287, 40, 22]], "ch76r");
+  }};
+
+  /* SOUL 9000 (SSL 9000, compresorul de canal) */
+  const ssl9k = (cx, cy, lo, hi)=> sv.dots(cx, cy, 44, lin(-150, 150, 11), 2.4, "sd") + sv.t(lo, cx - 36, cy + 48, "snum") + sv.t(hi, cx + 32, cy + 48, "snum");
+  CHF["9000C"] = {skin:"sk-ch9k", make(C){
+    chSvg(C, sv.t("SOUL 9000", 552, 22, "stitle") + sv.t("Channel Compressor", 557, 309, "ssub")
+      + sv.ts([["20", 167, 152], ["14", 167, 184], ["10", 167, 216], ["6", 167, 248], ["3", 167, 280]], "snum")
+      + ssl9k(432, 215, "-30", "18") + ssl9k(672, 123, "0.1", "4") + ssl9k(912, 215, "1.1", "100")
+      + sv.ts([["THRESHOLD", 432, 280], ["RELEASE", 672, 184], ["ATTACK", 672, 280], ["RATIO", 912, 280]], "slbl"));
+    chScrews(C, [[24, 24], [1066, 24], [24, 312], [1066, 312]], "dk");
+    chLeds(C, 194, [152, 184, 216, 248, 280], [20, 14, 10, 6, 3], 12, 12, "round");
+    chBtn(C, "on", "ON", 172, 95, 56, 28, true, [230, 95], "ssl");
+    chBtn(C, "fast", "FAST", 652, 240, 56, 28, true, [710, 240], "ssl");
+    chBtn(C, "peak", "PEAK", 893, 95, 56, 28, true, [951, 95], "ssl");
+    C.knob("thr", 432, 215, 62, "black", {arc:[-150, 150]}); C.knob("rel", 672, 123, 62, "black", {arc:[-150, 150]}); C.knob("ratio", 912, 215, 62, "black", {arc:[-150, 150]});
+  }};
+  /* SOUL 9000 GATE (SSL 9000, poarta / expanderul de canal) */
+  CHF["9000G"] = {skin:"sk-ch9k g", make(C){
+    chSvg(C, sv.t("SOUL 9000", 552, 22, "stitle") + sv.t("Gate/Expander", 552, 312, "ssub")
+      + sv.ts([["20", 126, 152], ["14", 126, 184], ["10", 126, 216], ["6", 126, 248], ["3", 126, 280]], "snum")
+      + ssl9k(352, 215, "0.1", "4") + ssl9k(552, 123, "-40", "0") + ssl9k(752, 215, "0", "40") + ssl9k(952, 123, "0", "4")
+      + sv.ts([["RELEASE", 352, 280], ["THRESHOLD", 552, 184], ["EXPAND", 552, 280], ["RANGE", 752, 280], ["HOLD", 952, 184], ["ATTACK", 952, 280]], "slbl"));
+    chScrews(C, [[24, 24], [1066, 24], [24, 312], [1066, 312]], "dk");
+    chLeds(C, 153, [152, 184, 216, 248, 280], [20, 14, 10, 6, 3], 12, 12, "round");
+    chBtn(C, "on", "ON", 145, 95, 56, 28, true, [203, 95], "ssl");
+    chBtn(C, "mode", "EXP", 534, 240, 56, 28, "EXP", [592, 240], "ssl");
+    chBtn(C, "fast", "FAST", 935, 240, 56, 28, true, [993, 240], "ssl");
+    C.knob("rel", 352, 215, 62, "black", {arc:[-150, 150]}); C.knob("thr", 552, 123, 62, "black", {arc:[-150, 150]});
+    C.knob("range", 752, 215, 62, "black", {arc:[-150, 150]}); C.knob("hld", 952, 123, 62, "black", {arc:[-150, 150]});
+  }};
+
+  /* SOUL BUS COMP (SSL G-Bus): VU-ul dB COMPRESSION, ATTACK, RELEASE, RATIO, THRESHOLD, MAKEUP, IN */
+  CHF.SBUS = {skin:"sk-chsg", make(C){
+    const six = lin(-76, 76, 6);
+    const step = (cx, cy, items)=> sv.dots(cx, cy, 44, six, 2.4, "sd") + sv.labs(cx, cy, 58, items.map((s, i)=>[s, six[i]]), "gnum");
+    const ring = (cx, cy, lo, hi)=> sv.dots(cx, cy, 44, lin(-135, 135, 11), 2.4, "sd") + sv.t(lo, cx - 35, cy + 50, "gnum") + sv.t(hi, cx + 31, cy + 50, "gnum") + sv.t("dB", cx, cy + 54, "gnum sm");
+    chSvg(C, sv.rect(130, 38, 250, 258, "sgbox", 3) + sv.rect(143, 195, 225, 95, "sgpl", 2)
+      + sv.t("SOUL G", 255, 243, "sgt") + sv.t("Bus Compressor", 255, 270, "sgs")
+      + step(552, 103, ["0.1", "0.3", "1", "3", "10", "30"]) + step(751, 103, ["0.1", "0.2", "0.4", "0.8", "1.6", "auto"]) + step(938, 103, ["1.5", "2", "3", "4", "5", "10"])
+      + ring(552, 230, "-40", "0") + ring(751, 230, "-6", "+12")
+      + sv.ts([["mS", 551, 156, "glbl sm"], ["ATTACK", 551, 170], ["S", 751, 156, "glbl sm"], ["RELEASE", 751, 170], ["RATIO", 938, 170], ["THRESHOLD", 551, 298], ["MAKEUP", 751, 298]], "glbl")
+      + sv.rect(910, 208, 83, 48, "sgin", 1));
+    chScrews(C, [[24, 24], [1066, 24], [24, 312], [1066, 312], [258, 209]], "dk");
+    chVU(C, {cls:"blk", x:143, y:50, w:225, h:135, px:254, py:248, r0:126, t0:126, r1:143, rl:155, arc:false, marks:SGVU, ink:"#eceae4", needle:"#f2f2f2",
+      texts:[["dB", 255, 152, "700 10px system-ui"], ["COMPRESSION", 255, 166, "800 10px system-ui"]], pick:compOf, rest:0, n0:60});
+    C.knob("att", 552, 103, 70, "black", {arc:[-76, 76]}); C.knob("rel", 751, 103, 70, "black", {arc:[-76, 76]}); C.knob("ratio", 938, 103, 70, "black", {arc:[-76, 76]});
+    C.knob("thr", 552, 230, 70, "black"); C.knob("gain", 751, 230, 70, "black");
+    chBtn(C, "on", "IN", 951, 232, 60, 34, true, null, "sgin");
+  }};
+
+  /* SOUL WARMTH PRE (preamplificatorul SSL): IN, HARMONICS, DRIVE, TRIM, COLOR, MIX */
+  CHF.WARM = {skin:"sk-chsw", make(C){
+    const ring = (cx, cy, lo, hi, u)=> sv.dots(cx, cy, 44, lin(-135, 135, 11), 2.4, "sd") + sv.t(lo, cx - 36, cy + 50, "gnum") + sv.t(hi, cx + 36, cy + 50, "gnum") + (u ? sv.t(u, cx - 3, cy + 53, "gnum sm") : "");
+    chSvg(C, sv.t("SOUL Warmth", 552, 32, "swt") + sv.t("Preamp", 552, 310, "sws")
+      + ring(192, 215, "2nd", "3rd") + ring(371, 118, "10%", "125%") + ring(552, 215, "-18", "+6", "dB") + ring(727, 118, "−", "+") + ring(906, 215, "0%", "100%")
+      + sv.ts([["HARMONICS", 192, 281], ["DRIVE", 371, 184], ["TRIM", 552, 281], ["COLOR", 727, 184], ["MIX", 906, 281]], "glbl"));
+    C.deco("chjack", 24, 140, 40, 40); C.deco("chjack lit", 1032, 140, 40, 40);
+    chBtn(C, "on", "IN", 192, 95, 54, 28, true, [233, 95], "ssl gold");
+    C.knob("hrm", 192, 215, 70, "black"); C.knob("drv", 371, 118, 70, "black"); C.knob("trim", 552, 215, 70, "black");
+    C.knob("col", 727, 118, 70, "black"); C.knob(C.par("wmix") ? "wmix" : "mix", 906, 215, 70, "black"); // in strip-ul *BUS* MIX-ul e w_mix
+  }};
+
+  /* EVEN COMP/LIM (Neve 33609): COMPRESS (RECOVERY, GAIN, THRESHOLD, RATIO, in, fast / slow), LIMIT, VU-ul dB COMPRESSION */
+  CHF.ECL33 = {skin:"sk-chev", make(C){
+    const six = lin(-75, 75, 6), five = lin(-76, 76, 5), sev = lin(-72, 72, 7), whl = lin(-150, 150, 11);
+    chSvg(C, sv.line([[472, 20], [472, 312]], "evdiv") + sv.line([[712, 20], [712, 312]], "evdiv")
+      + sv.ts([["COMPRESS", 240, 28], ["LIMIT", 625, 28]], "evh")
+      + fan(152, 98, 38, [-90, ...six, 90]) + sv.labs(152, 98, 54, ["100", "400", "800", "1500", "auto 1", "auto 2"].map((s, i)=>[s, six[i]]), "evn")
+      + fan(300, 98, 34, [-90, ...sev, 90]) + sv.labs(300, 98, 50, ["-6", "-3", "0", "+3", "+6", "+9", "+12"].map((s, i)=>[s, sev[i]]), "evn")
+      + wheel(152, 240, 40, whl) + sv.ts([["-35", 118, 283], ["-5", 183, 283], ["dB", 151, 293]], "evn")
+      + fan(311, 238, 38, [-90, ...five, 90]) + sv.labs(311, 238, 52, ["1.5", "2", "3", "4", "6"].map((s, i)=>[s, five[i]]), "evn")
+      + fan(550, 98, 38, [-90, ...six, 90]) + sv.labs(550, 98, 54, ["50", "100", "200", "800", "auto 1", "auto 2"].map((s, i)=>[s, six[i]]), "evn")
+      + wheel(550, 240, 40, whl) + sv.ts([["-12", 520, 283], ["0", 578, 283], ["dB", 550, 272]], "evn")
+      + sv.ts([["mS", 151, 149, "evn"], ["RECOVERY", 151, 160], ["GAIN", 300, 160], ["COMPRESS", 415, 160], ["THRESHOLD", 151, 304], ["RATIO", 311, 304], ["ATTACK", 415, 304],
+        ["mS", 550, 149, "evn"], ["RECOVERY", 550, 160], ["LIMIT", 655, 160], ["THRESHOLD", 551, 304], ["ATTACK", 655, 304]], "evl")
+      + sv.ts([["in", 415, 64], ["fast", 415, 205], ["slow", 415, 275], ["in", 655, 64], ["fast", 655, 205], ["slow", 655, 275]], "evn b")
+      + sv.t("Even", 792, 299, "evlogo") + sv.t("COMPRESSOR/LIMITER", 946, 302, "evsub"));
+    chScrews(C, [[18, 30], [18, 306], [1076, 30], [1076, 306]], "dk");
+    chVU(C, {cls:"blk", frame:[772, 22, 250, 163], x:785, y:38, w:223, h:102, px:897, py:208, r0:126, t0:126, r1:143, rl:155, arc:false, marks:SGVU, ink:"#eceae4", needle:"#f2f2f2",
+      texts:[["dB", 897, 113, "700 10px system-ui"], ["COMPRESSION", 897, 126, "800 10px system-ui"]], pick:compOf, rest:0, n0:60});
+    C.knob("crec", 152, 98, 56, "black", {arc:[-75, 75]}); C.knob("gain", 300, 98, 56, "black", {arc:[-72, 72]});
+    C.knob("cthr", 152, 240, 50, "black", {arc:[-150, 150]}); C.knob("ratio", 311, 238, 56, "black", {arc:[-76, 76]});
+    C.knob("lrec", 550, 98, 56, "black", {arc:[-75, 75]}); C.knob("lthr", 550, 240, 50, "black", {arc:[-150, 150]});
+    chBtn(C, "con", "", 415, 110, 34, 34, true, null, "evsq"); chTog(C, "cfast", 415, 240, true, "ev");
+    chBtn(C, "lon", "", 655, 110, 34, 34, true, null, "evsq"); chTog(C, "lfast", 655, 240, true, "ev");
+    chBtn(C, "on", "POWER", 897, 205, 70, 22, true, null, "evpw");
+  }};
+
+  /* EVEN 88 GATE / EVEN 88 COMP (Neve 88RS): ON, LED-urile, roti cu spite si cifre, FAST, -40 / -20, KNEE */
+  const n88leds = (C, marks)=>{ chLeds(C, 128, [137, 169, 201, 233, 265], marks, 30, 9, "bar"); chBtn(C, "on", "ON", 125, 80, 56, 28, true, [168, 80], "neve"); };
+  CHF.E88 = {skin:"sk-ch88", make(C){
+    const hy = lin(-145, 150, 6), th = lin(-150, 150, 11), rg = [-148, -90, -30, 30, 90, 148], rl = [-148, 0, 148];
+    chSvg(C, sv.ts([["50", 98, 137], ["25", 98, 169], ["12", 98, 201], ["6", 98, 233], ["0", 98, 265]], "nnum")
+      + wheel(352, 150, 48, hy, 10, true) + sv.labs(352, 150, 54, [["5", hy[1]], ["10", hy[2]], ["15", hy[3]], ["20", hy[4]], ["25", hy[5]]], "nnum") + sv.rect(299, 182, 32, 16, "nbox", 1) + sv.t("EXP", 315, 190, "nnum sm")
+      + wheel(553, 148, 48, th, 10) + sv.ts([["-40", 526, 191], ["0", 580, 191], ["dB", 553, 174]], "nnum") + sv.line([[497, 150], [491, 150], [491, 212]], "nbr")
+      + wheel(755, 150, 48, rg, 10, true) + sv.labs(755, 150, 54, [["10", -90], ["25", -30], ["35", 30], ["50", 90]], "nnum") + sv.ts([["0", 727, 193], ["60", 783, 193], ["dB", 755, 174]], "nnum")
+      + wheel(953, 150, 48, lin(-148, 148, 5), 10, true) + sv.ts([["0.5", 955, 101], ["0.1", 928, 193], ["3", 980, 193], ["S", 955, 203]], "nnum")
+      + sv.ts([["ATTACK", 217, 214], ["HYSTERESIS", 354, 214], ["THRESHOLD", 555, 214], ["RANGE", 755, 214], ["RELEASE", 955, 214]], "nlbl")
+      + sv.t("Even", 851, 297, "evlogo") + sv.t("88-GATE", 946, 302, "evsub"));
+    chScrews(C, [[42, 22], [1054, 22], [42, 306], [1054, 306]], "dk");
+    n88leds(C, [50, 25, 12, 6, 0]);
+    chBtn(C, "fast", "FAST", 220, 246, 60, 28, true, [266, 246], "neve");
+    chBtn(C, "m40", "-40", 487, 246, 50, 28, true, [532, 246], "neve");
+    C.knob("hyst", 352, 150, 56, "black", {arc:[-145, 150]}); C.knob("thr", 553, 148, 56, "black", {arc:[-150, 150]});
+    C.knob("range", 755, 150, 56, "black", {angf:(v)=>{ const X = [0, 10, 25, 35, 50, 60]; v = Math.max(0, Math.min(60, +v)); let i = 1; while (i < 5 && v > X[i]) i++; return rg[i - 1] + (rg[i] - rg[i - 1]) * (v - X[i - 1]) / (X[i] - X[i - 1]); }});
+    C.knob("rel", 953, 150, 56, "black", {arc:[-148, 148]});
+  }};
+  CHF.E88C = {skin:"sk-ch88 c", make(C){
+    const th = lin(-150, 150, 11), ra = lin(-148, 148, 7), re = lin(-148, 148, 7);
+    chSvg(C, sv.ts([["20", 97, 137], ["15", 97, 169], ["10", 97, 201], ["5", 97, 233], ["0", 97, 265]], "nnum")
+      + wheel(305, 148, 48, th, 10) + sv.ts([["20", 281, 191], ["-10", 329, 191], ["dB", 305, 201]], "nnum") + sv.line([[241, 150], [235, 150], [235, 212]], "nbr")
+      + wheel(605, 148, 48, ra, 10, true) + sv.ts([["3", 605, 101], ["1", 580, 191]], "nnum") + sv.rect(621, 183, 30, 16, "nbox", 1) + sv.t("LIM", 636, 191, "nnum sm")
+      + wheel(905, 148, 48, re, 10, true) + sv.ts([["0.2", 905, 101], ["0.01", 878, 191], ["s", 905, 201]], "nnum") + sv.rect(921, 183, 42, 16, "nbox", 1) + sv.t("AUTO", 942, 191, "nnum sm")
+      + sv.ts([["THRESHOLD", 305, 214], ["KNEE", 455, 214], ["RATIO", 605, 214], ["ATTACK", 755, 214], ["RELEASE", 905, 214]], "nlbl")
+      + sv.t("Even", 851, 297, "evlogo") + sv.t("88-COMP", 948, 302, "evsub"));
+    chScrews(C, [[42, 22], [1054, 22], [42, 306], [1054, 306]], "dk");
+    n88leds(C, [20, 15, 10, 5, 0]);
+    chBtn(C, "thrpull", "-20", 231, 244, 50, 28, true, [276, 244], "neve");
+    chBtn(C, "knee", "HARD", 451, 244, 60, 28, "HARD", [498, 244], "neve");
+    chBtn(C, "att", "FAST", 751, 244, 60, 28, "FAST", [798, 244], "neve");
+    C.knob("thr", 305, 148, 56, "black", {arc:[-150, 150]}); C.knob("ratio", 605, 148, 56, "black", {arc:[-148, 148]}); C.knob("rel", 905, 148, 56, "black", {arc:[-148, 148]});
+  }};
+
+  function chBuild(slot, m, d, setP, reg){
+    const f = CHF[m.id], D = Object.assign({}, d);
+    const face = abFace(m.id, {name:m.name, sections:[["", m.params]]}, D, setP, reg, "sk-chf " + f.skin, 1096, 336, (C)=>{ kscale(C); C.setP = setP; C.reg = reg; C.m = m; C.slot = slot; f.make(C); });
+    return {el:face.el, fit:face.fit, redraw(n){ if (n) Object.assign(D, n); face.refresh(D); }, meter(msg){ face.meter(msg || {}); }};
+  }
+  const chHas = (slot, id)=> (slot === "gate" || slot === "dyn") && !!CHF[id];
+
   const CUSTOM = {c5, vrev, stdl, spk, pcorr, geq, ramp, sub, exc, wrev, bplate, vplate, plim, des2, deq3, enh, wdrev, delrev, spitch, dpitch, dimcrs, dbl, e84, e88, vroom, spring, shimmer, chorus, flanger, tapedl, oilcan, bbd, ultratap, phaser, panner, angel, jazzc, deluxe, ukrock, pia, pbass, subm, vimg, tape, mood, rotary, bodyrez, extfx, f110, pulsar, mach4, soul, stripx, vss3};
 
   /* ---------- fata ---------- */
@@ -1834,5 +2134,5 @@ const WFXF = (()=>{
       }
     };
   }
-  return {has, build, SPEC};
+  return {has, build, SPEC, chHas, chBuild, CHF};
 })();

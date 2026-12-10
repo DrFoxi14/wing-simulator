@@ -58,7 +58,8 @@ const WF = (()=>{
     const rot = d.querySelector(".rot");
     const show = ()=>{
       const u = WP.uOf(p, v);
-      rot.setAttribute("transform", `rotate(${(-135 + 270 * u).toFixed(1)} 50 50)`);
+      const a = o.angf ? o.angf(v, u) : o.arc ? o.arc[0] + (o.arc[1] - o.arc[0]) * u : -135 + 270 * u; // arc / angf: scala aparatului (ex. 6 trepte pe -76..76)
+      rot.setAttribute("transform", `rotate(${a.toFixed(1)} 50 50)`);
       d.title = (o.lbl || p.label) + ": " + WP.vtxt(p, v);
       if (o.val) d.querySelector(".hkv").textContent = WP.vtxt(p, v);
     };
@@ -297,6 +298,8 @@ const WF = (()=>{
 
   /* construieste fata unui model: {el, redraw(n), meter(msg)} */
   function build(slot, m, d, setP, reg, sp){
+    // fata desenata dupa imaginea modelului din WING Edit (wing-fxfaces.js), daca exista
+    if (!sp && typeof WFXF !== "undefined" && WFXF.chHas && WFXF.chHas(slot, m.id)) return WFXF.chBuild(slot, m, d, setP, reg);
     defs();
     // firmware 3.1: un model din celalalt slot (ex. B560 in GATE) isi pastreaza fata; D241 are cate una pe slot.
     // sp: fata data de altcineva (rack-ul FX, wing-fxfaces.js)

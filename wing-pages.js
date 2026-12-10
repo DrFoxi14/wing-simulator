@@ -304,7 +304,9 @@ const WP = (()=>{
     const pg = el("div", "wpg"); box.appendChild(pg);
     const ctrls = {}; // cheie -> [controale] (fata + randul de jos), ca sa ramana sincronizate
     const reg = (k, c)=>{ (ctrls[k] = ctrls[k] || []).push(c); return c; };
-    const setP = (k, v, from)=>{ ctx.setParam(k, v); for (const c of ctrls[k] || []) if (c !== from && c.setValue) c.setValue(v); api.redraw(); };
+    const setP = (k, v, from)=>{
+      if (k === "on"){ ctx.setOn(!!v); tog.setOn(!!v); pg.classList.toggle("off", !v); api.redraw(); return; } // ON / POWER de pe fata aparatului
+      ctx.setParam(k, v); for (const c of ctrls[k] || []) if (c !== from && c.setValue) c.setValue(v); api.redraw(); };
 
     // antetul: [OFF] MODEL | MIX | GAIN ...  KEY SOURCE | BAND SOLO (banda din XOVER) | XOVER MODE | KEY SOLO | KEY FILTER
     const hdr = el("div", "whdr");

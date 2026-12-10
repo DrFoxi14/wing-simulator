@@ -1478,6 +1478,123 @@
 :is(#stripCard,#fxView,.fxpophost) .sk-fxvss .vsv{font:600 10px var(--wfont);color:#3a3a3a;white-space:nowrap}
 :is(#stripCard,#fxView,.fxpophost) .sk-fxvss .absel.vssel{font-size:11px;background:rgba(255,255,255,.35);border:1px solid rgba(0,0,0,.35);border-radius:3px;padding:0 4px;box-sizing:border-box}
 
+/* fetele modelelor de canal (GATE / DYNAMICS), desenate dupa imaginile din WING Edit */
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chf .hk g.tk{display:none}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chf{color:#ddd;background:#2c2c2c}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chsvg{pointer-events:none}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chsvg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chsvg text{text-anchor:middle;dominant-baseline:central;font:800 12px var(--wfont);fill:currentColor}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chsvg .sd{fill:currentColor}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chscrew{border-radius:50%;background:radial-gradient(circle at 38% 32%,#f4f4f4 0,#a9a9a9 45%,#4b4b4b 100%);box-shadow:0 1px 2px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chscrew::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:#3a3a3a;transform:rotate(-35deg)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chscrew.dk{background:radial-gradient(circle at 38% 32%,#8d8d8d 0,#3e3e3e 50%,#0d0d0d 100%)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chscrew.dk::after{background:#060606}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chvu canvas.vu{width:100%;height:100%;border:0;border-radius:0;display:block}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chvu.gold{background:radial-gradient(ellipse at 50% 38%,#fdf0bd 0,#f3cd6c 50%,#cf9030 100%);box-shadow:inset 0 0 22px rgba(90,45,0,.55);border-radius:2px}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chvu.blk{background:radial-gradient(ellipse at 50% 25%,#344042 0,#141a1b 70%);box-shadow:inset 0 3px 14px rgba(0,0,0,.85);border-radius:2px}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chvuf{border-radius:5px;background:linear-gradient(180deg,#e2e2e2,#8a8a8a 48%,#5d5d5d 52%,#b5b5b5);box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 2px #4a4a4a}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chvuf.blk{background:linear-gradient(180deg,#262626,#0b0b0b);box-shadow:0 4px 12px rgba(0,0,0,.75),inset 0 0 0 1px #3c3c3c}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb{border:1px solid #0c0c0c;color:#ededed;font:800 12px var(--wfont);letter-spacing:.04em;background:linear-gradient(180deg,#5e6163,#2e3032);box-shadow:0 2px 4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.on{background:linear-gradient(180deg,#85898c,#4c5053);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.ssl.gold{background:linear-gradient(180deg,#6e6a58,#3d3a2e)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.round{border-radius:50%}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.round.yel{background:radial-gradient(circle at 40% 35%,#e8c24d,#a77d0f 65%,#5f4606);border-color:#3b2c03}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.round.yel.on{background:radial-gradient(circle at 40% 35%,#fff3a8,#f1c21c 60%,#a57d05);box-shadow:0 0 12px #ffd23a}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.round.cyn{background:radial-gradient(circle at 40% 35%,#79d9e4,#1890a1 65%,#0a535e);border-color:#05343b}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.round.cyn.on{background:radial-gradient(circle at 40% 35%,#d9fbff,#2fd3e6 60%,#0d7f8d);box-shadow:0 0 12px #3fe3f5}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.sgin{background:linear-gradient(180deg,#2e2e2e,#1b1b1b);color:#ddd}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.sgin.on{background:linear-gradient(180deg,#fff1a6,#e8c14a);color:#3a2a00;box-shadow:0 0 12px rgba(255,210,70,.7)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.evsq{background:linear-gradient(180deg,#d9d9d9,#8f8f8f);border-color:#222}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.evsq.on{background:linear-gradient(180deg,#ffe28a,#e5a92b);box-shadow:0 0 10px rgba(255,190,60,.7)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.evpw{background:none;border:0;box-shadow:none;color:#d8d8d8}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chb.evpw.on{color:#fff;text-shadow:0 0 6px rgba(255,255,255,.6)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chlamp{border-radius:50%;background:radial-gradient(circle at 40% 35%,#5d4b2a,#21180a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chlamp.lit{background:radial-gradient(circle at 40% 35%,#fff6c4,#ffcf33 60%,#c98a00);box-shadow:0 0 8px #ffd23a}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chlamp.neve{background:radial-gradient(circle at 40% 35%,#6a2a24,#2a0c0a)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chlamp.neve.lit,:is(#stripCard,#fxView,.fxpophost) .fxab .chlamp.red.lit{background:radial-gradient(circle at 40% 35%,#ffd0c4,#ff3a24 60%,#a51200);box-shadow:0 0 8px #ff4a30}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chlamp.grn.lit{background:radial-gradient(circle at 40% 35%,#e0ffd0,#47e03a 60%,#1a8a10);box-shadow:0 0 8px #5af04a}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chled{border-radius:2px;background:#2a2a22;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chled.round{border-radius:50%;background:radial-gradient(circle at 40% 35%,#5d4b2a,#21180a)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chled.lit{background:linear-gradient(180deg,#f6ffd0,#cfe873);box-shadow:0 0 7px rgba(220,255,120,.8)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chled.round.lit{background:radial-gradient(circle at 40% 35%,#fff6c4,#ffcf33 60%,#c98a00);box-shadow:0 0 8px #ffd23a}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chled.round.red.lit{background:radial-gradient(circle at 40% 35%,#ffd0c4,#ff3a24 60%,#a51200);box-shadow:0 0 8px #ff4a30}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chtog{background:none;border:0;box-shadow:none}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chtog i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fdfdfd,#a3a3a3 55%,#3c3c3c);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chtog i::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#2b2b2b}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chtog b{position:absolute;left:50%;width:9px;margin-left:-4.5px;height:23px;top:1px;border-radius:5px 5px 3px 3px;background:linear-gradient(90deg,#7a7a7a,#fbfbfb 45%,#6c6c6c);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chtog:not(.up) b{top:auto;bottom:1px;border-radius:3px 3px 5px 5px}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chjack{border-radius:50%;background:radial-gradient(circle,#050505 0 30%,#2a2a2a 34%,#8a8a8a 52%,#2b2b2b 70%,#121212);box-shadow:0 2px 6px rgba(0,0,0,.7)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chjack.lit{background:radial-gradient(circle at 45% 40%,#fff 0,#bbb 30%,#5b5b5b 52%,#2b2b2b 70%,#121212)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .hk.la2a > svg > circle:nth-of-type(2){fill:url(#kgsilver)}
+:is(#stripCard,#fxView,.fxpophost) .fxab .hk.la2a .rot > circle{r:23px}
+:is(#stripCard,#fxView,.fxpophost) .fxab .ch76r{background:linear-gradient(180deg,#3e3e3e,#1a1a1a);border:1px solid #000;color:#ddd}
+:is(#stripCard,#fxView,.fxpophost) .fxab .ch76r.on{background:linear-gradient(180deg,#f2f2f2,#a9a9a9);color:#111}
+/* LA LEVELER */
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chla{background:radial-gradient(ellipse at 70% 20%,#e2e2df,transparent 60%),linear-gradient(180deg,#d4d4d1,#c3c3c0);color:#242424}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chla .lbl,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .lbl{font:800 12.5px var(--wfont);fill:#262626}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chla .lred,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .lred{font:800 15px var(--wfont);fill:#c4362b}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chla .lmod,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .lmod{font:800 14px var(--wfont);fill:#222}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chla .lr,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .lr{stroke:#d33a2d;stroke-width:2.2}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chla .lrm,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .lrm{stroke:#141414;stroke-width:1.1}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chla .lrM,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .lrM{stroke:#0e0e0e;stroke-width:1.8}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chla .lnum,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .lnum{font:800 11.5px var(--wfont);fill:#222}
+/* SOURCE EXTRACTOR, PSE/LA COMBO */
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .cmbl{background:radial-gradient(ellipse at 30% 30%,#d6e2e8,transparent 65%),linear-gradient(135deg,#bccdd5,#a6b9c3 60%,#c2d1d8)}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .cmbr{background:radial-gradient(ellipse at 70% 20%,#e2e2df,transparent 60%),linear-gradient(180deg,#d4d4d1,#c3c3c0)}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb{color:#1d1d1d}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse .ptitle,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .ptitle{font:600 46px "DIN Condensed","Arial Narrow",var(--wfont);fill:#1c1c1c;letter-spacing:.04em}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .ptitle.sm{font-size:30px}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse .psub,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .psub{font:600 28px var(--wfont);fill:#28306a}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .psub.sm{font-size:20px}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse .pline,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .pline{fill:#e4e8ea;stroke:#7d868c}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse .plbl,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .plbl{font:800 13px var(--wfont);fill:#1d1d1d}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse .pnum,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .pnum{font:800 12px var(--wfont);fill:#1d1d1d}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse .pa,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .pa{stroke:#2e3943;stroke-width:3}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chpse .pr,:is(#stripCard,#fxView,.fxpophost) .face.sk-chcmb .pr{stroke:#2e3943;stroke-width:5}
+/* 76 LIMITER AMP */
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch76{background:radial-gradient(ellipse at 25% 15%,rgba(255,255,255,.08),transparent 55%),repeating-linear-gradient(97deg,#1d1d1d 0 2px,#232323 2px 3px,#1a1a1a 3px 5px);color:#eee}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch76 .wlbl{font:800 13px var(--wfont);fill:#ededed}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch76 .wnum{font:700 11px var(--wfont);fill:#eee}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch76 .wnum.b{font-size:12px}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch76 .w76{font:700 14px var(--wfont);fill:#9b9b9b;letter-spacing:.3em}
+/* SOUL 9000, SOUL 9000 GATE */
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch9k{background:radial-gradient(ellipse at 50% 30%,#4a4a4d,transparent 70%),linear-gradient(180deg,#3e3e40,#353537);color:#e4e4e4}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch9k .stitle{font:600 22px Georgia,"Times New Roman",serif;fill:#e6e6e6}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch9k .ssub{font:500 16px Georgia,"Times New Roman",serif;fill:#ededed}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch9k .slbl{font:800 13px var(--wfont);fill:#8f8f93}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch9k.g .slbl{fill:#ececec}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch9k .snum{font:700 11px var(--wfont);fill:#e2e2e2}
+/* SOUL BUS COMP, SOUL WARMTH */
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chsg,:is(#stripCard,#fxView,.fxpophost) .face.sk-chsw{background:radial-gradient(ellipse at 20% 30%,rgba(255,255,255,.05),transparent 55%),linear-gradient(180deg,#1d1d1d,#151515);color:#e6e6e6}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chsg .sgbox{fill:#0b0b0b;stroke:#3a3a3a}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chsg .sgpl{fill:#101010}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chsg .sgt{font:600 22px Georgia,serif;fill:#dcdcdc}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chsg .sgs{font:500 15px Georgia,serif;fill:#cfcfcf}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chsg .sgin{fill:none;stroke:#e8e8e8;stroke-width:1.5}
+:is(#stripCard,#fxView,.fxpophost) :is(.face.sk-chsg,.face.sk-chsw) .glbl{font:800 13px var(--wfont);fill:#d8d8d8}
+:is(#stripCard,#fxView,.fxpophost) :is(.face.sk-chsg,.face.sk-chsw) .glbl.sm{font-size:10px}
+:is(#stripCard,#fxView,.fxpophost) :is(.face.sk-chsg,.face.sk-chsw) .gnum{font:700 11px var(--wfont);fill:#e8e8e8}
+:is(#stripCard,#fxView,.fxpophost) :is(.face.sk-chsg,.face.sk-chsw) .gnum.sm{font-size:9px}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chsw .swt{font:600 23px Optima,Candara,"Gill Sans",var(--wfont);fill:#e2e2e2}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chsw .sws{font:700 15px var(--wfont);fill:#e2e2e2}
+/* EVEN COMP/LIM, EVEN 88 GATE / COMP */
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chev{background:radial-gradient(ellipse at 70% 10%,rgba(255,255,255,.07),transparent 60%),repeating-linear-gradient(178deg,#30353b 0 2px,#2b3035 2px 4px);color:#e6e6e6}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch88{background:radial-gradient(ellipse at 30% 10%,rgba(255,255,255,.06),transparent 60%),repeating-linear-gradient(175deg,#1f2121 0 2px,#1a1c1c 2px 4px);color:#e6e6e6}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch88.c{background:radial-gradient(ellipse at 30% 10%,rgba(255,255,255,.06),transparent 60%),repeating-linear-gradient(175deg,#1d241f 0 2px,#181e1a 2px 4px)}
+:is(#stripCard,#fxView,.fxpophost) :is(.face.sk-chev,.face.sk-ch88) .fa{stroke:#f0f0f0;stroke-width:1.5}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chev .evdiv{stroke:#d6d6d6;stroke-width:1.5}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chev .evh{font:800 15px var(--wfont);fill:#ececec}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chev .evl{font:800 13px var(--wfont);fill:#e8e8e8}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chev .evn{font:700 11px var(--wfont);fill:#e8e8e8}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-chev .evn.b{font-size:12px}
+:is(#stripCard,#fxView,.fxpophost) :is(.face.sk-chev,.face.sk-ch88) .evlogo{font:800 36px var(--wfont);fill:none;stroke:#8d949b;stroke-width:1.2;letter-spacing:.03em}
+:is(#stripCard,#fxView,.fxpophost) :is(.face.sk-chev,.face.sk-ch88) .evsub{font:500 17px var(--wfont);fill:#d2d2d2;letter-spacing:.07em}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch88 .nnum{font:700 11px var(--wfont);fill:#e8e8e8}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch88 .nnum.sm{font-size:10px}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch88 .nlbl{font:800 13px var(--wfont);fill:#ececec}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch88 .nbox{fill:none;stroke:#e6e6e6;stroke-width:1.2}
+:is(#stripCard,#fxView,.fxpophost) .face.sk-ch88 .nbr{stroke:#e6e6e6;stroke-width:1.5}
+:is(#stripCard,#fxView,.fxpophost) .fxab .chtog.ev i{background:radial-gradient(circle at 40% 35%,#cfcfcf,#6d6d6d 55%,#232323)}
 /* panourile colorate (pedale, strip-uri de canal) */
 :is(#stripCard,#fxView,.fxpophost) .fpanel.pd-cyan{background:linear-gradient(#3fdbe4,#19a3b0);color:#05333a;border-radius:10px}
 :is(#stripCard,#fxView,.fxpophost) .fpanel.pd-purple{background:linear-gradient(#bd66ec,#8630bd);color:#fff;border-radius:10px}

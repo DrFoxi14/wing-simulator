@@ -6,6 +6,25 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.32 — poarta și compresorul de canal cu fața din WING Edit, lotul 1)
+
+- **LA LEVELER, 76 LIMITER AMP, PSE/LA COMBO, SOURCE EXTRACTOR, SOUL 9000, SOUL 9000 GATE, SOUL BUS COMP,
+  SOUL WARMTH PRE, EVEN COMP/LIM, EVEN 88 GATE și EVEN 88 COMP** au acum fața desenată după imaginea lor din WING Edit:
+  același panou, aceleași scale (puncte, raze, spițe, cifrele de pe cerc), aceleași etichete și aceleași locuri.
+  - LA 2A: panoul gri cu liniile roșii, LIMIT / COMPRESS, GAIN și PEAK REDUCTION cu scala 0–100, VU-ul auriu
+    DECIBELS (acul stă la 0 și coboară când compresorul trage), ON / POWER.
+  - 76: INPUT și OUTPUT −48…0, ATTACK și RELEASE 1–7, RATIO 20 / 12 / 8 / 4 / ALL, VU-ul auriu dB.
+  - SOUL 9000 și SOUL 9000 GATE: panoul gri închis, LED-urile 20 / 14 / 10 / 6 / 3, butoanele ON, FAST, PEAK, EXP
+    cu LED-ul lor (liniuța albă din WING Edit e LED-ul butonului).
+  - SOUL G: VU-ul negru „dB COMPRESSION” 0–20, ATTACK / RELEASE / RATIO în trepte, THRESHOLD, MAKEUP și IN.
+  - EVEN COMP/LIM: COMPRESS și LIMIT cu evantaiele RECOVERY, GAIN, RATIO, roțile THRESHOLD, in, fast / slow și VU-ul.
+  - EVEN 88 GATE / COMP: roțile cu spițe, LED-urile, ON, FAST, −40 / −20, KNEE; RANGE urmează scala neliniară
+    din WING Edit (10 la stânga, 50 la dreapta).
+- Butoanele rotative se rotesc pe unghiul scalei aparatului (de exemplu ATTACK la SOUL G are 6 trepte pe arcul de sus).
+- ON / POWER / IN de pe fața aparatului pornește sau oprește modulul la fel ca butonul ON din antet.
+- Aceleași fețe apar și în strip-urile *EVEN*, *SOUL*, *VINTAGE* și *BUS*.
+- Urmează lotul 2: B160, B560, DS902, BLISS, D241, DEQ, DEQ2, F670, LMT, L100, NSTR, ONEC, 2250, RED3, RIDE, WAVE.
+
 ## Ce face (v17.31 — VSS3 REVERB cu fața TC ICON REMOTE SYSTEM)
 
 - **VSS3 REVERB** are fața din WING Edit: tc electronic | TC ICON REMOTE SYSTEM, cu șase fadere, roata cu presetele
