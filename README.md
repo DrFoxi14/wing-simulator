@@ -6,6 +6,11 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.1 — MAIN METER pe SEL_CH)
+
+- MAIN MTR SRC are și SEL_CH, ca în protocolul WING: meterul L / R din dreapta arată fășia selectată
+  (canal, AUX, bus, main sau matrice), cu priza din MAIN MTR POS (AUTO = ca în FADER SECTION).
+
 ## Ce face (v17.0 — MAIN MTR POS, ca în WING Edit)
 
 - SETUP → Meters → MAIN METER are acum și MAIN MTR POS (cfg/mtr/mainpos): AUTO / PRE / POST.

@@ -4340,7 +4340,7 @@ function applyAllChannels(){ for (const c of strips) applyChannel(c); }
    METER (mainmtr) e meterul L / R din dreapta: un main, o matrice sau un
    monitor. */
 const MTR_TAPS = {in:"PRE", bus:"POST", main:"POST", mtx:"POST", dca:"PRE"};
-const MTR_MAIN = ["MAIN.1", "MAIN.2", "MAIN.3", "MAIN.4", ...Array.from({length:8}, (_, i)=>"MTX." + (i + 1)), "MON.PH", "MON.SPK"];
+const MTR_MAIN = ["MAIN.1", "MAIN.2", "MAIN.3", "MAIN.4", ...Array.from({length:8}, (_, i)=>"MTX." + (i + 1)), "MON.PH", "MON.SPK", "SEL_CH"];
 function parseMtr(ae){
   const m = (ae && ae.cfg && ae.cfg.mtr) || {}, o = {mtrsfc:Object.assign({}, MTR_TAPS), mtrpage:Object.assign({}, MTR_TAPS), mainmtr:"MAIN.1", mainpos:"AUTO"};
   for (const k of ["mtrsfc", "mtrpage"]) for (const t of Object.keys(MTR_TAPS)) if (m[k] && /^(PRE|POST)$/.test(m[k][t])) o[k][t] = m[k][t];
@@ -4360,6 +4360,16 @@ let mainMtr = null; // {from, sp, aL, aR}
 function mainMtrNode(){
   const v = mtrCfg.mainmtr || "MAIN.1";
   if (v === "MON.PH" || v === "MON.SPK"){ const m = nodes.mon && nodes.mon[v === "MON.PH" ? "1" : "2"]; return m ? m.lvl : null; }
+  if (v === "SEL_CH"){ // SEL_CH: fasia selectata (canal / AUX din lantul lui, bus / main / matrice din nodul rutei)
+    if (!cur) return null;
+    const auto = (k)=> /^(PRE|POST)$/.test(mtrCfg.mainpos) ? mtrCfg.mainpos : (mtrCfg.mtrsfc[k] || "POST");
+    if (isRoute(cur)){ const rn = routeNode(cur.kind, cur.id); return rn ? (auto(cur.kind) === "PRE" && rn.procOut ? rn.procOut : rn.out) : null; }
+    const ch = chRun[cur.id] && chRun[cur.id].chain; if (!ch) return null;
+    if (auto("in") !== "PRE") return ch.panner;
+    if (ch.nch === 2) return ch.pre;
+    if (!ch.mtrUp){ const g = actx.createGain(); g.channelCount = 2; g.channelCountMode = "explicit"; g.channelInterpretation = "speakers"; ch.pre.connect(g); ch.mtrUp = g; } // mono -> L si R
+    return ch.mtrUp;
+  }
   const m = /^(MAIN|MTX)\.(\d+)$/.exec(v), n = m && routeNode(m[1].toLowerCase(), m[1] + m[2]);
   if (!n) return null;
   // MAIN MTR POS (cfg/mtr/mainpos): PRE = dupa procesare, inainte de fader; POST = dupa fader;
@@ -4395,7 +4405,7 @@ function buildMtrSetup(){
   const sl = document.createElement("select");
   for (const v of MTR_MAIN){
     const o = document.createElement("option"), m = /^(MAIN|MTX)\.(\d+)$/.exec(v), r = m && routeEntry(m[1].toLowerCase(), m[1] + m[2]);
-    o.value = v; o.textContent = v === "MON.PH" ? "MON · PHONES" : v === "MON.SPK" ? "MON · SPEAKERS" : v + (r && r.name ? " · " + r.name : ""); sl.appendChild(o);
+    o.value = v; o.textContent = v === "MON.PH" ? "MON · PHONES" : v === "MON.SPK" ? "MON · SPEAKERS" : v === "SEL_CH" ? "SEL CH · fășia selectată" : v + (r && r.name ? " · " + r.name : ""); sl.appendChild(o);
   }
   sl.value = mtrCfg.mainmtr; sl.addEventListener("change", ()=>{ mtrCfg.mainmtr = sl.value; syncMainMtrLabel(); });
   l.appendChild(sl); col.appendChild(l);
@@ -4405,7 +4415,7 @@ function buildMtrSetup(){
   col.appendChild(n); box.appendChild(col);
   syncMainMtrLabel();
 }
-function syncMainMtrLabel(){ const e = $("mainMtrLab"); if (e) e.textContent = (mtrCfg.mainmtr || "MAIN.1").replace("MON.PH", "PHONES").replace("MON.SPK", "SPEAKERS").replace(".", " "); }
+function syncMainMtrLabel(){ const e = $("mainMtrLab"); if (e) e.textContent = (mtrCfg.mainmtr || "MAIN.1").replace("MON.PH", "PHONES").replace("MON.SPK", "SPEAKERS").replace("SEL_CH", "SEL CH").replace(".", " "); }
 let eqTick = 0;
 let meterHalf = 0;
 function meterLoop(){
