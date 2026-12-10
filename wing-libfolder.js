@@ -58,18 +58,20 @@ async function lfdReconnect(){
 }
 
 /* ---------- lista ---------- */
+const lfdSame = async (a, b)=>{ try{ return a === b || (!!a && !!b && await a.isSameEntry(b)); }catch(_){ return false; } };
 async function lfdScan(){
-  const d = lfdCur(), out = [];
+  const d = lfdCur(), out = [], gen = LFD.gen = (LFD.gen || 0) + 1; // doar ultima citire scrie lista
   if (d){
     try{
       for await (const [name, h] of d.entries()){
         if (name.startsWith(".")) continue;
-        if (h.kind === "directory") out.push({name, h, dir:true});
-        else { const t = LFD_TYPES[lfdExt(name)]; if (t) out.push({name, h, t}); }
+        if (h.kind === "directory") out.push({name, h, dir:true, p:d});
+        else { const t = LFD_TYPES[lfdExt(name)]; if (t) out.push({name, h, t, p:d}); }
       }
     }catch(e){ lfdSay("FILE I/O ERROR: " + (e.message || e) + "."); }
     for (const x of out) if (!x.dir){ try{ const f = await x.h.getFile(); x.size = f.size; x.date = f.lastModified; }catch(_){} }
   }
+  if (gen !== LFD.gen) return; // intre timp s-a cerut alt dosar
   out.sort((a, b)=> (!!b.dir - !!a.dir) || a.name.localeCompare(b.name, undefined, {numeric:true}));
   LFD.items = out;
   if (LFD.sel && !out.some((x)=>x.name === LFD.sel)) LFD.sel = null;
@@ -108,7 +110,7 @@ function lfdRender(){
   const list = lfdEl("div", "wflist");
   if (LFD.path.length > 1){
     const up = lfdEl("div", "wfitem dir up"); up.append(lfdEl("span", "wft t-dir", "DIR"), lfdEl("span", "wfn", ".."), lfdEl("span", "wfs", ""), lfdEl("span", "wfd", ""));
-    up.addEventListener("dblclick", lfdUp); up.addEventListener("click", lfdUp); list.appendChild(up);
+    up.addEventListener("click", (e)=>{ if (e.detail <= 1) lfdUp(); }); list.appendChild(up); // un singur nivel, si la dublu-clic
   }
   for (const x of LFD.items){
     const r = lfdEl("div", "wfitem" + (x.dir ? " dir" : "") + (x.name === LFD.sel ? " sel" : ""));
@@ -187,13 +189,20 @@ async function lfdRename(x){
   const v = await weAskName("RENAME", lfdPathTxt() + " / " + x.name, x.name, 64); if (!v || v === x.name) return;
   const err = async (why)=>{ await lfdAsk("RENAMING ERROR", [x.name + " → " + v, {t:why, cls:"dim"}], [["ok", "OK"]]); };
   if (LFD_BAD.test(v)) return err("numele nu poate avea \\ / : * ? \" < > |");
-  if (LFD.items.some((y)=>y.name === v)) return err("în dosar există deja „" + v + "”");
+  const d = x.p || lfdCur(), caseOnly = v.toLowerCase() === x.name.toLowerCase(); // a.snap -> A.snap: acelasi fisier pe Mac / Windows
+  const taken = async (n)=>{ if (await lfdHas(d, n)) return true; try{ await d.getDirectoryHandle(n); return true; }catch(_){ return false; } };
+  if (!caseOnly && (LFD.items.some((y)=>y.name.toLowerCase() === v.toLowerCase()) || await taken(v))) return err("în dosar există deja „" + v + "”");
+  const wasAudio = LFD.audio && await lfdSame(LFD.audio.x && LFD.audio.x.h, x.h);
   try{
-    if (typeof x.h.move === "function") await x.h.move(v);
-    else if (!x.dir){ const d = lfdCur(), f = await x.h.getFile(), nh = await d.getFileHandle(v, {create:true}), w = await nh.createWritable(); await w.write(f); await w.close(); await d.removeEntry(x.name); }
-    else throw new Error("browserul ăsta nu poate redenumi dosare");
+    let moved = false;
+    if (typeof x.h.move === "function"){ try{ await x.h.move(v); moved = true; }catch(e){ if (x.dir || caseOnly) throw e; } }
+    if (!moved){
+      if (x.dir) throw new Error("browserul ăsta nu poate redenumi dosare");
+      if (caseOnly) throw new Error("browserul ăsta nu poate schimba doar literele mari / mici");
+      const f = await x.h.getFile(), nh = await d.getFileHandle(v, {create:true}), w = await nh.createWritable(); await w.write(f); await w.close(); await d.removeEntry(x.name);
+    }
   }catch(e){ return err(e.message || String(e)); }
-  if (LFD.audio && LFD.audio.name === x.name) lfdAudioStop(true);
+  if (wasAudio) lfdAudioStop(true);
   LFD.sel = v; await lfdScan();
 }
 async function lfdDelete(x){
@@ -201,9 +210,10 @@ async function lfdDelete(x){
   const lines = x.dir ? ["„" + x.name + "”", {t:"ALL FILES AND FOLDERS INSIDE WILL BE DELETED!", cls:"warn"}, {t:"se șterg de pe disc, nu ajung în coș", cls:"dim"}]
     : ["„" + x.name + "”", {t:"fișierul se șterge de pe disc (nu ajunge în coș)", cls:"dim"}];
   if (await lfdAsk(x.dir ? "DELETE FOLDER" : "DELETE FILES/FOLDER", lines, [[null, "CANCEL"], ["del", "DELETE"]]) !== "del") return;
-  try{ await lfdCur().removeEntry(x.name, {recursive:!!x.dir}); }
+  const wasAudio = LFD.audio && await lfdSame(LFD.audio.x && LFD.audio.x.h, x.h);
+  try{ await (x.p || lfdCur()).removeEntry(x.name, {recursive:!!x.dir}); } // din dosarul in care era fisierul
   catch(e){ await lfdAsk("CAN'T DELETE FILE", [x.name, {t:e.message || String(e), cls:"dim"}], [["ok", "OK"]]); return; }
-  if (LFD.audio && LFD.audio.name === x.name) lfdAudioStop(true);
+  if (wasAudio) lfdAudioStop(true);
   LFD.sel = null; await lfdScan();
   lfdSay("DELETE: „" + x.name + "” s-a șters din " + lfdPathTxt() + ".");
 }
@@ -215,7 +225,7 @@ function lfdAudioStop(drop){
   if (drop){ if (a.url) URL.revokeObjectURL(a.url); LFD.audio = null; }
 }
 async function lfdPreview(x){
-  if (LFD.audio && LFD.audio.name === x.name){ lfdRender(); return; }
+  if (LFD.audio && await lfdSame(LFD.audio.x && LFD.audio.x.h, x.h)){ lfdRender(); return; } // acelasi fisier (nu doar acelasi nume)
   lfdAudioStop(true);
   try{
     const f = await x.h.getFile(), url = URL.createObjectURL(f), el = new Audio(url);

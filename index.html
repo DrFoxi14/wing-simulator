@@ -3850,7 +3850,11 @@ function setRouteMono(r, on){
    (altfel ▶ apasat imediat dupa ce s-a ales cardul dadea „wing-player is not defined”) */
 let audioReady = null;
 function ensureAudio(){
-  if (!audioReady) audioReady = ensureAudio0().catch((e)=>{ audioReady = null; throw e; });
+  if (!audioReady) audioReady = ensureAudio0().catch((e)=>{
+    audioReady = null;
+    if (actx && !nodes){ try{ actx.close(); }catch(_){} actx = null; } // pe jumatate pornit: data viitoare o luam de la capat
+    throw e;
+  });
   return audioReady;
 }
 async function ensureAudio0(){

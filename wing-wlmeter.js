@@ -30,7 +30,8 @@ function cardPeaks(card, g, bytes, info, k){
     i = end;
   }
   if (card.pk.size > 1600){ // ~80 s: arunca ce e departe de pozitia de acum
-    const cur = Math.floor((REC.pos || 0) / W);
+    const off = REC.cards && REC.cards[2] === card ? Math.round((REC.offset2Ms || 0) / 1000 * (REC.rate || 48000)) : 0;
+    const cur = Math.floor(((REC.pos || 0) - off) / W); // pozitia in cardul asta (cardul 2 poate fi decalat)
     for (const key of card.pk.keys()) if (key < cur - 40 || key > cur + 1200) card.pk.delete(key);
   }
 }

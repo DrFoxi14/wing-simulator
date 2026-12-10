@@ -57,7 +57,9 @@ async function plInfo(file){
         if (id === "LIST" && sz < 65536){
           const u = new Uint8Array(await file.slice(off + 8, off + 8 + sz).arrayBuffer());
           if (plTxt(u, 0, 4) === "INFO") for (let p = 4; p + 8 <= u.length;){
-            const k = plTxt(u, p, p + 4), l = u[p + 4] | (u[p + 5] << 8) | (u[p + 6] << 16) | (u[p + 7] << 24), v = plUtf(u, p + 8, p + 8 + l, 3);
+            const k = plTxt(u, p, p + 4), l = (u[p + 4] | (u[p + 5] << 8) | (u[p + 6] << 16) | (u[p + 7] << 24)) >>> 0;
+            if (l > u.length - p - 8) break; // bucata stricata: ne oprim, nu ne invartim
+            const v = plUtf(u, p + 8, p + 8 + l, 3);
             if (k === "INAM") meta.song = v; else if (k === "IART") meta.artist = v; else if (k === "IPRD") meta.album = v;
             p += 8 + l + (l & 1);
           }
@@ -105,34 +107,45 @@ async function playerAdd(files){
 }
 /* un fisier: intra in playlist (daca nu e deja) si devine activ */
 async function playerLoad(file){
-  if (!actx) await ensureAudio();
+  await ensureAudio();
   let i = PLAYER.list.findIndex((x)=>x.file === file || (x.name === file.name && x.file.size === file.size));
   if (i < 0){ const meta = await plInfo(file); PLAYER.list.push({file, name:file.name, meta, dur:meta.dur || 0}); i = PLAYER.list.length - 1; }
   return playerLoadIdx(i);
 }
+/* PLAYER.ltok: doar ultimul LOAD castiga (NEXT apasat repede, dublu-clic, CLEAR cat se citeste);
+   PLAYER.want: PLAY cerut cat piesa inca se citeste */
 async function playerLoadIdx(i, keepPlaying){
-  if (!actx) await ensureAudio();
   const e = PLAYER.list[i]; if (!e) return false;
-  playerStop(); PLAYER.idx = i;
+  const tok = PLAYER.ltok = (PLAYER.ltok || 0) + 1;
+  playerStop(); PLAYER.idx = i; PLAYER.buf = null; PLAYER.name = e.name; PLAYER.meta = e.meta || {}; PLAYER.want = !!keepPlaying; PLAYER.loading = true; playerSync();
   try{
-    PLAYER.buf = await actx.decodeAudioData(await e.file.arrayBuffer());
+    await ensureAudio();
+    const buf = await actx.decodeAudioData(await e.file.arrayBuffer());
+    if (tok !== PLAYER.ltok) return false; // intre timp s-a ales alta piesa (sau CLEAR)
+    PLAYER.loading = false; PLAYER.buf = buf;
     PLAYER.name = e.name; PLAYER.meta = e.meta || {}; PLAYER.pos = 0; e.dur = PLAYER.buf.duration;
     $("status").textContent = "USB PLAYER: " + (i + 1) + "/" + PLAYER.list.length + " · " + (PLAYER.meta.song || e.name) + " · " + PLAYER.buf.numberOfChannels + " canale · " + fmtPlay(PLAYER.buf.duration) + ".";
-  }catch(err){ PLAYER.buf = null; PLAYER.name = ""; PLAYER.meta = {}; $("status").textContent = "USB PLAYER: nu pot citi " + e.name + " (" + err.message + ")."; playerSync(); return false; }
-  if (keepPlaying) playerPlay(); else playerSync();
+  }catch(err){
+    if (tok !== PLAYER.ltok) return false;
+    PLAYER.loading = false; PLAYER.want = false; PLAYER.buf = null; PLAYER.name = ""; PLAYER.meta = {};
+    $("status").textContent = "USB PLAYER: nu pot citi " + e.name + " (" + err.message + ")."; playerSync(); return false;
+  }
+  const go = PLAYER.want; PLAYER.want = false;
+  if (go) playerPlay(); else playerSync();
   return true;
 }
 /* NEXT / PREV, ca pe WING: canta mai departe daca mergea; PREV dupa 3 s o ia de la inceputul piesei */
 async function playerNext(dir){
   const n = PLAYER.list.length; if (!n) return false;
-  const was = PLAYER.state === "PLAY";
-  if (dir < 0 && playPos() > 3){ playerHalt(); PLAYER.pos = 0; PLAYER.state = "STOP"; if (was) playerPlay(); else playerSync(); return true; }
+  const was = PLAYER.state === "PLAY" || !!PLAYER.want; // si cand piesa ceruta inca se citeste
+  if (dir < 0 && PLAYER.buf && playPos() > 3){ playerHalt(); PLAYER.pos = 0; PLAYER.state = "STOP"; if (was) playerPlay(); else playerSync(); return true; }
   let i = PLAYER.idx + (dir < 0 ? -1 : 1);
   if (i >= n) i = PLAYER.repeat ? 0 : n - 1; if (i < 0) i = PLAYER.repeat ? n - 1 : 0;
   return playerLoadIdx(i, was);
 }
-function playerClear(){ playerStop(); PLAYER.list = []; PLAYER.idx = -1; PLAYER.buf = null; PLAYER.name = ""; PLAYER.meta = {}; playerSync(); }
+function playerClear(){ PLAYER.ltok = (PLAYER.ltok || 0) + 1; PLAYER.loading = false; playerStop(); PLAYER.list = []; PLAYER.idx = -1; PLAYER.buf = null; PLAYER.name = ""; PLAYER.meta = {}; playerSync(); }
 function playerPlay(){
+  if (!PLAYER.buf && PLAYER.loading){ PLAYER.want = true; return; } // porneste imediat ce s-a citit piesa
   if (!PLAYER.buf || !actx) return;
   if (PLAYER.state === "PLAY") return;
   const P = playerOuts(), s = actx.createBufferSource();
@@ -160,15 +173,17 @@ function playerHalt(){
   PLAYER.glue = [];
 }
 function playerPause(){
+  PLAYER.want = false;
   if (PLAYER.state !== "PLAY") return;
   const p = playPos(); playerHalt();
   PLAYER.pos = PLAYER.buf ? (PLAYER.repeat ? p % PLAYER.buf.duration : Math.min(p, PLAYER.buf.duration)) : 0;
   PLAYER.state = "PAUSE"; playerSync();
 }
-function playerStop(){ playerHalt(); PLAYER.state = "STOP"; PLAYER.pos = 0; playerSync(); }
+function playerStop(){ PLAYER.want = false; playerHalt(); PLAYER.state = "STOP"; PLAYER.pos = 0; playerSync(); }
 function setPlayerRepeat(v){ PLAYER.repeat = !!v; if (PLAYER.src) PLAYER.src.loop = PLAYER.repeat && PLAYER.list.length <= 1; playerSync(); }
 const fmtPlay = (s)=>{ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 function playerSync(){
+  if (PLAYER.src) PLAYER.src.loop = !!PLAYER.repeat && PLAYER.list.length <= 1; // mai multe piese: trece la urmatoarea
   const box = $("playerBox"); if (!box) return;
   const st = box.querySelector(".plstate"); if (!st) return buildPlayer();
   const d = PLAYER.buf ? PLAYER.buf.duration : 0, p = PLAYER.buf ? (PLAYER.repeat ? playPos() % d : Math.min(playPos(), d)) : 0;

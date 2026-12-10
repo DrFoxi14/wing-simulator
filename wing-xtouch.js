@@ -163,13 +163,18 @@ async function xtScan(){
 }
 const xtPorts = (kind)=> XTR.acc ? [...XTR.acc[kind].values()] : [];
 function xtBind(){
+  const want = {}, outs = xtPorts("outputs").filter((p)=>p.state !== "disconnected");
   for (const role of ["m", "e"]){
-    const name = XT[role], old = XTR.dev[role];
+    const name = XT[role];
     const inp = name ? xtPorts("inputs").find((p)=>p.name === name && p.state !== "disconnected") : null;
-    const outs = xtPorts("outputs").filter((p)=>p.state !== "disconnected");
     const out = inp ? (outs.find((p)=>p.name === name) || outs.find((p)=>p.name.includes(name) || name.includes(p.name)) || null) : null;
-    if (old && old.inp === inp && old.out === out) continue;
-    if (old && old.inp) old.inp.onmidimessage = null;
+    want[role] = {name, inp, out};
+  }
+  // intai se elibereaza porturile vechi, apoi se leaga cele noi: MASTER si EXTENDER pot face schimb de porturi
+  for (const role of ["m", "e"]){ const old = XTR.dev[role], w = want[role]; if (old && old.inp && !(old.inp === w.inp && old.out === w.out)) old.inp.onmidimessage = null; }
+  for (const role of ["m", "e"]){
+    const old = XTR.dev[role], {name, inp, out} = want[role];
+    if (old && inp && old.inp === inp && old.out === out){ inp.onmidimessage = (e)=>xtOnMsg(old, e); continue; }
     if (!inp){ XTR.dev[role] = null; continue; }
     const dev = {role, name, inp, out, touch:[], moved:[], sent:xtFresh(role)};
     inp.onmidimessage = (e)=>xtOnMsg(dev, e);

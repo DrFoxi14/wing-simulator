@@ -6,6 +6,18 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.46 — reparații după o recitire a modulelor noi)
+
+- USB PLAYER: NEXT apăsat de două ori repede, dublu-clic pe altă piesă sau CLEAR cât se citește un fișier nu mai
+  amestecă piesele (cânta piesa veche sub numele celei noi). PLAY apăsat cât se citește pornește piesa când e gata.
+  O piesă pusă în buclă (REPEAT) trece la următoarea după ce adaugi altele. Un WAV cu eticheta INFO stricată nu
+  mai blochează pagina.
+- WORKING FOLDER: dublu-clic pe „..” urcă un singur nivel. Lista e mereu a dosarului deschis. DELETE și RENAME
+  lucrează în dosarul fișierului. RENAME nu mai suprascrie un fișier care diferă doar prin litere mari / mici.
+  audio file preview deosebește două fișiere cu același nume din dosare diferite.
+- X-Touch: dacă MASTER și EXTENDER fac schimb de porturi, amândouă rămân legate.
+- Pornirea sunetului se reface după o eroare. Metrele WING-LIVE TRACKS ale cardului 2 țin cont de decalaj.
+
 ## Ce face (v17.45 — etichetele WING Edit)
 
 - Pe pagina FILTER, RTA TAP arată **PRE FLT / POST FLT**, iar SOF FADERS din SETUP arată **LEFT/CNTR / ALL**, ca în
