@@ -6,6 +6,11 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v16.9 — TAP POINT și TAP EQ la sendurile canalului, ca în WING Edit)
+
+- Pe pagina MAIN / SENDS a canalului, priza sendurilor PRE se cheamă TAP POINT (înainte: PRE TAP), iar
+  EQ-ul lor cu 3 benzi TAP EQ (înainte: PRE-SEND EQ), ca în WING Edit. Fac același lucru.
+
 ## Ce face (v16.8 — BAND SOLO la DYNAMICS și FX MIX, ca în WING Edit)
 
 - Pe pagina DYNAMICS, butonul care ascultă banda din XOVER se cheamă BAND SOLO (în versiunile

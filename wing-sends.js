@@ -34,17 +34,17 @@ function buildChMain(){
     const taps = ["IN", "FILT", "3", "4", "5", "PFL", "AFL", "POST"];
     const tapLab = {IN:"IN · intrare", FILT:"FILT · după filtru", 3:"3 · după " + blk[ord[0]], 4:"4 · după " + blk[ord[1]], 5:"5 · după " + blk[ord[2]],
       PFL:"PFL · după procesare", AFL:"AFL · după fader", POST:"POST · după pan"};
-    const rT = row("PRE TAP");
+    const rT = row("TAP POINT");
     const pt = String(W.ptap || "PFL").toUpperCase();
-    const ptf = WP.hfield("PRE TAP", tapLab[pt] || pt, {options:taps.map(x=>[x, tapLab[x]]), value:pt, cls:"ptap",
+    const ptf = WP.hfield("TAP POINT", tapLab[pt] || pt, {options:taps.map(x=>[x, tapLab[x]]), value:pt, cls:"ptap",
       onSelect:(v)=>{ setWing(c, "ptap", null, v); ptf.setText(tapLab[v]); if (chRun[c.id] && chRun[c.id].chain) buildChannelChain(c); updateSummary(); }});
-    ptf.title = "De unde pleacă sendurile PRE (busuri, matrice și mainurile trimise PRE)";
+    ptf.title = "TAP POINT (ptap): de unde pleacă sendurile PRE (busuri, matrice și mainurile trimise PRE)";
     rT.appendChild(ptf);
     const pTw = WP.wpar(L("tapwid", "TAP WIDTH", 0, 150, 151, "%", 100), +(W.tapwid ?? 100), (v)=>{ setWing(c, "tapwid", null, v); applyChannel(c); });
     if (!stereo){ pTw.classList.add("ns"); pTw.title = "TAP WIDTH e doar pe canale stereo"; }
     rT.appendChild(pTw);
     const q = W.peq || {}, D = [[100], [1000], [10000]];
-    const rQ = row("PRE-SEND EQ");
+    const rQ = row("TAP EQ");
     const setQ = (k, v)=>{ const cur2 = Object.assign({on:false, "1g":0, "1f":100, "1q":1, "2g":0, "2f":1000, "2q":1, "3g":0, "3f":10000, "3q":1}, wingOf(workFor(c)).peq || {}); cur2[k] = v; setWing(c, "peq", null, cur2); applyChannel(c); updateSummary(); };
     rQ.appendChild(WP.obtn("ON", !!q.on, (v)=>setQ("on", v)));
     for (const i of [1, 2, 3]){
