@@ -11,7 +11,7 @@
 const FEED_ROWS = [
   ["on", "ON", [["KEEP", "KEEP"], ["OFF", "SET OFF"], ["ON", "SET ON"], ["CHM", "FROM CH MUTE"]]],
   ["lvl", "LEVEL", [["KEEP", "KEEP"], ["-inf", "-oo dB"], ["-10", "-10 dB"], ["0", "0 dB"], ["FDR", "FROM CH FDR"]]],
-  ["tap", "TAP", [["KEEP", "KEEP"], ["PRE", "PRE"], ["POST", "POST"], ["GRP", "GRP"]]],
+  ["tap", "TAP/PRE", [["KEEP", "KEEP"], ["PRE", "PRE"], ["POST", "POST"], ["GRP", "GROUP"]]],
   ["pon", "IGNORE CHANNEL MUTE (TAP ONLY)", [["KEEP", "KEEP"], ["OFF", "SET OFF"], ["ON", "SET ON"]]],
   ["pan", "PAN LINK", [["KEEP", "KEEP"], ["LINK", "LINK"], ["CHPAN", "TO CH PAN"], ["REV", "REVERSED"], ["OFF", "OFF"]]]];
 const feedLive = (s)=> s.on !== false && (s.tap === "GRP" || fdrNum(s.lvl) > -60);
@@ -59,7 +59,7 @@ function feedOpen(r){
     b.addEventListener("click", ()=>{ if (st.sel.has(c.id)) st.sel.delete(c.id); else st.sel.add(c.id); paint(); });
     btn[c.id] = b; grid.appendChild(b);
   }
-  const top = E("div", "feedtop"), all = E("button", "libsc", "ALL CH"), live = E("button", "libsc", "CU SEND"), none = E("button", "libsc", "NIMIC"), cnt = E("small", "", "");
+  const top = E("div", "feedtop"), all = E("button", "libsc", "ALL CH"), live = E("button", "libsc", "CU SEND"), none = E("button", "libsc", "CLEAR"), cnt = E("small", "", "");
   all.addEventListener("click", ()=>{ if (st.sel.size === strips.length) st.sel.clear(); else for (const c of strips) st.sel.add(c.id); paint(); });
   live.title = "alege canalele care trimit deja aici"; live.addEventListener("click", ()=>{ st.sel = new Set(strips.filter(c=>feedLive(chSend(workFor(c), kind, id))).map(c=>c.id)); paint(); });
   none.addEventListener("click", ()=>{ st.sel.clear(); paint(); });

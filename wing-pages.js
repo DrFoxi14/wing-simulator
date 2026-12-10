@@ -799,7 +799,7 @@ const WP = (()=>{
       prow.innerHTML = ""; for (const k in parCtl) delete parCtl[k];
       const f = ctx.data(), add = (k, lab)=>{ const p = FLT[k]; prow.appendChild(parCtl[k] = wpar(p, f[k] ?? p.def, (v)=>set(k, v), {label:lab})); };
       add("lcf", "LC FREQ"); add("lcs", "LC SLOPE");
-      for (const k of TOOL_PARAMS[f.mdl || "TILT"] || []) add(k, ({tilt:"TILT", low:"LOW CONTOUR", proc:"PROCESS", freq:"FREQ", f:"FREQ", q:"Q"})[k]);
+      for (const k of TOOL_PARAMS[f.mdl || "TILT"] || []) add(k, ({tilt:"TILT", low:"LOW CONT", proc:"HIGH PROC", freq:"FREQ", f:"FREQ", q:"Q"})[k]);
       add("hcf", "HC FREQ"); add("hcs", "HC SLOPE");
     }
     let geo = null;

@@ -205,7 +205,7 @@ function ccEnc(n){
   if (m === "MON"){
     const k = n.mon === "B" ? "2" : "1", get = ()=> Math.max(-60, +monCfg[k].lvl);
     const set = (db)=>{ monCfg[k].lvl = db <= -60 ? -144 : Math.round(Math.min(10, db) * 2) / 2; syncMonUI(); applyMonitor(); };
-    return {name:k === "1" ? "PHONES" : "SPEAKERS", pos:()=>(get() + 60) / 70, set:(p)=>set(p * 70 - 60), txt:()=>fdrTxt(get()), reset:()=>set(0)};
+    return {name:k === "1" ? "PHONES LVL" : "SPEAKER LVL", pos:()=>(get() + 60) / 70, set:(p)=>set(p * 70 - 60), txt:()=>fdrTxt(get()), reset:()=>set(0)};
   }
   if (m === "OTHER"){
     const id = CC_LIGHT[n.other]; if (!id) return null;

@@ -2135,7 +2135,7 @@ function buildRouteInput(){
     const showMs = ()=>{ ms.textContent = r.delay_ms ? (+r.delay_ms).toFixed(2) + " ms" : "—"; };
     const on = WP.obtn(d.on ? "DELAY ON" : "DELAY OFF", !!d.on, (v)=>{ setRouteDly(r, "on", v); on.textContent = v ? "DELAY ON" : "DELAY OFF"; showMs(); });
     const k = WP.wpar(ROUTE_DLP[d.mode] || ROUTE_DLP.M, +d.v || 0, (v)=>{ setRouteDly(r, "v", v); showMs(); });
-    const md = WP.wseg("DLY MODE", ["M", "FT", "MS", "SMP"], d.mode, (v)=>{ setRouteDly(r, "mode", v); buildRouteInput(); }, ["METRI", "FEET", "MS", "SAMPLE"]);
+    const md = WP.wseg("DLY MODE", ["M", "FT", "MS", "SMP"], d.mode, (v)=>{ setRouteDly(r, "mode", v); buildRouteInput(); }, ["METERS", "FEET", "MS", "SAMPLES"]);
     wrap.append(on, k, md, ms); showMs(); box.appendChild(wrap);
   }
   if (r.kind === "mtx"){ // DIRECT IN
@@ -2635,8 +2635,8 @@ $("lyName").addEventListener("input", ()=>{
   if (o) o.textContent = cl ? cl.sec + (cl.i + 1) + " · " + sectName(cl.sec, cl.i) : (layerSel + 1) + " · " + curLayer().name;
 });
 $("lyNew").addEventListener("click", ()=>{
-  let n = 1; while (layers.some(L=>L.name === "USER " + n)) n++;
-  layers.push({name:"USER " + n, items:[]}); layerSel = layers.length - 1;
+  let n = 1; while (layers.some(L=>L.name === "LAYER " + n)) n++; // ca in WING Edit: LAYER 1 ... LAYER 16
+  layers.push({name:"LAYER " + n, items:[]}); layerSel = layers.length - 1;
   layerChanged(); $("lyName").focus(); $("lyName").select();
 });
 /* INIT FADER LAYER, ca in WING Edit: stratul ia o selectie gata facuta si numele ei */

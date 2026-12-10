@@ -26,6 +26,7 @@ const CONS_SPEC = [
     E_("cfg", "usrmode", "USER BTN MODE", ["BUS", "CC"], "BUS"), E_("cfg", "cscmode", "CSC MODE", ["BUS", "DCA", "MAIN", "USER"], "BUS"),
     E_("cfg", "rackmode", "RACK MODE", ["CH", "MGRP", "CC", "USB", "SD-A", "SD-B"], "CH"),
     E_("cfg", "mfdr", "MAIN FADER", ["OFF", "MAIN.1", "MAIN.2", "MAIN.3", "MAIN.4", ...[1, 2, 3, 4, 5, 6, 7, 8].map(n=>"MTX." + n), ...Array.from({length:16}, (_, i)=>"DCA." + (i + 1))], "MAIN.1"),
+    B_("cfg", "mfdrkeep", "KEEP MAIN FADER"),
     B_("cfg", "autosel_CMPCT", "AUTO SEL COMPACT"), B_("cfg", "autosel_RCK", "AUTO SEL RACK"), B_("cfg", "autosel_EXT", "AUTO SEL EXT"), B_("cfg", "autosel_VRT", "AUTO SEL VIRTUAL")]],
   ["LUMINI", [N_("lights", "btns", "BACKLIGHT", P100, 100), N_("lights", "leds", "BTNS/LEDS", P5, 100), N_("lights", "meters", "METERS", P100, 100),
     N_("lights", "rgbleds", "COLOR LED", P100, 80), N_("lights", "chlcds", "SCRIBBLE", P5, 75), N_("lights", "chlcdctr", "SCR CONT", P100, 56),

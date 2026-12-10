@@ -255,9 +255,9 @@ const WM = (()=>{
 
   /* sectiunea FILTER si EQ-ul STD (domeniile din WING Remote Protocols) */
   const FLT = {
-    lc:B("lc", "LOW CUT"), lcf:G("lcf", "FREQ", 20, 2000, 641, "Hz", 100), lcs:E("lcs", "SLOPE", ["6", "12", "18", "24"], "24"),
-    hc:B("hc", "HIGH CUT"), hcf:G("hcf", "FREQ", 50, 20000, 833, "Hz", 10000), hcs:E("hcs", "SLOPE", ["6", "12"], "12"),
-    tf:B("tf", "TOOL"), mdl:E("mdl", "MODEL", ["TILT", "MAX", "AP1", "AP2"], "TILT"),
+    lc:B("lc", "LOW CUT"), lcf:G("lcf", "LC FREQ", 20, 2000, 641, "Hz", 100), lcs:E("lcs", "LC SLOPE", ["6", "12", "18", "24"], "24"),
+    hc:B("hc", "HIGH CUT"), hcf:G("hcf", "HC FREQ", 50, 20000, 833, "Hz", 10000), hcs:E("hcs", "HC SLOPE", ["6", "12"], "12"),
+    tf:B("tf", "TOOL FILT"), mdl:E("mdl", "TOOL TYPE", ["TILT", "MAX", "AP1", "AP2"], "TILT"),
     tilt:L("tilt", "TILT", -6, 6, 49, "dB", 0), low:L("low", "LOW CONT", 0, 100, 101, "%", 0),
     proc:L("proc", "HIGH PROC", 0, 100, 101, "%", 0), freq:G("freq", "FREQ", 100, 10000, 100, "Hz", 1000),
     f:G("f", "FREQ", 100, 10000, 100, "Hz", 1000), q:G("q", "Q", 0.442, 10, 181, "", 1)

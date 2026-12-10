@@ -333,7 +333,7 @@ function buildChInput(){
     MS:WM.L("dly", "DELAY", 0, 500, 1001, "ms", 0), SMP:WM.L("dly", "DELAY", 0, 24000, 24001, "smp", 0)}[dmode] || WM.L("dly", "DELAY", 0, 170, 1701, "m", 0);
   const bDly = WP.obtn(ip.dlyon ? "DELAY ON" : "DELAY OFF", !!ip.dlyon, (v)=>{ setChInp(cur, "dlyon", v); bDly.textContent = v ? "DELAY ON" : "DELAY OFF"; showMs(); });
   const pDly = WP.wpar(DLP, +ip.dly || 0, (v)=>{ setChInp(cur, "dly", v); showMs(); });
-  const sMode = WP.wseg("MOD", ["M", "FT", "MS", "SMP"], dmode, (v)=>{ setChInp(cur, "dlymode", v); buildChInput(); }, ["METRI", "FEET", "MS", "SAMPLE"]);
+  const sMode = WP.wseg("DLY MODE", ["M", "FT", "MS", "SMP"], dmode, (v)=>{ setChInp(cur, "dlymode", v); buildChInput(); }, ["METERS", "FEET", "MS", "SAMPLES"]);
   const ms = WP.el("div", "whf"); ms.innerHTML = "<small>ÎNTÂRZIERE</small><b></b>";
   const showMs = ()=>{ const v = wingDelayMs({on:W.inp.dlyon, dly:W.inp.dly, mode:W.inp.dlymode}); ms.querySelector("b").textContent = v ? v.toFixed(2) + " ms" : "—"; };
   showMs();

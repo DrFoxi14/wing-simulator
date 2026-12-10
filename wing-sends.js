@@ -84,7 +84,7 @@ function buildChMain(){
         setChSend(c, kind, b.id, cur2.lvl, nv); buildChMain(); });
       tap.classList.add("wtap");
       tap.title = "PRE / POST / GRP (GRP = subgrup: după fader, cu pan-ul canalului, nivel fix 0 dB)";
-      const pon = WP.obtn("P.ON", !!sd.pon, (v)=>setChSendField(c, kind, b.id, "pon", v));
+      const pon = WP.obtn("PRE ON", !!sd.pon, (v)=>setChSendField(c, kind, b.id, "pon", v));
       pon.classList.add("wpon"); pon.title = "IGNORE CHANNEL MUTE (PRE ALWAYS ON): sendul PRE nu se oprește când canalul e pe mute";
       if ((sd.tap || "PRE") !== "PRE") pon.classList.add("ns");
       const lv = WP.wpar(P_LVL, lvlOf(sd), (v)=>{ setLvl(kind, b.id, v); cell.classList.toggle("live", chSend(workFor(c), kind, b.id).on !== false && v > -60); }, {label:"LEVEL"});
@@ -102,7 +102,7 @@ function buildChMain(){
       grid.appendChild(cell);
     }
   }
-  const note = WP.el("p", "note wfxnote", "Ca pe WING: ON e separat de nivel (un send oprit își păstrează nivelul). PRE ia semnalul din priza PRE TAP (implicit PFL: după procesare și inserturi), prin PRE-SEND EQ, apoi prin mute; P.ON (PRE ALWAYS ON) îl lasă să treacă și cu canalul pe mute. POST e după fader; GRP e subgrup: după fader, cu pan-ul canalului, la 0 dB. PAN pe send există doar pe busurile / matricele stereo; LINK = urmează pan-ul canalului.");
+  const note = WP.el("p", "note wfxnote", "Ca pe WING: ON e separat de nivel (un send oprit își păstrează nivelul). PRE ia semnalul din priza PRE TAP (implicit PFL: după procesare și inserturi), prin PRE-SEND EQ, apoi prin mute; PRE ON (IGNORE CHANNEL MUTE) îl lasă să treacă și cu canalul pe mute. POST e după fader; GRP e subgrup: după fader, cu pan-ul canalului, la 0 dB. PAN pe send există doar pe busurile / matricele stereo; LINK = urmează pan-ul canalului.");
   box.appendChild(note);
 }
 

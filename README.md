@@ -6,6 +6,21 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v16.7 — straturile noi se numesc LAYER 1, LAYER 2…; PRE ON la senduri, ca în WING Edit)
+
+- În LAYER EDIT, un strat nou primește numele LAYER n (primul liber), ca în WING Edit. Numele se
+  schimbă din NAME.
+- La senduri, butonul P.ON se cheamă PRE ON, ca în WING Edit (IGNORE CHANNEL MUTE).
+
+## Ce face (v16.6 — FILTER, FEED CONFIGURATION și KEEP MAIN FADER ca în WING Edit)
+
+- FILTER: LC FREQ / LC SLOPE / HC FREQ / HC SLOPE / TOOL FILT / TOOL TYPE; la MAXER, LOW CONT și HIGH PROC.
+- BUS / MATRIX FEED CONFIGURATION: rândul TAP/PRE, cu PRE / POST / GROUP; CLEAR golește alegerea.
+- DELAY (canal și OUT DELAY pe bus / main / matrice): DLY MODE cu METERS / FEET / MS / SAMPLES.
+- Custom controls pe MONITORING: PHONES LVL / SPEAKER LVL pe scribble.
+- SETUP → CONSOLE: KEEP MAIN FADER (cfg.mfdrkeep), lângă MAIN FADER. Se scrie la EXPORT doar
+  dacă scena îl are.
+
 ## Ce face (v16.5 — pagina NAME ca în WING Edit)
 
 - Pe pagina NAME a canalului: eticheta NAME, butonul LINK CUSTOMIZATION TO SOURCE (sursa legată se
