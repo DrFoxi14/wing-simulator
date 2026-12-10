@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.38 — sesiunile de card la 44,1 kHz)
+
+- O sesiune WING-LIVE înregistrată cu consola pe 44,1 kHz cântă acum la viteza ei: simulatorul (48 kHz) o
+  resamplează (interpolare liniară), iar timpul, markerii și LOOP / A→B rămân în cadrele cardului. Înainte
+  cânta cu ~9 % prea repede, mai sus cu un semiton și jumătate.
+- Două carduri cu rate diferite: al doilea e refuzat cu **SAMPLE RATE MISMATCH**, ca în WING Edit (pe WING-LIVE
+  amândouă cardurile înregistrează la rata consolei).
+
 ## Ce face (v17.37 — panoul MONITOR și talkback-ul ca în WING Edit)
 
 - MONITOR / LR: FLIP se cheamă **LR SWAP**, ca în WING Edit. Sub nivel e butonul **PHONES SETTINGS** /

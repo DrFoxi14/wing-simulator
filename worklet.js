@@ -118,13 +118,15 @@ class WingPlayer extends AWP_BASE {
     super();
     this.q = []; this.playing = false; this.frame = 0; this.gen = 0;
     this.underruns = 0; this.n = 0;
+    this.ratio = 1; this.frac = 0; // rata cardului / rata simulatorului (44,1 kHz pe 48 kHz = 0,91875)
     this.port.onmessage = (e)=>{
       const d = e.data || {};
       if (d.type === "chunk"){
         if (d.gen === this.gen) this.q.push(d);
       } else if (d.type === "play"){ this.playing = true; }
       else if (d.type === "pause"){ this.playing = false; }
-      else if (d.type === "seek"){ this.gen = d.gen; this.q = []; this.frame = d.frame; }
+      else if (d.type === "seek"){ this.gen = d.gen; this.q = []; this.frame = d.frame; this.frac = 0; }
+      else if (d.type === "rate"){ this.ratio = d.ratio > 0 ? d.ratio : 1; this.frac = 0; }
       this.report();
     };
   }
@@ -140,7 +142,26 @@ class WingPlayer extends AWP_BASE {
   process(inputs, outputs){
     const len = outputs.length ? outputs[0][0].length : 128;
     for (const o of outputs) o[0].fill(0);
-    if (this.playing){
+    if (this.playing && this.ratio !== 1){ // alta rata decat simulatorul: interpolare liniara, pozitia ramane in cadrele cardului
+      while (this.q.length && this.q[0].start + this.q[0].frames <= this.frame) this.q.shift();
+      let i = 0;
+      while (i < len){
+        const c = this.q[0]; if (!c || c.start > this.frame) break;
+        const off = this.frame - c.start;
+        let nx = c, o1 = off + 1;
+        if (o1 >= c.frames){ nx = this.q[1]; o1 = 0; if (!nx || nx.start !== c.start + c.frames) break; } // asteapta urmatoarea bucata
+        const t = this.frac;
+        for (let k=0;k<outputs.length;k++){
+          const a = c.data[k]; if (!a) continue;
+          const b = nx.data[k], x = a[off];
+          outputs[k][0][i] = x + ((b ? b[o1] : x) - x) * t;
+        }
+        i++;
+        this.frac += this.ratio; const adv = Math.floor(this.frac); this.frac -= adv; this.frame += adv;
+        while (this.q.length && this.q[0].start + this.q[0].frames <= this.frame) this.q.shift();
+      }
+      if (i < len) this.underruns++;
+    } else if (this.playing){
       // arunca bucatile deja cantate
       while (this.q.length && this.q[0].start + this.q[0].frames <= this.frame) this.q.shift();
       let written = 0;

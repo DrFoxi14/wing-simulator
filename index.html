@@ -4740,6 +4740,7 @@ async function setupPlayer(){
     REC.player = new AudioWorkletNode(actx, "wing-player", {numberOfInputs:0,
       numberOfOutputs:REC.outs.length, outputChannelCount:REC.outs.map(()=>1)});
     REC.player.port.onmessage = onPlayerMsg;
+    REC.player.port.postMessage({type:"rate", ratio:REC.rate / actx.sampleRate}); // 44,1 kHz pe 48 kHz: se reda la viteza ei
   }
   for (const c of strips) buildChannelChain(c); // leaga pistele de canale
   recSeek(REC.pos);
@@ -4825,8 +4826,8 @@ async function enterCardMode(){
   REC.rate = (REC.cards[1] || REC.cards[2]).rate;
   await ensureAudio();
   if (REC.rate !== actx.sampleRate)
-    $("status").textContent = "atenție: înregistrarea e la " + REC.rate + " Hz, simulatorul la "
-      + actx.sampleRate + " Hz — ar cânta cu altă viteză.";
+    $("status").textContent = "înregistrarea e la " + (REC.rate / 1000) + " kHz, simulatorul la "
+      + (actx.sampleRate / 1000) + " kHz: se redă la viteza ei (resamplată).";
   $("recTransport").style.display = "";
   $("srcRow").style.display = "none"; // in modul card fiecare canal ia pista lui de pe card
   await setupPlayer();
@@ -4853,6 +4854,9 @@ async function loadCardGroup(cn, files, label){
   for (const i of infos)
     if (i.ch !== a.ch || i.rate !== a.rate || i.bits !== a.bits || i.tag !== a.tag)
       throw new Error("fișierele din " + label + " nu au același format (" + i.name + ")");
+  const oth = REC.cards[3 - cn];
+  if (oth && oth.rate !== a.rate) // ca WING Edit: SAMPLE RATE MISMATCH (pe WING-LIVE amandoua cardurile inregistreaza la rata consolei)
+    throw new Error("SAMPLE RATE MISMATCH: " + label + " e la " + (a.rate / 1000) + " kHz, cardul " + (3 - cn) + " la " + (oth.rate / 1000) + " kHz");
   const starts = []; let t = 0;
   for (const i of infos){ starts.push(t); t += i.frames; }
   if (REC.playing) recPause();
@@ -4861,7 +4865,8 @@ async function loadCardGroup(cn, files, label){
   await enterCardMode();
   WLIVE.a = WLIVE.b = null; buildWlive(); // sesiune noua: fara A / B
   markRebuild();
-  $("status").textContent = "cardul " + cn + " e gata: " + fmtTime(t) + ".";
+  $("status").textContent = "cardul " + cn + " e gata: " + fmtTime(t) + "."
+    + (actx && a.rate !== actx.sampleRate ? " Înregistrarea e la " + (a.rate / 1000) + " kHz: se redă la viteza ei (resamplată la " + (actx.sampleRate / 1000) + " kHz)." : "");
 }
 async function onCardFiles(cn, fileList){
   try{
