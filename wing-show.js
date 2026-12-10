@@ -67,11 +67,17 @@ function showSelMove(d){
   const n = SHOW.list.length; if (!n){ SHOW.sel = -1; return; }
   SHOW.sel = SHOW.sel < 0 ? (d > 0 ? 0 : n - 1) : Math.max(0, Math.min(n - 1, SHOW.sel + d)); renderShow();
 }
+/* GO cheama scena aleasa si muta cursorul pe urmatoarea (GO, GO, GO ... ca la Show Control) */
 async function showGoSel(){
-  const x = SHOW.list[SHOW.sel];
+  const i = SHOW.sel, x = SHOW.list[i];
   if (!x){ $("status").textContent = "SHOW: alege întâi o scenă cu ◀ / ▶."; return false; }
-  const ok = await showRecall(x.id); if (typeof buildCC === "function") buildCC(); return ok;
+  const ok = await showRecall(x.id);
+  if (ok){ SHOW.cur = x.id; const j = SHOW.list.findIndex(y=>y.id === x.id); SHOW.sel = j >= 0 && j < SHOW.list.length - 1 ? j + 1 : j; renderShow(); }
+  if (typeof buildCC === "function") buildCC(); return ok;
 }
+async function showGoStep(d){ showSelMove(d); return showGoSel(); } // GONEXT / GOPREV
+/* numele "Scena~explicatie": partea de dupa ~ e randul mic, ca pe consola */
+const showSplit = (nm)=>{ const s = String(nm || ""), i = s.indexOf("~"); return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 1)]; };
 async function showRefresh(){ const was = SHOW.list[SHOW.sel]; try{ SHOW.list = await showList(); }catch(_){ SHOW.list = []; }
   SHOW.sel = was ? SHOW.list.findIndex(x=>x.id === was.id) : -1; renderShow(); if (typeof buildCC === "function") buildCC(); }
 function showNowJson(){
@@ -121,9 +127,10 @@ function renderShow(){
   }
   if (!SHOW.list.length){ box.insertAdjacentHTML("beforeend", '<p class="note">Nicio scenă salvată. STORE pune mixul de acum aici.</p>'); return; }
   for (const x of SHOW.list){
-    const r = document.createElement("div"); r.className = "showrow" + (SHOW.list[SHOW.sel] === x ? " sel" : "");
+    const r = document.createElement("div"); r.className = "showrow" + (SHOW.list[SHOW.sel] === x ? " sel" : "") + (SHOW.cur === x.id ? " cur" : "");
     const t = document.createElement("div"); t.className = "showt";
-    t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = x.name; t.title = "clic: o alege pentru GO (CUSTOM CONTROLS → SHOW)";
+    const [n1, n2] = showSplit(x.name);
+    t.innerHTML = "<b></b><i></i><small></small>"; t.querySelector("b").textContent = n1; t.querySelector("i").textContent = n2; t.title = "clic: o alege pentru GO (CUSTOM CONTROLS → SHOW)";
     t.addEventListener("click", ()=>{ SHOW.sel = SHOW.list.indexOf(x); renderShow(); if (typeof buildCC === "function") buildCC(); }); t.querySelector("small").textContent = (x.from || "") + " · " + (x.date || "");
     const b = (txt, cls, fn, title)=>{ const e = document.createElement("button"); e.textContent = txt; e.className = cls; if (title) e.title = title; e.addEventListener("click", fn); return e; };
     const go = b(SHOW.armed === x.id ? "GO?" : "RECALL", "libhb showgo" + (SHOW.armed === x.id ? " on" : ""), ()=>{

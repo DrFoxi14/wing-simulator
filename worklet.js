@@ -2098,9 +2098,12 @@ const FX_DSP = {"V-REV":FxVRev, "ST-DL":FxStDl, "*MASTER*":FxMaster, "RACKAMP":F
   DEQ3:FxDeq3, LIMITER:FxLimiter, "DE-S2":FxDeS2, ENHANCE:FxEnhance, "P-BASS":FxPBass, "SUB-M":FxSubM, "V-IMG":FxVImg,
   DOUBLE:FxDouble, ROTARY:FxRotary, PHASER:FxPhaser, PANNER:FxPanner, TAPE:FxTape, MOOD:FxMood, BODY:FxBody,
   UKROCK:FxAmp, ANGEL:FxAmp, JAZZC:FxAmp, DELUXE:FxAmp, "*EVEN*":FxStrip, "*SOUL*":FxStrip, "*VINTAGE*":FxStrip, "*BUS*":FxStrip, EXT:FxExt};
+const INS_LAT = 32; // esantioane, latenta unui insert pe WING (Remote Protocols, anexa FX)
 class WingFx extends AWP_BASE {
   constructor(){
     super(); this.mdl = "NONE"; this.fx = null; this.byp = false; this.n = 0; this.pkI = 0; this.pkO = 0;
+    // ca pe WING: un insert trimite semnalul la DSP-ul de FX si inapoi = 32 de esantioane (0,66 ms la 48 kHz)
+    this.dl = [new Float32Array(INS_LAT), new Float32Array(INS_LAT)]; this.dp = 0;
     this.port.onmessage = (e)=>{
       const d = e.data || {};
       // la repornire (insert OFF -> ON) efectul porneste curat, fara coada inghetata din urma
@@ -2116,6 +2119,9 @@ class WingFx extends AWP_BASE {
     const iL = inp[0], iR = inp[1] || inp[0], oL = out[0], oR = out[1] || out[0], n = oL.length;
     if (this.byp || !this.fx){ oL.set(iL); if (out[1]) oR.set(iR); }
     else this.fx.proc(iL, iR, oL, oR, n);
+    { const L = this.dl[0], R = this.dl[1]; let p = this.dp; // latenta insertului
+      for (let i = 0; i < n; i++){ const a = oL[i], b = oR[i]; oL[i] = L[p]; oR[i] = R[p]; L[p] = a; R[p] = b; p = (p + 1) % INS_LAT; }
+      this.dp = p; }
     let a = this.pkI, b = this.pkO;
     for (let i = 0; i < n; i++){ const x = Math.max(Math.abs(iL[i]), Math.abs(iR[i])), y = Math.max(Math.abs(oL[i]), Math.abs(oR[i])); if (x > a) a = x; if (y > b) b = y; }
     this.pkI = a; this.pkO = b;

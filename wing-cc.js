@@ -492,8 +492,9 @@ function stripKnob(c){
 }
 function ccShowPanel(box, el){
   const list = (typeof SHOW !== "undefined" && SHOW.list) || [];
-  const i = SHOW.sel ?? -1, x = list[i];
-  box.appendChild(el("div", "ccshow", x ? (i + 1) + " · " + x.name : (list.length ? "alege cu ◀ / ▶" : "nicio scenă în LIBRARY")));
+  const i = SHOW.sel ?? -1, x = list[i], cu = list.find(y=>y.id === SHOW.cur);
+  if (cu) box.appendChild(el("div", "ccshow cur", "ACUM: " + showSplit(cu.name)[0]));
+  box.appendChild(el("div", "ccshow", x ? "GO → " + (i + 1) + " · " + showSplit(x.name)[0] : (list.length ? "alege cu ◀ / ▶" : "nicio scenă în LIBRARY")));
   const g = el("div", "ccbtns");
   const mk = (t, fn, on)=>{ const b = el("button", "ccb" + (on ? " on" : ""), t); b.style.setProperty("--cc", "#e2bf1d"); b.addEventListener("click", fn); g.appendChild(b); };
   mk("◀", ()=>{ showSelMove(-1); buildCC(); });

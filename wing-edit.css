@@ -933,3 +933,7 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .bpan[data-cm="FLT"]{--cmc:#9466c8}
 .bpan[data-cm="U"]{--cmc:#3478d6}
 .bpan[data-cm].none{background:#1b1b1b !important;opacity:.4}
+/* SHOW: scena chemata acum + randul al doilea din nume (~) */
+.showrow.cur{box-shadow:inset 3px 0 0 #36a64a}
+.showrow .showt i{display:block;font-style:normal;font-size:10px;color:#9a9a9a}
+.ccshow.cur{color:#7bd88f;margin-bottom:0}

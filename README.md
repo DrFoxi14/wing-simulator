@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.8 — latența inserturilor și Show Control)
+
+- **Latența inserturilor:** un FX pus pe insert întârzie semnalul cu 32 de
+  eșantioane (0,66 ms la 48 kHz), ca pe WING. Semnalul merge la DSP-ul de FX
+  și înapoi, așa că fazele dintre căi paralele se aud ca pe consolă.
+- **SHOW (CUSTOM CONTROLS → SHOW):**
+  - **GO** cheamă scena aleasă și mută cursorul pe următoarea, deci GO, GO,
+    GO trece prin slujbă;
+  - scena chemată acum e marcată cu verde în LIBRARY;
+  - un clic pe numele unei scene o alege pentru GO.
+- **Numele de scenă „Nume~explicație”:** partea de după `~` apare pe un
+  rând mic, ca pe consolă.
+
 ## Ce face (v8.7 — encoderul fâșiei: GAIN, GATE, COMP, FILT, F1–F3, PAN)
 
 - Bara de sub numele fiecărei fâșii e encoderul de deasupra fader-ului.
