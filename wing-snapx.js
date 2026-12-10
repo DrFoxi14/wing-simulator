@@ -285,7 +285,7 @@ function buildSnapExport(){
   }
   /* ---- RTA VIEW (ce_data/cfg/rta) */
   if (d.ce_data && d.ce_data.cfg && d.ce_data.cfg.rta && sceneBase.rtav)
-    for (const k of ["eqdisp", "eqcol", "cheqtap"]) sxSet(d.ce_data.cfg.rta, k, rtav[k], sceneBase.rtav[k]);
+    for (const k of ["eqdisp", "eqcol", "cheqtap", "chflttap", "homedisp", "homecol", "hometap"]) sxSet(d.ce_data.cfg.rta, k, rtav[k], sceneBase.rtav[k]);
   /* ---- WING-LIVE (cards/wlive) */
   if (ae.cards && ae.cards.wlive && sceneBase.wlive){
     const w = ae.cards.wlive, B = sceneBase.wlive;

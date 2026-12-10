@@ -6,6 +6,14 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.2 — RTA pe FILTER și pe HOME, ca în WING Edit)
+
+- Pagina FILTER arată RTA-ul în spatele curbei, cu RTA TAP (chflttap): PRE = înainte de filtru, POST = după.
+- HOME → OVERVIEW: RTA DISPLAY (OFF / 1/3 / FULL), RTA COLOR și RTA TAP (IN / EQ / POST), desenat pe
+  mini-graficul EQ (homedisp / homecol / hometap din scenă).
+- Pe pagina EQ setările se cheamă acum ca în WING Edit: RTA TAP, RTA DISPLAY, RTA COLOR.
+- Toate se citesc din scenă (ce_data/cfg/rta) și se scriu la EXPORT doar dacă s-au schimbat.
+
 ## Ce face (v17.1 — MAIN METER pe SEL_CH)
 
 - MAIN MTR SRC are și SEL_CH, ca în protocolul WING: meterul L / R din dreapta arată fășia selectată

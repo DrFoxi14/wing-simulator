@@ -498,27 +498,7 @@ const WP = (()=>{
     const fx = gridAndKeys(g, W, top, gh, H, mini);
     const fy = (db)=> top + (gh - top) / 2 - db / R * ((gh - top) / 2 - 4);
     for (let dB = -R + 6; dB < R; dB += 6){ g.strokeStyle = dB === 0 ? "#3a3a3a" : "#1e1e1e"; g.beginPath(); g.moveTo(0, Math.round(fy(dB)) + 0.5); g.lineTo(W, Math.round(fy(dB)) + 0.5); g.stroke(); }
-    // FFT-ul semnalului (in spate), ca pe WING
-    if (o.fft && o.fft.db){
-      const a = o.fft.db, bin = o.fft.binHz, vw = o.fft.view || {}, hh = (gh - top) * (vw.h || 1);
-      g.fillStyle = vw.col || "rgba(120,120,120,.35)";
-      if (vw.bands && typeof RTA_BANDS !== "undefined"){ // benzi de 1/3 de octava (OVL/3, 1/4, 1/3, 1/2)
-        const xOf = (f)=> W * Math.log(f / 20) / Math.log(1000), k6 = Math.pow(2, 1 / 6);
-        for (const fc of RTA_BANDS){
-          const x0 = Math.max(0, xOf(fc / k6)), x1 = Math.min(W, xOf(fc * k6)); if (x1 <= 0 || x0 >= W) continue;
-          const i0 = Math.max(1, Math.floor(fc / k6 / bin)), i1 = Math.min(a.length - 1, Math.max(i0, Math.ceil(fc * k6 / bin)));
-          let mx = -200; for (let i = i0; i <= i1; i++) if (a[i] > mx) mx = a[i];
-          const v = clampN((mx + 100) / 80, 0, 1); g.fillRect(Math.round(x0) + 1, gh - v * hh, Math.max(1, Math.round(x1 - x0) - 2), v * hh);
-        }
-      } else {
-        g.beginPath(); g.moveTo(0, gh);
-        for (let x = 0; x <= W; x += 2){
-          const f = 20 * Math.pow(1000, x / W), i = Math.min(Math.round(f / bin), a.length - 1);
-          const v = clampN((a[i] + 100) / 80, 0, 1); g.lineTo(x, gh - v * hh);
-        }
-        g.lineTo(W, gh); g.closePath(); g.fill();
-      }
-    }
+    drawFftBg(g, o.fft, W, top, gh);
     // benzile: linie verticala + eticheta (L 1 2 3 4 H)
     const eq = wing.eq || {}, bands = WM.eqBands(eq);
     const dots = [];
@@ -740,12 +720,35 @@ const WP = (()=>{
   }
 
   /* ---------- FILTER SETUP ---------- */
+  /* FFT-ul semnalului (in spate), ca pe WING: pe EQ, pe FILTER si pe mini-graficul din HOME */
+  function drawFftBg(g, fft, W, top, gh){
+    if (!fft || !fft.db) return;
+    const a = fft.db, bin = fft.binHz, vw = fft.view || {}, hh = (gh - top) * (vw.h || 1);
+    g.fillStyle = vw.col || "rgba(120,120,120,.35)";
+    if (vw.bands && typeof RTA_BANDS !== "undefined"){ // benzi de 1/3 de octava (OVL/3, 1/4, 1/3, 1/2)
+      const xOf = (f)=> W * Math.log(f / 20) / Math.log(1000), k6 = Math.pow(2, 1 / 6);
+      for (const fc of RTA_BANDS){
+        const x0 = Math.max(0, xOf(fc / k6)), x1 = Math.min(W, xOf(fc * k6)); if (x1 <= 0 || x0 >= W) continue;
+        const i0 = Math.max(1, Math.floor(fc / k6 / bin)), i1 = Math.min(a.length - 1, Math.max(i0, Math.ceil(fc * k6 / bin)));
+        let mx = -200; for (let i = i0; i <= i1; i++) if (a[i] > mx) mx = a[i];
+        const v = clampN((mx + 100) / 80, 0, 1); g.fillRect(Math.round(x0) + 1, gh - v * hh, Math.max(1, Math.round(x1 - x0) - 2), v * hh);
+      }
+    } else {
+      g.beginPath(); g.moveTo(0, gh);
+      for (let x = 0; x <= W; x += 2){
+        const f = 20 * Math.pow(1000, x / W), i = Math.min(Math.round(f / bin), a.length - 1);
+        const v = clampN((a[i] + 100) / 80, 0, 1); g.lineTo(x, gh - v * hh);
+      }
+      g.lineTo(W, gh); g.closePath(); g.fill();
+    }
+  }
   function drawFltW(cv, f, o){
     const {g, W, H} = prepCanvas(cv, 300);
     const top = 18, gh = H - 24, R = 24;
     const fx = gridAndKeys(g, W, top, gh, H, false);
     const fy = (db)=> top + (gh - top) / 2 - db / R * ((gh - top) / 2 - 4);
     for (let dB = -R + 6; dB < R; dB += 6){ g.strokeStyle = dB === 0 ? "#3a3a3a" : "#1e1e1e"; g.beginPath(); g.moveTo(0, Math.round(fy(dB)) + 0.5); g.lineTo(W, Math.round(fy(dB)) + 0.5); g.stroke(); }
+    drawFftBg(g, o && o.fft, W, top, gh); // RTA-ul pe FILTER (chflttap)
     const pre = WM.chanPrep({flt:f}, "flt"), pts = [];
     for (let k = 0; k <= W; k++){ const fr = 20 * Math.pow(1000, k / W); pts.push([k, fy(clampN(WM.chanResp({flt:f}, fr, "flt", pre), -R - 2, R + 2))]); }
     const col = "#4a90e2";
@@ -792,6 +795,7 @@ const WP = (()=>{
     const hb = ib("hc", "HICUT", '<svg viewBox="0 0 24 20"><path d="M3 5c12 0 15 3 18 12"/></svg>', "hc");
     const tb = ib("tf", TOOL_NAMES[ctx.data().mdl || "TILT"], '<svg viewBox="0 0 24 20"><path d="M3 14L21 6M7 4l10 12"/></svg>', "tf");
     col.append(tsel, el("span", "sp"), lb, hb, el("hr"), tb);
+    if (ctx.rtaTap){ const rt = wseg("RTA TAP", ["PRE", "POST"], ctx.rtaTap(), (v)=>{ ctx.rtaTap(v); lastFft = null; redraw(); }); rt.classList.add("fltrta"); rt.title = "RTA TAP pe FILTER (chflttap): PRE = înainte de filtru, POST = după"; col.appendChild(rt); }
     body.append(gwrap, col); pg.appendChild(body);
     const prow = el("div", "wparams"); pg.appendChild(prow);
     const parCtl = {};
@@ -802,9 +806,9 @@ const WP = (()=>{
       for (const k of TOOL_PARAMS[f.mdl || "TILT"] || []) add(k, ({tilt:"TILT", low:"LOW CONT", proc:"HIGH PROC", freq:"FREQ", f:"FREQ", q:"Q"})[k]);
       add("hcf", "HC FREQ"); add("hcs", "HC SLOPE");
     }
-    let geo = null;
+    let geo = null, lastFft = null;
     function set(k, v){ ctx.set(k, v); if (parCtl[k] && parCtl[k].setValue) parCtl[k].setValue(v); redraw(); }
-    function redraw(){ geo = drawFltW(cv, ctx.data(), {}); }
+    function redraw(){ geo = drawFltW(cv, ctx.data(), {fft:lastFft}); }
     let drag = null;
     cv.addEventListener("pointerdown", (e)=>{
       if (!geo) return;
@@ -822,7 +826,7 @@ const WP = (()=>{
     const end = ()=>{ drag = null; };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
     fillParams(); requestAnimationFrame(redraw);
-    return {redraw};
+    return {redraw, tick(){ if (!ctx.fft) return; const f = ctx.fft(); if (!f) return; lastFft = f; redraw(); }}; // RTA ~20x/s cand pagina se vede
   }
 
   /* fader-ul WING: 0.5..1 -> -10..+10 dB, 0.25..0.5 -> -30..-10, 0.0625..0.25 -> -60..-30, dedesubt -inf */

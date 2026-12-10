@@ -509,7 +509,8 @@
             <button id="chCopyInit" class="libhb" title="CHANNEL COPY / INIT: setările fâșiei (sau valorile de pornire) pe mai multe fâșii odată, ca în WING Edit">COPY/INIT</button>
             <button id="resetStrip" title="pune canalul înapoi cum e în scenă">RESET</button>
           </div>
-          <div class="whsec on" data-h="ov"><div class="chflow" id="chFlow"></div><div class="wparams" id="homePars"></div></div>
+          <div class="whsec on" data-h="ov"><div class="chflow" id="chFlow"></div><div class="wparams" id="homePars"></div>
+            <div class="rtabar homerta"><b>RTA</b><div id="homeRtaCtl" class="rtactl" title="RTA pe HOME (homedisp / homecol / hometap): pe mini-graficul EQ"></div></div></div>
           <div class="whsec" data-h="col"><div class="wcols" id="colPick"></div><div class="wicons" id="iconPick"></div>
             <p class="note warnl" id="colLinkNote" hidden>* CUSTOMIZATION LINK IS ENABLED, ICON/COLOR SELECT ARE ASSIGNED TO THE SELECTED SOURCE</p>
             <p class="note">Culoarea canalului (cele 12 culori WING). Se vede pe fader, în bara de sus și în SAVE.</p></div>
@@ -3173,6 +3174,7 @@ function setFltTool(c, m){
 }
 function buildFltPage(){
   chPages.flt = WP.renderFilter($("fltBox"), {data:()=>wingOf(cur).flt, set:(k, v)=>chEdit("flt", k, v), setTool:(m)=>setFltTool(cur, m),
+    fft:fltFft, rtaTap:(v)=> v === undefined ? rtav.chflttap : (rtav.chflttap = v), // RTA pe FILTER (ce_data/cfg/rta/chflttap)
     done:()=>showChTab(chPrevTab && chPrevTab !== "filter" ? chPrevTab : "eq")});
 }
 function buildChannelPages(){
@@ -4469,6 +4471,7 @@ function meterLoop(){
       $("chFadMeter").style.clipPath = "inset(" + (100 - clamp((dbc+60)/60*100, 0, 100)).toFixed(1) + "% 0 0 0)";
       const mm = document.querySelector('#chChain [data-k="main"] .cmt i'); if (mm) mm.style.height = pc;
       if (chTab === "eq" && chPages.eq && (++eqTick % 3 === 0)) chPages.eq.tick();
+      else if (chTab === "home" && rtav.homedisp !== "OFF" && (++eqTick % 3 === 0)) homeRtaTick();
     }
   }
   else if (cur && chRun[cur.id] && chRun[cur.id].chain && $("stripCard").offsetParent !== null){
@@ -4478,6 +4481,8 @@ function meterLoop(){
     const im = document.querySelector('#chChain [data-k="input"] .cmt i');
     if (im && ch.inAn) im.style.height = clamp((calc(ch.inAn)+60)/60*100, 0, 100) + "%";
     if (chTab === "eq" && chPages.eq && (++eqTick % 3 === 0)) chPages.eq.tick();
+    else if (chTab === "filter" && chPages.flt && chPages.flt.tick && (++eqTick % 3 === 0)) chPages.flt.tick();
+    else if (chTab === "home" && rtav.homedisp !== "OFF" && (++eqTick % 3 === 0)) homeRtaTick();
   }
   const mm = mainMtrAns(); // MAIN METER: L / R din sursa aleasa (cfg/mtr/mainmtr)
   const pctOf = (db)=> clamp((db+60)/60*100, 0, 100) + "%";

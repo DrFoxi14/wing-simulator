@@ -94,8 +94,8 @@ function rtaAutoTop(st, mx){
    drawEqW deseneaza (db + 100) / 80 din inaltime, asa ca valorile se scaleaza aici. */
 const rtaEqSt = {id:null};
 let rtaEqOut = null;
-function rtaEqTransform(an, db){
-  const c = rtaCfg, id = cur ? cur.id : null;
+function rtaEqTransform(an, db, tag){
+  const c = rtaCfg, id = (cur ? cur.id : null) + "|" + (tag || "eq"); // starea (DECAY / AUTO) e pe fasie si pe pagina (EQ / FILTER / HOME)
   if (rtaEqSt.id !== id){ rtaEqSt.id = id; rtaEqSt.v = null; rtaEqSt.top = null; }
   an.smoothingTimeConstant = RTA_SMOOTH[c.eqdecay] ?? 0.8;
   const v = rtaDetect(rtaEqSt, db, c.eqdet, c.eqdecay);
@@ -193,9 +193,9 @@ function rtaControls(box, pre){
   gl.append("GAIN", gi, gb); sg(); box.appendChild(gl);
   box.appendChild(WP.obtn("AUTO", !!c[k("auto")], (v)=>{ c[k("auto")] = !!v; (pre === "rta" ? rtaSt : rtaEqSt).top = null; sg(); }));
   if (pre === "eq"){ // RTA VIEW pe pagina EQ (ce_data/cfg/rta), ca pe WING
-    box.appendChild(WP.wseg("EQ TAP", ["PRE", "POST"], rtav.cheqtap, (v)=>{ rtav.cheqtap = v; rtaEqSt.v = null; rtaEqSt.top = null; }));
-    box.appendChild(sel("MODE", RTAV_MODES.map(m=>[m, m === "Off" ? "OFF" : m]), rtav.eqdisp, (v)=>{ rtav.eqdisp = v; }));
-    box.appendChild(sel("COLOR", RTAV_COLS.map(m=>[m, m.replace("RD", "RED ").replace("AM", "AMBER ").replace("BL", "BLUE ") + "%"]), rtav.eqcol, (v)=>{ rtav.eqcol = v; }));
+    box.appendChild(WP.wseg("RTA TAP", ["PRE", "POST"], rtav.cheqtap, (v)=>{ rtav.cheqtap = v; rtaEqSt.v = null; rtaEqSt.top = null; }));
+    box.appendChild(sel("RTA DISPLAY", RTAV_MODES.map(m=>[m, m === "Off" ? "OFF" : m]), rtav.eqdisp, (v)=>{ rtav.eqdisp = v; }));
+    box.appendChild(sel("RTA COLOR", RTAV_COLS.map(m=>[m, rtavColName(m)]), rtav.eqcol, (v)=>{ rtav.eqcol = v; }));
   }
 }
 /* RTA VIEW (ce_data/cfg/rta): pe pagina EQ TAP (cheqtap PRE = inainte de EQ,
@@ -219,9 +219,61 @@ function rtavView(){
   const m = rtav.eqdisp; if (m === "Off") return null;
   return {col:rtavColor(rtav.eqcol), h:m === "1/4" ? 0.25 : m === "1/3" ? 1 / 3 : m === "1/2" ? 0.5 : 1, bands:m !== "OVL", mode:m};
 }
+const rtavColName = (m)=> m.replace("RD", "RED ").replace("AM", "AMBER ").replace("BL", "BLUE ") + "%";
+/* RTA pe pagina FILTER (chflttap: PRE = inainte de filtru, POST = dupa) si pe HOME
+   (homedisp OFF / 1/3 / FULL pe mini-graficul EQ din OVERVIEW, homecol, hometap
+   IN / EQ / POST), ca pe WING. Analizoarele se fac doar cand pagina chiar le cere. */
+function rtaLazyAn(holder, key, from){
+  if (!holder || !from || !actx) return null;
+  if (!holder[key]){
+    const a = actx.createAnalyser(); a.fftSize = 4096; a.smoothingTimeConstant = 0.75;
+    from.connect(a); holder[key] = a; if (Array.isArray(holder.all)) holder.all.push(a);
+  }
+  return holder[key];
+}
+let rtavBuf = null;
+function rtavRead(an, tag, view){
+  if (!rtavBuf || rtavBuf.length !== an.frequencyBinCount) rtavBuf = new Float32Array(an.frequencyBinCount);
+  an.getFloatFrequencyData(rtavBuf);
+  return {db:rtaEqTransform(an, rtavBuf, tag), binHz:actx.sampleRate / an.fftSize, view};
+}
+function fltFft(){
+  if (!playing || !cur || isRoute(cur)) return null;
+  const ch = chRun[cur.id] && chRun[cur.id].chain; if (!ch) return null;
+  const view = rtavView(); if (!view) return {db:null, binHz:1};
+  const an = rtav.chflttap === "POST" ? rtaLazyAn(ch, "rtaFlt", ch.flt) : rtaLazyAn(ch, "rtaIn", ch.wetIn);
+  return an ? rtavRead(an, "flt" + rtav.chflttap, view) : null;
+}
+function homeRtaFft(){
+  if (!playing || !cur || rtav.homedisp === "OFF") return null;
+  const view = {col:rtavColor(rtav.homecol), h:rtav.homedisp === "1/3" ? 1 / 3 : 1, bands:true, mode:rtav.homedisp}, t = rtav.hometap;
+  let an = null;
+  if (isRoute(cur)){
+    const rn = routeNode(cur.kind, cur.id); if (!rn) return null;
+    an = t === "EQ" ? rn.eqAn : t === "POST" ? rtaLazyAn(rn, "rtaPost", rn.fader) : (rn.eqAnPre || rn.eqAn);
+  } else {
+    const ch = chRun[cur.id] && chRun[cur.id].chain; if (!ch) return null;
+    an = t === "EQ" ? ch.eqAn : t === "POST" ? rtaLazyAn(ch, "rtaPost", ch.fader) : rtaLazyAn(ch, "rtaIn", ch.wetIn);
+  }
+  return an ? rtavRead(an, "home" + t, view) : null;
+}
+function homeRtaTick(){
+  const cv = document.querySelector('#chFlow .blk[data-k="E"] canvas'); if (!cv || !cur) return;
+  const f = homeRtaFft(); if (!f) return;
+  const W = wingOf(cur); WP.drawEqW(cv, {flt:{}, eq:W.eq}, {mini:true, on:WM.eqActive(W.eq), fft:f});
+}
+function homeRtaControls(box){
+  box.innerHTML = "";
+  const l = WP.el("label", "rtalab", "RTA COLOR"), s = document.createElement("select");
+  for (const m of RTAV_COLS){ const o = document.createElement("option"); o.value = m; o.textContent = rtavColName(m); s.appendChild(o); }
+  s.value = rtav.homecol; s.addEventListener("change", ()=>{ rtav.homecol = s.value; }); l.appendChild(s);
+  box.append(WP.wseg("RTA DISPLAY", ["OFF", "1/3", "FULL"], rtav.homedisp, (v)=>{ rtav.homedisp = v; if (v === "OFF" && typeof refreshFlow === "function") refreshFlow(); }),
+    l, WP.wseg("RTA TAP", ["IN", "EQ", "POST"], rtav.hometap, (v)=>{ rtav.hometap = v; }));
+}
 function rtaBuild(){
   const a = document.getElementById("rtaCtl"); if (a) rtaControls(a, "rta");
   const b = document.getElementById("eqRtaCtl"); if (b) rtaControls(b, "eq");
+  const h = document.getElementById("homeRtaCtl"); if (h) homeRtaControls(h);
   rtaDraw();
 }
 function rtaSceneLoad(ae){ rtaCfg = parseRta(ae); rtaSt.v = null; rtaSt.top = null; rtaEqSt.v = null; rtaEqSt.top = null; rtaBuild(); }
