@@ -1033,3 +1033,28 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 /* SETUP pe tab-uri */
 .setuptabs{flex-wrap:wrap;margin-bottom:10px}
 .setuptabs .wob{min-width:110px}
+/* DCA / MUTE GROUPS */
+.grpsel{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.grpb{width:86px;padding:2px;background:#151515;border:1px solid #2a2a2a;border-radius:3px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.grpb.on{border-color:#f2c200;box-shadow:0 0 0 1px #f2c200}
+.grpb.mut small{color:#ff4a4a}
+.grpb small{font-size:10px;color:#999;text-align:center}
+.grpb .scrib.mg{background:#3a3a3a;color:#eee}
+.grped{border-left:3px solid #f2c200;padding:6px 10px;background:#111;margin-bottom:8px}
+.grphd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.grphd>b{font-size:15px;color:#f2c200;min-width:110px}
+.grphd .sp{flex:1}
+.grpmute.on{background:#e02a2a;color:#fff;border-color:#e02a2a}
+.grpcol{margin:6px 0}
+.grpmem{display:flex;flex-direction:column;gap:6px}
+.grpsec>small{display:block;font-size:11px;color:#f2c200;letter-spacing:.06em;margin-bottom:3px}
+.grpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:3px}
+.grpm{display:flex;flex-direction:column;align-items:flex-start;padding:3px 5px;background:#1b1b1b;color:#bbb;border:1px solid #2c2c2c;border-radius:2px;cursor:pointer;min-height:34px}
+.grpm b{font-size:11px}
+.grpm span{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.grpm.on{background:#f2c200;color:#111;border-color:#f2c200}
+.grpedit{font-size:9px;padding:1px 5px;margin-left:6px;background:#222;color:#f2c200;border:1px solid #444;border-radius:2px;cursor:pointer}
+.grphd .lyname{display:flex;align-items:center;gap:6px}
+.grphd .lyname small{font-size:10px;color:#999}
+.grphd .lyname input{background:#1c1c1c;color:#f2c200;border:1px solid #444;border-radius:2px;padding:4px 8px;font-size:14px;width:180px}
+.grpicon summary{cursor:pointer;font-size:11px;color:#bbb;letter-spacing:.06em;margin:4px 0}

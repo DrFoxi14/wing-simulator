@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v10.4 — ecranul DCA / MUTE GROUPS)
+
+- **DCA / MUTE GROUPS** au un ecran al lor, ca pe WING. Îl deschizi așa:
+  - clic pe scribble-ul unei fâșii DCA;
+  - EDIT lângă DCA sau MUTE GROUP, pe pagina MAIN a canalului;
+  - butonul CC PAGE MGRP.
+- Ce faci în el:
+  - alegi DCA 1–16 sau MUTE GROUP 1–8;
+  - schimbi NAME, culoarea (1–12), ICONIȚA, LED, MUTE și SPILL;
+  - bifezi membrii: CH 1–40, AUX 1–8, BUS 1–16, MAIN 1–4, MTX 1–8.
+    SCOATE TOȚI golește grupul.
+- Totul intră în SAVE: numele, culoarea, iconița și LED-ul în `dca` / `mgrp`,
+  iar membrii ca tag-uri #D și #M pe fâșii.
+
 ## Ce face (v10.3 — SETUP pe tab-uri)
 
 - **SETUP** e împărțit pe tab-uri, ca în WING Edit:

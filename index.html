@@ -565,9 +565,9 @@
       <div class="dpanel"><h3>MAIN</h3>
         <div class="ctl"><label><span>Pan</span></label>
           <input type="range" id="panRange" min="-100" max="100" step="1" value="0"></div>
-        <div class="ctl"><label><span>DCA</span><span id="dcaTxt">—</span></label>
+        <div class="ctl"><label><span>DCA <button class="grpedit" data-k="dca" title="DCA / MUTE GROUPS: nume, culoare, membri">EDIT</button></span><span id="dcaTxt">—</span></label>
           <div id="dcaGrid" class="dcagrid"></div></div>
-        <div class="ctl"><label><span>MUTE GROUP</span><span id="mgTxt">—</span></label>
+        <div class="ctl"><label><span>MUTE GROUP <button class="grpedit" data-k="mg" title="DCA / MUTE GROUPS: nume, membri">EDIT</button></span><span id="mgTxt">—</span></label>
           <div id="mgGrid" class="dcagrid mggrid"></div></div>
       </div>
       <div class="dpanel rtonly"><h3>SENDS</h3><div id="routeSendsBox"></div></div>
@@ -772,6 +772,10 @@
       </div>
     </section>
 
+    <section class="view" data-view="groups">
+      <div class="card" id="grpCard"><h2>DCA / MUTE GROUPS</h2><div id="grpBox" class="grpbox"></div></div>
+    </section>
+
     <section class="view" data-view="setup">
       <div class="card" id="setupCard">
         <h2>Setup</h2>
@@ -874,6 +878,7 @@
 <script src="wing-sections.js"></script>
 <script src="wing-mixv.js"></script>
 <script src="wing-tabs.js"></script>
+<script src="wing-dcaed.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -2522,7 +2527,12 @@ function mkDcaStrip(d){
     document.querySelectorAll('.dcastrip[data-id="' + d.id + '"] .mute').forEach(b=>b.classList.toggle("on", d.muted));
   }));
   el.appendChild(bankBtn("spill" + (dcaSpill === d.id ? " on" : ""), "SPILL", ()=>setSpill(dcaSpill === d.id ? null : d.id)));
-  el.addEventListener("click", (e)=>{ if (surfCfg.dcaspill && !e.target.closest("input,button")) setSpill(dcaSpill === d.id ? null : d.id); });
+  el.addEventListener("click", (e)=>{
+    if (e.target.closest("input,button")) return;
+    if (surfCfg.dcaspill) setSpill(dcaSpill === d.id ? null : d.id);
+    else if (e.target.closest(".scrib") && typeof openGroupEdit === "function") openGroupEdit(d.id); // ca SELECT pe DCA: ecranul DCA
+  });
+  el.addEventListener("dblclick", (e)=>{ if (!e.target.closest("input,button") && typeof openGroupEdit === "function") openGroupEdit(d.id); });
   return el;
 }
 function syncDcaFaders(d){ document.querySelectorAll('.dcastrip[data-id="' + d.id + '"]').forEach(el=>{ if (el._setF && +el.querySelector("input.bfr").value !== fdrNum(d.gain_db)) el._setF(d.gain_db); }); }
@@ -4683,6 +4693,11 @@ function buildMgGrid(){
   $("mgTxt").textContent = mgrps.filter(m=>mine.includes(m.id)).map(m=>m.name).join(" + ") || "—";
 }
 $("dcaMgrp") && $("dcaMgrp").addEventListener("change", ()=>{ dcaMuteGroups = $("dcaMgrp").checked; applyDcas(); });
+document.querySelectorAll(".grpedit").forEach(b=>b.addEventListener("click", (e)=>{
+  e.preventDefault(); const w = cur && (isRoute(cur) ? cur : workFor(cur));
+  const ids = w ? (b.dataset.k === "dca" ? (w.dcaIds || []) : mgIdsOf(w)) : [];
+  openGroupEdit(ids[0] || (b.dataset.k === "dca" ? "DCA1" : "MG1"));
+}));
 function buildDcaGrid(){
   const g = $("dcaGrid"); if (!g || !cur) return;
   g.innerHTML = "";
@@ -5025,6 +5040,7 @@ function showView(v){
   if (v === "routing" && typeof buildRouting === "function") buildRouting();
   if (v === "mixview" && typeof initMixView === "function"){ initMixView(); if (MV.tab === "mix") buildMixView(); }
   if (v === "setup" && typeof initSetupTabs === "function") initSetupTabs();
+  if (v === "groups" && typeof buildGroupEdit === "function") buildGroupEdit();
   if (typeof sofSync === "function") sofSync(); // BUS SOF -> SOLO
 }
 function showHome(){ // canalul, busul, matricea sau mainul selectat: acelasi ecran, ca in WING Edit

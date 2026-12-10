@@ -247,6 +247,7 @@ function buildSnapExport(){
     sxSet(o, "mute", !!x.muted, !!b.muted);
     if ((x.name || "") !== (b.name || "")) o.name = x.name || "";
     sxSet(o, "col", x.col || 1, b.col || 1);
+    if ("icon" in o || +x.icon !== (+b.icon || 0)) sxSet(o, "icon", +x.icon || 0, +b.icon || 0);
     if ("led" in o) sxSet(o, "led", x.led !== false, b.led !== false);
   }
   /* ---- MUTE GROUPS + DCA MUTE GROUPS */

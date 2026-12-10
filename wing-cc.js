@@ -222,8 +222,8 @@ function ccEnc(n){
 /* ---------- butoanele ---------- */
 const CC_TAB = {HOME:"home", INPUT:"input", FILT:"filter", GATE:"gate", DYN:"dyn", EQ:"eq", INS1:"insert", INS2:"insert", MAIN:"main", SEND:"main", "SND.EQ":"main"};
 const CC_VIEW = {FX:"effects", MTRS:"meters", SRC:"routing", OUTS:"routing", SETUP:"setup", LIB:"library", CUSTCTL:"setup", MON:"setup",
-  "2TRK":"setup", WLIVE:"cards", MIXV:"mixview", FDRV:"mixview", SENDV:"mixview", MGRP:"setup", LAYER:"layers"};
-const CC_SCROLL = {CUSTCTL:"ccCard", MON:"monCard", "2TRK":"playerCard", MGRP:"surfCard"};
+  "2TRK":"setup", WLIVE:"cards", MIXV:"mixview", FDRV:"mixview", SENDV:"mixview", MGRP:"groups", LAYER:"layers"};
+const CC_SCROLL = {CUSTCTL:"ccCard", MON:"monCard", "2TRK":"playerCard"};
 function ccSay(t){ const s = $("status"); if (s) s.textContent = t; }
 function ccSel(o){ if (!o) return; if (isRoute(o)) loadRoute(o.kind, o.id); else loadChannel(o.id); }
 const ccView = ()=>{ const v = document.querySelector(".wscreen .view.on"); return v ? v.dataset.view : ""; };
