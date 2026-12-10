@@ -51,7 +51,13 @@ function xtColor(css){
 }
 function xtWindow(role, d){
   const n = (xtLayer(role).items || []).length, k = role === "m" ? "om" : "oe";
-  XT[k] = Math.max(0, Math.min(Math.max(0, n - 8), (+XT[k] || 0) + d)); xtSave(); xtResend(); xtUiSync();
+  // Extenderul imediat dupa MASTER, pe acelasi strat (16 fasii la rand): BANK / CHANNEL le muta pe amandoua
+  const linked = XT.lm === XT.le && (+XT.oe || 0) === (+XT.om || 0) + 8;
+  if (linked){
+    const om = Math.max(0, Math.min(Math.max(0, n - 16), (+XT.om || 0) + d));
+    XT.om = om; XT.oe = om + 8;
+  } else XT[k] = Math.max(0, Math.min(Math.max(0, n - 8), (+XT[k] || 0) + d));
+  xtSave(); xtResend(); xtUiSync();
 }
 function xtOnMsg(dev, e){
   const d = e.data; if (!d || d.length < 2) return;
@@ -191,7 +197,9 @@ function xtSection(){
     const l2 = WP.el("label", "rtalab", R.lay), s2 = document.createElement("select"); s2.dataset.xtl = role; l2.appendChild(s2);
     s2.addEventListener("change", ()=>{ XT[role === "m" ? "lm" : "le"] = +s2.value; XT[role === "m" ? "om" : "oe"] = 0; xtSave(); xtResend(); xtUiSync(); });
     const l3 = WP.el("label", "rtalab", "OFFSET"), n3 = document.createElement("input"); n3.type = "number"; n3.min = 0; n3.step = 1; n3.dataset.xto = role; l3.appendChild(n3);
-    n3.addEventListener("change", ()=>{ XT[role === "m" ? "om" : "oe"] = 0; xtWindow(role, Math.max(0, +n3.value || 0)); });
+    n3.addEventListener("change", ()=>{ // OFFSET scris de mana: doar fasia aleasa (fara legatura)
+      const n = (xtLayer(role).items || []).length; XT[role === "m" ? "om" : "oe"] = Math.max(0, Math.min(Math.max(0, n - 1), Math.floor(+n3.value || 0)));
+      xtSave(); xtResend(); xtUiSync(); });
     const st = WP.el("span", "xtst", ""); st.dataset.xts = role;
     row.append(l1, l2, l3, st); return row;
   };
@@ -202,7 +210,7 @@ function xtSection(){
   const sb = WP.el("button", "wob", "SCAN"); sb.title = "caută din nou porturile MIDI"; sb.addEventListener("click", ()=>xtScan());
   r2.append(vb, sb); sec.appendChild(r2);
   const err = WP.el("p", "note xterr", ""); sec.appendChild(err);
-  sec.appendChild(WP.el("p", "note", "X-Touch în modul MC (Mackie Control), pe USB. Fiecare controlează 8 fâșii din stratul ales, de la OFFSET; BANK ◂ ▸ mută cu 8, CHANNEL ◂ ▸ cu 1. Faderul MASTER e MAIN 1. V-POT = PAN (apăsat: centru), MUTE / SOLO / SELECT, ◀◀ ▶▶ ■ ▶ și roata JOG mișcă recorderul cardului, ceasul arată poziția. Merge în Chrome / Edge; browserul cere voie la MIDI."));
+  sec.appendChild(WP.el("p", "note", "X-Touch în modul MC (Mackie Control), pe USB. Fiecare controlează 8 fâșii din stratul ales, de la OFFSET; BANK ◂ ▸ mută cu 8, CHANNEL ◂ ▸ cu 1 (Extenderul pus imediat după MASTER, pe același strat, se mută odată cu el). Faderul MASTER e MAIN 1. V-POT = PAN (apăsat: centru), MUTE / SOLO / SELECT, ◀◀ ▶▶ ■ ▶ și roata JOG mișcă recorderul cardului, ceasul arată poziția. Merge în Chrome / Edge; browserul cere voie la MIDI."));
   XTR.ui = sec; xtUiSync(); return sec;
 }
 function xtUiSync(){

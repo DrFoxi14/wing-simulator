@@ -6,6 +6,16 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.44 — X-Touch legat, DAW CONTROL și SC CONFIG ca în WING Edit)
+
+- X-Touch: un Extender pus imediat după MASTER, pe același strat (16 fâșii la rând), se mută odată cu el la
+  BANK / CHANNEL. Un OFFSET scris de mână mută doar fâșia aleasă.
+- SETUP → GENERAL → DAW CONTROL: CONFIG și LAST LOADED PRESET au etichetele din WING Edit
+  (CUSTOM CONTROLS ONLY, SINGLE MCU, MCU + EXTENDER, MCU + 2x EXTENDER; la HUI: SINGLE HUI …; CUBASE,
+  LOGIC X, PRO TOOLS …). În `.snap` se scriu tot valorile WING (MSTR, MSTR1EXT, logicx …).
+- SC CONFIG arată „0 OUT / 32 IN” … „32 OUT / 0 IN”, ca WING Edit. Reparat: primul număr înseamnă ieșirile
+  StageConnect, iar ROUTING-ul îl citea invers (la „24/8” arăta 24 de intrări, acum 8 intrări și 24 de ieșiri).
+
 ## Ce face (v17.43 — USB PLAYER cu PLAYLIST, ca pe WING)
 
 - SETUP → USB / 2TRK → USB PLAYER: **LOAD** adaugă unul sau mai multe fișiere în **PLAYLIST**; **◀◀ PREV** /

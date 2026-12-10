@@ -108,8 +108,18 @@ function scribSub(c){
   if (!c || !CONS["ceg.srcdisp"] || typeof srcOf !== "function") return c ? c.id : "";
   const s = srcOf(c); return s ? c.id + " · " + s : c.id;
 }
+/* etichetele din WING Edit pentru valorile din scena (DAW CONTROL: CONFIG depinde de EMULATION) */
+function consLabels(id){
+  if (id === "daw.config") return CONS["daw.emul"] === "HUI"
+    ? {CC:"CUSTOM CONTROLS ONLY", MSTR:"SINGLE HUI", MSTR1EXT:"HUI + HUI EXTENDER", MSTR2EXT:"HUI + 2x HUI EXTENDER"}
+    : {CC:"CUSTOM CONTROLS ONLY", MSTR:"SINGLE MCU", MSTR1EXT:"MCU + EXTENDER", MSTR2EXT:"MCU + 2x EXTENDER"};
+  if (id === "aeg.sccfg"){ const o = {AUTO:"AUTO"}; for (let i = 0; i <= 32; i++) o[i + "/" + (32 - i)] = i + " OUT / " + (32 - i) + " IN"; return o; }
+  if (id === "daw.preset") return {"-":"-", cubase:"CUBASE", live:"LIVE", logicx:"LOGIC X", nuendo:"NUENDO", protools:"PRO TOOLS", reaper:"REAPER", studioone:"STUDIO ONE"};
+  return null;
+}
 function consSet(id, v){
   CONS[id] = v;
+  if (id === "daw.emul"){ const b = document.querySelector('[data-cons="daw.config"]'); if (b) buildConsole(); } // CONFIG: MCU / HUI
   if (id === "ceg.srcdisp" && typeof buildSurface === "function") buildSurface();
   if ((id === "ceg.cf_load" || id === "ceg.cf_upd") && typeof renderShow === "function"){ SHOW.armed = null; SHOW.updArmed = null; renderShow(); }
   if ((id === "aeg.usbacfg" || id === "aeg.sccfg") && typeof buildRouting === "function"){ // cate porturi USB / SC are ROUTING-ul
@@ -146,10 +156,11 @@ function buildConsole(){
     for (const [p, k, t, opt, lab] of list){
       const id = p + "." + k, v = CONS[id];
       if (t === "b"){ const b = WP.obtn(lab, !!v, (nv)=>consSet(id, !!nv)); b.dataset.cons = id; row.appendChild(b); continue; }
-      if (t === "e" && opt.length <= 4){ const s = WP.wseg(lab, opt, String(v), (nv)=>consSet(id, nv)); s.dataset.cons = id; row.appendChild(s); continue; }
+      const LB = consLabels(id);
+      if (t === "e" && opt.length <= 4){ const s = WP.wseg(lab, opt, String(v), (nv)=>consSet(id, nv), LB ? opt.map((o)=>LB[o] || o) : undefined); s.dataset.cons = id; row.appendChild(s); continue; }
       if (t === "e"){
         const l = WP.el("label", "rtalab conssel", lab), s = document.createElement("select"); s.dataset.cons = id;
-        for (const o of opt){ const x = document.createElement("option"); x.value = o; x.textContent = o; s.appendChild(x); }
+        for (const o of opt){ const x = document.createElement("option"); x.value = o; x.textContent = LB && LB[o] || o; s.appendChild(x); }
         s.value = String(v); s.addEventListener("change", ()=>consSet(id, s.value)); l.appendChild(s); row.appendChild(l); continue;
       }
       const l = WP.el("label", "rtalab consnum", lab), i = document.createElement("input"), o = WP.el("b", "", "");

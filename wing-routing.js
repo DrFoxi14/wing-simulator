@@ -40,11 +40,12 @@ function rtSrcSet(src, key, v){
 const rtEsc = (t)=> String(t ?? "").replace(/[&<>"]/g, (c)=>({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]);
 const rtGrpName = (g)=> (RT_IN_GROUPS.find(x=>x[0] === g) || RT_OUT_GROUPS.find(x=>x[0] === g) || RT_INT_GROUPS.find(x=>x[0] === g) || [g, g])[1];
 /* USB AUDIO (usbacfg) si SC CONFIG (sccfg) din SETUP: cate porturi USB / StageConnect
-   are consola, "intrari/iesiri" (ex. 8/8, 16/16; SC 24/8). AUTO = toate. */
+   are consola. USB "intrari/iesiri" (8/8, 16/16 ...); SC "iesiri/intrari", cum il arata
+   WING Edit ("0/32" = "0 OUT / 32 IN"). AUTO = toate. i: 1 = intrari, 2 = iesiri */
 function rtCfgLim(g, i){
   if (typeof CONS === "undefined" || (g !== "USB" && g !== "SC")) return Infinity;
   const m = /^(\d+)\/(\d+)$/.exec(String(CONS[g === "USB" ? "aeg.usbacfg" : "aeg.sccfg"] || ""));
-  return m ? +m[i] : Infinity;
+  return m ? +m[g === "SC" ? 3 - i : i] : Infinity;
 }
 function rtNin(g){ return Math.min((ioState.nin && ioState.nin[g]) || RT_DEF_IN[g] || 0, rtCfgLim(g, 1)); }
 function rtNout(g){ return Math.min((ioState.nout && ioState.nout[g]) || RT_DEF_OUT[g] || 0, rtCfgLim(g, 2)); }
