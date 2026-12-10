@@ -6,6 +6,24 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.29 — amplificatoarele, PIA, PSYCHO BASS, SUB MONSTER, VELVET IMAGER, TAPE, MOOD, ROTARY, EQ-urile)
+
+- Încă 17 FX-uri au fața din WING Edit:
+  - **Amplificatoarele**: ANGEL, JAZZ CLEAN, DELUXE AMPLIFIER și MUSICHALL UK ROCK. Au butoanele lor, comutatoarele
+    ON / OFF cu LED (Cabinet, MID Boost, Bright, Bottom) și grila.
+  - **PIA 560 GRAPHIC EQ**: cele 10 fadere (trage, rotița, săgeți; dublu clic = 0), GAIN, MIX și IN.
+  - **PSYCHO BASS**: cele două VU-uri albastre, INTENSITY, BASS GAIN, X/O FREQUENCY și SOLO.
+  - **SUB MONSTER**: cele 5 fadere Band 1–5, cu frecvența fiecăreia (se schimbă cu Tune), plus Tune și Mix.
+  - **VELVET IMAGER**: INPUT / OUTPUT pe LED-uri, MS-WIDTH, STEREOIZE, LF VECTOR SCOPE, GAIN, MODE, DEEP și CORRELATION.
+  - **TAPE MACHINE**: bobinele, care se învârt cu semnalul, OUT GAIN, LOW BUMP, HIGH SHELV, VU, DRIVE și SPEED.
+  - **MOOD**: ENVELOPE, FILTER (clic pe HP / BP / LP / NOTCH, SLOPE pe comutator), DRIVE, MIX și LFO (clic pe forma de
+    undă).
+  - **ROTARY**: SPEED CONTROL cu maneta FAST / SLOW / STOP (clic pe etichetă sau pe fantă), ACCELERATION, BALANCE,
+    DISTANCE și MIX.
+  - **BODYREZ** (pedala) și **EXTERNAL EFFECT** (SEND, FX MODE, RETURN cu EXT GRP / EXT IN, LATENCY, TRIM).
+  - **FORTISSIMO 110**, **PULSAR EQ P1a/M5**, **mach EQ4** și **SOUL Analog**. Au LED-urile PEQ / SHEQ / x3 / ÷3 / AUTO,
+    iar valorile fixe (LF 33 … 460, MID FREQ, AIR FREQ) se aleg cu clic pe cifra lor.
+
 ## Ce face (v17.28 — VINTAGE ROOM, SPRING, pedalele, ULTRATAP, TAPE-ECHO, OIL CAN, BBD, PHASER, TREMOLO)
 
 - Încă 11 FX-uri au fața din WING Edit:
