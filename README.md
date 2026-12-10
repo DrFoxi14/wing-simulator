@@ -6,6 +6,11 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.45 — etichetele WING Edit)
+
+- Pe pagina FILTER, RTA TAP arată **PRE FLT / POST FLT**, iar SOF FADERS din SETUP arată **LEFT/CNTR / ALL**, ca în
+  WING Edit. În `.snap` rămân valorile WING (PRE / POST, L/C / ALL).
+
 ## Ce face (v17.44 — X-Touch legat, DAW CONTROL și SC CONFIG ca în WING Edit)
 
 - X-Touch: un Extender pus imediat după MASTER, pe același strat (16 fâșii la rând), se mută odată cu el la

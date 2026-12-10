@@ -113,6 +113,7 @@ function consLabels(id){
   if (id === "daw.config") return CONS["daw.emul"] === "HUI"
     ? {CC:"CUSTOM CONTROLS ONLY", MSTR:"SINGLE HUI", MSTR1EXT:"HUI + HUI EXTENDER", MSTR2EXT:"HUI + 2x HUI EXTENDER"}
     : {CC:"CUSTOM CONTROLS ONLY", MSTR:"SINGLE MCU", MSTR1EXT:"MCU + EXTENDER", MSTR2EXT:"MCU + 2x EXTENDER"};
+  if (id === "cfg.soffdr") return {"L/C":"LEFT/CNTR", ALL:"ALL"};
   if (id === "aeg.sccfg"){ const o = {AUTO:"AUTO"}; for (let i = 0; i <= 32; i++) o[i + "/" + (32 - i)] = i + " OUT / " + (32 - i) + " IN"; return o; }
   if (id === "daw.preset") return {"-":"-", cubase:"CUBASE", live:"LIVE", logicx:"LOGIC X", nuendo:"NUENDO", protools:"PRO TOOLS", reaper:"REAPER", studioone:"STUDIO ONE"};
   return null;

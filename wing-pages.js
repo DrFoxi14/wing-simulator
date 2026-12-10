@@ -813,7 +813,7 @@ const WP = (()=>{
     const hb = ib("hc", "HICUT", '<svg viewBox="0 0 24 20"><path d="M3 5c12 0 15 3 18 12"/></svg>', "hc");
     const tb = ib("tf", TOOL_NAMES[ctx.data().mdl || "TILT"], '<svg viewBox="0 0 24 20"><path d="M3 14L21 6M7 4l10 12"/></svg>', "tf");
     col.append(tsel, el("span", "sp"), lb, hb, el("hr"), tb);
-    if (ctx.rtaTap){ const rt = wseg("RTA TAP", ["PRE", "POST"], ctx.rtaTap(), (v)=>{ ctx.rtaTap(v); lastFft = null; redraw(); }); rt.classList.add("fltrta"); rt.title = "RTA TAP pe FILTER (chflttap): PRE = înainte de filtru, POST = după"; col.appendChild(rt); }
+    if (ctx.rtaTap){ const rt = wseg("RTA TAP", ["PRE", "POST"], ctx.rtaTap(), (v)=>{ ctx.rtaTap(v); lastFft = null; redraw(); }, ["PRE FLT", "POST FLT"]); rt.classList.add("fltrta"); rt.title = "RTA TAP pe FILTER (chflttap): PRE = înainte de filtru, POST = după"; col.appendChild(rt); } // PRE FLT / POST FLT: etichetele din WING Edit
     body.append(gwrap, col); pg.appendChild(body);
     const prow = el("div", "wparams"); pg.appendChild(prow);
     const parCtl = {};
