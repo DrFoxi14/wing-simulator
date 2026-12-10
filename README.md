@@ -6,6 +6,13 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v16.8 — BAND SOLO la DYNAMICS și FX MIX, ca în WING Edit)
+
+- Pe pagina DYNAMICS, butonul care ascultă banda din XOVER se cheamă BAND SOLO (în versiunile
+  vechi de aici: XOVER SOLO), ca în WING Edit. Face același lucru: auzi doar banda aleasă.
+- În antetul fiecărui FX, MIX-ul procesorului (fxmix) se cheamă FX MIX, ca în WING Edit, ca să nu se
+  confunde cu MIX-ul din parametrii unor efecte (EXCITER, ENHANCER...). La fel pe custom controls.
+
 ## Ce face (v16.7 — straturile noi se numesc LAYER 1, LAYER 2…; PRE ON la senduri, ca în WING Edit)
 
 - În LAYER EDIT, un strat nou primește numele LAYER n (primul liber), ca în WING Edit. Numele se

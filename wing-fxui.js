@@ -149,7 +149,7 @@ const WFX = (()=>{
   const GEQ_P = WM.L("g", "", -15, 15, 121, "dB", 0);
   const LIST = Object.keys(DEFS);
   const NOTES = [["c", "C"], ["db", "C#"], ["d", "D"], ["eb", "D#"], ["e", "E"], ["f", "F"], ["gb", "F#"], ["g", "G"], ["ab", "G#"], ["a", "A"], ["bb", "A#"], ["b", "B"]];
-  const MIXP = L("fxmix", "MIX", 0, 100, 101, "%", 100);
+  const MIXP = L("fxmix", "FX MIX", 0, 100, 101, "%", 100);
 
   function defaults(model){
     const d = DEFS[model], p = {fxmix:100};
@@ -589,7 +589,7 @@ const WFX = (()=>{
     hdr.appendChild(WP.hfield("FX TYPE", d.model || "NONE", {options:opts, value:d.model || "NONE", onSelect:(m)=>ctx.setModel(m), cls:"model"}));
     let cv = null;
     const redraw = ()=>{ if (cv) draw(cv, d.model, ctx.data().p, ctx.meter && ctx.meter()); };
-    if (def) hdr.appendChild(WP.hring(MIXP, +(d.p.fxmix ?? 100), (v)=>{ ctx.setParam("fxmix", v); redraw(); }, {label:"MIX"}));
+    if (def) hdr.appendChild(WP.hring(MIXP, +(d.p.fxmix ?? 100), (v)=>{ ctx.setParam("fxmix", v); redraw(); }, {label:"FX MIX"}));
     const parW = {}; // widgeturile parametrilor (TAP le actualizeaza)
     const tapP = def && TAP_KEY[d.model] && def.sections.flatMap(x=>x[1]).find(p=>p.key === TAP_KEY[d.model]);
     if (tapP){ // TAP tempo, ca pe WING: timpul delay-ului = intervalul dintre apasari

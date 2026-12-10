@@ -303,7 +303,7 @@ const WP = (()=>{
     const reg = (k, c)=>{ (ctrls[k] = ctrls[k] || []).push(c); return c; };
     const setP = (k, v, from)=>{ ctx.setParam(k, v); for (const c of ctrls[k] || []) if (c !== from && c.setValue) c.setValue(v); api.redraw(); };
 
-    // antetul: [OFF] MODEL | MIX | GAIN ...  KEY SOURCE | XOVER SOLO | XOVER MODE | KEY SOLO | KEY FILTER
+    // antetul: [OFF] MODEL | MIX | GAIN ...  KEY SOURCE | BAND SOLO (banda din XOVER) | XOVER MODE | KEY SOLO | KEY FILTER
     const hdr = el("div", "whdr");
     const tog = wtog(!!d.on, (v)=>{ ctx.setOn(v); pg.classList.toggle("off", !v); api.redraw(); });
     // firmware 3.1: lista slotului, apoi modelele celuilalt slot (orice dinamica merge in ambele)
@@ -352,7 +352,7 @@ const WP = (()=>{
     let xf = null, xsb = null;
     hdr.appendChild(ksrc);
     if (xo){
-      hdr.appendChild(xsb = obtn("XOVER SOLO", ctx.xoSolo(), (v)=>{ ctx.xoSolo(v); api.syncSolo(); }));
+      hdr.appendChild(xsb = obtn("BAND SOLO", ctx.xoSolo(), (v)=>{ ctx.xoSolo(v); api.syncSolo(); })); xsb.title = "BAND SOLO: asculți doar banda aleasă în XOVER (XO SOLO)";
       xf = hfield("XOVER MODE", xo.type && xo.type !== "OFF" ? xo.type : "FLAT", {color:"#58a6ff", onArrow:()=>openSub("xo")});
       hdr.appendChild(xf);
     }

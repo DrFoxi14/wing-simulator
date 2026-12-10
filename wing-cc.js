@@ -142,7 +142,7 @@ function ccSendObj(o, tgt){ // un send al unei fasii (canal / AUX) sau al unui b
 function ccFxPar(fx, par){
   const k = slotNum(fx), s = k && fxRack[k]; if (!s || s.model === "NONE") return null;
   par = Math.round(+par || 1);
-  if (par === 41) return {k, key:"fxmix", t:"l", a:0, b:100, n:101, unit:"%", label:"MIX", def:100};
+  if (par === 41) return {k, key:"fxmix", t:"l", a:0, b:100, n:101, unit:"%", label:"FX MIX", def:100};
   const e = ((typeof WFXSPEC !== "undefined" && WFXSPEC.p[s.model]) || [])[par - 1]; if (!e) return null;
   const [key, t] = e;
   if (t === "e") return {k, key, t, opts:e[2], label:e[3], def:e[4]};
