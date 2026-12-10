@@ -22,11 +22,11 @@ const WFX = (()=>{
   /* sections: [titlu, [parametri]]; ns = chei afisate dar nesimulate inca */
   const DEFS = {
     "V-REV": {name:"Vintage Reverb", graph:"rev", sections:[
-      ["REVERB", [L("pdel", "PRE DELAY", 0, 120, 121, "ms", 20), L("dcy", "DECAY", 0.4, 4.5, 42, "s", 1.5),
-        G("lmult", "LOW MULT", 0.5, 2, 51, "x", 1), G("hmult", "HIGH MULT", 0.25, 1, 51, "x", 0.7) /* WING Edit: 0.25–0.67, dar implicitul real e 0.7 */, PCT("mod", "MOD SPEED", 100)]],
+      ["REVERB", [L("pdel", "PRE DLY", 0, 120, 121, "ms", 20), L("dcy", "DECAY", 0.4, 4.5, 42, "s", 1.5),
+        G("lmult", "LO MULT", 0.5, 2, 51, "x", 1), G("hmult", "HI MULT", 0.25, 1, 51, "x", 0.7) /* WING Edit: 0.25–0.67, dar implicitul real e 0.7 */, PCT("mod", "MOD SPEED", 100)]],
       ["FILTRE", [HZ("lc", "LO CUT", 20, 400, 75), HZ("hc", "HI CUT", 5000, 20000, 12000)]],
-      ["IEȘIRE", [E("out", "OUTPUT", ["FRONT", "REAR"], "FRONT"), B("trans", "TRANSFORMER", false)]]],
-      note:"Reverb FDN cu 8 linii; DECAY = timpul de cădere cu 60 dB la mijloc, LOW / HIGH MULT îl înmulțesc pe joase / înalte. TRANS pune transformatoarele de intrare ale aparatului original: saturație blândă și bandă puțin mai îngustă."},
+      ["IEȘIRE", [E("out", "OUTPUT", ["FRONT", "REAR"], "FRONT"), B("trans", "XFORMER", false)]]],
+      note:"Reverb FDN cu 8 linii; DECAY = timpul de cădere cu 60 dB la mijloc, LO / HI MULT îl înmulțesc pe joase / înalte. XFORMER pune transformatoarele de intrare ale aparatului original: saturație blândă și bandă puțin mai îngustă."},
     "ST-DL": {name:"Stereo Delay", graph:"dly", sections:[
       ["DELAY", [MS("time", "TIME", 1, 3000, 333), E("fact", "FACTOR", ["1/4", "1/3", "1/2", "2/3", "3/4", "1", "3/8", "5/4", "4/3", "3/2", "2"], "1"),
         E("pat", "PATTERN", ["1/2:1", "2/3:1", "3/4:1", "7/8:1", "1:1", "1:9/8", "1:5/4", "1:4/3", "1:3/2"], "1:1"),
@@ -36,24 +36,24 @@ const WFX = (()=>{
       note:"Timpul real = TIME × FACTOR; PATTERN împarte timpul între stânga și dreapta (L:R, ex. 1/2:1 = stânga la jumătate). MODE X = feedback încrucișat (ping-pong), M = intrare mono."},
     "RACKAMP": {name:"Rack Amp", graph:"meter", sections:[
       ["AMP", [K10("pre", "PREAMP"), K10("drive", "DRIVE"), K10("buzz", "BUZZ"), K10("punch", "PUNCH"), K10("crunch", "CRUNCH")]],
-      ["TON", [K10("leq", "LOW"), K10("heq", "HIGH"), K10("out", "OUTPUT"), B("cab", "CABINET", true)]]],
-      note:"Preamp de chitară: ton înainte de distorsiune (BUZZ / PUNCH / CRUNCH), egalizare după, simulare de difuzor cu CABINET."},
+      ["TON", [K10("leq", "LOW EQ"), K10("heq", "HIGH EQ"), K10("out", "OUTPUT"), B("cab", "CAB SIM", true)]]],
+      note:"Preamp de chitară: ton înainte de distorsiune (BUZZ / PUNCH / CRUNCH), egalizare după, simulare de difuzor cu CAB SIM."},
     "C5-CMB": {name:"Combinator (5 benzi)", graph:"cmb", sections:[
-      ["GLOBAL", [L("thr", "THRESHOLD", -40, 0, 401, "dB", 0), E("ratio", "RATIO", [1.1, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3, 3.5, 4, 5, 7, 10, 100], 2.5),
-        L("gain", "GAIN", -10, 10, 201, "dB", 0), L("att", "ATTACK", 0, 20, 21, "", 5), G("rel", "RELEASE", 20, 3000, 201, "ms", 500), B("arel", "AUTO RELEASE", true),
-        E("slope", "SLOPE", ["24", "48"], "48"), L("bandsel", "SELECTED BAND", 1, 5, 5, "", 3), PCT("mix", "MIX", 100)]],
+      ["GLOBAL", [L("thr", "THR", -40, 0, 401, "dB", 0), E("ratio", "RATIO", [1.1, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3, 3.5, 4, 5, 7, 10, 100], 2.5),
+        L("gain", "GAIN", -10, 10, 201, "dB", 0), L("att", "ATTACK", 0, 20, 21, "", 5), G("rel", "RELEASE", 20, 3000, 201, "ms", 500), B("arel", "AUTO REL", true),
+        E("slope", "SLOPE", ["24", "48"], "48"), L("bandsel", "BAND SELECT", 1, 5, 5, "", 3), PCT("mix", "MIX", 100)]],
       ...[1, 2, 3, 4, 5].map(k=>["BANDA " + k, [L("thr_" + k, k + "-THR", -10, 10, 201, "dB", 0), L("gain_" + k, k + "-GAIN", -10, 10, 201, "dB", 0),
         L("width_" + k, k + "-XOVER", -50, 50, 101, "", 0), B("byp_" + k, k + "-BYP", false)]]),
       ["SBC", [L("sbc", "SBC SPEED", 1, 10, 10, "", 5), B("sbcon", "SBC ON", true)]]],
       note:"Compresor pe 5 benzi cu detecție legată stereo. SBC (Spectral Balance Control) echilibrează automat benzile: cele comprimate mai mult decât media sunt eliberate, celelalte coborâte; SBC = viteza (0 lent ... 10 rapid). Pragul unei benzi = THRESHOLD + THR-ul benzii. Frecvențele de tăiere (120 / 500 / 2k / 7k Hz) nu sunt în scenă — sunt presupuse."},
     "SPKMAN": {name:"Speaker Manager", graph:"spk", sections:[
-      ["CROSSOVER", [G("hpf", "HIGH", 20, 20000, 961, "Hz", 100), E("hptype", "TYPE", SPK_CUTS, "FLAT"), G("lpf", "LOW", 20, 20000, 961, "Hz", 2000),
-        E("lptype", "TYPE", SPK_CUTS, "FLAT"), G("tiltf", "TILT", 100, 10000, 121, "Hz", 1000), L("tiltg", "TILT GAIN", -6, 6, 121, "dB", 0)]],
-      ["ALINIERE", [L("phase", "PHASE", 0, 180, 37, "°", 0), B("invert", "INVERT", false), L("dist", "DISTANCE", 0, 5, 501, "m", 0), L("pos", "MTRS, POS.", -5, 5, 1001, "", 0)]],
-      ["EQ DINAMIC", [B("dyneq", "DEQ", false), L("deqthr", "THRESHOLD", -60, 0, 121, "dB", -20), E("deqratio", "RATIO", [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
-        L("deqatt", "ATTACK", 0, 200, 201, "ms", 50), G("deqrel", "RELEASE", 20, 4000, 130, "ms", 300), E("deqfilt", "DEQFILT", ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"),
-        L("deqg", "GAIN", -15, 15, 301, "dB", 0), G("deqf", "FREQ", 20, 20000, 961, "Hz", 1000), G("deqq", "QUAL", 0.44, 10, 181, "", 1), E("deqmode", "MODE", ["low", "high"], "high")]],
-      ["LIMITER", [B("lim", "LIMITER", false), L("limthr", "THRESHOLD", -24, 0, 241, "dB", 0), B("limrms", "RMS", true), G("limrel", "RELEASE", 50, 2000, 121, "ms", 150)]]],
+      ["CROSSOVER", [G("hpf", "HP FREQ", 20, 20000, 961, "Hz", 100), E("hptype", "HP TYPE", SPK_CUTS, "FLAT"), G("lpf", "LP FREQ", 20, 20000, 961, "Hz", 2000),
+        E("lptype", "LP TYPE", SPK_CUTS, "FLAT"), G("tiltf", "TILT F", 100, 10000, 121, "Hz", 1000), L("tiltg", "TILT", -6, 6, 121, "dB", 0)]],
+      ["ALINIERE", [L("phase", "PHASE", 0, 180, 37, "°", 0), B("invert", "INVERT", false), L("dist", "DISTANCE", 0, 5, 501, "m", 0), L("pos", "POS", -5, 5, 1001, "", 0)]],
+      ["EQ DINAMIC", [B("dyneq", "DYN EQ", false), L("deqthr", "THR", -60, 0, 121, "dB", -20), E("deqratio", "RATIO", [1.2, 1.3, 1.5, 2, 3, 5, 10], 2),
+        L("deqatt", "ATTACK", 0, 200, 201, "ms", 50), G("deqrel", "RELEASE", 20, 4000, 130, "ms", 300), E("deqfilt", "FILTER", ["OFF", "BP", "LP6", "LP12", "HP6", "HP12"], "BP"),
+        L("deqg", "GAIN", -15, 15, 301, "dB", 0), G("deqf", "FREQ", 20, 20000, 961, "Hz", 1000), G("deqq", "Q", 0.44, 10, 181, "", 1), E("deqmode", "MODE", ["low", "high"], "high")]],
+      ["LIMITER", [B("lim", "LIMITER", false), L("limthr", "LIM THR", -24, 0, 241, "dB", 0), B("limrms", "LIMRMS", true), G("limrel", "LIM REL", 50, 2000, 121, "ms", 150)]]],
       ns:["pos"],
       note:"Crossover pentru difuzor: HIGH (trece-sus) și LOW (trece-jos), cu tipurile din WING: FLAT = fără filtru, BW = Butterworth, BS = Bessel, LR = Linkwitz-Riley (6–48 dB/oct); DISTANCE (m) = întârzierea până la difuzor; tilt, EQ dinamic (MODE low = lucrează sub prag, high = peste prag) și limiter."},
     "SUB": {name:"Sub Octaver", graph:"meter", sections:[

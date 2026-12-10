@@ -6,6 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v16.3 — parametrii de gate, dinamică și EQ cu etichetele din WING Edit)
+
+- Butoanele modelelor au etichetele scurte din WING Edit:
+  - dinamică: THR (nu THRESHOLD), HYST, THR -40, EASY, LIM REL, CMP THR / CMP REC / CMP FAST,
+    GAIN RED, T ON / TRANS / C ON / C GAIN, PEAK, HARM;
+  - EQ-urile vintage: LO FREQ / LM FREQ / LM /3 / HM x3 / HF GAIN (SOUL), LF Q / LF TYPE
+    (EVEN 88), PEQ ON / SHV ON / LM x3 (FORTISSIMO), EQ1 ON / LF BOOST / LF ATT / HF WID /
+    HF ATT F / EQ5 ON / MID DIP (PULSAR), AIR MODE (MACH EQ4).
+- La FX: PRE DLY, LO MULT / HI MULT, XFORMER (Vintage Reverb), LOW EQ / HIGH EQ / CAB SIM (Rack Amp),
+  BAND SELECT / AUTO REL (Combinator), HP FREQ / LP TYPE / TILT F / POS / DYN EQ / LIM THR / LIMRMS
+  (Speaker Manager).
+- Cheile din scenă nu se schimbă. Desenele aparatelor (fețele) își păstrează inscripțiile lor.
+
 ## Ce face (v16.2 — modelele de gate, dinamică și FX cu numele din WING Edit)
 
 - Lista de modele de la GATE și DYNAMICS arată numele exact ca WING Edit, de pildă:
