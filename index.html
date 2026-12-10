@@ -1647,8 +1647,22 @@ function pushAmix(){
   }
 }
 /* leaga sloturile FX in punctele de insert, dupa configuratia curenta */
+/* cine tine fiecare slot FX (primul insert din ordinea WING); merge si fara audio pornit,
+   ca EFFECTS si INSERT -> STATUS sa arate ce e in scena de la incarcare */
+function calcFxOwner(){
+  fxOwner = {};
+  for (const id of insOrder()){
+    const cfg = insCfgOf(id); if (!cfg) continue;
+    for (const n of Object.keys(cfg).sort()){
+      if (n === "2" && !isRoute(anyById(id) || {}) && amixModeOf(cfg[n])) continue;
+      const k = slotNum(cfg[n].fx);
+      if (!k || fxOwner[k] || !fxRack[k] || fxRack[k].model === "NONE") continue;
+      fxOwner[k] = id + ":" + n;
+    }
+  }
+}
 function resolveInserts(){
-  if (!actx || !nodes) return;
+  if (!actx || !nodes){ calcFxOwner(); return; }
   const want = {}, am = {}, newMap = {X:[], Y:[]}; fxOwner = {};
   for (const id of insOrder()){
     const cfg = insCfgOf(id); if (!cfg) continue;
@@ -3284,9 +3298,23 @@ function buildInsertUI(){
   const ag = insView === "2" && !isRoute(cur) ? amixModeOf(x) : "";
   if (ag){ buildAmixPage(body, cur, ag, x); return; }
   if (!k){
-    body.appendChild(WP.el("p", "note", "Niciun FX pe " + insLabel(cur, insView) + ". Alege un slot FX1–FX16 din listă: "
+    body.appendChild(WP.el("p", "note", "Niciun FX pe " + insLabel(cur, insView) + ". Alege un slot FX1–FX16 (din listă sau de mai jos): "
       + (isRoute(cur) ? (insView === "1" ? "PRE stă înainte de EQ." : "POST stă după dinamică, înainte de fader.")
         : (insView === "1" ? "INSERT 1 stă unde zice ORDINEA PROCESĂRII (litera I)." : "INSERT 2 stă după procesare, înainte de fader."))));
+    // ca pe WING: lista sloturilor FX, cu modelul si cine il tine; clic = il pune pe insert
+    const grid = WP.el("div", "fxrack inspick"); body.appendChild(grid);
+    const on = insView;
+    for (let j = 1; j <= 16; j++){
+      const s = fxRack[j], used = fxUsedText(j), d = document.createElement("button");
+      d.className = "fxtile" + (s.model === "NONE" ? " empty" : "") + (used ? " used" : "");
+      d.innerHTML = "<small></small><b></b><em></em>";
+      d.querySelector("small").textContent = "FX" + j + (j <= 8 ? " · PREMIUM" : "");
+      d.querySelector("b").textContent = s.model === "NONE" ? "—" : s.model;
+      d.querySelector("em").textContent = used ? "la " + used : (s.model === "NONE" ? "gol: alegi modelul după" : "liber");
+      d.title = used ? "FX" + j + " e deja la " + used + "; dacă-l alegi aici, e mutat de acolo (un FX stă într-un singur loc)" : "pune FX" + j + " pe " + insLabel(cur, on);
+      d.addEventListener("click", ()=>{ assignIns(cur, on, "FX" + j); insView = on; buildInsertUI(); });
+      grid.appendChild(d);
+    }
     return;
   }
   if (fxOwner[k] && fxOwner[k] !== cur.id + ":" + insView)
@@ -4573,6 +4601,8 @@ async function loadSceneText(text, name){
     snapKeep(text, parsed, routes0); // pentru EXPORT .snap (fisier nou, originalul ramane)
     loadRoutes(routes0);
     initDcaAssignments(); rebuildWork(); refreshRouteNodes(); afterMonCfg();
+    if (!actx || !nodes) calcFxOwner(); // EFFECTS / STATUS stiu de la incarcare cine tine fiecare FX
+    if (typeof refreshFxTiles === "function") refreshFxTiles();
     buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
     buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
     loadChannel(strips[0].id);

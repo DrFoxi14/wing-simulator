@@ -6,6 +6,17 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v9.7 — INSERT: lista sloturilor FX, cine ține fiecare FX)
+
+- **INSERT gol:** sub mesaj apar cele 16 sloturi FX, cu modelul și cine
+  le ține (ex. „la MTX7 Reverb Send · POST”), ca pe WING.
+  - Clic pe un slot îl pune pe insert. Dacă era la alt insert, e mutat
+    aici, pentru că un FX stă într-un singur loc.
+  - Dacă slotul e gol, alegi modelul după.
+- **EFFECTS și INSERT → STATUS** știu de la încărcarea scenei cine ține
+  fiecare FX, fără să pornești audio. Înainte arătau „nefolosit” până la
+  ▶ Ascultă mixul.
+
 ## Ce face (v9.6 — SNIPPETS și STATUS pe inserturi)
 
 - **SNIPPETS (LIBRARY → Scenes → ● REC SNIP):**

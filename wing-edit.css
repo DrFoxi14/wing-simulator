@@ -981,3 +981,6 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .insst.ok b{color:#46c35a}
 .insst.na b{color:#e5484d}
 .insst.none b{color:#777}
+/* INSERT gol: lista sloturilor FX */
+.inspick{margin-top:10px}
+.inspick .fxtile em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
