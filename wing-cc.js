@@ -250,7 +250,7 @@ function ccStep(dir){ // CHPREV / CHNEXT: fasia de dinainte / de dupa, in ordine
 }
 function ccTap(P){
   const ms = WFX.tapTempo("cc" + P.k); if (ms == null){ ccSay("TAP " + P.label + ": mai apasă o dată în ritm."); return; }
-  const v = Math.round(Math.min(P.b, Math.max(P.a, ms))); ccSetFxPar(P, v);
+  const v = Math.round(Math.min(P.b, Math.max(P.a, ms))); ccSetFxPar(P, v); CCRT.flash["fx" + P.k] = performance.now(); // de aici clipeste in ritm
   ccSay("TAP FX" + P.k + " " + P.label + " = " + v + " ms (" + Math.round(60000 / v) + " BPM).");
 }
 /* adaptorul unui buton: {name, lit(), press(), up?()} */
@@ -278,7 +278,7 @@ function ccBtn(n, key){
     const get = ()=> fxRack[P.k].p[P.key] ?? P.def, tap = WFX.TAP_KEY[fxRack[P.k].model] === P.key || (P.unit === "ms" && /TIME/i.test(P.label));
     if (P.t === "b") return {name:n.fx + " " + P.label, lit:()=>!!get(), press:()=>ccSetFxPar(P, !get())};
     if (P.t === "e") return {name:n.fx + " " + P.label, lit:()=>false, press:()=>{ const i = P.opts.map(String).indexOf(String(get())); ccSetFxPar(P, P.opts[(i + 1) % P.opts.length]); ccSay("FX" + P.k + " " + P.label + " = " + get()); }};
-    if (tap) return {name:"TAP " + n.fx, lit:()=>false, press:()=>ccTap(P), flash:true};
+    if (tap) return {name:"TAP " + n.fx, lit:()=>false, press:()=>ccTap(P), flash:true, period:()=>+get(), tapKey:"fx" + P.k};
     return {name:n.fx + " " + P.label, lit:()=>+get() !== +P.def, press:()=>{ // apasat: valoarea implicita, inca o data: inapoi
       const k = "fx" + P.k + P.key; if (+get() !== +P.def){ CCRT.tog[k] = get(); ccSetFxPar(P, P.def); } else if (CCRT.tog[k] != null) ccSetFxPar(P, CCRT.tog[k]); }};
   }
@@ -393,9 +393,22 @@ function ccLayout(){
 }
 const ccKnob = (p)=> "conic-gradient(from 225deg, var(--cc) 0deg " + Math.round(Math.max(0, Math.min(1, p)) * 270) + "deg, #2c2c2c 0deg 270deg, transparent 0deg)";
 let ccLive = []; // functiile care reimprospateaza panoul
+/* TAP FLASH (ce_globals/tapflash: OFF / 8X / ON), ca pe WING: butonul TAP clipeste in ritmul
+   delay-ului; 8X = de 8 ori dupa ultimul TAP. OPERATION (WING Edit) -> CC TAP TEMPO FLASH il opreste. */
+const ccFlashers = [];
+function ccTapFlashOn(X, now){
+  if (typeof OPS !== "undefined" && OPS.ccflash === false) return false;
+  const m = (typeof CONS !== "undefined" && CONS["ceg.tapflash"]) || "ON"; if (m === "OFF") return false;
+  const T = +X.period(); if (!(T > 20)) return false;
+  const t0 = CCRT.flash[X.tapKey] || 0;
+  if (m === "8X" && (!t0 || now - t0 > 8 * T)) return false;
+  return ((now - t0) % T) < Math.min(80, T / 2);
+}
+setInterval(()=>{ if (!ccFlashers.length) return; const now = performance.now();
+  for (const f of ccFlashers) if (f.b.isConnected) f.b.classList.toggle("tapfl", ccTapFlashOn(f.X, now)); }, 30);
 function buildCC(){
   const box = $("ccBox"); if (!box) return;
-  box.innerHTML = ""; ccLive = [];
+  box.innerHTML = ""; ccLive = []; ccFlashers.length = 0;
   const el = (t, c, x)=>{ const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const modes = el("div", "ccmodes");
   for (const m of CC_MODES){ const b = el("button", m === CC.mode ? "on" : "", m); b.addEventListener("click", ()=>{ CC.mode = m; buildCC(); }); modes.appendChild(b); }
@@ -441,7 +454,7 @@ function buildCC(){
       b.appendChild(el("span", "", X ? ((n && n.name) || X.name) : "")); b.title = X ? (X.name + " · " + n.mode) : "—";
       if (X){
         const show = ()=> b.classList.toggle("on", !!X.lit());
-        show(); ccLive.push(show);
+        show(); ccLive.push(show); if (X.period) ccFlashers.push({b, X});
         b.addEventListener("pointerdown", (ev)=>{ ev.preventDefault(); X.press(); show(); if (X.flash){ b.classList.add("hit"); setTimeout(()=>b.classList.remove("hit"), 90); } ccRefresh(); });
         if (X.up){ const up = ()=>{ X.up(); show(); }; b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); }
       } else b.disabled = true;

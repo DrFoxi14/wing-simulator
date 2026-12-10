@@ -1113,3 +1113,6 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 
 /* OPERATION (WING Edit): CHANNEL / MAIN / MATRIX FADER-METERS */
 body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dcastrip .wfmt, body.nofm-main .mainstrip .wfmt, body.nofm-mtx .mtxstrip .wfmt{visibility:hidden}
+
+/* TAP FLASH: butonul TAP din CUSTOM CONTROLS clipeste in ritmul delay-ului */
+.rightpanel button.ccb.tapfl{background:var(--cc,#e2bf1d);color:#111;border-color:var(--cc,#e2bf1d)}

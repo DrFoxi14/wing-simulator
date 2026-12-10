@@ -3450,7 +3450,7 @@ function buildAmixPage(body, c, g, x){
   const key = c.id + ":2", list = amixMap[g] || [];
   const top = WP.el("div", "wparams wfxrow");
   top.appendChild(WP.el("div", "whst", "AUTOMIX " + g));
-  const gon = WP.obtn("GRUP " + g + " ON", !!amixCfg[g.toLowerCase()], (v)=>{ amixCfg[g.toLowerCase()] = v; pushAmix(); });
+  const gon = WP.obtn(g + " ENABLE", !!amixCfg[g.toLowerCase()], (v)=>{ amixCfg[g.toLowerCase()] = v; pushAmix(); });
   gon.title = "cfg/amix: pornește / oprește tot grupul " + g + " (pe WING: SETUP → AUDIO)";
   top.appendChild(gon);
   top.appendChild(WP.wpar(WM.L("w", "WEIGHT", -12, 12, 241, "dB", 0), +(x.w || 0), (v)=>setInsWeight(c, v)));

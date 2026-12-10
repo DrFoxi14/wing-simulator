@@ -6,6 +6,17 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v13.9 — TAP FLASH, CC TAP TEMPO FLASH, X / Y ENABLE)
+
+- Butonul **TAP** din CUSTOM CONTROLS (pe timpul unui delay din FX) **clipește în
+  ritmul delay-ului**, ca pe WING.
+  - Urmează `TAP FLASH` din SETUP → CONSOLE: OFF = nu clipește, 8X = de 8 ori
+    după ultimul TAP, ON = mereu.
+  - **OPERATION (WING Edit) → CC TAP TEMPO FLASH** îl oprește doar în aplicație.
+    Ordinea din OPERATION e acum cea din WING Edit.
+- Pe pagina AUTOMIX, butoanele de grup se numesc **X ENABLE** / **Y ENABLE**, ca în
+  WING Edit.
+
 ## Ce face (v13.8 — SET SOURCE LISTEN / TALKBACK MIC CHANNEL)
 
 - Când alegi **SOURCE SOLO ENABLE** pe CH39 sau AUX7, apare dialogul din WING Edit:

@@ -43,10 +43,11 @@ const CONS_SPEC = [
     B_("harmt", "a", "HA REMOTE AES50 A"), B_("harmt", "b", "HA REMOTE AES50 B"), B_("harmt", "c", "HA REMOTE AES50 C"),
     B_("csync", "a", "AES50 A CUST"), B_("csync", "b", "AES50 B CUST"), B_("csync", "c", "AES50 C CUST")]]];
 /* OPERATION (WING Edit): preferintele aplicatiei, nu ale scenei; se tin in browser (wingsim.ops) */
-const OPS_KEY = "wingsim.ops", OPS_DEF = {wheel:true, mtr50:false, fmch:true, fmbus:true, fmdca:true, fmmain:true, fmmtx:true};
+const OPS_KEY = "wingsim.ops", OPS_DEF = {ccflash:true, wheel:true, mtr50:false, fmch:true, fmbus:true, fmdca:true, fmmain:true, fmmtx:true};
 const OPS = (()=>{ try{ return Object.assign({}, OPS_DEF, JSON.parse(localStorage.getItem(OPS_KEY) || "{}")); }catch(_){ return Object.assign({}, OPS_DEF); } })();
-const OPS_SPEC = [["wheel", "ENABLE MOUSE WHEEL"], ["mtr50", "REDUCED METER UPDATE RATE (50%)"],
-  ["fmch", "CHANNEL FADER-METERS"], ["fmbus", "BUS FADER-METERS"], ["fmdca", "DCA FADER-METERS"], ["fmmain", "MAIN FADER-METERS"], ["fmmtx", "MATRIX FADER-METERS"]];
+const OPS_SPEC = [["ccflash", "CC TAP TEMPO FLASH"], ["wheel", "ENABLE MOUSE WHEEL"], // ordinea din WING Edit
+  ["fmch", "CHANNEL FADER-METERS"], ["fmbus", "BUS FADER-METERS"], ["fmdca", "DCA FADER-METERS"], ["fmmain", "MAIN FADER-METERS"], ["fmmtx", "MATRIX FADER-METERS"],
+  ["mtr50", "REDUCED METER UPDATE RATE (50%)"]];
 function weWheelOn(){ return OPS.wheel !== false; } // rotita mouse-ului pe butoane, fadere si grafice
 function opsApply(){
   const b = document.body; if (!b) return;
