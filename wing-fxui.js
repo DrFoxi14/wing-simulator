@@ -578,7 +578,7 @@ const WFX = (()=>{
     for (const [g, ms] of SP.groups){ ms.forEach(m=>seen.add(m)); opts.push({group:g + (g === "PREMIUM" && !prem ? " (doar FX1–FX8)" : ""), items:ms.filter(m=>DEFS[m]).map(m=>[m, (SP.names[m] || DEFS[m].name), g === "PREMIUM" && !prem && m !== d.model])}); }
     const rest = LIST.filter(m=>!seen.has(m)); if (rest.length) opts.push({group:"ALTE", items:rest.map(m=>[m, m + " · " + DEFS[m].name])});
     if (d.model && d.model !== "NONE" && !def) opts.push([d.model, d.model + " (nesimulat)", true]);
-    hdr.appendChild(WP.hfield("FX MODEL", d.model || "NONE", {options:opts, value:d.model || "NONE", onSelect:(m)=>ctx.setModel(m), cls:"model"}));
+    hdr.appendChild(WP.hfield("FX TYPE", d.model || "NONE", {options:opts, value:d.model || "NONE", onSelect:(m)=>ctx.setModel(m), cls:"model"}));
     let cv = null;
     const redraw = ()=>{ if (cv) draw(cv, d.model, ctx.data().p, ctx.meter && ctx.meter()); };
     if (def) hdr.appendChild(WP.hring(MIXP, +(d.p.fxmix ?? 100), (v)=>{ ctx.setParam("fxmix", v); redraw(); }, {label:"MIX"}));
@@ -605,6 +605,10 @@ const WFX = (()=>{
       });
       hdr.appendChild(rb);
     }
+    if (ctx.popOut){ // POP OUT, ca in WING Edit: FX-ul intr-o fereastra a lui
+      const pb = el("button", "wfxtap wfxpop", "POP OUT"); pb.title = "POP OUT: FX" + ctx.slot + " într-o fereastră separată, pe care o muți oriunde";
+      pb.addEventListener("click", ()=>ctx.popOut()); hdr.appendChild(pb);
+    }
     hdr.appendChild(el("span", "sp"));
     const used = WP.hfield("INSERT ÎN", ctx.usedAt() || "— (nefolosit)"); used.classList.add("wfxused"); hdr.appendChild(used);
     pg.appendChild(hdr);
@@ -612,7 +616,7 @@ const WFX = (()=>{
     if (!def){
       body.appendChild(el("p", "note", d.model && d.model !== "NONE"
         ? "Modelul " + d.model + " nu e încă simulat: slotul lasă semnalul să treacă nemodificat."
-        : "Slot gol. Alege un model din FX MODEL ca să-l poți pune ca insert."));
+        : "Slot gol. Alege un model din FX TYPE ca să-l poți pune ca insert."));
       return {redraw(){}, meter(){}};
     }
     cv = el("canvas", "wfxg"); body.appendChild(cv);

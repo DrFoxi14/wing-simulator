@@ -6,6 +6,42 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v15.6 — pagina INPUT a canalului cu numele din WING Edit)
+
+- Pe pagina **INPUT** a canalului, câmpurile au acum numele din WING Edit:
+  - **MAIN IN** (sursa principală) și **ALT IN** (sursa ALT);
+  - **ALT AUTOSW** (fostul AUTO): canalul trece pe ALT odată cu comutatorul global;
+  - **PHANTOM** (48V) și **POLARITY** (Ø);
+  - rândul de parametri **TRIM & BALANCE**.
+- Comutatorul global din ROUTING se cheamă **ALT INPUT** (fostul ALT SW). Lângă el e
+  GLOBAL INPUT SELECT OVERRIDE.
+
+## Ce face (v15.5 — OPERATION: TOUCH AND HOLD EDIT)
+
+- **SETUP → Consolă → OPERATION (WING Edit)** are acum **TOUCH AND HOLD EDIT**.
+  - Butoanele rotative, cursoarele și faderele din paginile canalului se mișcă doar după ce le ții
+    apăsate 0,4 s fără să le miști. Atunci se încadrează cu galben și le poți trage.
+  - Dacă tragi mai devreme, nu se schimbă nimic. Un deget scăpat pe tabletă sau pe ecranul tactil nu
+    strică mixul.
+  - Faderul din pagină nu mai sare la deget: se mișcă de unde era.
+- Implicit e oprit. Rotița și săgețile merg ca înainte.
+
+## Ce face (v15.4 — MONITOR: SOURCE SOLO GROUP și SOURCE SOLO IN)
+
+- În **SETUP → Monitor**, coloana SOLO arată acum, sub SOURCE SOLO ENABLE, ce sursă asculți cu SRC SOLO:
+  - **SOURCE SOLO GROUP** arată grupul (A, B, LCL, CRD…);
+  - **SOURCE SOLO IN** arată intrarea, de pildă `A.12` sau `A.5+6` la o pereche.
+- Când nu asculți nicio sursă, ambele arată „—”. Câmpurile sunt doar de citit, ca în WING Edit.
+
+## Ce face (v15.3 — FX: POP OUT și FX TYPE)
+
+- Pagina unui FX (în EFFECTS sau pe insertul canalului) are butonul **POP OUT**, ca în WING Edit.
+  - FX-ul se deschide într-o fereastră plutitoare.
+  - O tragi de bara de sus oriunde pe ecran. Rămâne deschisă când schimbi pagina; ✕ o închide.
+  - Poți avea mai multe deodată, câte una pentru fiecare FX.
+- Scurtătura **Toggle FX n window** (SHORTCUT KEYS) deschide sau închide fereastra FX-ului n.
+- Lista de modele se numește **FX TYPE**, ca în WING Edit.
+
 ## Ce face (v15.2 — CUSTOM CONTROLS: CLR ALL și RESET ALL CONTROLS)
 
 - În **SETUP → Custom Controls** sunt două butoane noi din WING Edit:

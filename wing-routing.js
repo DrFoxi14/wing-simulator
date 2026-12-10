@@ -297,26 +297,28 @@ function buildChInput(){
   const W = wingOf(cur);
   if (!W.inp) W.inp = {trim:0, inv:false, bal:0, dlyon:false, dly:0, dlymode:"M", altsrc:false, alt:null};
   const ip = W.inp, src = srcOf(cur), se = ioIn(src), stereo = isStereoCh(cur);
-  const fSrc = WP.hfield("SOURCE", rtSrcLabel(cur.source, true), {options:rtSrcOptions(true, true), value:cur.source || "OFF",
+  const fSrc = WP.hfield("MAIN IN", rtSrcLabel(cur.source, true), {options:rtSrcOptions(true, true), value:cur.source || "OFF",
     onSelect:(v)=>setChSource(cur, "main", v), cls:"model"});
-  const fAlt = WP.hfield("ALT SOURCE", ip.alt ? rtSrcLabel(ip.alt, true) : "OFF", {options:rtSrcOptions(true, true), value:ip.alt || "OFF",
+  fSrc.title = "SELECT MAIN INPUT: sursa principală a canalului (MAIN GROUP / MAIN IN)";
+  const fAlt = WP.hfield("ALT IN", ip.alt ? rtSrcLabel(ip.alt, true) : "OFF", {options:rtSrcOptions(true, true), value:ip.alt || "OFF",
     onSelect:(v)=>setChSource(cur, "alt", v)});
   const bAlt = WP.obtn("ALT", !!ip.altsrc, (v)=>setChAlt(cur, v));
   bAlt.title = "Canalul ascultă sursa ALT (ex. pista de pe card, pentru virtual soundcheck)";
-  const bAuto = WP.obtn("AUTO", !!ip.srcauto, (v)=>setChAuto(cur, v));
-  bAuto.title = "AUTO (in/set/srcauto): canalul trece pe ALT odată cu comutatorul global ALT SW";
+  fAlt.title = "sursa ALT a canalului (ALT GROUP / ALT IN)";
+  const bAuto = WP.obtn("ALT AUTOSW", !!ip.srcauto, (v)=>setChAuto(cur, v));
+  bAuto.title = "ALT AUTOSW (in/set/srcauto): canalul trece pe ALT odată cu comutatorul global ALT INPUT";
   const hasPre = RT_PRE.includes((srcParts(src) || {}).grp);
   const fG = WP.hfield("GAIN", hasPre && se.g != null ? (se.g > 0 ? "+" : "") + (+se.g).toFixed(1) + " dB" : "—");
-  const f48 = WP.hfield("48V", hasPre ? (se.vph ? "ON" : "OFF") : "—");
+  const f48 = WP.hfield("PHANTOM", hasPre ? (se.vph ? "ON" : "OFF") : "—"); f48.title = "PHANTOM (48V) pe sursa canalului";
   const fMode = WP.hfield("MODE", stereo ? "ST" : "M", {options:[["M", "M · mono"], ["ST", "ST · stereo (perechea " + rtSrcLabel(src, true) + " + următoarea)"]],
     value:se.mode === "ST" ? "ST" : "M", onSelect:(v)=>{ setSrcField(src, "mode", v); buildChInput(); }});
   if (!srcParts(src) || /^(BUS|MTX|MAIN|MON)$/.test(srcParts(src).grp)) fMode.querySelector("select") && (fMode.querySelector("select").disabled = true);
   const P_TRIM = WM.L("trim", "TRIM", -18, 18, 73, "dB", 0);
   const rTrim = WP.hring(P_TRIM, +ip.trim || 0, (v)=>setChInp(cur, "trim", v), {label:"TRIM"});
-  const bPol = WP.obtn("Ø", !!ip.inv, (v)=>setChInp(cur, "inv", v)); bPol.title = "polaritate inversată";
+  const bPol = WP.obtn("POLARITY", !!ip.inv, (v)=>setChInp(cur, "inv", v)); bPol.title = "POLARITY: polaritate inversată (Ø)";
   const bMute = WP.obtn("MUTE", !!cur.muted, (v)=>setMute(cur, v));
   hdr.append(fSrc, fAlt, bAlt, bAuto, fG, f48, fMode, rTrim, WP.el("span", "sp"), bPol, bMute);
-  if (ioState.altsw || ioState.altovr){ const n = WP.el("div", "whf"); n.innerHTML = "<small>" + (ioState.altovr ? "OVERRIDE · " : "") + "ALT SW</small><b style=\"color:#f5a623\">"
+  if (ioState.altsw || ioState.altovr){ const n = WP.el("div", "whf"); n.innerHTML = "<small>" + (ioState.altovr ? "GLOBAL INPUT SELECT OVERRIDE · " : "") + "ALT INPUT</small><b style=\"color:#f5a623\">"
     + (ioState.altovr ? (ioState.altsw ? "TOATE PE ALT" : "TOATE PE MAIN") : "GLOBAL ON") + "</b>"; hdr.insertBefore(n, rTrim); }
   if (ioState.altovr){ bAlt.classList.add("dim"); bAuto.classList.add("dim"); }
   // randurile de parametri
@@ -325,7 +327,7 @@ function buildChInput(){
   const P_BAL = WM.L("bal", "BAL", -9, 9, 37, "dB", 0);
   const pBal = WP.wpar(P_BAL, +ip.bal || 0, (v)=>setChInp(cur, "bal", v));
   if (!stereo){ pBal.classList.add("ns"); pBal.title = "BAL e doar pe canale stereo"; }
-  row("INPUT", [pTrim, pBal]);
+  row("TRIM & BALANCE", [pTrim, pBal]);
   const dmode = ip.dlymode || "M";
   const DLP = {M:WM.L("dly", "DELAY", 0, 170, 1701, "m", 0), FT:WM.L("dly", "DELAY", 0, 560, 561, "ft", 0),
     MS:WM.L("dly", "DELAY", 0, 500, 1001, "ms", 0), SMP:WM.L("dly", "DELAY", 0, 24000, 24001, "smp", 0)}[dmode] || WM.L("dly", "DELAY", 0, 170, 1701, "m", 0);
@@ -356,8 +358,8 @@ function buildRouting(){
     b.addEventListener("click", ()=>{ if (rtTab !== k) rtMulti = []; rtTab = k; buildRouting(); });
     tabs.appendChild(b);
   }
-  const sw = WP.el("button", "rttab rtalt" + (ioState.altsw ? " on" : ""), "ALT SW " + (ioState.altsw ? "ON" : "OFF"));
-  sw.title = ioState.altovr ? "Comutatorul global, cu OVERRIDE: toate canalele trec pe MAIN / ALT odată cu el" : "Comutatorul global: canalele pe AUTO trec pe sursa ALT";
+  const sw = WP.el("button", "rttab rtalt" + (ioState.altsw ? " on" : ""), "ALT INPUT " + (ioState.altsw ? "ON" : "OFF"));
+  sw.title = ioState.altovr ? "ALT INPUT, comutatorul global, cu OVERRIDE: toate canalele trec pe MAIN / ALT odată cu el" : "ALT INPUT, comutatorul global: canalele pe ALT AUTOSW trec pe sursa ALT";
   sw.addEventListener("click", ()=>setAltSw(!ioState.altsw));
   const ov = WP.el("button", "rttab rtalt" + (ioState.altovr ? " on" : ""), "OVERRIDE " + (ioState.altovr ? "ON" : "OFF"));
   ov.title = "GLOBAL INPUT SELECT OVERRIDE (io/autoaltovr): ALT SW decide pentru toate canalele, peste MAIN / ALT-ul fiecăruia";

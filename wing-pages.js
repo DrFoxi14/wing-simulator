@@ -64,6 +64,11 @@ const WP = (()=>{
     return fromU(p, u);
   };
   const steps = (p)=> p.t === "enum" ? p.opts.length : p.t === "bool" ? 2 : (p.n || 101);
+  /* TOUCH AND HOLD EDIT (OPERATION, ca in WING Edit): un buton sau un fader se misca doar dupa ce
+     il tii apasat HOLD_MS fara sa-l misti; o atingere scapata pe ecran nu schimba nimic */
+  const HOLD_MS = 400, holdOn = ()=> typeof OPS !== "undefined" && !!OPS.touchhold;
+  const holdArm = (d, node, live)=>{ if (!holdOn()) return false; d.armed = false;
+    d.tm = setTimeout(()=>{ if (live() === d){ d.armed = true; node.classList.add("armed"); } }, HOLD_MS); return true; };
 
   /* trage / rotita / sageti / dublu-clic, comun pentru butoane si cursoare */
   function bindValue(node, p, get, set, o){
@@ -75,10 +80,15 @@ const WP = (()=>{
       try{ node.setPointerCapture(e.pointerId); }catch(_){}
       const r = node.getBoundingClientRect();
       drag = {x:e.clientX, y:e.clientY, u:uOf(p, get()), w:r.width, moved:false};
+      holdArm(drag, node, ()=>drag);
       node.classList.add("drag"); o.onDrag && o.onDrag(true);
     });
     node.addEventListener("pointermove", (e)=>{
       if (!drag) return;
+      if (drag.armed === false){ // TOUCH AND HOLD: miscat inainte de timp = nu e o editare
+        if (Math.abs(e.clientX - drag.x) + Math.abs(drag.y - e.clientY) > 6){ clearTimeout(drag.tm); drag = null; node.classList.remove("drag"); o.onDrag && o.onDrag(false); }
+        return;
+      }
       const dx = e.clientX - drag.x, dy = drag.y - e.clientY;
       if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
       const span = (o.axis === "x" ? Math.max(drag.w, 120) : 180) / (typeof consMouse === "function" ? consMouse() : 1); // MOUSE SPEED (ce_globals)
@@ -88,6 +98,7 @@ const WP = (()=>{
     });
     const end = ()=>{
       if (!drag) return;
+      clearTimeout(drag.tm); node.classList.remove("armed");
       const click = !drag.moved; drag = null; node.classList.remove("drag"); o.onDrag && o.onDrag(false);
       if (click && (p.t === "bool")) set(!get());
     };
@@ -847,15 +858,17 @@ const WP = (()=>{
       const r = tr.getBoundingClientRect(), y = e.clientY;
       const capY = r.bottom - fdb2pos(get()) * r.height;
       drag = {y, p:Math.abs(y - capY) < 12 ? fdb2pos(get()) : clampN((r.bottom - y) / r.height, 0, 1), h:r.height};
+      if (holdArm(drag, box, ()=>drag)){ drag.p = fdb2pos(get()); return; } // TOUCH AND HOLD: nu sare la deget, merge relativ dupa ce se arma
       set(q(fpos2db(drag.p))); show();
     });
     box.addEventListener("pointermove", (e)=>{
       if (!drag) return;
+      if (drag.armed === false){ if (Math.abs(drag.y - e.clientY) > 6){ clearTimeout(drag.tm); drag = null; } return; }
       const fine = e.shiftKey || (typeof OPS !== "undefined" && OPS.fdrfine); // FADER MODE FINE (OPERATION)
       const p = clampN(drag.p + (drag.y - e.clientY) / drag.h * (fine ? 0.2 : 1), 0, 1);
       set(q(fpos2db(p))); show();
     });
-    const end = ()=>{ drag = null; };
+    const end = ()=>{ if (drag) clearTimeout(drag.tm); drag = null; box.classList.remove("armed"); };
     box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
     const step = (dir, fine)=>{ const cur = +get(); const nd = cur <= -60 && dir > 0 ? -59 : cur + dir * (fine ? 0.1 : 1); set(q(Math.min(nd, 10))); show(); };
     box.addEventListener("wheel", (e)=>{ if (typeof weWheelOn === "function" && !weWheelOn()) return; e.preventDefault(); step(e.deltaY < 0 ? 1 : -1, e.shiftKey || (typeof OPS !== "undefined" && OPS.fdrfine)); }, {passive:false});

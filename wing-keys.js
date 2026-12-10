@@ -61,7 +61,8 @@ function keySurface(sec){ // LEFT / CENTER / RIGHT / COMPACT / RACK / EXTERN / V
   if (consLy && consLy.sec === sec){ consLy = null; lyCol = "WE"; buildLayerButtons(); buildSurface(); kSt("FADER LAYER: straturile WING Edit"); return; }
   setConsLayer(sec, Math.max(0, (SECT[sec].sel || 1) - 1));
 }
-function keyFx(k){
+function keyFx(k){ // Toggle FX n window: fereastra POP OUT a FX-ului
+  if (typeof fxPopOut === "function"){ if (fxPops[k]) fxPopClose(k); else fxPopOut(k); return; }
   if (keyViewOn("effects") && fxSel === k){ keyView("home"); return; }
   keyView("effects"); fxSel = k; if (typeof buildFxRack === "function") buildFxRack();
 }
