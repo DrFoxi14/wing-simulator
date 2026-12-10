@@ -4359,7 +4359,10 @@ function routeAn(kind, id, where){
   return (mtrCfg[where || "mtrsfc"][kind] === "PRE" && n.anPre) ? n.anPre : n.an;
 }
 let mainMtr = null; // {from, sp, aL, aR}
+const monLrTap = ()=> typeof OPS !== "undefined" && !!OPS.monlrtap && soloActive();
 function mainMtrNode(){
+  // MONITOR/LR METER TAP (OPERATION, WING Edit): cu un solo activ, meterul arată monitorul (ce asculți în căști)
+  if (monLrTap() && nodes.mon && nodes.mon["1"]) return nodes.mon["1"].lvl;
   const v = mtrCfg.mainmtr || "MAIN.1";
   if (v === "MON.PH" || v === "MON.SPK"){ const m = nodes.mon && nodes.mon[v === "MON.PH" ? "1" : "2"]; return m ? m.lvl : null; }
   if (v === "SEL_CH"){ // SEL_CH: fasia selectata (canal / AUX din lantul lui, bus / main / matrice din nodul rutei)
@@ -4417,7 +4420,8 @@ function buildMtrSetup(){
   col.appendChild(n); box.appendChild(col);
   syncMainMtrLabel();
 }
-function syncMainMtrLabel(){ const e = $("mainMtrLab"); if (e) e.textContent = (mtrCfg.mainmtr || "MAIN.1").replace("MON.PH", "PHONES").replace("MON.SPK", "SPEAKERS").replace("SEL_CH", "SEL CH").replace(".", " "); }
+let mainMtrTapOn = false;
+function syncMainMtrLabel(){ const e = $("mainMtrLab"); mainMtrTapOn = monLrTap(); if (e) e.textContent = mainMtrTapOn ? "SOLO · PHONES" : (mtrCfg.mainmtr || "MAIN.1").replace("MON.PH", "PHONES").replace("MON.SPK", "SPEAKERS").replace("SEL_CH", "SEL CH").replace(".", " "); }
 let eqTick = 0;
 let meterHalf = 0;
 function meterLoop(){
@@ -4484,6 +4488,7 @@ function meterLoop(){
     else if (chTab === "filter" && chPages.flt && chPages.flt.tick && (++eqTick % 3 === 0)) chPages.flt.tick();
     else if (chTab === "home" && rtav.homedisp !== "OFF" && (++eqTick % 3 === 0)) homeRtaTick();
   }
+  if (monLrTap() !== mainMtrTapOn) syncMainMtrLabel();
   const mm = mainMtrAns(); // MAIN METER: L / R din sursa aleasa (cfg/mtr/mainmtr)
   const pctOf = (db)=> clamp((db+60)/60*100, 0, 100) + "%";
   $("monFillL").style.height = pctOf(mm ? calc(mm.aL) : dbo); $("monFillR").style.height = pctOf(mm ? calc(mm.aR) : dbo);

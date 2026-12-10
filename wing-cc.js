@@ -28,6 +28,23 @@ const CC_SDREC = ["STOP", "PLAY", "REC", "PAUSE", "PLAYSTOP", "PLAYPAUSE", "ADD"
   "SELSESSION", "PREV_S", "NEXT_S"];
 const CC_PG_CH = ["HOME", "INPUT", "FILT", "GATE", "DYN", "EQ", "INS1", "INS2", "MAIN", "SEND", "SND.EQ"];
 const CC_PG = ["FX", "MTRS", "CHINS", "SRC", "OUTS", "SETUP", "LIB", "CUSTCTL", "MON", "2TRK", "WLIVE", "MIXV", "FDRV", "SENDV", "MGRP", "LAYER"];
+// OTHER: numele lungi din lista de funcții a WING Edit (în aceeași ordine ca CC_OTHER_B)
+const CC_OTHER_LAB = {TBA:"TALKBACK A", TBB:"TALKBACK B", ALTSRC:"GLOBAL MAIN/ALT", DAWSW:"DAW LAYER", MONA:"MONITOR PHONES", MONB:"MONITOR SPEAKERS",
+  MONAB:"MONITOR PH+SPK", MONDIM:"MONITOR DIM", MONMONO:"MONITOR MONO", MONSWAP:"MONITOR SWAP", MONMUTE:"MONITOR MUTE", FDROFF:"FADER -oo",
+  "FDR-10DB":"FADER -10 dB", FDR0DB:"FADER 0 dB", AUTOX:"AUTOMIX X", AUTOY:"AUTOMIX Y", CHPREV:"CHANNEL PREV", CHNEXT:"CHANNEL NEXT",
+  CHSOLO:"CH SOLO TAP", BUSSOLO:"BUS SOLO TAP", MAINSOLO:"MAIN SOLO TAP", MTXSOLO:"MTX SOLO TAP", CHMTR:"CH METER TAP", BUSMTR:"BUS METER TAP",
+  MAINMTR:"MAIN METER TAP", MTXMTR:"MTX METER TAP", DCAMTR:"DCA METER TAP"};
+const CC_USB_LAB = {PSTOP:"STOP (PLAYER)", PLAY:"PLAY (PLAYER)", PPAUSE:"PAUSE (PLAYER)", PPLST:"TOGGLE PLAY/STOP", PPLPS:"TOOGLE PLAY/PAUSE",
+  PNEXT:"NEXT (PLAYER)", PPREV:"PREV (PLAYER)", RSTOP:"REC STOP", RPAUSE:"REC PAUSE", RNEW:"REC NEW FILE"}; // ca în WING Edit (inclusiv „TOOGLE”)
+const CC_SD_LAB = {STOP:"SD STOP", PLAY:"SD PLAY", REC:"SD RECORD", PAUSE:"SD PAUSE", PLAYSTOP:"SD PLAY/STOP", PLAYPAUSE:"SD PLAY/PAUSE",
+  ADD:"ADD MARKER", PREV:"PREV MARKER", NEXT:"NEXT MARKER", PLAYMARKER:"PLAY MARKER", GOMARKER:"GOTO MARKER", SELSESSION:"SELECT SESSION",
+  PREV_S:"PREV SESSION", NEXT_S:"NEXT SESSION"}; // SD-1 / SD-2 RECORDER, ca în WING Edit
+function ccOptLab(k, x){ // eticheta din lista WING Edit pentru o valoare a unui câmp CC
+  if (k === "sdrec") return CC_SD_LAB[x] || x;
+  if (k === "session" && /^S\d+$/.test(x)) return "SESSION " + x.slice(1);
+  if (k === "marker" && /^M\d+$/.test(x)) return "MARKER " + x.slice(1);
+  return CC_PG_LAB[x] || CC_OTHER_LAB[x] || CC_USB_LAB[x] || x;
+}
 const CC_PG_LAB = {CHINS:"CHANNEL INPUTS", SRC:"SOURCE SETUP", OUTS:"OUTPUT ROUTING", CUSTCTL:"CUSTOM CONTROLS", MIXV:"MIXER VIEW", FDRV:"FADER VIEW", SENDV:"SENDS VIEW"}; // numele din WING Edit
 const CC_DAWBTN = [...CC_R(1, 20, "T"), ...CC_R(1, 9, "N"), ...CC_R(1, 16, "A"), ...CC_R(1, 8, "F"), ...CC_R(1, 15, "V"),
   ...CC_R(1, 12, "AU"), ...CC_R(1, 10, "SY"), ...CC_R(1, 12, "OT"), ...CC_R(1, 10, "E"), ...CC_R(1, 6, "SP")];
@@ -47,7 +64,7 @@ const CC_F = {
     OTHER:[["other", CC_OTHER_B], ["CCBK", [...CC_R(1, 16), "-1", "+1"]]],
     GPIO:[["GPIO", ["A", "B", "C", "D", "A-P", "B-P", "C-P", "D-P", "2S", "5S", "10S", "15S", "20S", "25S", "30S"]]], FSTART:[["ch", "ch"]],
     MIDICCT:CC_MIDI3("cc"), MIDICCP:CC_MIDI3("cc"), MIDINT:CC_MIDI3("note"), MIDINP:CC_MIDI3("note"), MIDIPGM:[["ch", "midich"], ["note", "pgm"]],
-    USBPR:[["usbpr", ["PSTOP", "PLAY", "PPAUSE", "PNEXT", "PPREV", "RSTOP", "RECORD", "RPAUSE", "RNEW"]]],
+    USBPR:[["usbpr", ["PSTOP", "PLAY", "PPAUSE", "PPLST", "PPLPS", "PNEXT", "PPREV", "RSTOP", "RECORD", "RPAUSE", "RNEW"]]], // + PPLST / PPLPS din WING Edit 3.3
     SDRECA:[["sdrec", CC_SDREC]], SESSIONA:[["session", CC_R(1, 20, "S")]], MARKERA:[["marker", CC_R(1, 20, "M")]],
     SDRECB:[["sdrec", CC_SDREC]], SESSIONB:[["session", CC_R(1, 20, "S")]], MARKERB:[["marker", CC_R(1, 20, "M")]]}
 };
@@ -340,34 +357,35 @@ function ccOther(n){
   const mtr = (nm)=>({name:nm, lit:()=>ccView() === "meters", press:()=>showView("meters")});
   switch (o){
     case "TBA": case "TBB": { const k = o.slice(2); return {name:"TALK " + k, lit:()=>!!talkOn[k], press:()=>{ setTalk(k, !talkOn[k]); if (typeof syncTalkUI === "function") syncTalkUI(); }}; }
-    case "ALTSRC": return {name:"ALT SRC", lit:()=>!!ioState.altsw, press:()=>setAltSw(!ioState.altsw)};
-    case "MONA": return {name:"PHONES", lit:()=>monState.phones, press:()=>$("monPhones").click()};
-    case "MONB": return {name:"SPEAKERS", lit:()=>!monState.phones, press:()=>$("monSpk").click()};
-    case "MONAB": return {name:"MON A/B", lit:()=>false, press:()=>(monState.phones ? $("monSpk") : $("monPhones")).click()};
-    case "MONDIM": return M("dim", "DIM");
-    case "MONMONO": return M("mono", "MONO");
-    case "MONSWAP": return M("flip", "FLIP");
+    case "ALTSRC": return {name:"MAIN ALT", lit:()=>!!ioState.altsw, press:()=>setAltSw(!ioState.altsw)};
+    case "MONA": return {name:"MON PH", lit:()=>monState.phones, press:()=>$("monPhones").click()};
+    case "MONB": return {name:"MON SPK", lit:()=>!monState.phones, press:()=>$("monSpk").click()};
+    case "MONAB": return {name:"MON PH+SPK", lit:()=>false, press:()=>(monState.phones ? $("monSpk") : $("monPhones")).click()};
+    case "MONDIM": return M("dim", "MON DIM");
+    case "MONMONO": return M("mono", "MON MONO");
+    case "MONSWAP": return M("flip", "MON SWAP");
     case "MONMUTE": return M("mute", "MON MUTE");
-    case "FDROFF": return fdr(-60, "FDR −oo");
-    case "FDR-10DB": return fdr(-10, "FDR −10");
+    case "FDROFF": return fdr(-60, "FDR -oo");
+    case "FDR-10DB": return fdr(-10, "FDR -10 dB");
     case "FDR0DB": return fdr(0, "FDR 0 dB");
-    case "CHPREV": return {name:"◀ CH", lit:()=>false, press:()=>ccStep(-1)};
-    case "CHNEXT": return {name:"CH ▶", lit:()=>false, press:()=>ccStep(1)};
-    case "CHSOLO": return solo(["ch", "aux"], "SOLO CH");
-    case "BUSSOLO": return solo(["bus"], "SOLO BUS");
-    case "MAINSOLO": return solo(["main"], "SOLO MAIN");
-    case "MTXSOLO": return solo(["mtx"], "SOLO MTX");
+    case "CHPREV": return {name:"CH -1", lit:()=>false, press:()=>ccStep(-1)};
+    case "CHNEXT": return {name:"CH +1", lit:()=>false, press:()=>ccStep(1)};
+    case "CHSOLO": return solo(["ch", "aux"], "CH SOLO");
+    case "BUSSOLO": return solo(["bus"], "BUS SOLO");
+    case "MAINSOLO": return solo(["main"], "MAIN SOLO");
+    case "MTXSOLO": return solo(["mtx"], "MTX SOLO");
     case "CHMTR": case "BUSMTR": case "MAINMTR": case "MTXMTR": case "DCAMTR": return mtr(o.replace("MTR", " MTR"));
-    case "CCBANK": { const k = String(n.CCBK || "+1"); return {name:"CC BANK " + k, lit:()=>/^\d+$/.test(k) && CC.sel === +k,
+    case "CCBANK": { const k = String(n.CCBK || "+1"); return {name:"CC BK " + k, lit:()=>/^\d+$/.test(k) && CC.sel === +k,
       press:()=>{ CC.sel = /^\d+$/.test(k) ? +k : ((CC.sel - 1 + (k === "-1" ? -1 : 1) + 16) % 16) + 1; CC.mode = "USER"; buildCC(); }}; }
-    default: return {name:o, lit:()=>false, press:()=>ccSay(o + ": doar pe consolă (" + (o === "DAWSW" ? "DAW" : "AUTOMIX") + ").")};
+    default: return {name:{AUTOX:"AUTO X", AUTOY:"AUTO Y", DAWSW:"DAW"}[o] || o, lit:()=>false, press:()=>ccSay(o + ": doar pe consolă (" + (o === "DAWSW" ? "DAW" : "AUTOMIX") + ").")};
   }
 }
 function ccUsb(f){
-  const N = {PSTOP:"■ STOP", PLAY:"▶ PLAY", PPAUSE:"❚❚ PAUSE", PNEXT:"▶▶ NEXT", PPREV:"◀◀ PREV", RSTOP:"■ REC", RECORD:"● REC", RPAUSE:"❚❚ REC", RNEW:"NEW REC"};
-  const P = {PSTOP:()=>playerStop(), PLAY:()=>playerPlay(), PPAUSE:()=>playerPause(), PNEXT:()=>{ playerStop(); playerPlay(); }, PPREV:()=>{ playerStop(); playerPlay(); },
+  const N = {PSTOP:"■ STOP", PLAY:"▶ PLAY", PPAUSE:"❚❚ PAUSE", PPLST:"▶ / ■", PPLPS:"▶ / ❚❚", PNEXT:"▶▶ NEXT", PPREV:"◀◀ PREV", RSTOP:"■ REC", RECORD:"● REC", RPAUSE:"❚❚ REC", RNEW:"NEW REC"};
+  const P = {PSTOP:()=>playerStop(), PLAY:()=>playerPlay(), PPAUSE:()=>playerPause(),
+    PPLST:()=>{ if (PLAYER.state === "PLAY") playerStop(); else playerPlay(); }, PPLPS:()=>{ if (PLAYER.state === "PLAY") playerPause(); else playerPlay(); }, PNEXT:()=>{ playerStop(); playerPlay(); }, PPREV:()=>{ playerStop(); playerPlay(); },
     RSTOP:()=>recStop(), RECORD:()=>{ if (!USBREC.on) recStart(); }, RPAUSE:()=>recStop(), RNEW:()=>{ recStop(); setTimeout(()=>recStart(), 300); }};
-  const L = {PLAY:()=>PLAYER.state === "PLAY", PPAUSE:()=>PLAYER.state === "PAUSE", PSTOP:()=>PLAYER.state === "STOP", RECORD:()=>!!USBREC.on};
+  const L = {PLAY:()=>PLAYER.state === "PLAY", PPLST:()=>PLAYER.state === "PLAY", PPLPS:()=>PLAYER.state === "PLAY", PPAUSE:()=>PLAYER.state === "PAUSE", PSTOP:()=>PLAYER.state === "STOP", RECORD:()=>!!USBREC.on};
   return {name:N[f] || f, lit:L[f] || (()=>false), press:()=>{ if (f.startsWith("P") && !PLAYER.buf){ ccSay("USB PLAYER: alege întâi un fișier (SETUP → USB Player)."); return; } (P[f] || (()=>{}))(); }, cls:f === "RECORD" ? "rec" : ""};
 }
 function ccSd(f){
@@ -598,9 +616,9 @@ function ccField(n, row, k, kind, onCh){
   else if (kind === "fx") opts = CC_R(1, 16, "FX").map((f, i)=>[f, f + " · " + ((fxRack[i + 1] || {}).model || "NONE")]);
   else if (kind === "par"){
     const k2 = slotNum(n.fx), m = k2 && fxRack[k2] ? fxRack[k2].model : "NONE", sp = (typeof WFXSPEC !== "undefined" && WFXSPEC.p[m]) || [];
-    opts = []; for (let i = 1; i <= 41; i++){ const e = i === 41 ? ["MIX"] : sp[i - 1]; if (i === 41 || e) opts.push([i, i + " · " + (i === 41 ? "FX MIX" : (e[1] === "e" ? e[3] : e[1] === "b" ? e[2] : e[6]) || e[0])]); }
+    opts = []; for (let i = 1; i <= 41; i++){ const e = i === 41 ? ["MIX"] : sp[i - 1]; if (i === 41 || e) opts.push([i, i + " · " + (i === 41 ? "FX MIX" : (e[1] === "e" ? e[3] : e[1] === "b" || e[1] === "f" ? e[2] : e[6]) || e[0])]); }
   }
-  else if (Array.isArray(kind)) opts = kind.map(x=>[x, CC_PG_LAB[x] || x]);
+  else if (Array.isArray(kind)) opts = kind.map(x=>[x, ccOptLab(k, x)]);
   else { const [a, b] = CC_NUM[kind] || [0, 127]; opts = []; for (let i = a; i <= b; i++) opts.push([i, String(i)]); }
   const val = n[k] ?? ccDefault(kind, k);
   if (!opts.some(o=>String(o[0]) === String(val))) opts.unshift([val, String(val)]);

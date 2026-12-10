@@ -623,7 +623,7 @@ const WP = (()=>{
       bbtn.push(btn); col.appendChild(btn);
     });
     col.appendChild(el("span", "sp"));
-    const bs = obtn("BAND SOLO", false, (v)=>{ solo = v ? sel : -1; ctx.bandSolo && ctx.bandSolo(solo); });
+    const bs = obtn("EQ SOLO", false, (v)=>{ solo = v ? sel : -1; ctx.bandSolo && ctx.bandSolo(solo); }); bs.title = "EQ SOLO: asculți doar banda selectată (SOLO BAND)";
     col.appendChild(bs);
     body.append(gwrap, col); pg.appendChild(body);
     const prow = el("div", "wparams"); pg.appendChild(prow);
@@ -649,7 +649,8 @@ const WP = (()=>{
       }
       if (b.type){
         const types = edgeTypes.includes(e[b.type] || "PEQ") ? edgeTypes : [...edgeTypes, e[b.type]];
-        prow.appendChild(parCtl[b.type] = wpar(E(b.type, "TYPE " + nm, types, "PEQ"), e[b.type] || "PEQ", (v)=>{ set(b.type, v); fillParams(); }));
+        // EQ L / EQ H (leq / heq): PARAMETRIC sau SHELVING, ca în WING Edit
+        prow.appendChild(parCtl[b.type] = wpar(Object.assign(E(b.type, "EQ " + nm, types, "PEQ"), {vlab:{PEQ:"PARAMETRIC", SHV:"SHELVING"}}), e[b.type] || "PEQ", (v)=>{ set(b.type, v); fillParams(); }));
       }
       if (isCut(b)){ prow.appendChild(parCtl[b.f.key] = wpar(b.f, +(e[b.f.key] ?? b.f.def), (v)=>set(b.f.key, v), {label:"FREQ " + nm})); return; }
       const pg2 = WM.eqG(b.k), pq = WM.eqQ(b.k);

@@ -6,6 +6,22 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.10 — EQ L / EQ H și EQ SOLO)
+
+- Pe pagina EQ, tipul benzilor de capăt se numește EQ L / EQ H, cu PARAMETRIC / SHELVING (în scenă rămân PEQ / SHV),
+  iar butonul pentru banda ascultată singură e EQ SOLO, ca în WING Edit.
+
+## Ce face (v17.9 — MONITOR/LR METER TAP și numele funcțiilor CUSTOM CONTROLS)
+
+- SETUP → CONSOLE → OPERATION (WING Edit) are și MONITOR/LR METER TAP, în ordinea din WING Edit: pornit, cât timp e
+  un solo activ, meterul MAIN de lângă monitor arată semnalul din căști (SOLO · PHONES); fără solo revine la sursa aleasă.
+- CUSTOM CONTROLS → OTHER: funcțiile au numele lungi din WING Edit (TALKBACK A, GLOBAL MAIN/ALT, MONITOR SWAP, FADER -oo,
+  CHANNEL PREV, CH SOLO TAP…), iar butoanele numele scurte (MAIN ALT, MON PH, MON SPK, MON SWAP, FDR -10 dB, CH -1 / CH +1, CC BK).
+- USB PLAY REC are și TOGGLE PLAY/STOP și TOOGLE PLAY/PAUSE (scris ca în WING Edit), plus numele lungi: STOP (PLAYER),
+  PLAY (PLAYER), REC NEW FILE…
+- SD-1 / SD-2 RECORDER, SESSION, MARKER: SD STOP, SD RECORD, SD PLAY/PAUSE, ADD MARKER, GOTO MARKER, SELECT SESSION,
+  SESSION 1…20, MARKER 1…20.
+
 ## Ce face (v17.8 — etichetele parametrilor FX din WING Edit)
 
 - Am comparat fiecare model FX cu tabelul de etichete din WING Edit și am corectat ce era altfel: DIFFUSION (reverb-uri),
