@@ -606,7 +606,7 @@
   <p class="note">Toată procesarea fâșiilor dintr-o privire, ca pe WING. Clic pe un bloc (INPUT, FILTER, GATE, EQ, DYN, INSERT, MAIN) deschide fâșia pe pagina lui.</p>
 </div>
 <div class="card" id="sendsCard">
-    <h2>Sends — trimiteri pe busuri, matrice și main</h2>
+    <h2 title="trimiterile pe busuri, matrice și main">SENDS</h2>
     <div class="row">
       <label style="color:var(--mut);font-size:13px">Țintă</label>
       <select id="sendTargetSel"></select>
@@ -625,7 +625,7 @@
     </section>
     <section class="view" data-view="effects">
 <div class="card" id="fxView">
-    <h2>EFFECTS — rack FX1…FX16</h2>
+    <h2 title="rack-ul FX1…FX16">EFFECTS</h2>
     <div class="fxrack" id="fxRack"></div>
     <div id="fxEdit" class="wfxhost"></div>
     <p class="note">Ca pe WING: fiecare slot are modelul și parametrii din scenă și se aude
@@ -637,7 +637,7 @@
     </section>
     <section class="view" data-view="meters">
       <div class="card" id="metersCard">
-        <h2>Meters</h2>
+        <h2>METERS</h2>
         <div class="meters" style="margin-top:14px">
       <div class="meter"><label><span>Intrare</span><b id="inDb">— dB</b></label>
         <div class="bar"><i id="inBar"></i></div></div>
@@ -664,7 +664,7 @@
         <div class="rttabs" id="rtTabs"></div>
         <div class="rtwrap" id="rtWrap"><div class="rtgroups" id="rtGroups"></div><div class="rtgrid" id="rtGrid"></div><div class="rtedit" id="rtEdit"></div></div>
         <div id="rtCardBox">
-        <h2>CARD — pistele de pe card → canale</h2>
+        <h2 title="pistele de pe card → canale">CARD</h2>
         <p class="note" style="margin:0 0 10px">Din ROUTING (<code>io.out.CRD</code>):
         ce sursă se înregistrează pe fiecare pistă de card. Canalul își ia pista după sursa lui
         (ex. CH30 = B9 → cardul 2, pista 9). Dacă schimbi în OUTPUTS → CARD ce sursă e pe o pistă,
@@ -681,7 +681,7 @@
     </section>
     <section class="view" data-view="cards">
       <div class="card" id="recCard">
-        <h2>WING-LIVE — înregistrarea de pe cardurile SD</h2>
+        <h2 title="înregistrarea de pe cardurile SD">WING-LIVE</h2>
         <p class="note" style="margin:0 0 10px">Copiezi pe Mac folderul sesiunii de pe
         fiecare card SD și îl alegi aici. Pistele se pun singure pe canale, după
         scenă: în scena ta cardul 1 are intrările A1–A32, cardul 2 are B1–B32.
@@ -705,7 +705,7 @@
         </div>
         <h3 class="markh">SD CARD 1/2</h3>
         <div id="wlSdInfo"></div>
-        <h3 class="markh">MARKERI</h3>
+        <h3 class="markh">MARKERS</h3>
         <p class="note" style="margin:0">Markerii puși la repetiție (butonul MARKER de pe consolă) vin din SE_LOG.BIN-ul
         sesiunii. Sus: ◂M / M▸ sar la ei, +M pune unul nou aici (rămâne în browser; clic dreapta pe el îl șterge).</p>
         <div id="markList" class="marklist"></div>
@@ -724,7 +724,7 @@
     </section>
     <section class="view" data-view="library">
       <div class="card" id="libraryCard">
-        <h2>Library — scene</h2>
+        <h2>LIBRARY — SCENES</h2>
         <div class="row">
           <label style="color:var(--mut);font-size:13px">Scena ta (.snap)</label>
           <input type="file" id="snapFile" accept=".snap,application/json">
@@ -762,7 +762,7 @@
         <h3 class="markh">SAFES</h3>
         <div id="safesBox" class="safes"></div>
       </div>
-      <div class="card" id="fxLibCard"><h2>Library — FX presets</h2><div id="fxLib" class="chlib"></div>
+      <div class="card" id="fxLibCard"><h2>LIBRARY — FX PRESETS</h2><div id="fxLib" class="chlib"></div>
         <p class="note">Preset-urile de canal sunt pe pagina canalului: HOME → LIBRARY (cu SCOPE, COPY / PASTE).</p></div>
     </section>
     <section class="view" data-view="layers">
@@ -772,10 +772,10 @@
           <select id="lySel" aria-label="stratul"></select>
           <label class="lyname"><small>NAME</small><input id="lyName" maxlength="16" spellcheck="false"></label>
           <span class="sp"></span>
-          <button id="lyNew">+ STRAT NOU</button>
+          <button id="lyNew" title="un strat nou, gol">+ NEW LAYER</button>
           <button id="lyClear" title="Remove all channels from fader layer?">CLEAR ALL</button>
-          <button id="lyDel">ȘTERGE STRATUL</button>
-          <button id="lyReset" title="straturile din scena încărcată">DIN SCENĂ</button>
+          <button id="lyDel" title="șterge stratul ăsta">DELETE LAYER</button>
+          <button id="lyReset" title="straturile din scena încărcată">FROM SCENE</button>
           <button id="lyInitAll" title="INITIALIZE WING EDIT FADER LAYERS: straturile de pornire">INIT FADER LAYERS</button>
           <button id="lySave" title="Save fader layer...: stratul ăsta într-un fișier .layer">SAVE</button>
           <button id="lyLoad" title="Please select fader layer...: încarcă un fișier .layer în stratul ăsta">LOAD</button>
@@ -797,7 +797,7 @@
 
     <section class="view" data-view="setup">
       <div class="card" id="setupCard">
-        <h2>Setup</h2>
+        <h2>SETUP</h2>
         <div class="row">
           <label style="color:var(--mut);font-size:13px">Canal</label>
           <select id="chSel"></select>
@@ -826,19 +826,19 @@
       <div class="card moncard" id="monCard"><h2>MONITORS / SOLO CONFIG</h2><div id="monSetup" class="monsetup"></div></div>
       <div class="card moncard" id="talkCard"><h2>TALKBACK</h2><div id="talkSetup" class="monsetup"></div></div>
       <div class="card moncard" id="mtrCard"><h2>METER CONFIG</h2><div id="mtrSetup" class="monsetup"></div></div>
-      <div class="card" id="usbRecCard"><h2>USB Recorder</h2><div id="recSetup" class="recsetup"></div></div>
-      <div class="card" id="surfCard"><h2>Surface</h2><div id="surfSetup" class="surfsetup"></div>
+      <div class="card" id="usbRecCard"><h2>USB RECORDER</h2><div id="recSetup" class="recsetup"></div></div>
+      <div class="card" id="surfCard"><h2>SURFACE</h2><div id="surfSetup" class="surfsetup"></div>
         <p class="note">Preferințele consolei din scenă (ce_data → cfg). Se scriu la EXPORT.</p></div>
-      <div class="card" id="consCard"><h2>Consolă</h2><div id="consBox" class="consbox"></div></div>
-      <div class="card" id="ccCard"><h2>Custom Controls</h2><div id="ccSetup" class="ccsetup"></div>
+      <div class="card" id="consCard"><h2>CONSOLE</h2><div id="consBox" class="consbox"></div></div>
+      <div class="card" id="ccCard"><h2>CUSTOM CONTROLS</h2><div id="ccSetup" class="ccsetup"></div>
         <p class="note">Cele 16 pagini USER (4 encodere + 8 butoane), butoanele USER LAYER, GPIO și DAW din scenă (ce_data → user).
         Panoul din dreapta le folosește; ce schimbi aici se scrie la EXPORT. DAW, MIDI și GPIO se țin în scenă, dar offline nu pleacă nicăieri.</p></div>
-      <div class="card" id="playerCard"><h2>USB Player</h2><div id="playerBox" class="player"></div></div>
+      <div class="card" id="playerCard"><h2>USB PLAYER</h2><div id="playerBox" class="player"></div></div>
     </section>
   </main>
 
   <aside class="wmon rightpanel">
-    <h2>Monitor / LR</h2>
+    <h2>MONITOR / LR</h2>
     <div class="grid2">
       <button id="monDim">DIM</button>
       <button id="monMute" class="warn">MUTE</button>

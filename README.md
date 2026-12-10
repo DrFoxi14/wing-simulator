@@ -6,6 +6,12 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.6 — LAYER EDIT și titlurile paginilor în engleză)
+
+- LAYER EDIT: + NEW LAYER, DELETE LAYER, FROM SCENE (în loc de + STRAT NOU, ȘTERGE STRATUL, DIN SCENĂ); sub iconițe scrie ICON.
+- Titlurile paginilor sunt ca în WING Edit, cu majuscule și în engleză: SENDS, EFFECTS, METERS, CARD, WING-LIVE,
+  LIBRARY, SETUP, USB RECORDER / PLAYER, SURFACE, CONSOLE, CUSTOM CONTROLS, MONITOR / LR, MARKERS; explicația e în title.
+
 ## Ce face (v17.5 — etichetele în engleză, ca în WING Edit)
 
 - Etichetele care mai erau în română în interfață sunt acum cele din WING Edit: ROUTING → CHANNELS, NAME, COLOR;

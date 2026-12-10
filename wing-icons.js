@@ -25,7 +25,7 @@ const iconName = (n)=>{ n = +n || 0; const c = iconCat(n); return c[0] + " · " 
 function buildIconPick(box, val, onPick){
   if (!box) return;
   box.innerHTML = ""; val = +val || 0;
-  const cap = document.createElement("div"); cap.className = "wicap"; cap.textContent = "ICONIȚA: " + iconName(val); box.appendChild(cap);
+  const cap = document.createElement("div"); cap.className = "wicap"; cap.textContent = "ICON: " + iconName(val); box.appendChild(cap);
   for (const [nm, a, b] of ICON_CATS){
     const row = document.createElement("div"); row.className = "wirow";
     const h = document.createElement("small"); h.textContent = nm; row.appendChild(h);
