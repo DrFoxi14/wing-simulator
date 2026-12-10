@@ -633,7 +633,7 @@ const WP = (()=>{
       bbtn.push(btn); col.appendChild(btn);
     });
     col.appendChild(el("span", "sp"));
-    const bs = obtn("EQ SOLO", false, (v)=>{ solo = v ? sel : -1; ctx.bandSolo && ctx.bandSolo(solo); }); bs.title = "EQ SOLO: asculți doar banda selectată (SOLO BAND)";
+    const bs = obtn("BAND SOLO", false, (v)=>{ solo = v ? sel : -1; ctx.bandSolo && ctx.bandSolo(solo); }); bs.title = "BAND SOLO: asculți doar banda selectată (EQ SOLO / SOLO BAND)";
     col.appendChild(bs);
     body.append(gwrap, col); pg.appendChild(body);
     const prow = el("div", "wparams"); pg.appendChild(prow);

@@ -6,6 +6,17 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.13 — REC FOCUS / LOAD FOCUS la snippet-uri, BAND SOLO)
+
+- SNIPPETS, ca în WING Edit: **REC FOCUS** alege ce urmărește REC-ul (canale, AUX, busuri, mainuri, matrice, DCA,
+  mute groups, FX, CONFIG, I/O); schimbările din afara focusului nu intră în snippet. Fără focus, REC răspunde ca în
+  WING Edit: NO ACTIVE RECORD FOCUS / PLEASE EDIT RECORD FOCUS TO ENABLE RECORDING. **LOAD FOCUS** (pe rândul unui
+  snippet) face din parametrii lui noul REC FOCUS. Focusul se ține în browser.
+- SURFACE: **SENDFDR->SOLO** (sfdr2solo), ca în WING Edit: pe pagina SENDS a canalului, busul sau matricea al cărei
+  send îl miști intră pe SOLO (alt send mută SOLO-ul acolo). Se citește din scenă și se scrie la export.
+- Pe pagina EQ, butonul pentru banda ascultată singură e iar BAND SOLO, ca în antetul EQ din WING Edit
+  (EQ MODEL / FREEZE / BAND SOLO).
+
 ## Ce face (v17.12 — DEQ PAGE / COMP PAGE)
 
 - DUAL DYNAMIC EQ și THREE BAND COMP arată pe rândul de jos o singură bandă, aleasă cu DEQ PAGE (1 / 2) sau COMP PAGE
@@ -23,7 +34,7 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 ## Ce face (v17.10 — EQ L / EQ H și EQ SOLO)
 
 - Pe pagina EQ, tipul benzilor de capăt se numește EQ L / EQ H, cu PARAMETRIC / SHELVING (în scenă rămân PEQ / SHV),
-  iar butonul pentru banda ascultată singură e EQ SOLO, ca în WING Edit.
+  ca în WING Edit. (v17.13: butonul pentru banda ascultată singură rămâne BAND SOLO, ca în antetul EQ din WING Edit.)
 
 ## Ce face (v17.9 — MONITOR/LR METER TAP și numele funcțiilor CUSTOM CONTROLS)
 

@@ -87,7 +87,7 @@ function buildChMain(){
       const pon = WP.obtn("PRE ON", !!sd.pon, (v)=>setChSendField(c, kind, b.id, "pon", v));
       pon.classList.add("wpon"); pon.title = "IGNORE CHANNEL MUTE (PRE ALWAYS ON): sendul PRE nu se oprește când canalul e pe mute";
       if ((sd.tap || "PRE") !== "PRE") pon.classList.add("ns");
-      const lv = WP.wpar(P_LVL, lvlOf(sd), (v)=>{ setLvl(kind, b.id, v); cell.classList.toggle("live", chSend(workFor(c), kind, b.id).on !== false && v > -60); }, {label:"LEVEL"});
+      const lv = WP.wpar(P_LVL, lvlOf(sd), (v)=>{ setLvl(kind, b.id, v); if (typeof sfdrSolo === "function") sfdrSolo(kind, b.id); cell.classList.toggle("live", chSend(workFor(c), kind, b.id).on !== false && v > -60); }, {label:"LEVEL"});
       const btns = WP.el("div", "wsndb"); btns.append(on, tap, pon);
       if (sd.tap === "GRP") lv.classList.add("ns");
       cell.append(t, btns, lv);

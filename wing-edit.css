@@ -1082,6 +1082,10 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .feedch{position:relative;padding:5px 0 4px;background:#141414;border:1px solid #333;border-top:3px solid var(--fc,#555);color:#bbb;font:700 10px var(--wfont)}
 .feedch i{position:absolute;right:2px;top:2px;width:5px;height:5px;border-radius:50%;background:transparent}
 .feedch.live i{background:#3fb96b}
+.snipfocus .snipfh{font:800 10px var(--wfont);letter-spacing:.12em;color:#8a8a8a;margin-top:4px}
+.snipfocus .feedgrid{grid-template-columns:repeat(16,1fr)}
+.snipfocus .wedlg-b{max-height:calc(100vh - 110px);overflow:auto}
+.snipfocus .feedgrid{margin:2px 0 4px}
 .feedch.sel{background:#f5c400;border-color:#f5c400;border-top-color:var(--fc,#f5c400);color:#000}
 .feedrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .feedrow b{min-width:210px;font:800 10px var(--wfont);letter-spacing:.1em;color:#9a9a9a}

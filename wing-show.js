@@ -234,7 +234,66 @@ async function showStore(name, id){
 }
 /* ---- SNIPPETS, ca pe WING: REC tine minte doar parametrii pe care ii schimbi;
    LOAD (sau GO in SHOW) ii pune peste mixul de acum, restul ramane cum e. */
-const SNIP = {on:false, base:null};
+/* REC FOCUS, ca in WING Edit: ce urmareste REC-ul unui snippet (fasii, DCA, mute groups, FX, CONFIG, I/O).
+   Fara REC FOCUS, REC nu porneste (NO ACTIVE RECORD FOCUS / PLEASE EDIT RECORD FOCUS TO ENABLE RECORDING).
+   LOAD FOCUS ia ca REC FOCUS parametrii unui snippet salvat. */
+function snipFocusRead(){ try{ const v = JSON.parse(localStorage.getItem("wingSnipFocus") || "[]"); return Array.isArray(v) ? v.filter(x=>typeof x === "string") : []; }catch(_){ return []; } }
+const SNIP = {on:false, base:null, focus:snipFocusRead()};
+function snipFocusSet(list){ SNIP.focus = [...new Set(list)]; try{ localStorage.setItem("wingSnipFocus", JSON.stringify(SNIP.focus)); }catch(_){} renderSnipBtn(); }
+const snipInFocus = (p)=>{ const s = p.join("/"); return SNIP.focus.some(f=>s === f || s.startsWith(f + "/")); };
+const SNIP_FOCUS_GRP = [["CHANNELS", "ch", 40, "CH"], ["AUX", "aux", 8, "AUX"], ["BUSES", "bus", 16, "BUS"], ["MAINS", "main", 4, "MAIN"],
+  ["MATRICES", "mtx", 8, "MTX"], ["DCA", "dca", 16, "DCA"], ["MUTE GROUPS", "mgrp", 8, "MGRP"], ["FX", "fx", 16, "FX"]];
+function snipFocusLab(f){
+  const m = /^ae_data\/(ch|aux|bus|main|mtx|dca|mgrp|fx)\/(\d+)$/.exec(f);
+  if (m) return SNIP_FOCUS_GRP.find(g=>g[1] === m[1])[3] + m[2];
+  return f === "ae_data/cfg" ? "CONFIG" : f === "ae_data/io" ? "I/O" : f.replace(/^ae_data\//, "");
+}
+function snipFocusOpen(){
+  const E = (t, c, x)=>{ const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const sel = new Set(SNIP.focus), btn = {}, extra = SNIP.focus.filter(f=>!/^ae_data\/(ch|aux|bus|main|mtx|dca|mgrp|fx)\/\d+$|^ae_data\/(cfg|io)$/.test(f));
+  const ov = E("div", "wedlg"), box = E("div", "wedlg-box feedbox snipfocus"), body = E("div", "wedlg-b"), row = E("div", "wedlg-r");
+  box.appendChild(E("div", "wedlg-t", "REC FOCUS"));
+  const cnt = E("small", "", "");
+  const paint = ()=>{ for (const [f, b] of Object.entries(btn)) b.classList.toggle("sel", sel.has(f)); cnt.textContent = sel.size + " în focus"; };
+  const top = E("div", "feedtop"), all = E("button", "libsc", "ALL"), cu = E("button", "libsc", "SELECTED"), none = E("button", "libsc", "CLEAR");
+  all.addEventListener("click", ()=>{ for (const f of Object.keys(btn)) sel.add(f); paint(); });
+  cu.title = "pune în focus fâșia selectată acum"; cu.addEventListener("click", ()=>{ const p = snipNodeOf(cur); if (p){ sel.add(p.join("/")); paint(); } });
+  none.addEventListener("click", ()=>{ sel.clear(); paint(); });
+  top.append(all, cu, none, cnt); body.appendChild(top);
+  const tog = (f, lab, col, title)=>{ const b = E("button", "feedch"); b.innerHTML = "<span></span><i></i>"; b.firstChild.textContent = lab; b.dataset.f = f;
+    if (col) b.style.setProperty("--fc", col); if (title) b.title = title;
+    b.addEventListener("click", ()=>{ if (sel.has(f)) sel.delete(f); else sel.add(f); paint(); }); btn[f] = b; return b; };
+  for (const [lab, k, n, pre] of SNIP_FOCUS_GRP){
+    body.appendChild(E("b", "snipfh", lab)); const grid = E("div", "feedgrid");
+    for (let i = 1; i <= n; i++){
+      const o = typeof anyById === "function" ? anyById(pre + i) : null;
+      grid.appendChild(tog("ae_data/" + k + "/" + i, pre + i, o && typeof CH_COLOR === "function" ? CH_COLOR(o) : "", o && o.name ? pre + i + " · " + o.name : pre + i));
+    }
+    body.appendChild(grid);
+  }
+  body.appendChild(E("b", "snipfh", "OTHER")); const og = E("div", "feedgrid");
+  og.append(tog("ae_data/cfg", "CONFIG", "", "MONITOR, SOLO, METERS ..."), tog("ae_data/io", "I/O", "", "ROUTING: INPUTS / OUTPUTS"));
+  for (const f of extra) og.appendChild(tog(f, snipFocusLab(f).slice(0, 12), "", f.replace(/^ae_data\//, ""))); // din LOAD FOCUS
+  body.append(og, E("p", "dim", "REC urmărește doar ce e aici: schimbările din afara focusului nu intră în snippet."));
+  const done = (apply)=>{
+    document.removeEventListener("keydown", key, true); ov.remove();
+    if (!apply) return;
+    snipFocusSet([...sel]); $("status").textContent = "REC FOCUS: " + (sel.size ? [...sel].slice(0, 10).map(snipFocusLab).join(", ") + (sel.size > 10 ? " …" : "") : "gol (REC nu pornește)") + ".";
+  };
+  const key = (e)=>{ if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(false); } };
+  const ca = E("button", "libbtn", "CANCEL"), ap = E("button", "libbtn go", "APPLY"); ca.dataset.v = ""; ap.dataset.v = "apply";
+  ca.addEventListener("click", ()=>done(false)); ap.addEventListener("click", ()=>done(true));
+  row.append(ca, ap); box.append(body, row); ov.appendChild(box);
+  ov.addEventListener("mousedown", (e)=>{ if (e.target === ov) done(false); });
+  document.addEventListener("keydown", key, true);
+  document.body.appendChild(ov); paint(); ap.focus();
+}
+/* LOAD FOCUS: REC FOCUS devine parametrii snippet-ului ales */
+function snipFocusLoad(x){
+  if (!x || x.type !== "snip") return;
+  snipFocusSet(x.items.map(([p])=>p.join("/")));
+  $("status").textContent = "LOAD FOCUS „" + x.name + "”: REC FOCUS = " + SNIP.focus.length + " parametri.";
+}
 const SNIP_SKIP = new Set(["ce_data/safes"]); // SAFES sunt globale, nu intra in snippet
 function snipDiff(a, b, p, out){
   if (SNIP_SKIP.has(p.join("/"))) return out;
@@ -253,13 +312,18 @@ const snipTxt = ([p, v])=> p.filter(k=>k !== "ae_data").join("/") + " = " + (typ
 async function snipRec(){
   if (!SNIP.on){
     const now = showNowJson(); if (!now) return;
+    if (!SNIP.focus.length){ // ca in WING Edit
+      $("status").textContent = "SNIPPET: NO ACTIVE RECORD FOCUS — alege în REC FOCUS ce urmărește REC-ul.";
+      if (typeof weAsk === "function" && await weAsk("NO ACTIVE RECORD FOCUS", ["PLEASE EDIT RECORD FOCUS TO ENABLE RECORDING"], [[null, "CANCEL"], ["edit", "REC FOCUS"]]) === "edit") snipFocusOpen();
+      return;
+    }
     SNIP.on = true; SNIP.base = now; renderSnipBtn();
     $("status").textContent = "SNIPPET: REC — schimbă ce vrei să țină minte (fadere, EQ, mute ...), apoi STOP.";
     return;
   }
   const now = showNowJson(); SNIP.on = false; renderSnipBtn(); if (!now) return;
-  const items = snipDiff(SNIP.base, now, [], []); SNIP.base = null;
-  if (!items.length){ $("status").textContent = "SNIPPET: nimic schimbat de la REC, nu s-a salvat."; return; }
+  const items = snipDiff(SNIP.base, now, [], []).filter(([p])=>snipInFocus(p)); SNIP.base = null; // doar ce e in REC FOCUS
+  if (!items.length){ $("status").textContent = "SNIPPET: nimic schimbat în REC FOCUS de la REC, nu s-a salvat."; return; }
   let nm = String($("showName").value || "").trim(); $("showName").value = "";
   if (!nm && typeof weAskName === "function"){ // SAVE SNIPPET, ca in WING Edit
     const v = await weAskName("SAVE SNIPPET", "Numele snippet-ului (" + items.length + " parametri)", "SNIP " + (SHOW.list.filter(x=>x.type === "snip").length + 1));
@@ -278,7 +342,9 @@ async function snipRec(){
   $("status").textContent = "SNIPPET „" + nm + "”: " + items.length + " parametri (" + items.slice(0, 3).map(snipTxt).join(", ") + (items.length > 3 ? " …" : "") + ").";
   await showRefresh();
 }
-function renderSnipBtn(){ const b = $("snipRec"); if (b){ b.textContent = SNIP.on ? "■ STOP SNIP" : "● REC SNIP"; b.classList.toggle("on", SNIP.on); } }
+function renderSnipBtn(){ const b = $("snipRec"); if (b){ b.textContent = SNIP.on ? "■ STOP SNIP" : "● REC SNIP"; b.classList.toggle("on", SNIP.on); }
+  const f = $("snipFocus"); if (f){ f.textContent = "REC FOCUS" + (SNIP.focus.length ? " (" + SNIP.focus.length + ")" : ""); f.classList.toggle("on", !!SNIP.focus.length);
+    f.title = "REC FOCUS: ce urmărește REC-ul" + (SNIP.focus.length ? " — " + SNIP.focus.slice(0, 12).map(snipFocusLab).join(", ") + (SNIP.focus.length > 12 ? " …" : "") : " (gol: REC nu pornește)"); } }
 /* ADD ITEMS / REMOVE ITEMS, ca in LIBRARY pe WING: snippet-ul se editeaza de mana */
 function snipNodeOf(o){
   if (!o) return null;
@@ -461,6 +527,7 @@ function renderShow(){
     r.append(...[t, tg, md, sd, go,
       b("UPDATE", "libhb showupd", ()=>showAskUpdate(x), "suprascrie scena cu mixul de acum"),
       x.type === "snip" ? null : b("RESTORE", "libhb showrst", ()=>showAskRestore(x), "RESTORE CONSOLE: toată scena, și ce e SAFE, și ce e în afara SCOPE"),
+      x.type === "snip" ? b("LOAD FOCUS", "libhb snipfoc", ()=>snipFocusLoad(x), "LOAD FOCUS: REC FOCUS devine parametrii acestui snippet") : null,
       x.type === "snip" ? b("EDIT", "libhb" + (SHOW.snipOpen === x.id ? " on" : ""), ()=>{ SHOW.snipOpen = SHOW.snipOpen === x.id ? null : x.id; renderShow(); }, "ADD / REMOVE ITEMS") : b("SCOPE", "libhb scopebtn" + (scopeIsFull(x.scope) ? "" : " part") + (SHOW.scopeOpen === x.id ? " on" : ""),
         ()=>{ SHOW.scopeOpen = SHOW.scopeOpen === x.id ? null : x.id; renderShow(); }, "SCOPE: ce aduce scena la RECALL (restul rămâne cum e acum)"),
       b(x.type === "snip" ? "⇩ .snip" : "⇩ .snap", "libhb", ()=>showDownload(x.id), x.type === "snip" ? "descarcă snippet-ul" : "descarcă scena ca fișier .snap"),
@@ -580,4 +647,5 @@ function showInit(){
     }
     showStore(nm); $("showName").value = ""; }); }
   const sr = $("snipRec"); if (sr && !sr._w){ sr._w = 1; sr.addEventListener("click", snipRec); }
+  const sf = $("snipFocus"); if (sf && !sf._w){ sf._w = 1; sf.addEventListener("click", snipFocusOpen); renderSnipBtn(); }
 }

@@ -7,11 +7,12 @@ const SURF_KEYS = [
   ["selfsolo", "SOLO->SEL", "SOLO pe o fâșie o și selectează"],
   ["solofsel", "SEL->SOLO", "cu un SOLO aprins, fâșia aleasă ia SOLO-ul"],
   ["dcaspill", "DCA SPILL", "clic pe numele unui DCA îi întinde membrii pe fadere"],
+  ["sfdr2solo", "SENDFDR->SOLO", "pe pagina SENDS a canalului, busul / matricea al cărei send îl miști intră pe SOLO"],
   ["sof2solo", "BUSSOF->SOLO", "în SENDS, busul țintă intră pe SOLO: auzi mixul pe care îl faci"],
   ["muteovr", "MUTEGROUP/SIP OVERRIDE", "MUTE-ul fâșiei trece peste mute group: o lași să cânte"]];
 function parseSurf(raw){
   const c = ((raw && raw.ce_data) || {}).cfg || {};
-  return {soloexcl:!!c.soloexcl, selfsolo:!!c.selfsolo, solofsel:!!c.solofsel, dcaspill:c.dcaspill !== false, sof2solo:!!c.sof2solo, muteovr:!!c.muteovr};
+  return {soloexcl:!!c.soloexcl, selfsolo:!!c.selfsolo, solofsel:!!c.solofsel, dcaspill:c.dcaspill !== false, sof2solo:!!c.sof2solo, sfdr2solo:!!c.sfdr2solo, muteovr:!!c.muteovr};
 }
 let surfCfg = parseSurf(null), dcaSpill = null, surfBusy = false;
 /* stratul de SPILL: membrii DCA-ului, apoi DCA-ul */
@@ -48,10 +49,20 @@ function buildSurfSetup(){
   for (const [k, lab, help] of SURF_KEYS){
     const b = document.createElement("button"); b.className = "surft" + (surfCfg[k] ? " on" : ""); b.dataset.k = k;
     b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = lab; b.querySelector("small").textContent = help;
-    b.addEventListener("click", ()=>{ surfCfg[k] = !surfCfg[k]; b.classList.toggle("on", surfCfg[k]); if (k === "sof2solo") sofSync(); });
+    b.addEventListener("click", ()=>{ surfCfg[k] = !surfCfg[k]; b.classList.toggle("on", surfCfg[k]); if (k === "sof2solo") sofSync(); if (k === "sfdr2solo" && !surfCfg[k]) sfdrSolo(null); });
     box.appendChild(b);
   }
   if (typeof mainLinkUI === "function") box.appendChild(mainLinkUI()); // MAIN LINK (cfg/mainlink)
+}
+/* SENDFDR->SOLO (sfdr2solo): miști sendul unui canal spre un bus / o matrice (pagina SENDS) si
+   tinta intra pe SOLO; alt send ii muta SOLO-ul acolo; optiunea oprita il stinge */
+let sfdrCur = null;
+function sfdrSolo(kind, id){
+  if (kind && (!surfCfg.sfdr2solo || kind === "main")) return;
+  if (sfdrCur && sfdrCur !== id){ const o = anyById(sfdrCur); if (o && isRoute(o) && o.solo) setSolo(o, false); }
+  sfdrCur = null; if (!kind) return;
+  const r = anyById(id); if (!r || !isRoute(r)) return;
+  if (!r.solo) setSolo(r, true); sfdrCur = id;
 }
 /* BUS SOF -> SOLO (sof2solo): cat stai in SENDS (sends on fader), busul /
    matricea tinta e pe SOLO; iesi din SENDS sau schimbi tinta: SOLO-ul pleaca */

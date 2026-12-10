@@ -304,7 +304,7 @@ function buildSnapExport(){
     for (const k of ["custom", "setup"]) if (typeof sf[k] === "string" && safesCfg[k] && safeStr(safesCfg[k]) !== safeStr(B[k] || [])) sf[k] = safeStr(safesCfg[k]).padEnd(sf[k].length, " ");
   }
   /* ---- SURFACE (ce_data/cfg) */
-  if (d.ce_data && d.ce_data.cfg && sceneBase.surf) for (const k of ["soloexcl", "selfsolo", "solofsel", "dcaspill", "sof2solo", "muteovr"]) if (k in d.ce_data.cfg || !!surfCfg[k] !== !!sceneBase.surf[k]) sxSet(d.ce_data.cfg, k, !!surfCfg[k], !!sceneBase.surf[k]);
+  if (d.ce_data && d.ce_data.cfg && sceneBase.surf) for (const k of ["soloexcl", "selfsolo", "solofsel", "dcaspill", "sof2solo", "sfdr2solo", "muteovr"]) if (k in d.ce_data.cfg || !!surfCfg[k] !== !!sceneBase.surf[k]) sxSet(d.ce_data.cfg, k, !!surfCfg[k], !!sceneBase.surf[k]);
   /* ---- USB PLAYER (play/repeat) */
   if (ae.play && sceneBase.play) sxSet(ae.play, "repeat", !!PLAYER.repeat, !!sceneBase.play.repeat);
   /* ---- USB RECORDER (rec) */
