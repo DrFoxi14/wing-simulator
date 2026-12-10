@@ -115,12 +115,19 @@ function renderShow(){
     t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = x.name; t.querySelector("small").textContent = (x.from || "") + " · " + (x.date || "");
     const b = (txt, cls, fn, title)=>{ const e = document.createElement("button"); e.textContent = txt; e.className = cls; if (title) e.title = title; e.addEventListener("click", fn); return e; };
     const go = b(SHOW.armed === x.id ? "GO?" : "RECALL", "libhb showgo" + (SHOW.armed === x.id ? " on" : ""), ()=>{
+      if (typeof CONS !== "undefined" && CONS["ceg.cf_load"] === false){ SHOW.armed = null; showRecall(x.id); return; } // CONFIRM LOAD oprit: direct
       if (SHOW.armed === x.id && performance.now() - SHOW.armT < 4000){ SHOW.armed = null; showRecall(x.id); return; }
       SHOW.armed = x.id; SHOW.armT = performance.now(); renderShow();
       setTimeout(()=>{ if (SHOW.armed === x.id && performance.now() - SHOW.armT >= 3900){ SHOW.armed = null; renderShow(); } }, 4000);
     }, "a doua apăsare (în 4 s) cheamă scena; ce e SAFE rămâne");
+    const updArmed = SHOW.updArmed === x.id;
     r.append(t, go,
-      b("UPDATE", "libhb", ()=>showStore(x.name, x.id), "suprascrie scena cu mixul de acum"),
+      b(updArmed ? "UPDATE?" : "UPDATE", "libhb" + (updArmed ? " showgo on" : ""), ()=>{
+        // CONFIRM UPDATE (ce_globals/cf_upd): a doua apasare in 4 s suprascrie
+        if (typeof CONS === "undefined" || CONS["ceg.cf_upd"] === false || (updArmed && performance.now() - SHOW.updT < 4000)){ SHOW.updArmed = null; showStore(x.name, x.id); return; }
+        SHOW.updArmed = x.id; SHOW.updT = performance.now(); renderShow();
+        setTimeout(()=>{ if (SHOW.updArmed === x.id && performance.now() - SHOW.updT >= 3900){ SHOW.updArmed = null; renderShow(); } }, 4000);
+      }, "suprascrie scena cu mixul de acum"),
       b("⇩ .snap", "libhb", ()=>showDownload(x.id), "descarcă scena ca fișier .snap"),
       b("✕", "libhb", ()=>showDelete(x.id), "șterge scena din browser"));
     box.appendChild(r);

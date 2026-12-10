@@ -6,6 +6,25 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v8.4 — SETUP → Consolă: toate setările rămase din scenă)
+
+- Un card nou, **Consolă**, cu 70 de setări citite din scenă și scrise la
+  EXPORT (doar cele schimbate, cu tipul din fișier):
+  - **ECRAN** (`ce_globals`): CONFIRM LOAD / UPDATE, SOURCE ON SCRIBBLE,
+    FADER RES / SPEED, MOUSE SPEED, TAP FLASH, FILE SORT …;
+  - **SUPRAFAȚĂ**: DOUBLE CLICK SELECT, SCREEN FOLLOWS STRIP, LAYER LINK,
+    AUTO SELECT …;
+  - **SENDS ON FADER**, **COMPACT / RACK**;
+  - **LUMINI**: toate intensitățile;
+  - **MIDI**, **DAW**, **OSC**;
+  - **SISTEM** (`ae_globals`): CLOCK RATE / SRC, MUTE AT STARTUP, USB
+    AUDIO, SC CONFIG.
+- Câteva schimbă și simulatorul:
+  - **CONFIRM LOAD**: oprit, RECALL cheamă scena din prima apăsare;
+  - **CONFIRM UPDATE**: pornit, UPDATE cere a doua apăsare;
+  - **SOURCE ON SCRIBBLE**: fâșia arată și sursa, de exemplu `CH1 · A1`;
+  - **MOUSE SPEED**: cât de repede se rotesc butoanele când le tragi.
+
 ## Ce face (v8.3 — SCOPE și MAIN LINK)
 
 - **METERS → SCOPE**: osciloscopul consolei (`cfg/mtr/scopesrc`,

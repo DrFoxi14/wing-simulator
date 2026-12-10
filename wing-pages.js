@@ -81,7 +81,7 @@ const WP = (()=>{
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = drag.y - e.clientY;
       if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
-      const span = o.axis === "x" ? Math.max(drag.w, 120) : 180;
+      const span = (o.axis === "x" ? Math.max(drag.w, 120) : 180) / (typeof consMouse === "function" ? consMouse() : 1); // MOUSE SPEED (ce_globals)
       const d = (o.axis === "x" ? dx : dy) / (e.shiftKey ? span * 5 : span);
       const nv = vOf(p, drag.u + d);
       if (String(nv) !== String(get())) set(nv);

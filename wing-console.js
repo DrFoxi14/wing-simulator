@@ -1,0 +1,101 @@
+"use strict";
+/* CONSOLA: restul setarilor din scena, ca in SETUP pe WING / WING Edit:
+   suprafata, SOF, Compact / Rack, lumini, ecranul (ce_globals), MIDI, DAW,
+   OSC si sistemul (ae_globals: ceas, USB, SC). Se citesc, se editeaza si se
+   scriu la EXPORT (doar cheile care exista in scena). Cateva schimba si
+   simulatorul: CONFIRM LOAD / UPDATE (scenele din LIBRARY), SOURCE ON
+   SCRIBBLE (fasiile) si MOUSE SPEED (butoanele rotative). */
+const CONS_PATHS = {cfg:["ce_data", "cfg"], lights:["ce_data", "cfg", "lights"], midi:["ce_data", "midi"], daw:["ce_data", "daw"],
+  osc:["ce_data", "osc"], ceg:["ce_globals"], aeg:["ae_globals"]};
+const B_ = (p, k, lab, d)=>[p, k, "b", null, lab, !!d], E_ = (p, k, lab, o, d)=>[p, k, "e", o, lab, d], N_ = (p, k, lab, r, d)=>[p, k, "n", r, lab, d];
+const MIDI_O = ["OFF", "DIN", "USB"], P100 = [0, 100, 1], P5 = [5, 100, 1];
+const CONS_SPEC = [
+  ["ECRAN", [B_("ceg", "cf_load", "CONFIRM LOAD", true), B_("ceg", "cf_upd", "CONFIRM UPDATE", true), B_("ceg", "srcdisp", "SOURCE ON SCRIBBLE", true),
+    B_("ceg", "showscene", "SHOW ACTIVE SCENE", true), B_("ceg", "lockmtr", "METERS WHEN LOCKED", true), B_("ceg", "fdrsel", "TOUCH FADER SELECT", false),
+    E_("ceg", "fdrres", "FADER RES", ["NORM", "FINE", "AUTO"], "AUTO"), E_("ceg", "fdrspd", "FADER SPEED", ["SLOW", "MED", "FAST"], "MED"),
+    B_("ceg", "mousetchdis", "MOUSE DISABLES TOUCH", false), N_("ceg", "mousespd", "MOUSE SPEED", [0.1, 2, 0.01], 1),
+    E_("ceg", "tapflash", "TAP FLASH", ["OFF", "8X", "ON"], "ON"), E_("ceg", "filesort", "FILE SORT", ["NAME", "TYPE", "0->9", "9->0"], "0->9")]],
+  ["SUPRAFAȚĂ", [E_("cfg", "seldblclick", "DOUBLE CLICK SELECT", ["OFF", "HOME", "BUSFX"], "HOME"), B_("cfg", "autoview", "SCREEN FOLLOWS STRIP"),
+    B_("cfg", "csctouch", "STRIP TOUCH SELECT"), B_("cfg", "fdrbanking", "FULL FADER PAGING"), B_("cfg", "layerlinkl", "LAYER LINK L/C"),
+    B_("cfg", "layerlinkr", "LAYER LINK C/R"), B_("cfg", "autosel_L", "AUTO SELECT L"), B_("cfg", "autosel_C", "AUTO SELECT C"),
+    B_("cfg", "autosel_R", "AUTO SELECT R"), B_("cfg", "showfdr", "SHOW FADER VALUE", true)]],
+  ["SENDS ON FADER", [E_("cfg", "soffdr", "SOF FADERS", ["L/C", "ALL"], "L/C"), E_("cfg", "sofbutton", "SOF BUTTON", ["AUTO", "ON", "FLASH"], "FLASH"),
+    B_("cfg", "sofframe", "SOF FRAME"), B_("cfg", "sofmode", "ALT SOF MODE")]],
+  ["COMPACT / RACK", [B_("cfg", "busspill", "BUS SPILL"), B_("cfg", "mainspill", "MAIN SPILL"), B_("cfg", "mtxspill", "MTX SPILL"), B_("cfg", "dcacc", "DCA CUSTOM CTL"),
+    E_("cfg", "usrmode", "F1-F3", ["BUS", "CC"], "BUS"), E_("cfg", "cscmode", "16 BUTOANE", ["BUS", "DCA", "MAIN", "USER"], "BUS"),
+    E_("cfg", "rackmode", "RACK CC", ["CH", "MGRP", "CC", "USB", "SD-A", "SD-B"], "CH"),
+    E_("cfg", "mfdr", "FADER 13 / MAIN", ["OFF", "MAIN.1", "MAIN.2", "MAIN.3", "MAIN.4", ...[1, 2, 3, 4, 5, 6, 7, 8].map(n=>"MTX." + n), ...Array.from({length:16}, (_, i)=>"DCA." + (i + 1))], "MAIN.1"),
+    B_("cfg", "autosel_CMPCT", "AUTO SEL COMPACT"), B_("cfg", "autosel_RCK", "AUTO SEL RACK"), B_("cfg", "autosel_EXT", "AUTO SEL EXT"), B_("cfg", "autosel_VRT", "AUTO SEL VIRTUAL")]],
+  ["LUMINI", [N_("lights", "btns", "BUTTONS", P100, 100), N_("lights", "leds", "LEDS", P5, 100), N_("lights", "meters", "METERS", P100, 100),
+    N_("lights", "rgbleds", "SCRIBBLE LEDS", P100, 80), N_("lights", "chlcds", "SCRIBBLE LCD", P5, 75), N_("lights", "chlcdctr", "LCD CONTRAST", P100, 56),
+    N_("lights", "chedit", "CHANNEL STRIP", P5, 98), N_("lights", "main", "TOUCHSCREEN", P5, 80), N_("lights", "glow", "GLOW", P100, 100),
+    N_("lights", "patch", "PATCH", P100, 100), N_("lights", "lamp", "LAMP", P100, 62)]],
+  ["MIDI", [E_("midi", "enchctl", "CHANNEL CTL", MIDI_O, "OFF"), E_("midi", "enfxctl", "FX CTL", MIDI_O, "OFF"), E_("midi", "encustctl", "CUSTOM CTL", MIDI_O, "OFF"),
+    E_("midi", "ensysex", "SYSEX", MIDI_O, "OFF"), E_("midi", "enmidicc", "MIDI CC", MIDI_O, "OFF"), E_("midi", "enscenes", "SCENE CHANGE", MIDI_O, "OFF"),
+    E_("midi", "enshowctl", "SHOW CTL", MIDI_O, "OFF"), E_("midi", "enscenetx", "SCENE TX", MIDI_O, "OFF")]],
+  ["DAW", [B_("daw", "on", "DAW"), E_("daw", "conn", "CONN", ["DIN", "USB"], "USB"), E_("daw", "emul", "EMULATION", ["MCU", "HUI"], "MCU"),
+    E_("daw", "config", "CONFIG", ["CC", "MSTR", "MSTR1EXT", "MSTR2EXT"], "MSTR"), B_("daw", "ccup", "UPPER CC"), B_("daw", "disjog", "NO JOG IN PLAY", true),
+    E_("daw", "preset", "PRESET", ["-", "cubase", "live", "logicx", "nuendo", "protools", "reaper", "studioone"], "-"), B_("osc", "ronly", "OSC READ ONLY")]],
+  ["SISTEM", [E_("aeg", "clkrate", "CLOCK RATE", ["48000", "44100"], "48000"), E_("aeg", "clksrc", "CLOCK SRC", ["INT", "A", "B", "C", "AES", "CARD", "MOD"], "INT"),
+    B_("aeg", "startmute", "MUTE AT STARTUP"), E_("aeg", "usbacfg", "USB AUDIO", ["2/2", "8/8", "16/16", "32/32", "48/48"], "48/48"),
+    E_("aeg", "sccfg", "SC CONFIG", ["AUTO", ...Array.from({length:33}, (_, i)=>i + "/" + (32 - i))], "AUTO")]]];
+const CONS_ITEMS = CONS_SPEC.flatMap(([g, l])=>l.map(x=>[g, ...x]));
+const consDig = (raw, path)=> path.reduce((o, k)=> (o && typeof o === "object") ? o[k] : undefined, raw);
+function consNorm(v, t, opt, d){
+  if (v === undefined || v === null) return d;
+  if (t === "b") return !!v;
+  if (t === "e"){ const x = /^\d+\.0+$/.test(String(v)) ? String(+v) : String(v); return opt.includes(x) ? x : d; } // 48000.0 -> "48000"
+  const n = +v; return Number.isFinite(n) ? Math.min(Math.max(n, opt[0]), opt[1]) : d;
+}
+function parseCons(raw){
+  const o = {};
+  for (const [, p, k, t, opt, , d] of CONS_ITEMS){ const box = consDig(raw, CONS_PATHS[p]); o[p + "." + k] = consNorm(box ? box[k] : undefined, t, opt, d); }
+  return o;
+}
+let CONS = parseCons(null);
+const consVal = (id)=> CONS[id];
+const consMouse = ()=> Math.min(Math.max(+CONS["ceg.mousespd"] || 1, 0.1), 2);
+/* a doua linie de pe fasie: cu SOURCE ON SCRIBBLE, si sursa (A1, LCL3, CRD5 ...) */
+function scribSub(c){
+  if (!c || !CONS["ceg.srcdisp"] || typeof srcOf !== "function") return c ? c.id : "";
+  const s = srcOf(c); return s ? c.id + " · " + s : c.id;
+}
+function consSet(id, v){
+  CONS[id] = v;
+  if (id === "ceg.srcdisp" && typeof buildSurface === "function") buildSurface();
+  if ((id === "ceg.cf_load" || id === "ceg.cf_upd") && typeof renderShow === "function"){ SHOW.armed = null; SHOW.updArmed = null; renderShow(); }
+}
+/* EXPORT: doar cheile care sunt deja in scena */
+function consExport(d){
+  if (!sceneBase || !sceneBase.cons) return;
+  for (const [, p, k, t] of CONS_ITEMS){
+    const box = consDig(d, CONS_PATHS[p]); if (!box || !(k in box)) continue;
+    const id = p + "." + k; let cur = CONS[id], base = sceneBase.cons[id];
+    if (t === "e" && typeof box[k] === "number"){ cur = +cur; base = +base; }
+    sxSet(box, k, cur, base);
+  }
+}
+function buildConsole(){
+  const box = document.getElementById("consBox"); if (!box) return;
+  box.innerHTML = "";
+  for (const [g, list] of CONS_SPEC){
+    const sec = WP.el("div", "consgrp"); sec.appendChild(WP.el("h3", "consh", g));
+    const row = WP.el("div", "consrow");
+    for (const [p, k, t, opt, lab] of list){
+      const id = p + "." + k, v = CONS[id];
+      if (t === "b"){ const b = WP.obtn(lab, !!v, (nv)=>consSet(id, !!nv)); b.dataset.cons = id; row.appendChild(b); continue; }
+      if (t === "e" && opt.length <= 4){ const s = WP.wseg(lab, opt, String(v), (nv)=>consSet(id, nv)); s.dataset.cons = id; row.appendChild(s); continue; }
+      if (t === "e"){
+        const l = WP.el("label", "rtalab conssel", lab), s = document.createElement("select"); s.dataset.cons = id;
+        for (const o of opt){ const x = document.createElement("option"); x.value = o; x.textContent = o; s.appendChild(x); }
+        s.value = String(v); s.addEventListener("change", ()=>consSet(id, s.value)); l.appendChild(s); row.appendChild(l); continue;
+      }
+      const l = WP.el("label", "rtalab consnum", lab), i = document.createElement("input"), o = WP.el("b", "", "");
+      i.type = "range"; i.min = opt[0]; i.max = opt[1]; i.step = opt[2]; i.value = v; i.dataset.cons = id;
+      const show = ()=>{ o.textContent = opt[2] < 1 ? (+i.value).toFixed(2) : i.value + (opt[1] === 100 ? " %" : ""); };
+      i.addEventListener("input", ()=>{ consSet(id, +i.value); show(); }); show(); l.append(i, o); row.appendChild(l);
+    }
+    sec.appendChild(row); box.appendChild(sec);
+  }
+  box.appendChild(WP.el("p", "note", "Setările consolei: se citesc din scenă și se scriu la EXPORT. Pe simulator contează CONFIRM LOAD / UPDATE (scenele din LIBRARY), SOURCE ON SCRIBBLE (fâșiile) și MOUSE SPEED (butoanele rotative); restul sunt pentru consolă (lumini, MIDI, DAW, ceas, USB)."));
+}

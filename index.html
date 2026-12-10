@@ -791,6 +791,7 @@
       <div class="card" id="usbRecCard"><h2>USB Recorder</h2><div id="recSetup" class="recsetup"></div></div>
       <div class="card" id="surfCard"><h2>Surface</h2><div id="surfSetup" class="surfsetup"></div>
         <p class="note">Preferințele consolei din scenă (ce_data → cfg). Se scriu la EXPORT.</p></div>
+      <div class="card" id="consCard"><h2>Consolă</h2><div id="consBox" class="consbox"></div></div>
       <div class="card" id="playerCard"><h2>USB Player</h2><div id="playerBox" class="player"></div></div>
     </section>
   </main>
@@ -848,6 +849,7 @@
 <script src="wing-show.js"></script>
 <script src="wing-wlive.js"></script>
 <script src="wing-scope.js"></script>
+<script src="wing-console.js"></script>
 <script>
 "use strict";
 /* __STRIPS__ — inlocuit la build cu strip-urile reale din Multumirii.snap */
@@ -2236,7 +2238,7 @@ function syncStrip(c){
 function mkChStrip(c){
   const d = document.createElement("div");
   d.className = "ministrip bstrip chs" + (c.kind === "aux" ? " auxs" : ""); d.dataset.id = c.id;
-  d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id);
+  d.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c));
   bankPan(d, c);
   d.appendChild(bankBtn("solo", "SOLO", ()=>setSolo(c, !c.solo)));
   bankFader(d, workFor(c).fader_db, (v)=>{
@@ -2477,7 +2479,7 @@ function buildSendsSurface(){
     const lvl = (s.lvl === "-inf" || s.lvl == null) ? -60 : s.lvl;
     const el = document.createElement("div");
     el.className = "ministrip sendstrip bstrip" + (s.on === false ? " sendoff" : ""); el.dataset.id = c.id;
-    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, c.id) + '<div class="bpan none"></div>';
+    el.innerHTML = scribHTML(CH_COLOR(c), c.name || c.id, scribSub(c)) + '<div class="bpan none"></div>';
     // ON-ul sendului, separat de nivel (ca pe WING)
     el.appendChild(bankBtn("solo sendon" + (s.on !== false ? " on" : ""), "ON", (b)=>{
       const nv = chSend(workFor(c), kind, t).on === false;
@@ -4469,7 +4471,7 @@ async function loadSceneText(text, name){
     rtav = parseRtav(JSON.parse(text)); rtaBuild(); // RTA VIEW (ce_data/cfg/rta)
     setScene_dcas(parseDcas(JSON.parse(text)));
     setScene_mgrps(parseMgrps(JSON.parse(text)), (JSON.parse(text).ae_data || {}).cfg);
-    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); scopeCfg = parseScope(JSON.parse(text).ae_data || {}); mainLink = parseMainLink(JSON.parse(text).ae_data || {}); scopeBuild(); buildSurfSetup(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
+    monCfg = parseMonCfg(JSON.parse(text).ae_data || {}); talkCfg = parseTalk(JSON.parse(text).ae_data || {}); rtaSceneLoad(JSON.parse(text).ae_data || {}); mtrCfg = parseMtr(JSON.parse(text).ae_data || {}); buildMtrSetup(); scopeCfg = parseScope(JSON.parse(text).ae_data || {}); mainLink = parseMainLink(JSON.parse(text).ae_data || {}); scopeBuild(); buildSurfSetup(); CONS = parseCons(JSON.parse(text)); buildConsole(); recCfg = parseRecCfg(JSON.parse(text).ae_data || {}); buildRecSetup(); recBtnSync(); PLAYER.repeat = parsePlayCfg(JSON.parse(text).ae_data || {}).repeat; playerSync();
     ioState = parseIo(JSON.parse(text).ae_data || {}); cardMap = cardMapFromIo(ioState);
     sceneSends = {};
     for (const c of parsed) sceneSends[c.id] = c.sends || {bus:{}, mtx:{}, main:{}};
@@ -4508,7 +4510,7 @@ $("snapReset").addEventListener("click", ()=>{
   loadRoutes({bus:BUILTIN_ROUTES.bus, mtx:BUILTIN_ROUTES.mtx, main:BUILTIN_ROUTES.main,
     fx:BUILTIN_ROUTES.fx,
     solo:{chtap:"PFL", bustap:"AFL", mtxtap:"PFL", maintap:"PFL", mode:"LIVE", mon:"PH", mute:false, srcsolo:"OFF"}, amix:{x:true, y:true}});
-  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); scopeCfg = parseScope(null); mainLink = parseMainLink(null); scopeBuild(); buildSurfSetup(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync(); PLAYER.repeat = true; playerSync();
+  monCfg = parseMonCfg(MON_BUILTIN); talkCfg = parseTalk(TALK_BUILTIN); afterMonCfg(); rtaSceneLoad(null); mtrCfg = parseMtr(null); buildMtrSetup(); scopeCfg = parseScope(null); mainLink = parseMainLink(null); scopeBuild(); buildSurfSetup(); CONS = parseCons(null); buildConsole(); recCfg = parseRecCfg(null); buildRecSetup(); recBtnSync(); PLAYER.repeat = true; playerSync();
   initDcaAssignments(); rebuildWork(); refreshRouteNodes();
   buildChannelSelect(); buildSurface(); buildDcaBank(); buildSendSel(); buildSendsSurface();
   buildRouteBank("bus"); buildRouteBank("mtx"); buildRouteBank("main");
@@ -4941,6 +4943,6 @@ buildRouteBank("main");
 loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
-<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup(); showInit(); buildWlive(); scopeBuild();</script>
+<script>buildMonSetup(); syncMonUI(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup(); showInit(); buildWlive(); scopeBuild(); buildConsole();</script>
 </body>
 </html>

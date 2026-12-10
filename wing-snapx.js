@@ -16,7 +16,7 @@ function snapKeep(text, parsed, routes){
   sceneRaw = JSON.parse(text);
   const ae = sceneRaw.ae_data || {};
   sceneBase = {strips:JSON.parse(JSON.stringify(parsed)), routes:JSON.parse(JSON.stringify(routes)),
-    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), mon:parseMonCfg(ae), talk:parseTalk(ae), rta:parseRta(ae), mtr:parseMtr(ae), scope:parseScope(ae), mainlink:parseMainLink(ae), rec:parseRecCfg(ae), play:parsePlayCfg(ae), surf:parseSurf(sceneRaw), safes:parseSafes(sceneRaw), wlive:parseWlive(ae), rtav:parseRtav(sceneRaw), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
+    io:parseIo(ae), dcas:parseDcas(sceneRaw), mgrps:parseMgrps(sceneRaw), mon:parseMonCfg(ae), talk:parseTalk(ae), rta:parseRta(ae), mtr:parseMtr(ae), scope:parseScope(ae), mainlink:parseMainLink(ae), cons:parseCons(sceneRaw), rec:parseRecCfg(ae), play:parsePlayCfg(ae), surf:parseSurf(sceneRaw), safes:parseSafes(sceneRaw), wlive:parseWlive(ae), rtav:parseRtav(sceneRaw), dcamgrp:!(ae.cfg && ae.cfg.dcamgrp === false), layers:parseLayers(sceneRaw) || defaultLayers()};
 }
 /* straturile WING Edit (wedit_layer): 96 locuri pe strat; AUX n = CH 40+n,
    MAIN n = BUS 16+n, MTX n = BUS 20+n; locurile goale sunt OFF */
@@ -349,6 +349,7 @@ function buildSnapExport(){
   }
   /* ---- LAYERS (straturile de fadere din WING Edit) */
   sxLayers(d);
+  consExport(d); // CONSOLA: lumini, MIDI, DAW, ecran, sistem
   return d;
 }
 function exportSnap(){
