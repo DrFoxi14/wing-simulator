@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.23 — INIT CONSOLE cu SCOPE, ca în WING Edit)
+
+- **SETUP → INIT CONSOLE**: alegi fâșiile (CH 1–40, AUX, BUS, MAIN, MTX), DCA-urile, mute group-urile și FX-urile, plus
+  CONTENTS (aceleași casete ca la LIBRARY), apoi **ARE YOU SURE?** → INIT.
+- Fâșiile trec pe valorile de pornire ca la INIT CHANNEL; DCA-urile ca în scenele neatinse (fără nume, culoarea 1, fader −oo,
+  LED stins, fără mute); mute group-urile devin MGRP.n fără mute; FX-urile devin NONE.
+- Ce e SAFE (SHOW → SAFES) rămâne cum e. Routing-ul și SETUP-ul nu se ating, iar fișierul .snap original nu se schimbă
+  (doar EXPORT scrie unul nou).
+
 ## Ce face (v17.22 — SCOPE ca în WING Edit la CHANNEL COPY/INIT și LIBRARY)
 
 - **CHANNEL COPY/INIT** și presetările de canal din **LIBRARY** au aceleași casete de SCOPE ca WING Edit (și ca SCOPE-ul scenelor):

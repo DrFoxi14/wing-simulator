@@ -1099,6 +1099,9 @@ button.mute.gmute{animation:gmuteBlink 1s steps(1) infinite;border-color:#e5262b
 .note.warnl{color:#f5c400}
 /* CHANNEL COPY / INIT */
 .cci .feedch:disabled{opacity:.28;cursor:default}
+/* INIT CONSOLE */
+.consinit .wedlg-b{max-height:calc(100vh - 110px);overflow:auto}
+.consinit .feedgrid{margin:2px 0 4px}
 .cci .feedch.src{outline:2px solid #f5c400;outline-offset:-2px;opacity:1}
 .cci .feedtop{flex-wrap:wrap;margin-bottom:4px}
 /* bara de sus a canalului: SOLO SAFE, COPY, PASTE, COPY/INIT, RESET pe un rand */

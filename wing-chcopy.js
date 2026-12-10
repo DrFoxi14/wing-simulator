@@ -137,3 +137,100 @@ function cciOpen(mode0){
   document.body.appendChild(ov); paint();
   return ov;
 }
+
+/* INIT CONSOLE (meniul din WING Edit; din 3.2 cu SCOPE, ca LIBRARY): pune pe valorile de pornire ce e ales.
+   Fasiile (CH, AUX, BUS, MAIN, MTX) ca la INIT CHANNEL, doar pe partile din CONTENTS; DCA-urile ca in scenele
+   neatinse (fara nume, culoarea 1, fader -oo, LED stins, fara mute); MUTE GROUPS: MGRP.n fara mute; FX: NONE.
+   Ce e SAFE (SHOW -> SAFES) ramane cum e. ROUTING-ul (surse, iesiri) si SETUP-ul nu se ating. */
+const CI_GROUPS = [["ch", "CH", 40], ["aux", "AUX", 8], ["bus", "BUS", 16], ["main", "MAIN", 4], ["mtx", "MTX", 8],
+  ["dca", "DCA", 16], ["mute", "MUTE GRP", 8], ["fx", "FX", 16]];
+function ciStrip(k, n){
+  if (k === "ch" || k === "aux") return strips.find(x=>x.id === (k === "ch" ? "CH" : "AUX") + n) || null;
+  const L = k === "bus" ? busState : k === "main" ? mainState : mtxState;
+  return L.find(x=>x.id === k.toUpperCase() + n) || null;
+}
+const ciSafe = (k, i)=> typeof safesCfg !== "undefined" && !!safesCfg && !!safesCfg.on && !!(safesCfg[k] || [])[i];
+function consInitApply(sel, contents){
+  const R = {strips:0, dca:0, mute:0, fx:0, safe:[]}, targets = [];
+  for (const k of ["ch", "aux", "bus", "main", "mtx"]) (sel[k] || []).forEach((on, i)=>{
+    if (!on) return; const o = ciStrip(k, i + 1); if (!o) return;
+    if (ciSafe(k, i)) R.safe.push(o.id); else targets.push(o);
+  });
+  if (targets.length) R.strips = cciApply("init", null, targets, contents);
+  (sel.dca || []).forEach((on, i)=>{
+    const d = dcas[i]; if (!on || !d) return; if (ciSafe("dca", i)){ R.safe.push(d.id); return; }
+    Object.assign(d, {name:"", col:1, led:false, icon:0, gain_db:-60, muted:false}); R.dca++;
+  });
+  (sel.mute || []).forEach((on, i)=>{
+    const m = mgrps[i]; if (!on || !m) return; if (ciSafe("mute", i)){ R.safe.push(m.id); return; }
+    m.name = "MGRP." + (i + 1); m.muted = false; R.mute++;
+  });
+  let fxCh = false;
+  (sel.fx || []).forEach((on, i)=>{
+    const k = i + 1; if (!on || !fxRack[k]) return; if (ciSafe("fx", i)){ R.safe.push("FX" + k); return; }
+    fxRack[k] = {model:"NONE", p:{}}; pushFx(k); R.fx++; fxCh = true;
+  });
+  if (fxCh){ resolveInserts(); applyRoutingAll(); if (typeof afterInsChange === "function") afterInsChange(); }
+  if (R.dca || R.mute){
+    applyDcas();
+    for (const f of ["buildDcaBank", "buildMgrpPanel", "buildMgGrid", "syncMuteSoloUI", "syncRouteUI", "buildDcaGrid"]) if (typeof window[f] === "function") try{ window[f](); }catch(_){}
+  }
+  if (typeof buildSurface === "function") buildSurface();
+  if (cur && typeof updateSummary === "function") updateSummary();
+  return R;
+}
+function consInitOpen(){
+  const E = (t, c, x)=>{ const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const sel = {}; for (const [k, , n] of CI_GROUPS) sel[k] = Array(n).fill(true);
+  const contents = libScopeOf(Object.fromEntries(LIB_SCOPES.map(([k])=>[k, true])));
+  const ov = E("div", "wedlg"), box = E("div", "wedlg-box feedbox cci consinit"), body = E("div", "wedlg-b"), row = E("div", "wedlg-r");
+  box.appendChild(E("div", "wedlg-t", "INIT CONSOLE"));
+  const btns = {};
+  for (const [k, lab, n] of CI_GROUPS){
+    const top = E("div", "feedtop"), all = E("button", "libsc on", lab); all.dataset.g = k;
+    all.title = lab + ": toate / niciunul";
+    all.addEventListener("click", ()=>{ const v = !sel[k].every(Boolean); sel[k].fill(v); paint(); });
+    top.appendChild(all); body.appendChild(top);
+    const g = E("div", "feedgrid"); btns[k] = [];
+    for (let i = 0; i < n; i++){
+      const b = E("button", "feedch", String(i + 1)); b.dataset.g = k; b.dataset.i = i;
+      b.addEventListener("click", ()=>{ sel[k][i] = !sel[k][i]; paint(); });
+      btns[k].push(b); g.appendChild(b);
+    }
+    body.appendChild(g);
+  }
+  const srow = E("div", "feedrow"); srow.appendChild(E("b", "", "CONTENTS"));
+  for (const [k, t] of LIB_SCOPES){
+    const b = E("button", "libsc on", t); b.dataset.k = k; b.title = t + ": " + (LIB_SCOPE_TIP[k] || "");
+    b.addEventListener("click", ()=>{ contents[k] = !contents[k]; b.classList.toggle("on", contents[k]); });
+    srow.appendChild(b);
+  }
+  body.append(srow, E("p", "dim", "INIT CONSOLE pune pe valorile de pornire ce e galben: fâșiile ca INIT CHANNEL (doar CONTENTS aprinse), DCA-urile, mute group-urile și FX-urile (NONE). Ce e SAFE rămâne cum e; routing-ul și SETUP-ul nu se ating. Fișierul .snap nu se schimbă."));
+  function paint(){
+    for (const [k] of CI_GROUPS){
+      btns[k].forEach((b, i)=>{ b.classList.toggle("sel", sel[k][i]); b.title = k.toUpperCase() + (i + 1) + (ciSafe(k, i) ? " · SAFE (rămâne)" : ""); });
+      const a = box.querySelector('.feedtop .libsc[data-g="' + k + '"]'); if (a) a.classList.toggle("on", sel[k].some(Boolean));
+    }
+  }
+  const done = async (apply)=>{
+    if (apply){
+      const any = Object.values(sel).some(a=>a.some(Boolean));
+      if (!any){ await weAsk("WARNING", ["PLEASE SELECT AT LEAST ONE TARGET"], [["ok", "OK"]]); return; }
+      if (await weAsk("INIT CONSOLE", ["ARE YOU SURE?", {t:"ce e ales trece pe valorile de pornire", cls:"warn"}], [[null, "CANCEL"], ["init", "INIT"]]) !== "init") return;
+    }
+    document.removeEventListener("keydown", key, true); ov.remove();
+    if (!apply) return;
+    const R = consInitApply(sel, contents), s = document.getElementById("status");
+    if (s) s.textContent = "INIT CONSOLE: " + R.strips + " fâșii, " + R.dca + " DCA, " + R.mute + " mute groups, " + R.fx + " FX"
+      + (R.safe.length ? " · SAFE (rămân): " + R.safe.join(", ") : "") + ".";
+  };
+  const key = (e)=>{ if (e.key === "Escape" && !document.querySelectorAll(".wedlg")[1]){ e.preventDefault(); e.stopPropagation(); done(false); } };
+  const ca = E("button", "libbtn", "CANCEL"), ap = E("button", "libbtn go", "INIT");
+  ca.dataset.v = ""; ap.dataset.v = "apply";
+  ca.addEventListener("click", ()=>done(false)); ap.addEventListener("click", ()=>done(true));
+  row.append(ca, ap); box.append(body, row); ov.appendChild(box);
+  ov.addEventListener("mousedown", (e)=>{ if (e.target === ov) done(false); });
+  document.addEventListener("keydown", key, true);
+  document.body.appendChild(ov); paint();
+  return ov;
+}
