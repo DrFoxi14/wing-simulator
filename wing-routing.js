@@ -313,7 +313,7 @@ function buildChInput(){
   const fMode = WP.hfield("MODE", stereo ? "ST" : "M", {options:[["M", "M · mono"], ["ST", "ST · stereo (perechea " + rtSrcLabel(src, true) + " + următoarea)"]],
     value:se.mode === "ST" ? "ST" : "M", onSelect:(v)=>{ setSrcField(src, "mode", v); buildChInput(); }});
   if (!srcParts(src) || /^(BUS|MTX|MAIN|MON)$/.test(srcParts(src).grp)) fMode.querySelector("select") && (fMode.querySelector("select").disabled = true);
-  const P_TRIM = WM.L("trim", "TRIM", -18, 18, 73, "dB", 0);
+  const P_TRIM = WM.L("trim", "TRIM", -18, 18, 361, "dB", 0); // ca pe WING: pasi de 0,1 dB
   const rTrim = WP.hring(P_TRIM, +ip.trim || 0, (v)=>setChInp(cur, "trim", v), {label:"TRIM"});
   const bPol = WP.obtn("POLARITY", !!ip.inv, (v)=>setChInp(cur, "inv", v)); bPol.title = "POLARITY: polaritate inversată (Ø)";
   const bMute = WP.obtn("MUTE", !!cur.muted, (v)=>setMute(cur, v));
@@ -324,16 +324,18 @@ function buildChInput(){
   // randurile de parametri
   const row = (title, items)=>{ const r = WP.el("div", "wparams wfxrow"); r.appendChild(WP.el("div", "whst", title)); for (const x of items) r.appendChild(x); box.appendChild(r); return r; };
   const pTrim = WP.wpar(P_TRIM, +ip.trim || 0, (v)=>{ setChInp(cur, "trim", v); rTrim.setValue(v); });
-  const P_BAL = WM.L("bal", "BAL", -9, 9, 37, "dB", 0);
+  const P_BAL = WM.L("bal", "BAL", -9, 9, 181, "dB", 0);
   const pBal = WP.wpar(P_BAL, +ip.bal || 0, (v)=>setChInp(cur, "bal", v));
   if (!stereo){ pBal.classList.add("ns"); pBal.title = "BAL e doar pe canale stereo"; }
   row("TRIM & BALANCE", [pTrim, pBal]);
   const dmode = ip.dlymode || "M";
-  const DLP = {M:WM.L("dly", "DELAY", 0, 170, 1701, "m", 0), FT:WM.L("dly", "DELAY", 0, 560, 561, "ft", 0),
-    MS:WM.L("dly", "DELAY", 0, 500, 1001, "ms", 0), SMP:WM.L("dly", "DELAY", 0, 24000, 24001, "smp", 0)}[dmode] || WM.L("dly", "DELAY", 0, 170, 1701, "m", 0);
+  const DLPS = {M:WM.L("dly", "DELAY", 0, 150, 1501, "m", 0), FT:WM.L("dly", "DELAY", 0.5, 500, 1000, "ft", 0.5), // ca pe WING: 0..150 m, 0,5..500 ft,
+    MS:WM.L("dly", "DELAY", 0.5, 500, 4996, "ms", 0.5), SMP:WM.L("dly", "DELAY", 16, 500, 485, "smp", 16)} /* 0,5..500 ms, 16..500 smp */, DLP = DLPS[dmode] || DLPS.M;
   const bDly = WP.obtn(ip.dlyon ? "DELAY ON" : "DELAY OFF", !!ip.dlyon, (v)=>{ setChInp(cur, "dlyon", v); bDly.textContent = v ? "DELAY ON" : "DELAY OFF"; showMs(); });
   const pDly = WP.wpar(DLP, +ip.dly || 0, (v)=>{ setChInp(cur, "dly", v); showMs(); });
-  const sMode = WP.wseg("DLY MODE", ["M", "FT", "MS", "SMP"], dmode, (v)=>{ setChInp(cur, "dlymode", v); buildChInput(); }, ["METERS", "FEET", "MS", "SAMPLES"]);
+  const sMode = WP.wseg("DLY MODE", ["M", "FT", "MS", "SMP"], dmode, (v)=>{
+    const ms = wingDelayMs({on:true, dly:W.inp.dly, mode:W.inp.dlymode}), P = DLPS[v] || DLPS.M; // aceeasi intarziere, alta unitate
+    setChInp(cur, "dlymode", v); setChInp(cur, "dly", +Math.min(P.b, Math.max(P.a, dlyFromMs(ms, v))).toFixed(3)); buildChInput(); }, ["METERS", "FEET", "MS", "SAMPLES"]);
   const ms = WP.el("div", "whf"); ms.innerHTML = "<small>DELAY</small><b></b>";
   const showMs = ()=>{ const v = wingDelayMs({on:W.inp.dlyon, dly:W.inp.dly, mode:W.inp.dlymode}); ms.querySelector("b").textContent = v ? v.toFixed(2) + " ms" : "—"; };
   showMs();

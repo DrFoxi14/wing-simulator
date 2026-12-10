@@ -11,7 +11,7 @@ function buildChMain(){
   const c = cur, w = workFor(c), W = wingOf(w), stereo = isStereoCh(c);
   const L = WM.L;
   const P_PAN = L("pan", "PAN", -100, 100, 201, "", 0);
-  const P_WID = L("wid", "WIDTH", 0, 150, 151, "%", 100);
+  const P_WID = L("wid", "WIDTH", -150, 150, 61, "%", 100); // ca pe WING: -150..150 % (negativ = L / R inversate)
   const P_LVL = L("lvl", "LEVEL", -60, 10, 701, "dB", 0);
   const row = (title, cls)=>{ const r = WP.el("div", "wparams wfxrow " + (cls || "")); r.appendChild(WP.el("div", "whst", title)); box.appendChild(r); return r; };
   const lvlOf = (sd)=> (sd.lvl === "-inf" || sd.lvl == null) ? -60 : +sd.lvl;
@@ -40,7 +40,7 @@ function buildChMain(){
       onSelect:(v)=>{ setWing(c, "ptap", null, v); ptf.setText(tapLab[v]); if (chRun[c.id] && chRun[c.id].chain) buildChannelChain(c); updateSummary(); }});
     ptf.title = "TAP POINT (ptap): de unde pleacă sendurile PRE (busuri, matrice și mainurile trimise PRE)";
     rT.appendChild(ptf);
-    const pTw = WP.wpar(L("tapwid", "TAP WIDTH", 0, 150, 151, "%", 100), +(W.tapwid ?? 100), (v)=>{ setWing(c, "tapwid", null, v); applyChannel(c); });
+    const pTw = WP.wpar(L("tapwid", "TAP WIDTH", -150, 150, 61, "%", 100), +(W.tapwid ?? 100), (v)=>{ setWing(c, "tapwid", null, v); applyChannel(c); });
     if (!stereo){ pTw.classList.add("ns"); pTw.title = "TAP WIDTH e doar pe canale stereo"; }
     rT.appendChild(pTw);
     const q = W.peq || {}, D = [[100], [1000], [10000]];
@@ -114,7 +114,7 @@ function buildRtMain(){
   if (!box || !cur || !isRoute(cur)) return;
   box.innerHTML = "";
   const r = cur, kind = r.kind, L = WM.L, rn = routeNode(kind, r.id), stereo = rn ? rn.nch === 2 : !r.mono;
-  const P_PAN = L("pan", "PAN", -100, 100, 201, "", 0), P_WID = L("wid", "WIDTH", 0, 150, 151, "%", 100), P_LVL = L("lvl", "LEVEL", -60, 10, 701, "dB", 0);
+  const P_PAN = L("pan", "PAN", -100, 100, 201, "", 0), P_WID = L("wid", "WIDTH", -150, 150, 61, "%", 100), P_LVL = L("lvl", "LEVEL", -60, 10, 701, "dB", 0);
   const row = (title)=>{ const x = WP.el("div", "wparams wfxrow"); x.appendChild(WP.el("div", "whst", title)); box.appendChild(x); return x; };
   if (kind === "bus" || kind === "mtx"){ // ca in WING Edit: toate canalele care trimit aici, setate odata
     const fr = WP.el("div", "feedbar"), fb = WP.el("button", "libbtn feedbtn", "FEED CONFIGURATION");

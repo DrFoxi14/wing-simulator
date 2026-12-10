@@ -44,6 +44,7 @@ function ccOptLab(k, x){ // eticheta din lista WING Edit pentru o valoare a unui
   if (k === "sdarec" || k === "sdbrec") return {POS:"MARKER POSITION", MARKER:"MARKER LIST", SESSION:"SESSION LIST"}[x] || x;
   if (k === "mcuenc") return /^M\d+$/.test(x) ? "V-POT " + x : /^E\d+$/.test(x) ? "V-POT EXT" + x.slice(1) : x === "JOG" ? "JOG WHEEL" : x;
   if (k === "other" && /^BRI/.test(x)) return {BRILAMP:"LAMP BRIGHTNESS", BRIGLOW:"GLOW BRIGHTNESS", BRIPATCH:"PATCH BRIGHTNESS"}[x] || x;
+  if (k === "action") return {GO:"SCENE GO", PREV:"PREV SCENE", NEXT:"NEXT SCENE", GOPREV:"GO PREV SCENE", GONEXT:"GO NEXT SCENE"}[x] || x;
   if (k === "session" && /^S\d+$/.test(x)) return "SESSION " + x.slice(1);
   if (k === "marker" && /^M\d+$/.test(x)) return "MARKER " + x.slice(1);
   return CC_PG_LAB[x] || CC_OTHER_LAB[x] || CC_USB_LAB[x] || x;
@@ -66,6 +67,7 @@ const CC_F = {
     PAGE:[["pg", CC_PG]], FDRPAGE:[["area", CC_AREAS], ["bank", "bank"]], VIEWPAGE:[["area", CC_AREAS], ["bank", "bank"]],
     OTHER:[["other", CC_OTHER_B], ["CCBK", [...CC_R(1, 16), "-1", "+1"]]],
     GPIO:[["GPIO", ["A", "B", "C", "D", "A-P", "B-P", "C-P", "D-P", "2S", "5S", "10S", "15S", "20S", "25S", "30S"]]], FSTART:[["ch", "ch"]],
+    SHOWCTL:[["action", ["GO", "PREV", "NEXT", "GOPREV", "GONEXT"]]], // SHOW CONTROL: ACTION, ca in WING Edit
     MIDICCT:CC_MIDI3("cc"), MIDICCP:CC_MIDI3("cc"), MIDINT:CC_MIDI3("note"), MIDINP:CC_MIDI3("note"), MIDIPGM:[["ch", "midich"], ["note", "pgm"]],
     USBPR:[["usbpr", ["PSTOP", "PLAY", "PPAUSE", "PPLST", "PPLPS", "PNEXT", "PPREV", "RSTOP", "RECORD", "RPAUSE", "RNEW"]]], // + PPLST / PPLPS din WING Edit 3.3
     SDRECA:[["sdrec", CC_SDREC]], SESSIONA:[["session", CC_R(1, 20, "S")]], MARKERA:[["marker", CC_R(1, 20, "M")]],
@@ -82,7 +84,7 @@ const CC_BTN_NAMES = {OFF:"NOT ASSIGNED", MUTE:"CH MUTE", SOLO:"CH SOLO", INS1:"
   SDRECB:"SD-2 RECORDER", SESSIONB:"SD-2 SESSION", MARKERB:"SD-2 MARKER"};
 const CC_FIELD_NAMES = {fx:"EFFECT PROCESSOR", mcuenc:"DAW V-POT", val:"MIDI CC VALUE", area:"AREA", GPIO:"GPIO FLAG", btn:"DAW BUTTON",
   note:"MIDI NOTE", pgm:"MIDI PROGRAM", CCBK:"CC BANK", cc:"MIDI CC", ch:"CHANNEL", send:"SEND TO", dca:"DCA", mgrp:"MUTE GROUP", par:"PARAMETER",
-  other:"OTHER", pg:"PAGE", bank:"BANK", mon:"MONITOR", sdrec:"ACTION", sdarec:"ACTION", sdbrec:"ACTION", session:"SESSION", marker:"MARKER", usbpr:"ACTION", tgt:"TARGET"};
+  other:"OTHER", pg:"PAGE", bank:"BANK", mon:"MONITOR", sdrec:"ACTION", sdarec:"ACTION", sdbrec:"ACTION", session:"SESSION", marker:"MARKER", usbpr:"ACTION", tgt:"TARGET", action:"ACTION"};
 const CC_MODES = ["USER", "2TRK", "WLIVE", "MGRP", "SHOW"];
 const CC_CMODES = ["HA", "GATE", "COMP", "FLT", "U1", "U2", "U3", "PAN"];
 const CC_NUM = {ch:[1, 76], ch48:[1, 48], par:[1, 41], midich:[1, 16], midi:[0, 127], bank:[1, 21], pgm:[1, 128]};
@@ -345,12 +347,12 @@ function ccBtn(n, key){
     const rec = ()=> (typeof SHOW !== "undefined" ? SHOW.list : []).find(y=>showTagNum(y.tag) === t);
     return {name:n.name || "#" + t, lit:()=>{ const r = rec(); return !!(r && SHOW.cur === r.id); }, press:()=>showRecallTag(t)};
   }
-  if (m === "SHOWCTL"){ // SHOW CONTROL: numele butonului spune comanda (GO, NEXT, PREV, GONEXT, GOPREV, UNDO)
-    const c = String(n.name || "").toUpperCase().replace(/\s+/g, "");
+  if (m === "SHOWCTL"){ // SHOW CONTROL: ACTION (GO, PREV, NEXT, GOPREV, GONEXT), ca in WING Edit; fara ACTION, numele butonului (si UNDO)
+    const c = String(n.action || n.name || "").toUpperCase().replace(/\s+/g, "");
     const A = {GO:()=>showGoSel(), NEXT:()=>{ showSelMove(1); buildCC(); }, PREV:()=>{ showSelMove(-1); buildCC(); },
       GONEXT:()=>showGoStep(1), GOPREV:()=>showGoStep(-1), UNDO:()=>{ if (SHOW.undo) showUndo(); }};
     if (!A[c]) return {name:"SHOW", lit:()=>ccView() === "library", press:()=>showView("library")};
-    return {name:c, lit:()=>c === "UNDO" ? !!SHOW.undo : false, press:A[c]};
+    return {name:n.action && n.name ? n.name : ({GOPREV:"GO PREV", GONEXT:"GO NEXT"}[c] || c), lit:()=>c === "UNDO" ? !!SHOW.undo : false, press:A[c]};
   }
   if (/^MIDI/.test(m)){
     const tog = m === "MIDICCT" || m === "MIDINT", k = key + ":" + m;

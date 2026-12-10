@@ -2105,14 +2105,14 @@ function routeInHdr(){
   $("inPhantom").textContent = r.pol ? "INV" : "—";
 }
 /* OUT DELAY pe BUS / MAIN / MTX (dly: on, mode, dly), ca in WING Edit: se aude si se scrie la EXPORT */
-const ROUTE_DLP = {M:WM.L("dly", "DELAY", 0, 170, 1701, "m", 0), FT:WM.L("dly", "DELAY", 0, 560, 561, "ft", 0),
-  MS:WM.L("dly", "DELAY", 0, 500, 1001, "ms", 0), SMP:WM.L("dly", "DELAY", 0, 24000, 24001, "smp", 0)};
+const ROUTE_DLP = {M:WM.L("dly", "DELAY", 0, 150, 1501, "m", 0), FT:WM.L("dly", "DELAY", 0.5, 500, 1000, "ft", 0.5), // ca pe WING: 0..150 m, 0,5..500 ft,
+  MS:WM.L("dly", "DELAY", 0.5, 500, 4996, "ms", 0.5), SMP:WM.L("dly", "DELAY", 16, 500, 485, "smp", 16)} /* 0,5..500 ms, 16..500 smp */;
 const dlyFromMs = (ms, mode)=> mode === "MS" ? ms : mode === "SMP" ? ms * 48 : mode === "FT" ? ms / 1000 * 343 / 0.3048 : ms / 1000 * 343;
 function setRouteDly(r, key, v){
   const d = r.dly || (r.dly = {on:false, mode:"M", v:0.1});
   if (key === "mode"){ // aceeasi intarziere, alta unitate
     const ms = wingDelayMs({on:true, dly:d.v, mode:d.mode}), P = ROUTE_DLP[v] || ROUTE_DLP.M;
-    d.mode = v; d.v = +Math.min(P.max ?? P.b ?? 1e9, Math.max(0, dlyFromMs(ms, v))).toFixed(3);
+    d.mode = v; d.v = +Math.min(P.b, Math.max(P.a, dlyFromMs(ms, v))).toFixed(3);
   } else d[key] = key === "on" ? !!v : +v;
   r.delay_ms = +wingDelayMs({on:d.on, dly:d.v, mode:d.mode}).toFixed(3);
   const n = routeNode(r.kind, r.id);
@@ -2128,12 +2128,12 @@ function buildRouteInput(){
   row("Sursă", $("inSrc").textContent);
   { // INPUT ca in WING Edit: TRIM si BAL pe butoane rotative (rotita, tras, dublu-clic = 0), INVERT
     const wrap = document.createElement("div"); wrap.className = "rtdly rtinp";
-    const kT = WP.wpar(WM.L("trim", "TRIM", -18, 18, 73, "dB", 0), +(r.trim_db || 0), (v)=>{
+    const kT = WP.wpar(WM.L("trim", "TRIM", -18, 18, 361, "dB", 0), +(r.trim_db || 0), (v)=>{ // pasi de 0,1 dB, ca pe WING
       r.trim_db = v; routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); });
     const pb = WP.obtn("INVERT", !!r.pol, (v)=>{ r.pol = !!v; routeInHdr(); applyRoute(r.kind, r); refreshChain(); refreshFlow(); updateSummary(); });
     pb.title = "Ø: polaritatea întoarsă (in.set/inv)";
     wrap.append(kT);
-    if (!r.mono) wrap.append(WP.wpar(WM.L("bal", "BAL", -9, 9, 37, "dB", 0), +(r.bal_db || 0), (v)=>{
+    if (!r.mono) wrap.append(WP.wpar(WM.L("bal", "BAL", -9, 9, 181, "dB", 0), +(r.bal_db || 0), (v)=>{
       r.bal_db = v; routeInHdr(); applyRoute(r.kind, r); updateSummary(); }));
     wrap.append(pb); box.appendChild(wrap);
   }
@@ -4140,7 +4140,7 @@ function buildChannelChain(c){
   pre.connect(muteG); muteG.connect(fader);
   pre.connect(soloPfl); soloPfl.connect(nodes.pflBus || nodes.soloBus);
   panner.connect(soloAfl); soloAfl.connect(nodes.soloBus);
-  /* WIDTH pe canalele stereo (0-150 %): M / S, inainte de pan */
+  /* WIDTH pe canalele stereo (-150..150 %): M / S, inainte de pan */
   let wd = null;
   if (nch === 2){ wd = mkWidth(); fader.connect(wd.in); wd.out.connect(panner); } else fader.connect(panner);
   fader.connect(an); pre.connect(anPre);
@@ -4338,7 +4338,7 @@ function monSrcNode(src){
   const n = routeNode(m[1].toLowerCase(), m[1] + m[2]); return n ? n.out : null;
 }
 function setWidth(wd, w, t){
-  w = clamp(+w || 0, 0, 1.5);
+  w = clamp(+w || 0, -1.5, 1.5); // -150..150 %: sub 0 canalele L / R se inverseaza, ca pe WING
   const a = (1 + w) / 2, b = (1 - w) / 2;
   wd.g.ll.gain.setTargetAtTime(a, t, 0.02); wd.g.rr.gain.setTargetAtTime(a, t, 0.02);
   wd.g.lr.gain.setTargetAtTime(b, t, 0.02); wd.g.rl.gain.setTargetAtTime(b, t, 0.02);

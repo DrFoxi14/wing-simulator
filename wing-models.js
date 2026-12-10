@@ -133,7 +133,7 @@ const WM = (()=>{
     {id:"BLISS", name:"ETERNAL BLISS", face:"elysia", hw:"după Elysia mpressor", params:[
       L("thr", "THR", -50, 0, 101, "dB", -20), E("ratio", "RATIO", [1.2, 1.3, 1.6, 2, 3, -1, -2, -3, -4], 2),
       L("att", "ATTACK", 0.4, 150, 65, "ms", 10), G("rel", "RELEASE", 5, 1200, 65, "ms", 200),
-      B("afast", "AUTO FAST"), B("alog", "ANTI LOG"), B("glon", "GR LIMIT"), L("glim", "GR LIMIT", -21, 0, 43, "dB", -12),
+      B("afast", "AUTO FAST"), B("alog", "ANTI LOG"), B("glon", "GR LIMIT ON"), L("glim", "GR LIMIT", -21, 0, 43, "dB", -12),
       GAIN(), MIX()]},
     {id:"NSTR", name:"NO-STRESSOR", face:"dist", hw:"după Empirical Labs Distressor", params:[
       L("in", "INPUT", 0, 10, 101, "", 5), L("out", "OUTPUT", 0, 10, 101, "", 5),

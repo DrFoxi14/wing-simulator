@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.17 — SHOW CONTROL cu ACTION, GR LIMIT ON)
+
+- CUSTOM CONTROLS → SHOW CONTROL are câmpul **ACTION**: SCENE GO / PREV SCENE / NEXT SCENE / GO PREV SCENE / GO NEXT SCENE
+  (action = GO / PREV / NEXT / GOPREV / GONEXT), ca în WING Edit; butoanele vechi, fără ACTION, merg tot după nume.
+- DELAY (canal și BUS / MAIN / MTX) cu domeniile WING: 0–150 m, 0,5–500 ft, 0,5–500 ms, 16–500 smp.
+- WIDTH și TAP WIDTH: -150…150 % în pași de 5 %, ca pe WING (sub 0 stereo-ul se inversează).
+- TRIM și BAL (canal, AUX, BUS, MAIN, MTX) în pași de 0,1 dB, ca pe WING.
+- ETERNAL BLISS: butonul glon se numește GR LIMIT ON (glim rămâne GR LIMIT), ca în WING Edit.
+
 ## Ce face (v17.16 — DIRECT IN MON.PH / MON.SPK / MON.BUS, VSS3 ca în WING Edit)
 
 - Matrice → DIRECT INPUT → SOURCE: OFF / AES / MON.PH / MON.SPK / MON.BUS, cu numele din WING Edit.
