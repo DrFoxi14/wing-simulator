@@ -50,6 +50,18 @@ const CC_F = {
     SDRECA:[["sdrec", CC_SDREC]], SESSIONA:[["session", CC_R(1, 20, "S")]], MARKERA:[["marker", CC_R(1, 20, "M")]],
     SDRECB:[["sdrec", CC_SDREC]], SESSIONB:[["session", CC_R(1, 20, "S")]], MARKERB:[["marker", CC_R(1, 20, "M")]]}
 };
+/* numele modurilor, asa cum le arata WING Edit in lista (valoarea din scena ramane codul) */
+const CC_ENC_NAMES = {OFF:"NOT ASSIGNED", FDR:"FADER", PAN:"PAN", DCA:"DCA FADER", SSND:"SEL BUS SEND", FSND:"FIXED BUS SEND", FX:"FX PARAMETER",
+  DAWMCU:"DAW V-POTS", MON:"MONITORING", OTHER:"OTHER", MIDICC:"MIDI CC", "SD A":"SD-1 RECORDER", "SD B":"SD-2 RECORDER"};
+const CC_BTN_NAMES = {OFF:"NOT ASSIGNED", MUTE:"CH MUTE", SOLO:"CH SOLO", INS1:"CH INSERT PRE ON/OFF", INS2:"CH INSERT POST ON/OFF", MGRP:"MUTE GROUP",
+  DCAMUTE:"DCA MUTE", SOF:"SENDS ON FDR", SPILL:"FADER SPILL", FXPAR:"FX PAR", DAWBTN:"DAW BUTTONS", DAWENC:"DAW V-POTS", CHPAGE:"CH PAGE",
+  PAGE:"GLOBAL PAGE", FDRPAGE:"FADER PAGE", VIEWPAGE:"OVERVIEW PAGE", OTHER:"OTHER", GPIO:"GPIO", FSTART:"FADER START", SHOWCTL:"SHOW CONTROL",
+  SCENES:"SCENE RECALL", MIDICCT:"MIDI CC (TOGGLE)", MIDICCP:"MIDI CC (PUSH)", MIDINT:"MIDI NOTE (TOGGLE)", MIDINP:"MIDI NOTE (PUSH)",
+  MIDIPGM:"MIDI PGM CHANGE", USBPR:"USB PLAY/REC", SDRECA:"SD-1 RECORDER", SESSIONA:"SD-1 SESSION", MARKERA:"SD-1 MARKER",
+  SDRECB:"SD-2 RECORDER", SESSIONB:"SD-2 SESSION", MARKERB:"SD-2 MARKER"};
+const CC_FIELD_NAMES = {fx:"EFFECT PROCESSOR", mcuenc:"DAW V-POT", val:"MIDI CC VALUE", area:"AREA", GPIO:"GPIO FLAG", btn:"DAW BUTTON",
+  note:"MIDI NOTE", pgm:"MIDI PROGRAM", CCBK:"CC BANK", cc:"MIDI CC", ch:"CHANNEL", send:"SEND TO", dca:"DCA", mgrp:"MUTE GROUP", par:"PARAMETER",
+  other:"OTHER", pg:"PAGE", bank:"BANK", mon:"MONITOR", sdrec:"ACTION", sdarec:"ACTION", sdbrec:"ACTION", session:"SESSION", marker:"MARKER", usbpr:"ACTION", tgt:"TARGET"};
 const CC_MODES = ["USER", "2TRK", "WLIVE", "MGRP", "SHOW"];
 const CC_CMODES = ["HA", "GATE", "COMP", "FLT", "U1", "U2", "U3", "PAN"];
 const CC_NUM = {ch:[1, 76], ch48:[1, 48], par:[1, 41], midich:[1, 16], midi:[0, 127], bank:[1, 21], pgm:[1, 128]};
@@ -577,7 +589,7 @@ function ccChOpts(max){
   return out;
 }
 function ccField(n, row, k, kind, onCh){
-  const sel = document.createElement("select"); sel.className = "ccf"; sel.title = k;
+  const sel = document.createElement("select"); sel.className = "ccf"; sel.title = (k === "ch" && kind === "midich" ? "MIDI CH" : CC_FIELD_NAMES[k] || k);
   let opts;
   if (kind === "ch" || kind === "ch48") opts = ccChOpts(kind === "ch" ? 76 : 48);
   else if (kind === "dca") opts = dcas.map(d=>[ccDcaVal(d), d.id + (d.name ? " · " + d.name : "")]);
@@ -648,7 +660,7 @@ function buildCCSetup(){
       const nm = document.createElement("input"); nm.type = "text"; nm.maxLength = 16; nm.value = n.name || ""; nm.placeholder = "CONTROL NAME"; nm.title = "CONTROL NAME (16 caractere)"; nm.className = "ccname";
       nm.addEventListener("change", ()=>{ n.name = nm.value.slice(0, 16); buildCC(); });
       const ms = document.createElement("select"); ms.className = "ccf ccmode";
-      for (const m of (row === "enc" ? CC_ENC : CC_BTN)){ const o = el("option", "", m); o.value = m; ms.appendChild(o); }
+      for (const m of (row === "enc" ? CC_ENC : CC_BTN)){ const o = el("option", "", (row === "enc" ? CC_ENC_NAMES : CC_BTN_NAMES)[m] || m); o.value = m; ms.appendChild(o); }
       if (![...ms.options].some(o=>o.value === n.mode)){ const o = el("option", "", n.mode); o.value = n.mode; ms.prepend(o); }
       ms.value = n.mode || "OFF"; ms.addEventListener("change", ()=>{ ccSetMode(n, row, ms.value); buildCC(); buildCCSetup(); });
       r.append(nm, ms);

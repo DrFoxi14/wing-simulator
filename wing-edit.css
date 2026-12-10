@@ -1167,3 +1167,8 @@ body.nofm-ch .bstrip.chs .wfmt, body.nofm-bus .busstrip .wfmt, body.nofm-dca .dc
 .moncol .msro b{color:#e2bf1d;font-weight:600;letter-spacing:.04em}
 /* TOUCH AND HOLD EDIT: controlul s-a armat, acum se poate misca */
 .armed{outline:2px solid #e2bf1d;outline-offset:1px}
+/* WING-LIVE: starea cardurilor SD */
+.wlsd{border-collapse:collapse;font-size:11px;letter-spacing:.04em;margin:4px 0 6px}
+.wlsd th{color:#e2bf1d;font-weight:600;text-align:left;padding:3px 14px 3px 0;border-bottom:1px solid #333}
+.wlsd td{padding:2px 14px 2px 0;color:#ddd}
+.wlsd td:first-child{color:#888}

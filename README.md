@@ -6,6 +6,25 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v16.0 — CUSTOM CONTROLS: numele modurilor din WING Edit)
+
+- În **SETUP → Custom Controls**, lista de moduri arată numele din WING Edit, nu codurile:
+  - de pildă NOT ASSIGNED, SEL BUS SEND, FIXED BUS SEND, FX PARAMETER, MONITORING;
+  - CH INSERT PRE ON/OFF, SENDS ON FDR, OVERVIEW PAGE, SCENE RECALL, MIDI CC (TOGGLE);
+  - SD-1 RECORDER, SD-2 MARKER și celelalte.
+- Scena păstrează codul (`SSND`, `INS1`…), ca înainte.
+- Câmpurile modului își spun numele când ții mouse-ul pe ele: EFFECT PROCESSOR, MIDI CH,
+  MIDI CC VALUE, CC BANK, GPIO FLAG…
+
+## Ce face (v15.9 — WING-LIVE: starea cardurilor SD)
+
+- Pagina **WING-LIVE** are acum tabelul **SD CARD 1/2**, ca în panoul WING-LIVE din WING Edit:
+  - **SD STATE**: NO CARD sau IDLE;
+  - **SESSION COUNT** și **SESSION NAME**;
+  - **SESSIONLEN**, **TRACKS** și **SRATE**;
+  - **MARKER COUNT**.
+- SD SIZE și SD FREE rămân „—”: pe simulator ai doar folderul copiat de pe card, nu cardul.
+
 ## Ce face (v15.8 — ROUTING: WLIVE PLAY / WLIVE REC; matrice: DIRECT INPUT)
 
 - În ROUTING, grupul cardului are numele din WING Edit cu placa WING-LIVE:

@@ -44,7 +44,28 @@ function markRebuild(){
   // un marker pe ambele carduri (aceeasi apasare) apare o data
   const near = Math.round(0.05 * (REC.rate || 48000));
   MARK.list = L.filter((m, i)=>!(i && m.src !== "USER" && L[i - 1].src !== "USER" && L[i - 1].src !== m.src && Math.abs(m.t - L[i - 1].t) < near));
-  markUI();
+  markUI(); wlSdInfo();
+}
+/* starea cardurilor, ca in panoul WING-LIVE din WING Edit (SD STATE, SESSION COUNT, ...);
+   pe simulator ai doar folderul copiat de pe card, asa ca SD SIZE / SD FREE nu se stiu */
+function wlSdInfo(){
+  const box = document.getElementById("wlSdInfo"); if (!box) return;
+  const C = [1, 2].map(cn=>REC.cards[cn]), G = [1, 2].map(cn=>REC.groups[cn]);
+  const rows = [
+    ["SD STATE", (c)=>c ? "IDLE" : "NO CARD"],
+    ["SD SIZE", ()=>"—"], ["SD FREE", ()=>"—"],
+    ["SESSION COUNT", (c, i)=>c ? String(G[i] ? Object.keys(G[i]).length : 1) : "—"],
+    ["SESSION NAME", (c)=>c ? ((c.selog && c.selog.name) || c.label || "—") : "—"],
+    ["SESSIONLEN", (c)=>{ if (!c) return "—"; const S = Math.floor(c.frames / (c.rate || 48000)), h = Math.floor(S / 3600);
+      return (h ? h + ":" : "") + String(Math.floor(S / 60) % 60).padStart(2, "0") + ":" + String(S % 60).padStart(2, "0"); }],
+    ["TRACKS", (c)=>c ? String(c.ch) : "—"],
+    ["SRATE", (c)=>c ? (c.rate / 1000) + " kHz" : "—"],
+    ["MARKER COUNT", (c)=>c ? String(c.selog ? c.selog.markers.length : 0) : "—"]];
+  const t = document.createElement("table"); t.className = "wlsd";
+  const hr = t.insertRow(); for (const x of ["", "SD CARD 1", "SD CARD 2"]){ const th = document.createElement("th"); th.textContent = x; hr.appendChild(th); }
+  for (const [lab, f] of rows){ const r = t.insertRow(); r.dataset.k = lab; r.insertCell().textContent = lab; C.forEach((c, i)=>{ r.insertCell().textContent = f(c, i); }); }
+  box.innerHTML = ""; box.appendChild(t);
+  box.title = "SD SIZE / SD FREE: pe simulator ai doar folderul copiat de pe card, nu cardul";
 }
 function markJump(dir){
   if (!MARK.list.length || !REC.len) return;
