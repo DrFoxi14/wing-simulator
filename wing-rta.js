@@ -194,8 +194,8 @@ function rtaControls(box, pre){
   box.appendChild(WP.obtn("AUTO", !!c[k("auto")], (v)=>{ c[k("auto")] = !!v; (pre === "rta" ? rtaSt : rtaEqSt).top = null; sg(); }));
   if (pre === "eq"){ // RTA VIEW pe pagina EQ (ce_data/cfg/rta), ca pe WING
     box.appendChild(WP.wseg("RTA TAP", ["PRE", "POST"], rtav.cheqtap, (v)=>{ rtav.cheqtap = v; rtaEqSt.v = null; rtaEqSt.top = null; }));
-    box.appendChild(sel("RTA DISPLAY", RTAV_MODES.map(m=>[m, m === "Off" ? "OFF" : m]), rtav.eqdisp, (v)=>{ rtav.eqdisp = v; }));
-    box.appendChild(sel("RTA COLOR", RTAV_COLS.map(m=>[m, rtavColName(m)]), rtav.eqcol, (v)=>{ rtav.eqcol = v; }));
+    box.appendChild(sel("SIZE/MODE", RTAV_MODES.map(m=>[m, m === "Off" ? "OFF" : m]), rtav.eqdisp, (v)=>{ rtav.eqdisp = v; })); // ca in EQ/RTA SETTINGS din WING Edit
+    box.appendChild(sel("COLOR", RTAV_COLS.map(m=>[m, rtavColName(m)]), rtav.eqcol, (v)=>{ rtav.eqcol = v; }));
   }
 }
 /* RTA VIEW (ce_data/cfg/rta): pe pagina EQ TAP (cheqtap PRE = inainte de EQ,

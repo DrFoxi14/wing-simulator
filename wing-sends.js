@@ -32,7 +32,7 @@ function buildChMain(){
   if (c.kind !== "aux"){
     const blk = {G:"GATE", E:"EQ", D:"DYN", I:"INS 1"}, ord = String(W.proc || "GEDI").split("");
     const taps = ["IN", "FILT", "3", "4", "5", "PFL", "AFL", "POST"];
-    const tapLab = {IN:"IN · intrare", FILT:"FILT · după filtru", 3:"3 · după " + blk[ord[0]], 4:"4 · după " + blk[ord[1]], 5:"5 · după " + blk[ord[2]],
+    const tapLab = {IN:"IN · intrare", FILT:"FILT · după filtru", 3:"TAP 3 · după " + blk[ord[0]], 4:"TAP 4 · după " + blk[ord[1]], 5:"TAP 5 · după " + blk[ord[2]],
       PFL:"PFL · după procesare", AFL:"AFL · după fader", POST:"POST · după pan"};
     const rT = row("TAP POINT");
     const pt = String(W.ptap || "PFL").toUpperCase();

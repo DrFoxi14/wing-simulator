@@ -6,12 +6,19 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.3 — numele prizelor ca în WING Edit)
+
+- Prizele 3 / 4 / 5 ale canalului (TAP POINT la senduri și KEY TAP la gate / dinamică) apar ca TAP 3 / TAP 4 / TAP 5.
+- KEY TAP pe busuri, mainuri și matrice: BUS, PRE FDR (PFL), POST FDR (AFL), POST PROC (DYN), POST EQ (EQ),
+  POST INS2 (INS2). În scenă se scriu tot valorile WING (PFL, AFL, DYN, EQ, INS2).
+- Pe pagina EQ bara se cheamă EQ/RTA SETTINGS, cu SIZE/MODE și COLOR, ca fereastra din WING Edit.
+
 ## Ce face (v17.2 — RTA pe FILTER și pe HOME, ca în WING Edit)
 
 - Pagina FILTER arată RTA-ul în spatele curbei, cu RTA TAP (chflttap): PRE = înainte de filtru, POST = după.
 - HOME → OVERVIEW: RTA DISPLAY (OFF / 1/3 / FULL), RTA COLOR și RTA TAP (IN / EQ / POST), desenat pe
   mini-graficul EQ (homedisp / homecol / hometap din scenă).
-- Pe pagina EQ setările se cheamă acum ca în WING Edit: RTA TAP, RTA DISPLAY, RTA COLOR.
+- Pe pagina EQ: RTA TAP (PRE / POST EQ).
 - Toate se citesc din scenă (ce_data/cfg/rta) și se scriu la EXPORT doar dacă s-au schimbat.
 
 ## Ce face (v17.1 — MAIN METER pe SEL_CH)

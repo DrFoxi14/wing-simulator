@@ -335,7 +335,7 @@ const WP = (()=>{
         sub.appendChild(wpar(G("q", "Q", 0.44, 10, 181, "", 2), +(s.q ?? 2), (v)=>ctx.setSc("q", v)));
         if (ctx.keyTaps){
           const taps = ctx.keyTaps, t0 = String(s.tap || taps[0]).toUpperCase();
-          const tp = wpar(E("tap", "KEY TAP", taps, taps[0]), taps.includes(t0) ? t0 : taps[0], (v)=>ctx.setSc("tap", v));
+          const tp = wpar(Object.assign(E("tap", "KEY TAP", taps, taps[0]), {vlab:taps.includes("BUS") ? TAP_VLAB_RT : TAP_VLAB}), taps.includes(t0) ? t0 : taps[0], (v)=>ctx.setSc("tap", v));
           if (String(s.src || "SELF").toUpperCase().replace("SHELF", "SELF") === "SELF"){ tp.classList.add("ns"); tp.title = "Priza contează doar când KEY SOURCE e alt canal."; }
           sub.appendChild(tp);
         }
@@ -719,6 +719,10 @@ const WP = (()=>{
     };
   }
 
+  /* numele prizelor ca in WING Edit: pe canal 3 / 4 / 5 = TAP 3 / 4 / 5; pe bus / main / matrice
+     PFL = PRE FDR, AFL = POST FDR, DYN = POST PROC, EQ = POST EQ, INS2 = POST INS2 */
+  const TAP_VLAB = {"3":"TAP 3", "4":"TAP 4", "5":"TAP 5"};
+  const TAP_VLAB_RT = {PFL:"PRE FDR", AFL:"POST FDR", DYN:"POST PROC", EQ:"POST EQ", INS2:"POST INS2"};
   /* ---------- FILTER SETUP ---------- */
   /* FFT-ul semnalului (in spate), ca pe WING: pe EQ, pe FILTER si pe mini-graficul din HOME */
   function drawFftBg(g, fft, W, top, gh){

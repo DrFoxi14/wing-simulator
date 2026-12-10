@@ -363,6 +363,7 @@ const WM = (()=>{
   function fmt(p, v){
     if (p.t === "bool") return v ? "ON" : "OFF";
     if (p.t === "enum"){
+      if (p.vlab && p.vlab[v] != null) return p.vlab[v]; // numele afisate (ex. prizele: TAP 3, PRE FDR, POST INS2)
       if (v === 999 || v === "999") return "∞";
       if (p.key === "ratio" && typeof v === "number") return v + ":1";
       if (p.key === "rel" && typeof v === "number") return v + " s";
