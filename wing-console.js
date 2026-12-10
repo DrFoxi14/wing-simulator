@@ -45,11 +45,39 @@ const CONS_SPEC = [
     B_("harmt", "a", "HA REMOTE AES50 A"), B_("harmt", "b", "HA REMOTE AES50 B"), B_("harmt", "c", "HA REMOTE AES50 C"),
     B_("csync", "a", "AES50 A CUST"), B_("csync", "b", "AES50 B CUST"), B_("csync", "c", "AES50 C CUST")]]];
 /* OPERATION (WING Edit): preferintele aplicatiei, nu ale scenei; se tin in browser (wingsim.ops) */
-const OPS_KEY = "wingsim.ops", OPS_DEF = {ccflash:true, wheel:true, mtr50:false, fmch:true, fmbus:true, fmdca:true, fmmain:true, fmmtx:true};
+const OPS_KEY = "wingsim.ops", OPS_DEF = {ccflash:true, wheel:true, restore:true, mtr50:false, fmch:true, fmbus:true, fmdca:true, fmmain:true, fmmtx:true};
 const OPS = (()=>{ try{ return Object.assign({}, OPS_DEF, JSON.parse(localStorage.getItem(OPS_KEY) || "{}")); }catch(_){ return Object.assign({}, OPS_DEF); } })();
-const OPS_SPEC = [["ccflash", "CC TAP TEMPO FLASH"], ["wheel", "ENABLE MOUSE WHEEL"], // ordinea din WING Edit
+const OPS_SPEC = [["ccflash", "CC TAP TEMPO FLASH"], ["wheel", "ENABLE MOUSE WHEEL"], ["restore", "RESTORE WINDOWS AT STARTUP"], // ordinea din WING Edit
   ["fmch", "CHANNEL FADER-METERS"], ["fmbus", "BUS FADER-METERS"], ["fmdca", "DCA FADER-METERS"], ["fmmain", "MAIN FADER-METERS"], ["fmmtx", "MATRIX FADER-METERS"],
   ["mtr50", "REDUCED METER UPDATE RATE (50%)"]];
+/* RESTORE WINDOWS AT STARTUP: pagina, canalul (sau busul / mainul / matricea) si tab-ul
+   la care ai ramas se redeschid cand pornesti din nou simulatorul */
+const OPS_UI_KEY = "wingsim.ui";
+let opsUiLock = false;
+function opsUiSave(){
+  if (opsUiLock || OPS.restore === false) return;
+  const v = document.querySelector(".wscreen .view.on"), c = (typeof cur !== "undefined" && cur) || null;
+  const s = {view:v ? v.dataset.view : "home", tab:typeof chTab !== "undefined" ? chTab : "home"};
+  if (c && c.id){ s.ch = c.id; if (typeof isRoute === "function" && isRoute(c)) s.kind = c.kind; }
+  try{ localStorage.setItem(OPS_UI_KEY, JSON.stringify(s)); }catch(_){}
+}
+function opsRestoreUi(){
+  for (const fn of ["showView", "showChTab", "loadChannel", "loadRoute"]){
+    const f = window[fn]; if (typeof f !== "function" || f.opsWrap) continue;
+    const w = function(){ const r = f.apply(this, arguments); opsUiSave(); return r; }; w.opsWrap = true; window[fn] = w;
+  }
+  if (OPS.restore === false) return false;
+  let s = null; try{ s = JSON.parse(localStorage.getItem(OPS_UI_KEY) || "null"); }catch(_){}
+  if (!s || typeof s !== "object") return false;
+  opsUiLock = true;
+  try{
+    if (s.kind && typeof routeEntry === "function" && routeEntry(s.kind, s.ch)) loadRoute(s.kind, s.ch);
+    else if (s.ch && typeof stripById === "function" && stripById(s.ch)){ loadChannel(s.ch); if (typeof $ === "function" && $("chSel")) $("chSel").value = s.ch; }
+    if (s.tab && document.querySelector('#chTabs [data-tab="' + s.tab + '"]')) showChTab(s.tab);
+    if (s.view && document.querySelector('.wscreen .view[data-view="' + s.view + '"]')) showView(s.view);
+  }catch(_){}
+  opsUiLock = false; return true;
+}
 function weWheelOn(){ return OPS.wheel !== false; } // rotita mouse-ului pe butoane, fadere si grafice
 function opsApply(){
   const b = document.body; if (!b) return;

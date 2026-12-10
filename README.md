@@ -6,6 +6,15 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v14.3 — RESTORE WINDOWS AT STARTUP)
+
+- În **SETUP → Consolă → OPERATION (WING Edit)** apare **RESTORE WINDOWS AT STARTUP**,
+  pornit implicit. Când redeschizi simulatorul, revii la pagina la care ai rămas
+  (HOME, ROUTING, METERS, SETUP…), la canalul, busul, mainul sau matricea
+  selectată și la tab-ul ei (EQ, DYN, SENDS…).
+- Oprit = simulatorul pornește mereu pe HOME, CH1.
+- Ordinea butoanelor e cea din WING Edit.
+
 ## Ce face (v14.2 — MIDI / DAW / OSC cu numele din WING Edit)
 
 - **SETUP → Consolă** folosește acum etichetele din WING Edit:
