@@ -151,7 +151,8 @@ function setSrcField(src, key, v){
   const p = srcParts(src); if (!p) return;
   const e = rtInEntry(p.grp, p.n, true);
   if (v === "" || v === false || v == null || (key === "mode" && v === "M")) delete e[key]; else e[key] = v;
-  const users = strips.filter(c=>{ const s = srcParts(srcOf(c)); return s && s.grp === p.grp && Math.abs(s.n - p.n) <= 1; }).map(c=>c.id);
+  const near = (x)=>{ const s = srcParts(x); return s && s.grp === p.grp && Math.abs(s.n - p.n) <= 1; };
+  const users = strips.filter(c=> near(srcOf(c)) || (typeof patchSrc === "function" && near(patchSrc(srcOf(c))))).map(c=>c.id); // si canalele pe USER PATCH
   if (key === "mode") rtRewire(users);
   if (p.grp === "OSC" && typeof applyOsc === "function") applyOsc(p.n); // MUTE pe oscilator
   if (p.grp === "USR" && typeof applyUsr === "function") applyUsr(p.n); // MUTE / Ø / ST pe user signal

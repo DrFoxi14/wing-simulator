@@ -15,9 +15,15 @@ Live: **https://drfoxi14.github.io/wing-simulator/**
 - Gain-ul e pe **sursă**, deci se schimbă toate canalele de pe ea și send-urile **PRE** spre monitoare, ca pe consolă.
   Compresorul canalului reacționează și el (un +6 dB la gain iese mai puțin după compresor).
 - **SRC SOLO** și portul **USB REC** ascultă sursa după preamp, ca pe WING. A/B „brut” rămâne pista neatinsă.
-- Sursele fără preamp (CRD, USB, AUX, PLAY, USR, OSC, busuri) nu au gain virtual și nici clipping.
+- Sursele fără preamp (CRD, USB, AUX, PLAY, OSC, busuri) nu au gain virtual și nici clipping. Un canal pe
+  **USER PATCH** aude preamp-ul intrării fizice pe care e patch-uit (USR30 → A16 = gain-ul lui A16).
+- Pe surse **stereo** fiecare port al perechii are gain-ul lui (stânga = portul impar, dreapta = cel par).
+- **Referința** se ia doar la **LOAD .snap** și la RESET. SHOW RECALL, SNIPPET și UNDO nu o mută: dacă o scenă
+  are alt gain, schimbarea se aude, ca pe un WING care cântă înregistrarea.
 - Atenție: dacă gain-ul a fost schimbat **în timpul** slujbei, .snap-ul nu mai corespunde cu înregistrarea, deci
-  referința e greșită. Iar când scazi gain-ul, scade și zgomotul de fond al pistei (pe consolă nu chiar așa).
+  referința e greșită. La fel dacă faci EXPORT și apoi LOAD pe fișierul nou: gain-ul nou devine referința.
+  Iar când scazi gain-ul, scade și zgomotul de fond al pistei (pe consolă nu chiar așa).
+- Teste headless (Chrome + Playwright): `python3 tests/test_gain.py .` și `python3 tests/test_gain_cases.py .`.
 - 48V se vede, dar încă nu schimbă sunetul.
 
 ## Ce face (v17.47 — LAB: simulare de microfonie; planul AI-ului de mixat)
