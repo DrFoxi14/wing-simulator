@@ -6,6 +6,20 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Ce face (v17.48 — GAIN virtual: gain-ul preamp-ului se aude, cu clipping)
+
+- **GAIN schimbă acum sunetul** pe sursele cu preamp (LCL, A, B, C). Pista de pe card e înregistrată după preamp,
+  cu gain-ul din scena încărcată; acela e punctul de referință. Rotești GAIN cu +6 dB → canalul primește +6 dB.
+- **Clipping ca la convertorul A/D**: ce trece de 0 dBFS după gain e tăiat (formă de undă plată), exact ce s-ar
+  întâmpla pe WING. TRIM vine după convertor: scade nivelul, dar nu repară un clipping.
+- Gain-ul e pe **sursă**, deci se schimbă toate canalele de pe ea și send-urile **PRE** spre monitoare, ca pe consolă.
+  Compresorul canalului reacționează și el (un +6 dB la gain iese mai puțin după compresor).
+- **SRC SOLO** și portul **USB REC** ascultă sursa după preamp, ca pe WING. A/B „brut” rămâne pista neatinsă.
+- Sursele fără preamp (CRD, USB, AUX, PLAY, USR, OSC, busuri) nu au gain virtual și nici clipping.
+- Atenție: dacă gain-ul a fost schimbat **în timpul** slujbei, .snap-ul nu mai corespunde cu înregistrarea, deci
+  referința e greșită. Iar când scazi gain-ul, scade și zgomotul de fond al pistei (pe consolă nu chiar așa).
+- 48V se vede, dar încă nu schimbă sunetul.
+
 ## Ce face (v17.47 — LAB: simulare de microfonie; planul AI-ului de mixat)
 
 - **LAB** (butonul nou din stânga, nu e o pagină din WING Edit) → **MICROFONIE**: microfoanele bifate „aud” PA-ul (un MAIN sau MTX) și un monitor de scenă (un bus), fiecare cu distanță (întârzierea prin aer), cuplaj și amplificarea dintre mixer și difuzor, plus rezonanțele camerei (BISERICĂ MARE / SALĂ MICĂ / NEUTRĂ).
@@ -2117,8 +2131,8 @@ Parametrii care până acum erau doar afișați se aud și ei:
   sursei, **TRIM**, **Ø** (polaritate), **BAL** pe canale stereo și **DELAY**
   de intrare (metri / feet / ms / sample). Toate se aud: de exemplu CH11
   Amvon are în scenă DELAY 3,8 m = 11,08 ms, acum aplicat; TRIM-ul din scenă
-  (ex. CH25 +6,6 dB) la fel. GAIN și 48V se văd, dar nu schimbă sunetul —
-  pista de pe card e înregistrată deja după preamp.
+  (ex. CH25 +6,6 dB) la fel. (v17.48: GAIN se aude ca gain virtual, cu
+  clipping la 0 dBFS; 48V se vede, dar nu schimbă sunetul.)
 
 ## Ce face (v5.5 — rack-ul FX și inserturile, ca pe WING)
 
