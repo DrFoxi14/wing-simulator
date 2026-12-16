@@ -22,7 +22,7 @@ function recPortSrc(k){
   const hit = srcListenCh(patchSrc ? patchSrc(src) || src : src); if (!hit) return null;
   const c = strips.find(x=>x.id === hit.id), cs = srcParts(srcOf(c));
   const side = (hit.chain.nch === 2 && cs && cs.grp === p.grp && p.n === cs.n + 1) ? 1 : 0; // a doua jumatate a perechii ST
-  return {node:hit.chain.rawIn, ch:side, src};
+  return {node:hit.chain.srcOut || hit.chain.rawIn, ch:side, src}; // dupa preamp (GAIN virtual), ca pe WING
 }
 function recStart(){
   if (!actx || !nodes){ $("status").textContent = "pornește întâi audio-ul (▶ Ascultă mixul)."; return false; }
