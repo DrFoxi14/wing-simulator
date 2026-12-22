@@ -6,6 +6,46 @@ fiecare — inclusiv ce se întâmplă dacă faci greșit.
 
 Live: **https://drfoxi14.github.io/wing-simulator/**
 
+## Auto Mix
+
+Butonul **Auto Mix** deschide o filă separată cu un demo de 35 de canale. Apasă
+**Pornește scena**, apoi pornește și oprește oricare dintre cei 20 de soliști.
+Poți lăsa mai mulți soliști să cânte simultan. Auto Mix urmărește semnalul audio
+al fiecărui microfon și mișcă faderele și trimiterile monitor ale scenei.
+
+Selectorul **Ascultă** comută între Main, Bus 5 și Bus 6. Demo-ul pornește cu
+low-cut și EQ de soundcheck. Butonul **Auto Mix** din fila demo revine la control
+manual și poate relua automatizarea. **Oprește scena** oprește redarea.
+
+Fișierele audio sintetice sunt incluse. Demo-ul rulează dintr-un server static
+local, de exemplu `python3 -m http.server 8097 --bind 127.0.0.1`, la adresa
+`http://127.0.0.1:8097/?autoMix=1`. Pentru regenerare, folosește Python din
+mediul `wing-sim-to-real` și rulează `auto-mix/build-bank.py /cale/către/wing-sim-to-real`
+cu FFmpeg disponibil.
+
+### Regie locală cu Muse Glimmer 1.5
+
+Butonul **Conectează Muse** din Auto Mix deschide aprobarea locală. Pe Mac trebuie
+să ruleze serverul Muse la `http://127.0.0.1:8000/v1` cu modelul
+`glimmer_1_5`, plus conectorul:
+
+```bash
+node auto-mix/muse-relay.mjs
+```
+
+În Chrome, permite accesul la aplicațiile locale dacă browserul îl cere.
+După conectare poți scrie o indicație, inclusiv **Fă ce vrei**, sau porni
+**Inițiativă Muse**. Inițiativa evaluează scena la 20 s și ignoră propunerile
+rămase în urmă după schimbarea soliștilor. Doar comanda și rezumatul de niveluri
+ajung la Muse pe Mac. Audio-ul rămâne în simulator.
+
+Muse poate alege grupul în prim-plan și redistribui proeminența prin atenuări de
+maximum 3 dB. Poate cere până la 3 dB de atenuare pe un monitor, păstrată pentru
+restul sesiunii. Pentru model sunt inaccesibile mute-ul Main, creșterea peste
+nivelul calculat de mixer, rutarea și dezactivarea Reflex. Operatorul și Reflex
+au prioritate. Un răspuns întârziat, invalid sau lipsă lasă mixajul activ cu
+ultima decizie acceptată. Clientul și conectorul validează aceeași schemă.
+
 ## Ce face (v17.47 — LAB: simulare de microfonie; planul AI-ului de mixat)
 
 - **LAB** (butonul nou din stânga, nu e o pagină din WING Edit) → **MICROFONIE**: microfoanele bifate „aud” PA-ul (un MAIN sau MTX) și un monitor de scenă (un bus), fiecare cu distanță (întârzierea prin aer), cuplaj și amplificarea dintre mixer și difuzor, plus rezonanțele camerei (BISERICĂ MARE / SALĂ MICĂ / NEUTRĂ).

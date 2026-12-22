@@ -1,0 +1,512 @@
+{
+	"rate": 48000,
+	"frames": 230400,
+	"inputs": [
+		{
+			"id": 1,
+			"role": "violin",
+			"rms": -18.91548667120642,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				0,
+				38637
+			]
+		},
+		{
+			"id": 2,
+			"role": "violin",
+			"rms": -23.209696820708384,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				38637,
+				38637
+			]
+		},
+		{
+			"id": 3,
+			"role": "violin",
+			"rms": -27.16333614667111,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				77274,
+				38637
+			]
+		},
+		{
+			"id": 4,
+			"role": "violin",
+			"rms": -22.577081387673385,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				115911,
+				38637
+			]
+		},
+		{
+			"id": 5,
+			"role": "violin",
+			"rms": -21.707370654237973,
+			"hpf_hz": 110,
+			"band": {
+				"freq": 335.4101966249685,
+				"gain": -3,
+				"q": 1.25,
+				"kind": "peq"
+			},
+			"reason": "repeat_passage_excess",
+			"clip": [
+				154548,
+				38637
+			]
+		},
+		{
+			"id": 6,
+			"role": "violin",
+			"rms": -21.219693801759966,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				193185,
+				38637
+			]
+		},
+		{
+			"id": 7,
+			"role": "violin",
+			"rms": -23.438515336435724,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				231822,
+				38637
+			]
+		},
+		{
+			"id": 8,
+			"role": "violin",
+			"rms": -26.142600936520314,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				270459,
+				38637
+			]
+		},
+		{
+			"id": 9,
+			"role": "violin",
+			"rms": -27.855885348165323,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				309096,
+				38637
+			]
+		},
+		{
+			"id": 10,
+			"role": "violin",
+			"rms": -23.629573008763064,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				347733,
+				38637
+			]
+		},
+		{
+			"id": 11,
+			"role": "flute",
+			"rms": -26.110681531995553,
+			"hpf_hz": 90,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				386370,
+				38637
+			]
+		},
+		{
+			"id": 12,
+			"role": "cello",
+			"rms": -27.837797057354408,
+			"hpf_hz": 50,
+			"band": {
+				"freq": 226.27416997969522,
+				"gain": -3,
+				"q": 1.25,
+				"kind": "peq"
+			},
+			"reason": "repeat_passage_excess",
+			"clip": [
+				425007,
+				38637
+			]
+		},
+		{
+			"id": 13,
+			"role": "oboe",
+			"rms": -24.8126595088303,
+			"hpf_hz": 85,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				463644,
+				38637
+			]
+		},
+		{
+			"id": 14,
+			"role": "lead_vocal",
+			"rms": -23.496950474795728,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				502281,
+				38637
+			]
+		},
+		{
+			"id": 15,
+			"role": "lead_vocal",
+			"rms": -22.86160188096897,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				540918,
+				38637
+			]
+		},
+		{
+			"id": 16,
+			"role": "lead_vocal",
+			"rms": -26.925323946649648,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				579555,
+				38637
+			]
+		},
+		{
+			"id": 17,
+			"role": "lead_vocal",
+			"rms": -23.357852366112716,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				618192,
+				38637
+			]
+		},
+		{
+			"id": 18,
+			"role": "lead_vocal",
+			"rms": -21.64395441165786,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				656829,
+				38637
+			]
+		},
+		{
+			"id": 19,
+			"role": "lead_vocal",
+			"rms": -21.159150620856867,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				695466,
+				38637
+			]
+		},
+		{
+			"id": 20,
+			"role": "lead_vocal",
+			"rms": -24.0572869190097,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				734103,
+				38637
+			]
+		},
+		{
+			"id": 21,
+			"role": "lead_vocal",
+			"rms": -20.92952455690024,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				772740,
+				38637
+			]
+		},
+		{
+			"id": 22,
+			"role": "lead_vocal",
+			"rms": -26.401678423085286,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				811377,
+				38637
+			]
+		},
+		{
+			"id": 23,
+			"role": "lead_vocal",
+			"rms": -20.63942134435823,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				850014,
+				38637
+			]
+		},
+		{
+			"id": 24,
+			"role": "lead_vocal",
+			"rms": -28.316564609290815,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				888651,
+				38637
+			]
+		},
+		{
+			"id": 25,
+			"role": "lead_vocal",
+			"rms": -22.001563792711053,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				927288,
+				38637
+			]
+		},
+		{
+			"id": 26,
+			"role": "lead_vocal",
+			"rms": -24.387622946671147,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				965925,
+				38637
+			]
+		},
+		{
+			"id": 27,
+			"role": "lead_vocal",
+			"rms": -23.986556583720766,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1004562,
+				38637
+			]
+		},
+		{
+			"id": 28,
+			"role": "lead_vocal",
+			"rms": -21.37031449012877,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1043199,
+				38637
+			]
+		},
+		{
+			"id": 29,
+			"role": "lead_vocal",
+			"rms": -26.444997522638683,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1081836,
+				38637
+			]
+		},
+		{
+			"id": 30,
+			"role": "lead_vocal",
+			"rms": -24.335884058973086,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1120473,
+				38637
+			]
+		},
+		{
+			"id": 31,
+			"role": "lead_vocal",
+			"rms": -24.723885507678588,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1159110,
+				38637
+			]
+		},
+		{
+			"id": 32,
+			"role": "lead_vocal",
+			"rms": -25.567325180251785,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1197747,
+				38637
+			]
+		},
+		{
+			"id": 33,
+			"role": "lead_vocal",
+			"rms": -25.020402237786584,
+			"hpf_hz": 95,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1236384,
+				38637
+			]
+		},
+		{
+			"id": 34,
+			"role": "choir",
+			"rms": -21.292189266667684,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1275021,
+				38637
+			]
+		},
+		{
+			"id": 35,
+			"role": "choir",
+			"rms": -22.269730326772134,
+			"hpf_hz": 110,
+			"band": null,
+			"reason": "no_persistent_excess",
+			"clip": [
+				1313658,
+				38637
+			]
+		}
+	],
+	"sends": [
+		[
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.0,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.83,
+			0.0,
+			0.0
+		],
+		[
+			0.11,
+			0.11,
+			0.11,
+			0.11,
+			0.11,
+			0.11,
+			0.11,
+			0.11,
+			0.11,
+			0.11,
+			0.62,
+			0.34,
+			0.51,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.37,
+			0.72,
+			0.62
+		]
+	]
+}

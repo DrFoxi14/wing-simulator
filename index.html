@@ -444,6 +444,7 @@
   }
 </style>
 <link rel="stylesheet" href="wing-edit.css">
+	<link rel="stylesheet" href="auto-mix/style.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -454,6 +455,7 @@
     <span class="wscene" id="topScene" title="scena încărcată">Multumirii</span>
     <span class="wtrans">
       <button id="playBtn" class="wplay">▶ Ascultă mixul</button>
+			<button id="autoMixBtn" class="ghost" type="button">Auto Mix</button>
       <span id="recTransport" style="display:none">
         <button id="recStartBtn" class="ghost" title="La început">⏮</button>
         <button id="recBackBtn" class="ghost" title="Înapoi 10 s">−10</button>
@@ -5628,5 +5630,6 @@ loadChannel("CH1");
 setTimeout(drawEqGraph, 100);
 </script>
 <script>buildMonSetup(); syncMonUI(); opsRestoreUi(); buildTalkSetup(); syncTalkUI(); libInit(); rtaBuild(); buildMtrSetup(); buildRecSetup(); recBtnSync(); buildPlayer(); buildSurfSetup(); showInit(); buildWlive(); scopeBuild(); buildConsole(); buildCC(); buildCCSetup();</script>
+	<script type="module" src="auto-mix/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,68 @@
+.app.auto-mix-demo {
+	grid-template-rows:44px auto minmax(0,1fr) minmax(200px,32vh);
+	grid-template-areas:"top top top" "automix automix automix" "nav screen mon" "bank bank bank";
+}
+.auto-mix-panel {
+	grid-area:automix;
+	background:#141718;
+	border-bottom:1px solid #373d40;
+	color:#e4e9e9;
+	padding:8px 12px;
+}
+.auto-mix-toolbar,.auto-mix-meters {
+	display:flex;
+	gap:10px 15px;
+	align-items:center;
+	flex-wrap:wrap;
+}
+.auto-mix-toolbar strong { font-size:14px; }
+.auto-mix-toolbar label { display:flex; align-items:center; gap:5px; }
+.auto-mix-toolbar input { width:92px; }
+.auto-mix-help { color:#b9c3c4; margin:6px 0; }
+.auto-mix-pads {
+	display:grid;
+	grid-template-columns:repeat(10,minmax(0,1fr));
+	gap:5px;
+}
+.auto-mix-pads button {
+	display:flex;
+	flex-direction:column;
+	align-items:flex-start;
+	min-width:0;
+	padding:5px 8px;
+	background:#222729;
+	border:1px solid #3c4447;
+}
+.auto-mix-pads button small { color:#b5c3c4; font-variant-numeric:tabular-nums; }
+.auto-mix-pads button[aria-pressed="true"] { border-color:#e3ba64; color:#ffe0a2; }
+.auto-mix-pads button.mixed { background:#173832; border-color:#4bcaa7; }
+.auto-mix-pads button:disabled { opacity:.54; }
+.auto-mix-pads button:focus-visible { outline:2px solid #a9e3ce; outline-offset:1px; }
+.auto-mix-meters { margin-top:6px; font-size:11px; }
+.auto-mix-meters div { display:flex; gap:5px; align-items:center; }
+.auto-mix-meters meter { width:70px; }
+.auto-mix-meters output { min-width:64px; font-variant-numeric:tabular-nums; }
+.auto-muse,.auto-muse form {
+	display:flex;
+	align-items:center;
+	flex-wrap:wrap;
+	gap:7px;
+}
+.auto-muse { margin-top:7px; padding-top:7px; border-top:1px solid #373d40; }
+.auto-muse input[type="text"] {
+	min-width:120px;
+	width:min(220px,46vw);
+	padding:6px 8px;
+	border:1px solid #485658;
+	border-radius:3px;
+	background:#202728;
+	color:#f0f3f3;
+}
+.auto-muse button:disabled { opacity:.55; }
+#autoMuseStatus { color:#b5c3c4; }
+@media (max-width:900px) {
+	.auto-mix-pads { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+@media (max-width:415px) {
+	.auto-mix-pads { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
