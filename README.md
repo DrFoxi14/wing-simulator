@@ -39,6 +39,10 @@ După conectare poți scrie o indicație, inclusiv **Fă ce vrei**, sau porni
 rămase în urmă după schimbarea soliștilor. Doar comanda și rezumatul de niveluri
 ajung la Muse pe Mac. Audio-ul rămâne în simulator.
 
+**Analiză aprofundată** folosește nivelul de raționament `high` al aceluiași
+model 30B pentru o comandă manuală. Poate dura mai mult, în timp ce mixajul
+audio și protecția continuă.
+
 Muse poate alege grupul în prim-plan și redistribui proeminența prin atenuări de
 maximum 3 dB. Poate cere până la 3 dB de atenuare pe un monitor, păstrată pentru
 restul sesiunii. Pentru model sunt inaccesibile mute-ul Main, creșterea peste

@@ -5,6 +5,7 @@ export function mountMuse(panel,engine) {
 	const form = panel.querySelector("#autoMuseForm");
 	const request = panel.querySelector("#autoMuseText");
 	const submit = panel.querySelector("#autoMuseSend");
+	const depth = panel.querySelector("#autoMuseDepth");
 	const initiative = panel.querySelector("#autoMuseInitiative");
 	const status = panel.querySelector("#autoMuseStatus");
 	const display = {balanced:"echilibrat",vocals:"voci",orchestra:"orchestră",choir:"cor",speech:"vorbire"};
@@ -21,13 +22,14 @@ export function mountMuse(panel,engine) {
 	async function decide(text,autonomous=false) {
 		if (!paired || !running || pending) return;
 		const cancellation = new AbortController();
+		const deep = !autonomous && depth.checked;
 		pending = cancellation;
 		sync();
 		status.textContent = "Muse analizează mixul…";
 		try {
 			const scene = engine().summary();
-			const response = await post("/decision",{request:text,scene},
-				AbortSignal.any([cancellation.signal,AbortSignal.timeout(105000)]));
+			const response = await post("/decision",{request:text,scene,deep},
+				AbortSignal.any([cancellation.signal,AbortSignal.timeout(deep ? 245000 : 42000)]));
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.error);
 			if (cancellation.signal.aborted) return;

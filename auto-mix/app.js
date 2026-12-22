@@ -38,6 +38,7 @@ function mountDemo() {
 				<label for="autoMuseText" class="auto-muse-label">Indicație pentru Muse</label>
 				<input id="autoMuseText" type="text" maxlength="1200" placeholder="Fă ce vrei" autocomplete="off">
 				<button id="autoMuseSend" type="submit" disabled>Dirijează</button>
+				<label><input id="autoMuseDepth" type="checkbox"> Analiză aprofundată</label>
 			</form>
 			<label><input id="autoMuseInitiative" type="checkbox" disabled> Inițiativă Muse</label>
 			<span id="autoMuseStatus" role="status">Muse deconectat.</span>

@@ -28,7 +28,7 @@ test("loopback relay pairs only the WING origin and rejects unsafe local-model o
 		if (url.endsWith("/models")) return Response.json({data:[{id:MODEL}]});
 		const payload = JSON.parse(options.body);
 		assert.equal(payload.model,MODEL);
-		assert.equal(payload.reasoning_effort,"high");
+		assert.ok(["low","high"].includes(payload.reasoning_effort));
 		assert.equal(payload.tools.length,1);
 		return Response.json({choices:[{finish_reason:"tool_calls",message:{
 			tool_calls:[{type:"function",function:{name,arguments:JSON.stringify(argumentsForModel)}}]
@@ -38,9 +38,9 @@ test("loopback relay pairs only the WING origin and rejects unsafe local-model o
 	await once(relay,"listening");
 	t.after(()=>relay.close());
 	const origin = "http://127.0.0.1:"+relay.address().port;
-	const post = (path,source=PUBLIC_ORIGIN,secret=key)=>fetch(origin+path,{
+	const post = (path,source=PUBLIC_ORIGIN,secret=key,deep=false)=>fetch(origin+path,{
 		method:"POST",headers:{Origin:source,"X-Wing-Key":secret,"Content-Type":"application/json"},
-		body:JSON.stringify({request:"Fă ce vrei",scene:{active_soloists:[17]}})
+		body:JSON.stringify({request:"Fă ce vrei",scene:{active_soloists:[17]},deep})
 	});
 	assert.equal((await post("/decision","https://invalid.example")).status,403);
 	assert.equal((await post("/decision",PUBLIC_ORIGIN,"bad")).status,403);
@@ -50,6 +50,7 @@ test("loopback relay pairs only the WING origin and rejects unsafe local-model o
 	assert.equal(preflight.headers.get("access-control-allow-origin"),PUBLIC_ORIGIN);
 	assert.equal((await post("/health")).status,200);
 	assert.deepEqual(await (await post("/decision")).json(),{intent:valid});
+	assert.deepEqual(await (await post("/decision",PUBLIC_ORIGIN,key,true)).json(),{intent:valid});
 	argumentsForModel = {...valid,main_mute:true};
 	assert.equal((await post("/decision")).status,422);
 	argumentsForModel = {...valid,bus_6_cut_db:12};

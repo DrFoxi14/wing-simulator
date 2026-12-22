@@ -6,7 +6,8 @@ import {LOCAL_ORIGIN,MUSE_ORIGIN,MODEL,PUBLIC_ORIGIN,prompt,tool,validateDirecti
 const backend = "http://127.0.0.1:8000/v1";
 const origins = new Set([PUBLIC_ORIGIN,LOCAL_ORIGIN]);
 const inputLimit = 12*1024;
-const deadline = 100000;
+const normalDeadline = 38000;
+const deepDeadline = 240000;
 
 async function jsonBody(stream,limit) {
 	let length = 0;
@@ -43,12 +44,16 @@ function openerPage(response,origin,key) {
 async function askMuse(fetchMuse,data,signal) {
 	const upstream = await fetchMuse(backend+"/chat/completions",{signal,redirect:"error",method:"POST",
 		headers:{"Content-Type":"application/json"},body:JSON.stringify({
-			model:MODEL,reasoning_effort:"high",max_tokens:2400,stream:false,temperature:0,
+			model:MODEL,reasoning_effort:data.deep ? "high" : "low",max_tokens:data.deep ? 4200 : 850,
+			stream:false,temperature:0,
 			tools:[tool],tool_choice:"auto",messages:[
 				{role:"system",content:prompt},{role:"user",content:JSON.stringify(data)}
 			]
 		})});
-	if (!upstream.ok || !upstream.body) throw new Error("Muse local a refuzat cererea.");
+	if (!upstream.ok || !upstream.body) {
+		await upstream.body?.cancel();
+		throw new Error(upstream.status===429 ? "Muse local este ocupat. Mixajul continuă." : "Muse local a refuzat cererea.");
+	}
 	const result = await jsonBody(upstream.body,64*1024);
 	const response = result.choices?.length===1 && result.choices[0];
 	const calls = response?.message?.tool_calls;
@@ -104,8 +109,9 @@ export function createRelay({key=randomBytes(32).toString("hex"),fetchMuse=fetch
 		try {
 			const data = await jsonBody(req,inputLimit);
 			if (!data || typeof data.request!=="string" || data.request.length>1200 || !data.scene ||
-				typeof data.scene!=="object" || Array.isArray(data.scene)) throw new Error("Indicație sau scenă invalidă.");
-			const signal = AbortSignal.timeout(deadline);
+				typeof data.scene!=="object" || Array.isArray(data.scene) ||
+				(data.deep!==undefined && typeof data.deep!=="boolean")) throw new Error("Indicație sau scenă invalidă.");
+			const signal = AbortSignal.timeout(data.deep ? deepDeadline : normalDeadline);
 			const intent = await askMuse(fetchMuse,data,signal);
 			return reply(res,200,{intent});
 		} catch (error) {
@@ -113,7 +119,7 @@ export function createRelay({key=randomBytes(32).toString("hex"),fetchMuse=fetch
 				(error.message.slice(0,190) || "Decizia Muse a fost respinsă.")});
 		} finally { busy = false; }
 	});
-	server.requestTimeout = deadline+5000;
+	server.requestTimeout = 15000;
 	server.headersTimeout = 5000;
 	return server;
 }
