@@ -6,7 +6,7 @@ import {LOCAL_ORIGIN,MUSE_ORIGIN,MODEL,PUBLIC_ORIGIN,prompt,tool,validateDirecti
 const backend = "http://127.0.0.1:8000/v1";
 const origins = new Set([PUBLIC_ORIGIN,LOCAL_ORIGIN]);
 const inputLimit = 12*1024;
-const normalDeadline = 38000;
+const normalDeadline = 100000;
 const deepDeadline = 240000;
 
 async function jsonBody(stream,limit) {
@@ -106,15 +106,18 @@ export function createRelay({key=randomBytes(32).toString("hex"),fetchMuse=fetch
 		if (busy) return reply(res,429,{error:"Muse calculează deja o decizie."});
 		if (Number(req.headers["content-length"])>inputLimit) return reply(res,413,{error:"Mesaj prea mare."});
 		busy = true;
+		const cancelled = new AbortController();
+		res.on("close",()=>{ if (!res.writableEnded) cancelled.abort(); });
 		try {
 			const data = await jsonBody(req,inputLimit);
 			if (!data || typeof data.request!=="string" || data.request.length>1200 || !data.scene ||
 				typeof data.scene!=="object" || Array.isArray(data.scene) ||
 				(data.deep!==undefined && typeof data.deep!=="boolean")) throw new Error("Indicație sau scenă invalidă.");
-			const signal = AbortSignal.timeout(data.deep ? deepDeadline : normalDeadline);
+			const signal = AbortSignal.any([cancelled.signal,AbortSignal.timeout(data.deep ? deepDeadline : normalDeadline)]);
 			const intent = await askMuse(fetchMuse,data,signal);
 			return reply(res,200,{intent});
 		} catch (error) {
+			if (res.destroyed) return;
 			return reply(res,422,{error:error.name==="TimeoutError" ? "Muse a depășit timpul de răspuns." :
 				(error.message.slice(0,190) || "Decizia Muse a fost respinsă.")});
 		} finally { busy = false; }

@@ -22,21 +22,22 @@ export function mountMuse(panel,engine) {
 	async function decide(text,autonomous=false) {
 		if (!paired || !running || pending) return;
 		const cancellation = new AbortController();
-		const deep = !autonomous && depth.checked;
+		const deep = !autonomous && depth?.checked===true;
 		pending = cancellation;
 		sync();
 		status.textContent = "Muse analizează mixul…";
 		try {
 			const scene = engine().summary();
 			const response = await post("/decision",{request:text,scene,deep},
-				AbortSignal.any([cancellation.signal,AbortSignal.timeout(deep ? 245000 : 42000)]));
+				AbortSignal.any([cancellation.signal,AbortSignal.timeout(deep ? 245000 : 105000)]));
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.error);
 			if (cancellation.signal.aborted) return;
 			const intent = validateDirection(result.intent);
 			if (autonomous) {
 				const now = engine().summary().active_soloists;
-				if (now.join(",")!==scene.active_soloists.join(",")) {
+				const staleLead = intent.foreground_channels.some(id=>id>=14 && id<=33 && !now.includes(id));
+				if (staleLead || intent.focus==="speech" && !now.length) {
 					throw new Error("Scena s-a schimbat între timp. Mixajul continuă.");
 				}
 			}
